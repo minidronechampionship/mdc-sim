@@ -7,6 +7,12 @@ fetch("mdc-2026-final-manresa.json",{cache:"no-store"}).then(function(r){if(!r.o
  localStorage.setItem("webfpv.trackbuilder.autosave.micro.v1",t);
  localStorage.removeItem("webfpv.share.import.micro.v1");
  var extra=location.search.replace(/^\?/,"");
+ // Idioma: el simulador no tiene catalán y, con el navegador en catalán (o euskera, gallego), se pondría en inglés.
+ // Si nadie lo ha elegido (ni la web con &lang=, ni el piloto en Configuración), castellano para esos navegadores.
+ try{
+  var q=new URLSearchParams(location.search),first=String((navigator.languages||[navigator.language])[0]||"").toLowerCase().split("-")[0];
+  if(!q.get("lang")&&!localStorage.getItem("webfpv.lang.v1")&&["ca","es","eu","gl"].indexOf(first)>=0)extra=(extra?extra+"&":"")+"lang=es";
+ }catch(e){}
  location.replace("../index.html?map=custom&craft=whoop65"+(extra?"&"+extra:""));
 }).catch(function(e){document.getElementById("s").textContent="No s'ha pogut carregar el circuit: "+e.message;});
 </script>

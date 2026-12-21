@@ -33,6 +33,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
   (`mdc/tools/pilotos_sentados.py`).
 - Música (CC BY 4.0): «Invisible» (Camilla North x Jens East) «The Real 80s, Full Tank, No Plan», «Da Da Da», «Body in Motion» y «Techno Festival Vol. 3» (Sascha Ende) para volar, igualadas a −12 LUFS, y «Chill House Vol. 3» (Sascha Ende, −15 LUFS) para los menús, con créditos en Acerca de y en NOTICE. Las pistas de WebFPV siguen fuera (licencia sin registrar).
 - Los menús suenan desde el primer clic o tecla (en WebFPV, callados hasta pedir la música en el dock).
+- En castellano con el navegador en catalán, euskera o gallego (antes salía en inglés), salvo que se elija otro idioma; desde la web, el de la web (`&lang=`).
 - Sin temblor con el ratón al final de las páginas largas (Quad, Configuración): la nota de la fila solo crece mientras se está en la pantalla, así la página no se encoge bajo el ratón (bug de WebFPV).
 - Solo whoop: en Quad, la fila Aeronave es una lectura («Whoop») y no se puede elegir el 5''.
 - Salida a la web siempre: sin `?back=` (enlace directo) lleva a minidronechampionship.com con la vuelta espacial, en el idioma del navegador.
