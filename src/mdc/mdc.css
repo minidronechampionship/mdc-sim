@@ -76,3 +76,32 @@ html.mdc.piel-c .row.on {
   background: linear-gradient(90deg, rgba(80, 111, 253, 0.28), rgba(80, 111, 253, 0) 60%);
 }
 html.mdc.piel-c .mdc-brand img { width: min(520px, 76vw); }
+
+/* C, segunda prueba: como los recuadros de la web. LED del recuadro «FPV sim»
+ * de la web (#00ffb3), forma de hoja (esquinas arriba-izquierda y
+ * abajo-derecha redondeadas), borde fino con brillo, títulos en Barlow
+ * Condensed cursiva y mayúsculas. */
+html.mdc.piel-c { --led: #00ffb3; --mint: #00ffb3; }
+html.mdc.piel-c .menu {
+  border-radius: 22px 0 22px 0;
+  border: 1px solid var(--led);
+  background: rgb(9, 9, 15, 0.86);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--led) 45%, transparent), 0 0 22px color-mix(in srgb, var(--led) 40%, transparent),
+              inset 0 0 18px color-mix(in srgb, var(--led) 14%, transparent);
+  backdrop-filter: blur(6px);
+}
+html.mdc.piel-c .row.on {
+  border-left-color: var(--led);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led) 22%, transparent), transparent 60%);
+}
+html.mdc.piel-c .screen h1, html.mdc.piel-c .screen h2 {
+  font-family: "Barlow Condensed", system-ui, sans-serif; font-style: italic; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em; text-shadow: 0 0 18px color-mix(in srgb, var(--led) 45%, transparent);
+}
+html.mdc.piel-c .menu-help { font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 16px; }
+html.mdc.piel-c .frame-primary {
+  border-radius: 12px 0 12px 0; font-family: "Barlow Condensed", system-ui, sans-serif; font-style: italic;
+  font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--led); color: #06120d; box-shadow: 0 0 22px color-mix(in srgb, var(--led) 55%, transparent);
+}
+html.mdc.piel-c .frame-top, html.mdc.piel-c .frame-bot { font-family: "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.08em; }

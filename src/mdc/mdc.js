@@ -171,6 +171,12 @@ if (MDC_EDITION && typeof document !== 'undefined') {
   if (/^[abc]$/.test(PIEL)) {
     document.documentElement.classList.add(`piel-${PIEL}`);
   }
+  /* C: sin el rotulado de cómic de los títulos. Es el modo «sin manga» que
+   * WebFPV ya tiene (letterHeading mira .no-manga en un antecesor), así que
+   * los títulos quedan como texto y los pinta mdc.css. */
+  if (PIEL === 'c') {
+    document.documentElement.classList.add('no-manga');
+  }
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = new URL('./mdc.css', import.meta.url).href;
