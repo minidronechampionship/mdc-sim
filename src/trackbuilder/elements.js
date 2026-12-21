@@ -982,6 +982,38 @@ export const ELEMENTS = {
     microDims: { width: 1.8, depth: 0.85, height: 0.75 },
   },
   /*
+   * MDC fork: THE BUILDING MATERIAL (notes/CONTRACT.md). An oriented box with the barrier's axes, any size up to a
+   * hall's, whose position.z is the height of its bottom face and is kept: a wall, an upper floor, a window pane.
+   * It carries a colour, a look and whether it is solid on the element itself (see elementExtras in model.js). On
+   * no palette: a document is given them by a generator, and the builder keeps them and draws them as boxes.
+   */
+  block: {
+    id: 'block',
+    label: 'Block',
+    group: 'track',
+    kind: KIND.OBSTACLE,
+    note: 'A box to build a hall with: a wall, a floor, a pane. Solid unless it says it is not. Its base is where it is put.',
+    standsFree: true,
+    dims: { width: 1, depth: 0.1, height: 1 },
+    microDims: { width: 1, depth: 0.1, height: 1 },
+  },
+  /*
+   * MDC fork: A DECORATED CHRISTMAS TREE (notes/CONTRACT.md 6a). A height and a radius at its widest; `width` and
+   * `depth` are that radius twice and are worked out by the reader (model.js), so everything that asks an obstacle
+   * for its plan gets a square the tree fits in. Its position.z is the height of its foot and is kept. On no palette.
+   * Not `tree`: that is a map's own asset (src/props/types.js).
+   */
+  xmasTree: {
+    id: 'xmasTree',
+    label: 'Christmas tree',
+    group: 'track',
+    kind: KIND.OBSTACLE,
+    note: 'A decorated Christmas tree: a conifer with lights and a star. Solid. Its base is where it is put.',
+    standsFree: true,
+    dims: { height: 2.6, radius: 0.9, width: 1.8, depth: 1.8 },
+    microDims: { height: 2.6, radius: 0.9, width: 1.8, depth: 1.8 },
+  },
+  /*
    * THE FURNITURE OF A ROOM, which a RaceGOW track is flown round and under and
    * until now had a barrier to stand in for. Each is a solid obstacle like the
    * barrier, holds a width, a depth and a height like the barrier, and is made

@@ -14394,6 +14394,15 @@ export async function boot({ loading, bootStart, mapId }) {
       shell.camera.position.set(camOverride[0], camOverride[1], camOverride[2]);
       shell.camera.up.set(0, 1, 0);
       shell.camera.lookAt(camLookAt.set(camOverride[3], camOverride[4], camOverride[5]));
+      /* Local fork (src/flythrough.js): an optional roll about the view axis
+       * and an optional vertical field of view. Six values behave as before. */
+      if (camOverride[6]) {
+        shell.camera.rotateZ(camOverride[6]);
+      }
+      if (camOverride[7] && shell.camera.fov !== camOverride[7]) {
+        shell.camera.fov = camOverride[7];
+        shell.camera.updateProjectionMatrix();
+      }
       /* The harness camera obeys the lens's rule too, so a capture put
        * against a wall photographs the wall rather than what is behind it. */
       setCameraNear(fpvNear(shell.camera.position));
@@ -14645,9 +14654,15 @@ export async function boot({ loading, bootStart, mapId }) {
        * impact frame, or a replay seen through it), never the intro, the
        * finish camera or a chase camera. A uniform, set only when one of
        * its inputs moved: see src/render/fisheye.js. */
-      setFisheye(view.post, fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0,
+      setFisheye(view.post, camOverride && camOverride[8] != null ? camOverride[8]
+        : (fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0),
         shell.camera.fov, shell.camera.aspect);
       view.post.render();
+      /* Local fork (src/flythrough.js): the one moment the drawing buffer
+       * can be read back. Nothing sets this without ?fly=1. */
+      if (window.__onFrameDrawn) {
+        window.__onFrameDrawn(shell.renderer.domElement);
+      }
       gpuGate.submitted(performance.now());
       timerDraws += 1;
       if (timerJudging) {
@@ -15868,9 +15883,12 @@ export async function boot({ loading, bootStart, mapId }) {
     rest: REST_HEIGHT,
     hits: lastGroundHits,
   });
-  window.__setCam = (a, b, c, d, e, f) => {
-    camOverride = a == null ? null : [a, b, c, d, e, f];
+  window.__setCam = (a, b, c, d, e, f, roll, fov, fish) => {
+    camOverride = a == null ? null : [a, b, c, d, e, f, roll, fov, fish];
   };
+  /* Local fork (src/flythrough.js): which gates are lit as next and after
+   * next, by scene index; (-1, -1) lights none, as a clean replay does. */
+  window.__gateGlow = (next, follow) => view.setNextGate(next, follow);
   window.__intro = () => ({
     ms: introMs,
     holding: introMs >= 0 && introMs < INTRO_FLY,
@@ -16635,6 +16653,9 @@ export async function boot({ loading, bootStart, mapId }) {
       z: shell.camera.position.z
     } : null,
   });
+  /* MDC fork, harness only: the race object itself, so tools/ can feed a recorded line to the real pass test
+   * (notes/BUILD.md, fix round 4). Nothing in the sim reads it. */
+  window.__raceObj = () => race;
   window.__race = () => ({
     laps: race ? race.laps : [],
     /* Where the order stands and where each station is, for the checks that

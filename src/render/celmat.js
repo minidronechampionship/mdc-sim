@@ -120,6 +120,53 @@ export function celRampTexture() {
   return RAMP;
 }
 
+/*
+ * MDC fork, round 3: THE RAMP OF A WHITE BUILDING. The stock ramp shades towards a cool violet and lights towards
+ * cream, which is the look of the stock rooms and stays theirs. A document that dresses its own hall (field.room
+ * bare) is a daylit white interior: there the same seven bands run from a light neutral grey to white, so a wall
+ * in shade is pale grey and the underside of an upper floor is a light ceiling. The ramp is one shared texture, so
+ * this rewrites its content in place; `false` puts the stock bands back exactly. Called once per scene build.
+ */
+const NEUTRAL_BANDS = [
+  [0.00, [0.60, 0.62, 0.66]],
+  [0.30, [0.69, 0.71, 0.74]],
+  [0.40, [0.79, 0.80, 0.83]],
+  [0.46, [0.89, 0.89, 0.88]],
+  [0.54, [0.94, 0.94, 0.92]],
+  [0.66, [0.99, 0.99, 0.97]],
+  [0.82, [1.00, 1.00, 1.00]],
+];
+let STOCK_RAMP_DATA = null;
+export function setCelRampNeutral(neutral) {
+  if (!neutral && !STOCK_RAMP_DATA) {
+    return; /* never changed: a stock scene touches nothing */
+  }
+  const tex = celRampTexture();
+  const data = tex.image.data;
+  if (!STOCK_RAMP_DATA) {
+    STOCK_RAMP_DATA = new Uint8Array(data);
+  }
+  if (!neutral) {
+    data.set(STOCK_RAMP_DATA);
+  } else {
+    const width = data.length / 4;
+    for (let i = 0; i < width; i += 1) {
+      const t = i / (width - 1);
+      let band = 0;
+      for (let k = 0; k < NEUTRAL_BANDS.length; k += 1) {
+        if (t >= NEUTRAL_BANDS[k][0]) {
+          band = k;
+        }
+      }
+      const c = NEUTRAL_BANDS[band][1];
+      data[i * 4 + 0] = Math.round(c[0] * 255);
+      data[i * 4 + 1] = Math.round(c[1] * 255);
+      data[i * 4 + 2] = Math.round(c[2] * 255);
+    }
+  }
+  tex.needsUpdate = true;
+}
+
 const RIM_CHUNK = /* glsl */ `
   vec3 celN = normalize(vNormal);
   vec3 celV = normalize(vViewPosition);

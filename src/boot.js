@@ -40,6 +40,12 @@ if (new URLSearchParams(window.location.search).get('capture') === '1') {
   await import('./capture.js');
 }
 
+/* Local fork: the flythrough capture (src/flythrough.js), fetched only for
+ * ?fly=1 and read here because ui.js takes fly out of the address. */
+if (new URLSearchParams(window.location.search).get('fly') === '1') {
+  await import('./flythrough.js');
+}
+
 /* P6: navigation to the first interactive frame. Stamped in the first module
  * the page runs so it covers every fetch and every module evaluation, and
  * read back through window.__boot. */

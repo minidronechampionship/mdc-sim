@@ -659,3 +659,21 @@ export function paneOfPolygon(poly, w, h, cx = 0, cy = 0) {
   }
   return { position, uv, index: triangulate(poly) };
 }
+
+/*
+ * MDC fork: AN ARCH STANDING ON THE FLOOR (notes/CONTRACT.md 6c in the fork's project): a half circle on two
+ * straight legs. The corners of its opening about the middle of the box it fits in, going round once: the two
+ * feet, then the curve from the right leg over the top to the left. The curve's radius is half the width, or the
+ * whole height when the box is too low for that (a half ellipse with no legs). One list for what is drawn, what
+ * is solid and what scores.
+ */
+export function archOutline(halfW, halfH, n = 16) {
+  const rise = Math.min(halfW, halfH * 2);
+  const spring = halfH - rise;
+  const out = [[-halfW, -halfH], [halfW, -halfH]];
+  for (let i = 0; i <= n; i += 1) {
+    const a = (Math.PI * i) / n;
+    out.push([halfW * Math.cos(a), spring + rise * Math.sin(a)]);
+  }
+  return out;
+}

@@ -88,6 +88,11 @@ export function needsSeat(el) {
   if (!def || def.standsFree) {
     return false;
   }
+  /* MDC fork: a piece that says it is raised keeps its base, in any document: a gate standing on an upper floor
+   * that is itself a piece (a `block`, which stands free). Only ever true when the document wrote it. */
+  if (el.raised === true) {
+    return false;
+  }
   switch (def.kind) {
     case KIND.ANNOTATION:
     case KIND.DECAL:

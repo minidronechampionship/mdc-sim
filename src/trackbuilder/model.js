@@ -1086,6 +1086,193 @@ export function sequenceRefCount(doc, elementId) {
   return doc.sequence.filter((s) => s.elementId === elementId).length;
 }
 
+
+/* ------------------------------------------------------------------ */
+/* MDC fork: optional document extensions                              */
+/* ------------------------------------------------------------------ */
+
+/*
+ * THE FORK'S OPTIONAL FIELDS (notes/CONTRACT.md in the fork's project): a
+ * hall with a height, colours and lights of its own, a `block` to build
+ * with, and a colour on the stock pieces. Each is read here ONCE, for
+ * normalize and for toPlain alike, so what is kept on the way in is what is
+ * written on the way out, and each is written only when it is set, so a
+ * document that has none of them is the bytes it always was. A document is
+ * untrusted input: a colour is '#rrggbb' or it is nothing, a look is one of
+ * the five, a number is held to its range.
+ */
+const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
+function hexOf(v) {
+  return typeof v === 'string' && HEX_COLOUR.test(v) ? v.toLowerCase() : null;
+}
+function held(v, lo, hi, fallback) {
+  const n = Number(v);
+  return Number.isFinite(n) ? num(Math.max(lo, Math.min(hi, n))) : fallback;
+}
+/* MDC fork, round 3 (CONTRACT.md 6g): 'archWindow' (a window with a low segmental head whatever its shape), 'clock'
+ * (a round wall clock) and 'foliage' (a cut-out of leaves, for a potted plant). */
+export const BLOCK_LOOKS = ['plain', 'lattice', 'window', 'shelf', 'screen', 'banner', 'archWindow', 'clock', 'foliage'];
+/* How long a banner's lettering may be (CONTRACT.md 6b), and what a Christmas tree may measure (6a). */
+export const BANNER_TEXT_MAX = 40;
+export const TREE_HEIGHT_MIN = 0.3;
+export const TREE_HEIGHT_MAX = 12;
+export const TREE_RADIUS_MIN = 0.1;
+export const TREE_RADIUS_MAX = 5;
+/* The word that stands for a colour-cycling RGB strip, where a '#rrggbb' would be (CONTRACT.md 6d). */
+export const LED_CYCLE = 'cycle';
+export const BLOCK_SIZE_MIN = 0.02;
+export const BLOCK_SIZE_MAX = 60;
+export const HALL_HEIGHT_MIN = 2.5;
+export const HALL_HEIGHT_MAX = 16;
+export const LIGHTS_MAX = 12;
+/* Which stock pieces a `color` is an LED colour on, and which it repaints. */
+const LED_TYPES = ['gate', 'hoop', 'hexGate', 'doubleStack', 'pole', 'horizontalPole', 'startPads'];
+const TINT_TYPES = ['table', 'chair', 'banner', 'barrier'];
+
+/* The hall's own: field.height, field.exact, field.room. */
+function fieldExtras(rawField) {
+  const f = rawField && typeof rawField === 'object' ? rawField : {};
+  const out = {};
+  if (typeof f.height === 'number' && Number.isFinite(f.height)) {
+    out.height = held(f.height, HALL_HEIGHT_MIN, HALL_HEIGHT_MAX, undefined);
+  }
+  if (f.exact === true) {
+    out.exact = true;
+  }
+  if (f.room && typeof f.room === 'object') {
+    const room = {};
+    for (const key of ['wall', 'floor', 'ceiling']) {
+      const c = hexOf(f.room[key]);
+      if (c) {
+        room[key] = c;
+      }
+    }
+    if (f.room.bare === true) {
+      room.bare = true;
+    }
+    if (Object.keys(room).length) {
+      out.room = room;
+    }
+  }
+  return out;
+}
+
+/* The document's own: lights and ambient. */
+function docExtras(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  if (Array.isArray(src.lights)) {
+    const lights = [];
+    for (const l of src.lights) {
+      if (lights.length >= LIGHTS_MAX) {
+        break;
+      }
+      if (!l || typeof l !== 'object' || !Number.isFinite(Number(l.x)) || !Number.isFinite(Number(l.y))) {
+        continue;
+      }
+      lights.push({
+        x: num(l.x),
+        y: num(l.y),
+        z: num(l.z),
+        color: hexOf(l.color) || '#ffffff',
+        intensity: held(l.intensity, 0, 10, 1),
+        range: held(l.range, 0.5, 60, 8),
+      });
+    }
+    if (lights.length) {
+      out.lights = lights;
+    }
+  }
+  if (typeof src.ambient === 'number' && Number.isFinite(src.ambient)) {
+    out.ambient = held(src.ambient, 0, 2, 1);
+  }
+  return out;
+}
+
+/* An element's own: colour, LED tube, portal, raised, and what a block is. */
+function elementExtras(type, raw) {
+  const el = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  const block = type === 'block';
+  const led = LED_TYPES.includes(type);
+  const colour = hexOf(el.color) || (led && el.color === LED_CYCLE ? LED_CYCLE : null);
+  if (colour && (block || led || TINT_TYPES.includes(type))) {
+    out.color = colour;
+  }
+  /* Pixel LEDs: the tube as separate dots. On its own it is a white strip, as a portal with no colour is. */
+  /* MDC fork, fix round 4: a dark housing round a plain lit tube, so a white ring reads against a white wall. */
+  if (led && el.rim === true) {
+    out.rim = true;
+  }
+  if (led && el.dotted === true) {
+    out.dotted = true;
+  }
+  /* A hoop that is an arch standing on the floor: a half circle on two straight legs. */
+  if (type === 'hoop' && el.arch === true) {
+    out.arch = true;
+  }
+  if (led && colour && typeof el.tube === 'number' && el.tube > 0) {
+    out.tube = held(el.tube, 0.005, 0.2, 0.02);
+  }
+  if (type === 'gate' && el.portal === true) {
+    out.portal = true;
+  }
+  if (block) {
+    const emissive = hexOf(el.emissive);
+    if (emissive) {
+      out.emissive = emissive;
+    }
+    if (typeof el.glow === 'number' && Number.isFinite(el.glow)) {
+      out.glow = held(el.glow, 0, 3, 1);
+    }
+    if (BLOCK_LOOKS.includes(el.look) && el.look !== 'plain') {
+      out.look = el.look;
+    }
+    if (el.solid === false) {
+      out.solid = false;
+    }
+    /* A banner's lettering: plain characters only, no line breaks or control codes, and its colour. */
+    if (out.look === 'banner') {
+      const text = typeof el.text === 'string'
+        ? el.text.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, BANNER_TEXT_MAX)
+        : '';
+      if (text) {
+        out.text = text;
+      }
+      const ink = hexOf(el.textColor);
+      if (ink) {
+        out.textColor = ink;
+      }
+      /* MDC fork, round 3: lettering that runs UP the cloth (a feather flag), read with the head tilted left. */
+      if (el.vertical === true) {
+        out.vertical = true;
+      }
+      /* MDC fork, fix round 2: thin cloth, its far face shows the print the wrong way round. */
+      if (el.mirror === true) {
+        out.mirror = true;
+      }
+      if (el.fill === true) {
+        out.fill = true;
+      }
+      if (el.down === true) {
+        out.down = true;
+      }
+    }
+    /* MDC fork, fix round 4: a shelf of pale, muted books (grey metal library shelving). */
+    if (out.look === 'shelf' && el.muted === true) {
+      out.muted = true;
+    }
+    /* MDC fork, fix round 2: a drawn-only block may lean about its depth axis (degrees, a sloping boom). */
+    if (out.solid === false && typeof el.tilt === 'number' && Number.isFinite(el.tilt) && el.tilt !== 0) {
+      out.tilt = Math.max(-80, Math.min(80, el.tilt));
+    }
+  }
+  if (el.raised === true) {
+    out.raised = true;
+  }
+  return out;
+}
+
 /* ------------------------------------------------------------------ */
 /* Repair                                                              */
 /* ------------------------------------------------------------------ */
@@ -1139,7 +1326,11 @@ export function normalize(raw) {
       /* 0.005 rather than 0.1: a RaceGOW grid is one inch, 0.0254, and a
        * floor of a tenth of a metre is a MultiGP field's assumption. */
       gridSize: Math.max(0.005, num(src.field?.gridSize, room ? room.gridSize : base.field.gridSize)),
+      /* The fork's hall: a height, an exact plan and colours, only when the document has them and only in a room. */
+      ...(cls === 'micro' ? fieldExtras(src.field) : {}),
     },
+    /* The fork's lights, the same way. */
+    ...(cls === 'micro' ? docExtras(src) : {}),
     settings: {
       tangentScale: Math.max(0.01, num(src.settings?.tangentScale, base.settings.tangentScale)),
       minCurveRadius: Math.max(0.1, num(src.settings?.minCurveRadius, base.settings.minCurveRadius)),
@@ -1251,7 +1442,13 @@ export function normalize(raw) {
   const rawIds = (Array.isArray(src.elements) ? src.elements : []).map((e) => str(e?.id));
   let startSeen = false;
   for (const rawEl of Array.isArray(src.elements) ? src.elements : []) {
-    const type = str(rawEl?.type);
+    let type = str(rawEl?.type);
+    /* MDC fork: the Christmas tree is `xmasTree` (CONTRACT.md 6a), because `tree` is a map's own asset. A whoop
+     * race track that says `tree` and gives it none of that asset's sizes means the Christmas tree. */
+    if (type === 'tree' && doc.trackClass === 'micro' && doc.mode !== 'freestyle'
+        && rawEl.dims?.size === undefined && rawEl.dims?.variant === undefined) {
+      type = 'xmasTree';
+    }
     /* Own keys only: a type of "constructor" or "__proto__" in a shared link
      * or a published file read Object's own members as a piece, and the
      * dims loop below threw, so the file would not open at all. */
@@ -1333,6 +1530,24 @@ export function normalize(raw) {
         repairs.push(`${id}: ${key} was ${wanted}, which is not a size a ${def.label.toLowerCase()} can have, so it is ${fallback} m.`);
         dims[key] = fallback;
       }
+    }
+    /* A block is the fork's building material: any size a building has, and never nothing. */
+    if (type === 'block') {
+      for (const key of Object.keys(dims)) {
+        dims[key] = num(Math.max(BLOCK_SIZE_MIN, Math.min(BLOCK_SIZE_MAX, dims[key] > 0 ? dims[key] : def.dims[key])));
+      }
+    }
+    /* MDC fork: a Christmas tree is a height and a radius; its plan square is the radius twice, for every reader
+     * that asks an obstacle how wide and how deep it is. */
+    if (type === 'xmasTree') {
+      dims.height = num(Math.max(TREE_HEIGHT_MIN, Math.min(TREE_HEIGHT_MAX, dims.height > 0 ? dims.height : def.dims.height)));
+      dims.radius = num(Math.max(TREE_RADIUS_MIN, Math.min(TREE_RADIUS_MAX, dims.radius > 0 ? dims.radius : def.dims.radius)));
+      dims.width = num(dims.radius * 2);
+      dims.depth = num(dims.radius * 2);
+    }
+    /* MDC fork: an arch stands on the floor (CONTRACT.md 6c), so it has no sill. */
+    if (type === 'hoop' && rawEl.arch === true) {
+      dims.sillH = 0;
     }
     /* Dimensions that hold one another to a limit, now each is in its own. */
     if (isProp) {
@@ -1555,6 +1770,8 @@ export function normalize(raw) {
         repairs.push(`${id}: style "${String(rawEl.style).slice(0, 40)}" is not a dress this build knows, so it wears the usual one.`);
       }
     }
+    /* The fork's colour, look and the rest: see elementExtras. Nothing is written for a piece that has none. */
+    Object.assign(el, elementExtras(el.type, rawEl));
     doc.elements.push(el);
   }
 
@@ -1677,7 +1894,10 @@ export function normalize(raw) {
    * is harmless: the shift keeps the track where it stood about the middle,
    * and the game centres on the field either way.
    */
-  if (doc.trackClass === 'micro' && doc.field.width === OLD_ROOM.width && doc.field.depth === OLD_ROOM.depth) {
+  /* MDC fork: a hall that says it is exactly its field (field.exact) is not an old room to bring up, whatever its
+   * size; and a document's lights move with its pieces when one is. */
+  if (doc.trackClass === 'micro' && doc.field.exact !== true
+      && doc.field.width === OLD_ROOM.width && doc.field.depth === OLD_ROOM.depth) {
     const T = tuningFor('micro');
     const dx = (T.fieldWidth - doc.field.width) * 0.5;
     const dy = (T.fieldDepth - doc.field.depth) * 0.5;
@@ -1685,6 +1905,10 @@ export function normalize(raw) {
       for (const el of doc.elements) {
         el.position.x += dx;
         el.position.y += dy;
+      }
+      for (const l of doc.lights || []) {
+        l.x = num(l.x + dx);
+        l.y = num(l.y + dy);
       }
       doc.field.width = T.fieldWidth;
       doc.field.depth = T.fieldDepth;
@@ -1729,7 +1953,9 @@ export function toPlain(doc) {
       width: num(doc.field.width),
       depth: num(doc.field.depth),
       gridSize: num(doc.field.gridSize),
+      ...(trackClassOf(doc) === 'micro' && !freestyle ? fieldExtras(doc.field) : {}),
     },
+    ...(trackClassOf(doc) === 'micro' && !freestyle ? docExtras(doc) : {}),
     settings: {
       tangentScale: num(doc.settings.tangentScale),
       minCurveRadius: num(doc.settings.minCurveRadius),
@@ -1876,6 +2102,7 @@ export function toPlain(doc) {
           out.style = el.style;
         }
       }
+      Object.assign(out, elementExtras(el.type, el));
       return out;
     }),
     sequence: doc.sequence.map((s) => ({

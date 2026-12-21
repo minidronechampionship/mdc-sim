@@ -60,7 +60,7 @@ import { ELEMENTS, KIND, GATE_FLAG_POLE_R, apertureShapeOf, docModeOf, flagLeanS
 import {
   normalize, elementById, aperturesOf, startPadsOf, logosOf, logoForDecal, dressOrder,
 } from '../trackbuilder/model.js';
-import { mirrorPolygon } from '../props/aperture.js';
+import { mirrorPolygon, archOutline } from '../props/aperture.js';
 import { seatFloating } from '../trackbuilder/seat.js';
 import { buildPath } from '../trackbuilder/path.js';
 import { apertureFrame } from '../trackbuilder/geometry.js';
@@ -345,6 +345,8 @@ function plantImportedHeights(doc) {
       el.position.z = 0;
     }
     if ((el.type === 'flag' || el.type === 'cone')
+        /* MDC fork: a piece that says it is raised keeps its base (notes/CONTRACT.md 3). */
+        && el.raised !== true
         && el.position.z > 0
         && el.position.z < (el.dims.height || 2.5)) {
       el.position.z = 0;
@@ -527,6 +529,77 @@ function buildCourse(raw) {
       s.flagH = gateFlagHeight(el.dims) * (kind === KIND.APERTURE ? gateScale : SCALE);
       s.flagPoleR = GATE_FLAG_POLE_R * (kind === KIND.APERTURE ? gateScale : SCALE);
     }
+    /*
+     * MDC fork (notes/CONTRACT.md): the colour a piece was given and what a block is. Colours travel as numbers,
+     * the LED tube as a length in scene metres like every other, and nothing is written for a piece that has
+     * none, so a stock course is the object it always was.
+     */
+    /* A portal is LED strip and nothing else, so one with no colour of its own is lit white (CONTRACT.md 3
+     * does not make `portal` wait on `color`). */
+    const portal = el.type === 'gate' && el.portal === true;
+    /* CONTRACT.md 6: 'cycle' is a rainbow along the tube, `dotted` is pixel LEDs, and an arch is LED tube and
+     * nothing else; like a portal, either of the last two with no colour of its own is lit white. */
+    const cycle = el.color === 'cycle';
+    const arch = el.type === 'hoop' && el.arch === true;
+    if (el.color !== undefined || portal || el.dotted === true || arch) {
+      const colour = el.color !== undefined && !cycle ? parseInt(el.color.slice(1), 16) : 0xffffff;
+      if (kind === KIND.APERTURE || kind === KIND.START || el.type === 'pole' || el.type === 'horizontalPole') {
+        s.led = {
+          color: colour,
+          tube: (el.tube ?? 0.02) * (kind === KIND.APERTURE ? gateScale : SCALE),
+          ...(portal ? { portal: true } : {}),
+          ...(cycle ? { cycle: true } : {}),
+          ...(el.dotted === true ? { dotted: true } : {}),
+          ...(el.rim === true ? { rim: true } : {}),
+        };
+      } else {
+        s.color = colour;
+      }
+    }
+    if (el.type === 'block') {
+      s.block = true;
+      if (el.emissive !== undefined) {
+        s.emissive = parseInt(el.emissive.slice(1), 16);
+        s.glow = el.glow ?? 1;
+      }
+      if (el.look !== undefined) {
+        s.look = el.look;
+      }
+      if (el.solid === false) {
+        s.solid = false;
+      }
+      if (el.text !== undefined) {
+        s.text = el.text;
+      }
+      if (el.textColor !== undefined) {
+        s.textColor = parseInt(el.textColor.slice(1), 16);
+      }
+      if (el.vertical === true) {
+        s.vertical = true;
+      }
+      if (el.mirror === true) {
+        s.mirror = true;
+      }
+      if (el.fill === true) {
+        s.fill = true;
+      }
+      if (el.muted === true) {
+        s.muted = true;
+      }
+      if (el.down === true) {
+        s.down = true;
+      }
+      if (typeof el.tilt === 'number' && el.solid === false) {
+        s.tilt = (el.tilt * Math.PI) / 180;
+      }
+    }
+    /* CONTRACT.md 6: a Christmas tree, and a hoop that is an arch on the floor. */
+    if (el.type === 'xmasTree') {
+      s.xmasTree = true;
+    }
+    if (arch) {
+      s.arch = true;
+    }
     /* Null for anything that carries no printed vinyl. */
     s.dress = dress.has(el.id) ? dress.get(el.id) : null;
     structures.push(s);
@@ -674,7 +747,12 @@ function buildCourse(raw) {
     }
     const apertures = aperturesOf(el);
     const index = Math.min(Math.max(0, knot.seq.apertureIndex ?? 0), apertures.length - 1);
-    const ap = apertures[index];
+    let ap = apertures[index];
+    /* MDC fork: an arch scores as what it is, the half disc and the rectangle under it down to the floor, through
+     * the polygon test a letter's hole has. Its outline is the same from either side, so it is never mirrored. */
+    if (structure.arch) {
+      ap = { ...ap, shape: 'poly', poly: archOutline(ap.clearW / 2, ap.clearH / 2) };
+    }
 
     /*
      * The travel direction, document frame to scene frame, and from it the
@@ -943,6 +1021,9 @@ function buildCourse(raw) {
       z: p.z - Math.sin(yaw) * off,
       yaw,
       pitch: startBlockDims(pads.dims.padSize).tilt,
+      /* MDC fork: pads that say they are raised stand on an upper floor, and the quad is parked up there with
+       * them: how far over the hall floor their base is, in scene metres. No key for any other pads. */
+      ...(pads.raised === true && pads.position.z > 0 ? { y: elev(pads.position.z) } : {}),
     };
   } else if (stations.length) {
     const first = stations[0];
@@ -1031,7 +1112,32 @@ function buildCourse(raw) {
   /* The room a RaceGOW course is flown in, which holds every piece of it.
    * See roomOf. A field course has no room and gets no key. */
   if (cls === 'micro') {
-    out.room = roomOf(out);
+    out.room = roomOf(out, field);
+    if (Number.isFinite(field.height) || field.exact === true) {
+      out.roomOwn = true;
+    }
+    /* MDC fork: the hall's own colours, its lights and how bright it is, only when the document has them. */
+    if (field.room) {
+      const hex = (c) => (c ? parseInt(c.slice(1), 16) : undefined);
+      out.roomStyle = {
+        ...(field.room.wall ? { wall: hex(field.room.wall) } : {}),
+        ...(field.room.floor ? { floor: hex(field.room.floor) } : {}),
+        ...(field.room.ceiling ? { ceiling: hex(field.room.ceiling) } : {}),
+        ...(field.room.bare ? { bare: true } : {}),
+      };
+    }
+    if (doc.lights) {
+      out.lights = doc.lights.map((l) => ({
+        ...toScene(field, l),
+        y: elev(l.z),
+        color: parseInt(l.color.slice(1), 16),
+        intensity: l.intensity,
+        range: l.range * SCALE,
+      }));
+    }
+    if (doc.ambient !== undefined) {
+      out.ambient = doc.ambient;
+    }
   }
   out.samples = corridorSamples(out);
   return out;
@@ -1071,9 +1177,16 @@ function buildCourse(raw) {
  */
 export const ROOM_RUNOFF = 2.0;
 
-export function roomOf(course) {
+export function roomOf(course, field = null) {
   const K = MICRO_SCALE;
   const base = { width: ROOM_WIDTH * K, depth: ROOM_DEPTH * K, height: ROOM_HEIGHT * K };
+  /* MDC fork: a document may say how high its hall is, and that the hall is exactly its field (document metres). */
+  if (field && Number.isFinite(field.height)) {
+    base.height = field.height * K;
+  }
+  if (field && field.exact === true) {
+    return { width: field.width * K, depth: field.depth * K, height: base.height };
+  }
   let halfW = base.width / 2;
   let halfD = base.depth / 2;
   const pieces = [...(course.structures ?? []), ...(course.loose ?? []), ...(course.companions ?? [])];

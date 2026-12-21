@@ -1,0 +1,2418 @@
+diff --git a/src/boot.js b/src/boot.js
+index 896c3e1..84c9132 100644
+--- a/src/boot.js
++++ b/src/boot.js
+@@ -40,6 +40,12 @@ if (new URLSearchParams(window.location.search).get('capture') === '1') {
+   await import('./capture.js');
+ }
+ 
++/* Local fork: the flythrough capture (src/flythrough.js), fetched only for
++ * ?fly=1 and read here because ui.js takes fly out of the address. */
++if (new URLSearchParams(window.location.search).get('fly') === '1') {
++  await import('./flythrough.js');
++}
++
+ /* P6: navigation to the first interactive frame. Stamped in the first module
+  * the page runs so it covers every fetch and every module evaluation, and
+  * read back through window.__boot. */
+diff --git a/src/game/trackdoc.js b/src/game/trackdoc.js
+index 2131eb5..1e69393 100644
+--- a/src/game/trackdoc.js
++++ b/src/game/trackdoc.js
+@@ -60,7 +60,7 @@ import { ELEMENTS, KIND, GATE_FLAG_POLE_R, apertureShapeOf, docModeOf, flagLeanS
+ import {
+   normalize, elementById, aperturesOf, startPadsOf, logosOf, logoForDecal, dressOrder,
+ } from '../trackbuilder/model.js';
+-import { mirrorPolygon } from '../props/aperture.js';
++import { mirrorPolygon, archOutline } from '../props/aperture.js';
+ import { seatFloating } from '../trackbuilder/seat.js';
+ import { buildPath } from '../trackbuilder/path.js';
+ import { apertureFrame } from '../trackbuilder/geometry.js';
+@@ -345,6 +345,8 @@ function plantImportedHeights(doc) {
+       el.position.z = 0;
+     }
+     if ((el.type === 'flag' || el.type === 'cone')
++        /* MDC fork: a piece that says it is raised keeps its base (notes/CONTRACT.md 3). */
++        && el.raised !== true
+         && el.position.z > 0
+         && el.position.z < (el.dims.height || 2.5)) {
+       el.position.z = 0;
+@@ -527,6 +529,77 @@ function buildCourse(raw) {
+       s.flagH = gateFlagHeight(el.dims) * (kind === KIND.APERTURE ? gateScale : SCALE);
+       s.flagPoleR = GATE_FLAG_POLE_R * (kind === KIND.APERTURE ? gateScale : SCALE);
+     }
++    /*
++     * MDC fork (notes/CONTRACT.md): the colour a piece was given and what a block is. Colours travel as numbers,
++     * the LED tube as a length in scene metres like every other, and nothing is written for a piece that has
++     * none, so a stock course is the object it always was.
++     */
++    /* A portal is LED strip and nothing else, so one with no colour of its own is lit white (CONTRACT.md 3
++     * does not make `portal` wait on `color`). */
++    const portal = el.type === 'gate' && el.portal === true;
++    /* CONTRACT.md 6: 'cycle' is a rainbow along the tube, `dotted` is pixel LEDs, and an arch is LED tube and
++     * nothing else; like a portal, either of the last two with no colour of its own is lit white. */
++    const cycle = el.color === 'cycle';
++    const arch = el.type === 'hoop' && el.arch === true;
++    if (el.color !== undefined || portal || el.dotted === true || arch) {
++      const colour = el.color !== undefined && !cycle ? parseInt(el.color.slice(1), 16) : 0xffffff;
++      if (kind === KIND.APERTURE || kind === KIND.START || el.type === 'pole' || el.type === 'horizontalPole') {
++        s.led = {
++          color: colour,
++          tube: (el.tube ?? 0.02) * (kind === KIND.APERTURE ? gateScale : SCALE),
++          ...(portal ? { portal: true } : {}),
++          ...(cycle ? { cycle: true } : {}),
++          ...(el.dotted === true ? { dotted: true } : {}),
++          ...(el.rim === true ? { rim: true } : {}),
++        };
++      } else {
++        s.color = colour;
++      }
++    }
++    if (el.type === 'block') {
++      s.block = true;
++      if (el.emissive !== undefined) {
++        s.emissive = parseInt(el.emissive.slice(1), 16);
++        s.glow = el.glow ?? 1;
++      }
++      if (el.look !== undefined) {
++        s.look = el.look;
++      }
++      if (el.solid === false) {
++        s.solid = false;
++      }
++      if (el.text !== undefined) {
++        s.text = el.text;
++      }
++      if (el.textColor !== undefined) {
++        s.textColor = parseInt(el.textColor.slice(1), 16);
++      }
++      if (el.vertical === true) {
++        s.vertical = true;
++      }
++      if (el.mirror === true) {
++        s.mirror = true;
++      }
++      if (el.fill === true) {
++        s.fill = true;
++      }
++      if (el.muted === true) {
++        s.muted = true;
++      }
++      if (el.down === true) {
++        s.down = true;
++      }
++      if (typeof el.tilt === 'number' && el.solid === false) {
++        s.tilt = (el.tilt * Math.PI) / 180;
++      }
++    }
++    /* CONTRACT.md 6: a Christmas tree, and a hoop that is an arch on the floor. */
++    if (el.type === 'xmasTree') {
++      s.xmasTree = true;
++    }
++    if (arch) {
++      s.arch = true;
++    }
+     /* Null for anything that carries no printed vinyl. */
+     s.dress = dress.has(el.id) ? dress.get(el.id) : null;
+     structures.push(s);
+@@ -674,7 +747,12 @@ function buildCourse(raw) {
+     }
+     const apertures = aperturesOf(el);
+     const index = Math.min(Math.max(0, knot.seq.apertureIndex ?? 0), apertures.length - 1);
+-    const ap = apertures[index];
++    let ap = apertures[index];
++    /* MDC fork: an arch scores as what it is, the half disc and the rectangle under it down to the floor, through
++     * the polygon test a letter's hole has. Its outline is the same from either side, so it is never mirrored. */
++    if (structure.arch) {
++      ap = { ...ap, shape: 'poly', poly: archOutline(ap.clearW / 2, ap.clearH / 2) };
++    }
+ 
+     /*
+      * The travel direction, document frame to scene frame, and from it the
+@@ -943,6 +1021,9 @@ function buildCourse(raw) {
+       z: p.z - Math.sin(yaw) * off,
+       yaw,
+       pitch: startBlockDims(pads.dims.padSize).tilt,
++      /* MDC fork: pads that say they are raised stand on an upper floor, and the quad is parked up there with
++       * them: how far over the hall floor their base is, in scene metres. No key for any other pads. */
++      ...(pads.raised === true && pads.position.z > 0 ? { y: elev(pads.position.z) } : {}),
+     };
+   } else if (stations.length) {
+     const first = stations[0];
+@@ -1031,7 +1112,32 @@ function buildCourse(raw) {
+   /* The room a RaceGOW course is flown in, which holds every piece of it.
+    * See roomOf. A field course has no room and gets no key. */
+   if (cls === 'micro') {
+-    out.room = roomOf(out);
++    out.room = roomOf(out, field);
++    if (Number.isFinite(field.height) || field.exact === true) {
++      out.roomOwn = true;
++    }
++    /* MDC fork: the hall's own colours, its lights and how bright it is, only when the document has them. */
++    if (field.room) {
++      const hex = (c) => (c ? parseInt(c.slice(1), 16) : undefined);
++      out.roomStyle = {
++        ...(field.room.wall ? { wall: hex(field.room.wall) } : {}),
++        ...(field.room.floor ? { floor: hex(field.room.floor) } : {}),
++        ...(field.room.ceiling ? { ceiling: hex(field.room.ceiling) } : {}),
++        ...(field.room.bare ? { bare: true } : {}),
++      };
++    }
++    if (doc.lights) {
++      out.lights = doc.lights.map((l) => ({
++        ...toScene(field, l),
++        y: elev(l.z),
++        color: parseInt(l.color.slice(1), 16),
++        intensity: l.intensity,
++        range: l.range * SCALE,
++      }));
++    }
++    if (doc.ambient !== undefined) {
++      out.ambient = doc.ambient;
++    }
+   }
+   out.samples = corridorSamples(out);
+   return out;
+@@ -1071,9 +1177,16 @@ function buildCourse(raw) {
+  */
+ export const ROOM_RUNOFF = 2.0;
+ 
+-export function roomOf(course) {
++export function roomOf(course, field = null) {
+   const K = MICRO_SCALE;
+   const base = { width: ROOM_WIDTH * K, depth: ROOM_DEPTH * K, height: ROOM_HEIGHT * K };
++  /* MDC fork: a document may say how high its hall is, and that the hall is exactly its field (document metres). */
++  if (field && Number.isFinite(field.height)) {
++    base.height = field.height * K;
++  }
++  if (field && field.exact === true) {
++    return { width: field.width * K, depth: field.depth * K, height: base.height };
++  }
+   let halfW = base.width / 2;
+   let halfD = base.depth / 2;
+   const pieces = [...(course.structures ?? []), ...(course.loose ?? []), ...(course.companions ?? [])];
+diff --git a/src/main.js b/src/main.js
+index 6e43644..7dbd711 100644
+--- a/src/main.js
++++ b/src/main.js
+@@ -14394,6 +14394,15 @@ export async function boot({ loading, bootStart, mapId }) {
+       shell.camera.position.set(camOverride[0], camOverride[1], camOverride[2]);
+       shell.camera.up.set(0, 1, 0);
+       shell.camera.lookAt(camLookAt.set(camOverride[3], camOverride[4], camOverride[5]));
++      /* Local fork (src/flythrough.js): an optional roll about the view axis
++       * and an optional vertical field of view. Six values behave as before. */
++      if (camOverride[6]) {
++        shell.camera.rotateZ(camOverride[6]);
++      }
++      if (camOverride[7] && shell.camera.fov !== camOverride[7]) {
++        shell.camera.fov = camOverride[7];
++        shell.camera.updateProjectionMatrix();
++      }
+       /* The harness camera obeys the lens's rule too, so a capture put
+        * against a wall photographs the wall rather than what is behind it. */
+       setCameraNear(fpvNear(shell.camera.position));
+@@ -14645,9 +14654,15 @@ export async function boot({ loading, bootStart, mapId }) {
+        * impact frame, or a replay seen through it), never the intro, the
+        * finish camera or a chase camera. A uniform, set only when one of
+        * its inputs moved: see src/render/fisheye.js. */
+-      setFisheye(view.post, fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0,
++      setFisheye(view.post, camOverride && camOverride[8] != null ? camOverride[8]
++        : (fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0),
+         shell.camera.fov, shell.camera.aspect);
+       view.post.render();
++      /* Local fork (src/flythrough.js): the one moment the drawing buffer
++       * can be read back. Nothing sets this without ?fly=1. */
++      if (window.__onFrameDrawn) {
++        window.__onFrameDrawn(shell.renderer.domElement);
++      }
+       gpuGate.submitted(performance.now());
+       timerDraws += 1;
+       if (timerJudging) {
+@@ -15868,9 +15883,12 @@ export async function boot({ loading, bootStart, mapId }) {
+     rest: REST_HEIGHT,
+     hits: lastGroundHits,
+   });
+-  window.__setCam = (a, b, c, d, e, f) => {
+-    camOverride = a == null ? null : [a, b, c, d, e, f];
++  window.__setCam = (a, b, c, d, e, f, roll, fov, fish) => {
++    camOverride = a == null ? null : [a, b, c, d, e, f, roll, fov, fish];
+   };
++  /* Local fork (src/flythrough.js): which gates are lit as next and after
++   * next, by scene index; (-1, -1) lights none, as a clean replay does. */
++  window.__gateGlow = (next, follow) => view.setNextGate(next, follow);
+   window.__intro = () => ({
+     ms: introMs,
+     holding: introMs >= 0 && introMs < INTRO_FLY,
+@@ -16635,6 +16653,9 @@ export async function boot({ loading, bootStart, mapId }) {
+       z: shell.camera.position.z
+     } : null,
+   });
++  /* MDC fork, harness only: the race object itself, so tools/ can feed a recorded line to the real pass test
++   * (notes/BUILD.md, fix round 4). Nothing in the sim reads it. */
++  window.__raceObj = () => race;
+   window.__race = () => ({
+     laps: race ? race.laps : [],
+     /* Where the order stands and where each station is, for the checks that
+diff --git a/src/props/aperture.js b/src/props/aperture.js
+index c192bd8..a51d897 100644
+--- a/src/props/aperture.js
++++ b/src/props/aperture.js
+@@ -659,3 +659,21 @@ export function paneOfPolygon(poly, w, h, cx = 0, cy = 0) {
+   }
+   return { position, uv, index: triangulate(poly) };
+ }
++
++/*
++ * MDC fork: AN ARCH STANDING ON THE FLOOR (notes/CONTRACT.md 6c in the fork's project): a half circle on two
++ * straight legs. The corners of its opening about the middle of the box it fits in, going round once: the two
++ * feet, then the curve from the right leg over the top to the left. The curve's radius is half the width, or the
++ * whole height when the box is too low for that (a half ellipse with no legs). One list for what is drawn, what
++ * is solid and what scores.
++ */
++export function archOutline(halfW, halfH, n = 16) {
++  const rise = Math.min(halfW, halfH * 2);
++  const spring = halfH - rise;
++  const out = [[-halfW, -halfH], [halfW, -halfH]];
++  for (let i = 0; i <= n; i += 1) {
++    const a = (Math.PI * i) / n;
++    out.push([halfW * Math.cos(a), spring + rise * Math.sin(a)]);
++  }
++  return out;
++}
+diff --git a/src/render/celmat.js b/src/render/celmat.js
+index 19e8254..e376c64 100644
+--- a/src/render/celmat.js
++++ b/src/render/celmat.js
+@@ -120,6 +120,53 @@ export function celRampTexture() {
+   return RAMP;
+ }
+ 
++/*
++ * MDC fork, round 3: THE RAMP OF A WHITE BUILDING. The stock ramp shades towards a cool violet and lights towards
++ * cream, which is the look of the stock rooms and stays theirs. A document that dresses its own hall (field.room
++ * bare) is a daylit white interior: there the same seven bands run from a light neutral grey to white, so a wall
++ * in shade is pale grey and the underside of an upper floor is a light ceiling. The ramp is one shared texture, so
++ * this rewrites its content in place; `false` puts the stock bands back exactly. Called once per scene build.
++ */
++const NEUTRAL_BANDS = [
++  [0.00, [0.60, 0.62, 0.66]],
++  [0.30, [0.69, 0.71, 0.74]],
++  [0.40, [0.79, 0.80, 0.83]],
++  [0.46, [0.89, 0.89, 0.88]],
++  [0.54, [0.94, 0.94, 0.92]],
++  [0.66, [0.99, 0.99, 0.97]],
++  [0.82, [1.00, 1.00, 1.00]],
++];
++let STOCK_RAMP_DATA = null;
++export function setCelRampNeutral(neutral) {
++  if (!neutral && !STOCK_RAMP_DATA) {
++    return; /* never changed: a stock scene touches nothing */
++  }
++  const tex = celRampTexture();
++  const data = tex.image.data;
++  if (!STOCK_RAMP_DATA) {
++    STOCK_RAMP_DATA = new Uint8Array(data);
++  }
++  if (!neutral) {
++    data.set(STOCK_RAMP_DATA);
++  } else {
++    const width = data.length / 4;
++    for (let i = 0; i < width; i += 1) {
++      const t = i / (width - 1);
++      let band = 0;
++      for (let k = 0; k < NEUTRAL_BANDS.length; k += 1) {
++        if (t >= NEUTRAL_BANDS[k][0]) {
++          band = k;
++        }
++      }
++      const c = NEUTRAL_BANDS[band][1];
++      data[i * 4 + 0] = Math.round(c[0] * 255);
++      data[i * 4 + 1] = Math.round(c[1] * 255);
++      data[i * 4 + 2] = Math.round(c[2] * 255);
++    }
++  }
++  tex.needsUpdate = true;
++}
++
+ const RIM_CHUNK = /* glsl */ `
+   vec3 celN = normalize(vNormal);
+   vec3 celV = normalize(vViewPosition);
+diff --git a/src/render/scene.js b/src/render/scene.js
+index 2c912d4..a699f5c 100644
+--- a/src/render/scene.js
++++ b/src/render/scene.js
+@@ -44,6 +44,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
+ import {
+   celMaterial, outlineHull, updateCelTime, setCelCloudShadows, CLOUD_SHADOW_GLSL,
+   CLOTH_CHUNK, FLAG_SAIL_CLOTH,
++  setCelRampNeutral,
+ } from './celmat.js';
+ import { setComicQuality, COMIC_SHADING } from './comic.js';
+ import { CIRRUS_GLSL, cirrusUniforms } from './comicsky.js';
+@@ -124,7 +125,7 @@ import { addSolids } from '../props/solids.js';
+ /* A hoop and a hex gate: the outline of the hole, and of the run of tubes round it. A letter's holes are
+  * polygons, which push in and cut into triangles for the same two jobs. */
+ import {
+-  frameParts, outlineOf, barsAlong, paneFan, insetPolygon, paneOfPolygon, polygonArea, polygonBounds,
++  frameParts, outlineOf, archOutline, barsAlong, paneFan, insetPolygon, paneOfPolygon, polygonArea, polygonBounds,
+ } from '../props/aperture.js';
+ /* The capital letters as pipe, and the holes in them. */
+ import { layoutLetter } from '../props/letters.js';
+@@ -179,6 +180,10 @@ function makeBaker() {
+        * depth edge pass draws a dark line inside a strip a few pixels wide
+        * and that line is all that would be left of it at 30 m. */
+       const noInk = Boolean(b.material.userData.noInk);
++      /* MDC fork: a piece's own light is not the look pass's to tone. See glowMaterial. */
++      if (b.material.userData.noTone) {
++        mesh.geometry.userData.gemToned = true;
++      }
+       if (!b.hull && !noInk) {
+         mesh.castShadow = true;
+         mesh.receiveShadow = true;
+@@ -271,6 +276,1016 @@ function ledPaint(geo, hex) {
+   return geo;
+ }
+ 
++/* ------------------------------------------------------------------------- */
++/* MDC fork: the document extensions (notes/CONTRACT.md in the fork's project) */
++/* ------------------------------------------------------------------------- */
++
++/*
++ * A PIECE'S OWN LIGHT. The night race's strip above is one shared material that the look pass (applyLook in
++ * ./look.js) tones like any vertex coloured wall: mottled, darker at the floor and held to 1. A lit tube in a
++ * colour the document chose wants none of the three, and the stock strip has to stay the pixels it was, so the
++ * fork's light is a material of its own and its geometry is marked as already toned (`gemToned`), which is the
++ * flag the look pass skips. `noTone` on the material is what makes the baker mark the merged geometry too.
++ */
++let ledBuild = null;
++let glowMat = null;
++function glowMaterial() {
++  if (!glowMat) {
++    glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
++    glowMat.userData.noInk = true;
++    glowMat.userData.nightKeep = true;
++    glowMat.userData.noTone = true;
++  }
++  return glowMat;
++}
++/* The soft light round a tube: additive, so it is order independent and one draw for the whole course, and it is
++ * there on Low and Medium, where nothing blooms. */
++let glowHaloMat = null;
++function glowHaloMaterial() {
++  if (!glowHaloMat) {
++    glowHaloMat = new THREE.MeshBasicMaterial({
++      vertexColors: true, fog: false, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
++    });
++    glowHaloMat.userData.noInk = true;
++    glowHaloMat.userData.nightKeep = true;
++    glowHaloMat.userData.noTone = true;
++  }
++  return glowHaloMat;
++}
++/* Paint a geometry one colour times a gain, in place, mark it as not the look pass's, and hand it back. */
++function glowPaint(geo, hex, gain = 1) {
++  const c = new THREE.Color(hex);
++  const n = geo.attributes.position.count;
++  const col = new Float32Array(n * 3);
++  for (let i = 0; i < n; i += 1) {
++    col[i * 3] = c.r * gain;
++    col[i * 3 + 1] = c.g * gain;
++    col[i * 3 + 2] = c.b * gain;
++  }
++  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
++  geo.userData.gemToned = true;
++  return geo;
++}
++/*
++ * How hard an LED colour is driven. The bloom on High passes what is brighter than 0.78 in luminance, and a
++ * saturated colour at full value is not: so the colour is pushed towards that, but by no more than half again,
++ * because past 1 a channel clips and the hue walks (orange to yellow, blue to cyan). A deep blue or purple
++ * therefore does not bloom, and has the halo instead, as on Low and Medium.
++ */
++function ledGain(hex) {
++  const c = new THREE.Color(hex);
++  const top = Math.max(c.r, c.g, c.b, 1e-3);
++  const luma = (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / top;
++  return Math.min(1.5, Math.max(1, 0.85 / Math.max(luma, 1e-3))) / top;
++}
++const LED_RIM = 1.75;
++let rimMat = null;
++function rimMaterial() {
++  if (!rimMat) {
++    rimMat = new THREE.MeshBasicMaterial({ color: 0x3a3f46, fog: false, side: THREE.BackSide });
++    rimMat.userData.noInk = true;
++    rimMat.userData.noTone = true;
++  }
++  return rimMat;
++}
++/* How far out the two shells of light round a tube stand, in tube radii. */
++const LED_HALO_NEAR = 1.8;
++const LED_HALO_FAR = 2.9;
++/* A round tube from one point to another, with a ball on each end when a run of them has corners to fill. */
++const TUBE_UP = new THREE.Vector3(0, 1, 0);
++function tubeBetween(a, b, r, balls = true, rows = 1) {
++  const dir = new THREE.Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
++  const len = dir.length();
++  const geos = [];
++  if (len > 1e-6) {
++    const geo = new THREE.CylinderGeometry(r, r, len, 10, rows, true);
++    geo.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(TUBE_UP, dir.multiplyScalar(1 / len)));
++    geo.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2);
++    geos.push(geo);
++  }
++  if (balls) {
++    for (const p of [a, b]) {
++      const ball = new THREE.SphereGeometry(r, 10, 6);
++      ball.translate(p[0], p[1], p[2]);
++      geos.push(ball);
++    }
++  }
++  return geos;
++}
++/*
++ * A lit tube along a run of segments [[a, b], ...] in the parent's own frame: the tube itself and the two shells
++ * of light round it, as meshes on layer 1 (no ink: the depth edge pass would draw a dark line down a tube a few
++ * pixels wide). Added to `parent`, so a baked parent merges every tube on the course into one draw.
++ */
++function ledRun(parent, segments, hex, r, ring = null, style = null) {
++  if (style && (style.cycle || style.dotted)) {
++    ledRunStyled(parent, segments, hex, r, ring, style);
++    return;
++  }
++  const gain = ledGain(hex);
++  const core = [];
++  const near = [];
++  const far = [];
++  for (const [a, b] of segments) {
++    core.push(...tubeBetween(a, b, r));
++    near.push(...tubeBetween(a, b, r * LED_HALO_NEAR, false));
++    far.push(...tubeBetween(a, b, r * LED_HALO_FAR, false));
++  }
++  /* A hoop is one ring, not a run of straight pieces: `ring` is { y, radius } in the parent's own plane. */
++  if (ring) {
++    for (const [list, k] of [[core, 1], [near, LED_HALO_NEAR], [far, LED_HALO_FAR]]) {
++      const geo = new THREE.TorusGeometry(ring.radius, r * k, 10, 56);
++      geo.translate(0, ring.y, 0);
++      list.push(geo);
++    }
++  }
++  if (!core.length) {
++    return;
++  }
++  /* A torus has no index-free twin here: every member is an indexed position, normal and uv, so they merge. */
++  const tube = new THREE.Mesh(glowPaint(mergeGeometries(core, false), hex, gain), glowMaterial());
++  tube.layers.set(1);
++  parent.add(tube);
++  /* MDC fork, fix round 4: `rim` is the strip's dark housing, drawn as the inside of a wider tube behind the lit
++   * one, so a white ring keeps an edge against a white wall or a bright window (race DVR 32.0 to 33.0, 63.0 to 63.4).
++   * Only a document that asks for it has one. */
++  if (style && style.rim) {
++    const hull = [];
++    for (const [a, b] of segments) {
++      hull.push(...tubeBetween(a, b, r * LED_RIM, true));
++    }
++    if (ring) {
++      const geo = new THREE.TorusGeometry(ring.radius, r * LED_RIM, 10, 56);
++      geo.translate(0, ring.y, 0);
++      hull.push(geo);
++    }
++    const housing = new THREE.Mesh(mergeGeometries(hull, false), rimMaterial());
++    housing.layers.set(1);
++    parent.add(housing);
++  }
++  for (const [geos, k] of [[near, 0.2], [far, 0.1]]) {
++    if (geos.length) {
++      const shell = new THREE.Mesh(glowPaint(mergeGeometries(geos, false), hex, gain * k), glowHaloMaterial());
++      shell.layers.set(1);
++      parent.add(shell);
++    }
++  }
++}
++
++/*
++ * A STRIP THAT IS NOT ONE PLAIN LINE OF ONE COLOUR (notes/CONTRACT.md 6d). `cycle` stands in for a colour-cycling
++ * RGB strip: a rainbow that does not move, laid along the run's own length, so many whole turns of the wheel that
++ * a closed run meets itself in the colour it left in. `dotted` is pixel LEDs: separate bright dots on a dark
++ * strip, each with its own small light round it, in the piece's colour or, with `cycle`, each in its own.
++ */
++const LED_CYCLE_LENGTH = 1.2 * MICRO_SCALE;
++const LED_DOT_PITCH = 4.6;
++const LED_STRIP_DARK = 0x14171d;
++const LED_WHEEL = [];
++function ledWheel(t) {
++  if (!LED_WHEEL.length) {
++    const c = new THREE.Color();
++    for (let i = 0; i < 96; i += 1) {
++      c.setHSL(i / 96, 1, 0.5);
++      LED_WHEEL.push(c.clone().multiplyScalar(ledGain(c.getHex())));
++    }
++  }
++  return LED_WHEEL[((Math.floor(t * 96) % 96) + 96) % 96];
++}
++function ledRunStyled(parent, segments, hex, r, ring, style) {
++  const pieces = [];
++  let total = 0;
++  for (const [a, b] of segments) {
++    const len = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]);
++    if (len > 1e-6) {
++      pieces.push({ a, b, len, at: total });
++      total += len;
++    }
++  }
++  if (ring) {
++    total = 2 * Math.PI * ring.radius;
++  }
++  if (!(total > 1e-6)) {
++    return;
++  }
++  const turns = Math.max(1, Math.round(total / LED_CYCLE_LENGTH));
++  const plain = new THREE.Color(hex).multiplyScalar(ledGain(hex));
++  const colourAt = (at) => (style.cycle ? ledWheel((at / total) * turns) : plain);
++  /* Paint each corner of a geometry by how far along the run it is, times `k`. */
++  const paint = (geo, along, k) => {
++    const pos = geo.attributes.position;
++    const col = new Float32Array(pos.count * 3);
++    for (let i = 0; i < pos.count; i += 1) {
++      const c = colourAt(along(pos.getX(i), pos.getY(i), pos.getZ(i)));
++      col[i * 3] = c.r * k;
++      col[i * 3 + 1] = c.g * k;
++      col[i * 3 + 2] = c.b * k;
++    }
++    geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
++    geo.userData.gemToned = true;
++    return geo;
++  };
++  const alongPiece = (pc) => (x, y, z) => pc.at + Math.max(0, Math.min(pc.len, (
++    (x - pc.a[0]) * (pc.b[0] - pc.a[0]) + (y - pc.a[1]) * (pc.b[1] - pc.a[1]) + (z - pc.a[2]) * (pc.b[2] - pc.a[2])
++  ) / pc.len));
++  const alongRing = (x, y) => {
++    const a = Math.atan2(y - ring.y, x);
++    return (a < 0 ? a + 2 * Math.PI : a) * ring.radius;
++  };
++  const core = [];
++  const glow = [];
++  const dark = [];
++  if (style.dotted) {
++    const dot = (x, y, z, at) => {
++      const c = () => at;
++      core.push(paint(new THREE.SphereGeometry(r * 1.12, 8, 6).translate(x, y, z), c, 1));
++      glow.push(paint(new THREE.SphereGeometry(r * 1.9, 8, 6).translate(x, y, z), c, 0.2));
++    };
++    for (const pc of pieces) {
++      const n = Math.max(1, Math.round(pc.len / (r * LED_DOT_PITCH)));
++      for (let i = 0; i < n; i += 1) {
++        const t = (i + 0.5) / n;
++        dot(
++          pc.a[0] + (pc.b[0] - pc.a[0]) * t, pc.a[1] + (pc.b[1] - pc.a[1]) * t, pc.a[2] + (pc.b[2] - pc.a[2]) * t,
++          pc.at + pc.len * t,
++        );
++      }
++      dark.push(...tubeBetween(pc.a, pc.b, r * 0.6));
++    }
++    if (ring) {
++      const n = Math.max(6, Math.round(total / (r * LED_DOT_PITCH)));
++      for (let i = 0; i < n; i += 1) {
++        const a = (2 * Math.PI * (i + 0.5)) / n;
++        dot(ring.radius * Math.cos(a), ring.y + ring.radius * Math.sin(a), 0, a * ring.radius);
++      }
++      dark.push(new THREE.TorusGeometry(ring.radius, r * 0.6, 8, 56).translate(0, ring.y, 0));
++    }
++  } else {
++    for (const pc of pieces) {
++      const along = alongPiece(pc);
++      /* A colour is painted at each ring of corners and the card blends between two in a straight line, which is
++       * not the way round the wheel: so a rainbow has a ring of corners every sixteenth of a turn. */
++      const rows = style.cycle ? Math.max(1, Math.ceil((pc.len / total) * turns * 16)) : 1;
++      for (const geo of tubeBetween(pc.a, pc.b, r, true, rows)) {
++        core.push(paint(geo, along, 1));
++      }
++      for (const [k, gainK] of [[LED_HALO_NEAR, 0.2], [LED_HALO_FAR, 0.1]]) {
++        for (const geo of tubeBetween(pc.a, pc.b, r * k, false, rows)) {
++          glow.push(paint(geo, along, gainK));
++        }
++      }
++    }
++    if (ring) {
++      for (const [list, k, gainK] of [[core, 1, 1], [glow, LED_HALO_NEAR, 0.2], [glow, LED_HALO_FAR, 0.1]]) {
++        list.push(paint(new THREE.TorusGeometry(ring.radius, r * k, 10, 96).translate(0, ring.y, 0), alongRing, gainK));
++      }
++    }
++  }
++  if (dark.length) {
++    const strip = new THREE.Mesh(glowPaint(mergeGeometries(dark, false), LED_STRIP_DARK, 1), glowMaterial());
++    strip.layers.set(1);
++    parent.add(strip);
++  }
++  if (core.length) {
++    const tube = new THREE.Mesh(mergeGeometries(core, false), glowMaterial());
++    tube.geometry.userData.gemToned = true;
++    tube.layers.set(1);
++    parent.add(tube);
++  }
++  if (glow.length) {
++    const shell = new THREE.Mesh(mergeGeometries(glow, false), glowHaloMaterial());
++    shell.geometry.userData.gemToned = true;
++    shell.layers.set(1);
++    parent.add(shell);
++  }
++}
++
++/*
++ * THE TEXTURES OF A BLOCK'S LOOKS, drawn on a canvas: no image file is fetched and nothing on them is anybody's
++ * mark. Each is made once and shared by every block that wears it.
++ */
++const BLOCK_TEXTURES = new Map();
++function blockTexture(key, w, h, draw, repeat = true) {
++  if (BLOCK_TEXTURES.has(key)) {
++    return BLOCK_TEXTURES.get(key);
++  }
++  const cv = document.createElement('canvas');
++  cv.width = w;
++  cv.height = h;
++  draw(cv.getContext('2d'), w, h);
++  const tex = new THREE.CanvasTexture(cv);
++  tex.colorSpace = THREE.SRGBColorSpace;
++  if (repeat) {
++    tex.wrapS = THREE.RepeatWrapping;
++    tex.wrapT = THREE.RepeatWrapping;
++  }
++  tex.anisotropy = 8;
++  BLOCK_TEXTURES.set(key, tex);
++  return tex;
++}
++const cssHex = (hex) => `#${hex.toString(16).padStart(6, '0')}`;
++/* The module a lattice repeats in, m, and a shelf's tile: lengths in the document's metres, never stretched. */
++const LATTICE_MODULE = 0.5;
++const SHELF_TILE_W = 2.0;
++const SHELF_TILE_H = 1.4;
++/*
++ * A CELOSIA: one square module of a perforated screen wall. A solid frame round the module, a solid cross and two
++ * solid diagonals, and the eight triangles between them cut out (alpha 0), which is the pattern the library's
++ * screens are cast in. White: the material's colour tints it.
++ */
++function latticeTexture() {
++  return blockTexture('lattice', 256, 256, (ctx, N) => {
++    ctx.fillStyle = '#ffffff';
++    ctx.fillRect(0, 0, N, N);
++    const frame = N * 0.055;
++    const bar = N * 0.032;
++    const c = N / 2;
++    ctx.globalCompositeOperation = 'destination-out';
++    /* One triangle per octant, pulled in from the frame, the cross and the diagonal by a bar's half width. */
++    const hi = N - frame;
++    const tri = (pts) => {
++      ctx.beginPath();
++      ctx.moveTo(pts[0][0], pts[0][1]);
++      ctx.lineTo(pts[1][0], pts[1][1]);
++      ctx.lineTo(pts[2][0], pts[2][1]);
++      ctx.closePath();
++      ctx.fill();
++    };
++    const d = bar * 1.7;
++    for (const sx of [-1, 1]) {
++      for (const sy of [-1, 1]) {
++        const X = (u) => c + sx * u;
++        const Y = (v) => c + sy * v;
++        const edge = hi - c;
++        /* The triangle against the vertical arm of the cross, and the one against the horizontal arm. */
++        tri([[X(bar), Y(bar + d)], [X(bar), Y(edge)], [X(edge - d), Y(edge)]]);
++        tri([[X(bar + d), Y(bar)], [X(edge), Y(bar)], [X(edge), Y(edge - d)]]);
++      }
++    }
++    ctx.globalCompositeOperation = 'source-over';
++  });
++}
++/* A row of books: spines of many colours and widths between shelf boards, on a dark back. Seeded, so it is the
++ * same shelf every time. */
++function shelfTexture(boardHex, muted = false) {
++  return blockTexture(`shelf|${boardHex}${muted ? '|m' : ''}`, 512, 512, (ctx, N) => {
++    const rnd = makeRng(4201 + boardHex);
++    const shelves = 4;
++    const rowH = N / shelves;
++    const board = N * 0.022;
++    /* MDC fork, round 3: the back is the case's own colour in shadow (a white metal case has a pale back), and the
++     * spines are a library's: mostly cloth and paper tones with a few colours among them. */
++    const back = new THREE.Color(boardHex).multiplyScalar(0.62);
++    ctx.fillStyle = `#${back.getHexString()}`;
++    ctx.fillRect(0, 0, N, N);
++    const spines = ['#8f4a44', '#4f6c8a', '#cdb98a', '#6f8a78', '#7d6a86', '#b98a62', '#e8e2d2', '#5a5f6a', '#8a5562', '#86a7b0', '#c9c2a8', '#48566f', '#d8d2c2', '#b9ae98', '#ece8dc', '#9aa3ad'];
++    /* MDC fork, fix round 4: `muted` is grey metal library shelving seen by daylight: paper, cloth and grey. */
++    if (muted) {
++      spines.length = 0;
++      spines.push('#d9d6cc', '#c4c2b8', '#a9a9a4', '#8e9094', '#e6e3da', '#b7ae9c', '#9a958a', '#74787c', '#cfc8b8', '#8d979e', '#ece9e0', '#a39a8c');
++    }
++    for (let r = 0; r < shelves; r += 1) {
++      const y0 = r * rowH;
++      let x = 0;
++      while (x < N) {
++        const bw = N * (0.012 + rnd() * 0.022);
++        const bh = (rowH - board) * (0.68 + rnd() * 0.28);
++        if (rnd() < 0.06) {
++          x += bw * 1.5;
++          continue;
++        }
++        ctx.fillStyle = spines[Math.floor(rnd() * spines.length) % spines.length];
++        ctx.fillRect(x, y0 + rowH - bh, Math.min(bw, N - x) - 1, bh);
++        if (rnd() < 0.4) {
++          ctx.fillStyle = 'rgba(255,255,255,0.35)';
++          ctx.fillRect(x + 1, y0 + rowH - bh * (0.75 + rnd() * 0.1), Math.max(1, bw - 3), bh * 0.06);
++        }
++        x += bw;
++      }
++      ctx.fillStyle = cssHex(boardHex);
++      ctx.fillRect(0, y0, N, board);
++    }
++    /* The uprights of the case, one at the tile's edge, so two tiles meet on a board. */
++    ctx.fillStyle = cssHex(boardHex);
++    ctx.fillRect(0, 0, board * 0.6, N);
++    ctx.fillRect(N - board * 0.6, 0, board * 0.6, N);
++  });
++}
++/* A window: panes of pale sky between dark mullions, the top an arch when it is asked for (alpha 0 outside it).
++ * White panes with a little sky in them: the material's colour is the light. */
++function windowTexture(cols, rows, arched, aspect, segment = false) {
++  const key = `window|${cols}|${rows}|${arched ? Math.round(aspect * 20) : 0}|${segment ? 's' : ''}`;
++  const W = 256;
++  const H = Math.max(64, Math.min(1024, Math.round(256 * aspect)));
++  return blockTexture(key, W, H, (ctx) => {
++    const m = 5;
++    ctx.clearRect(0, 0, W, H);
++    ctx.save();
++    ctx.beginPath();
++    /* MDC fork, round 3 (look 'archWindow'): a low segmental head, rising a quarter of the window's height (but
++     * never more than a half circle would), on straight jambs. `segR` is its radius and `segY` its centre. */
++    const rise = Math.min(W / 2, H * 0.25);
++    const segR = (W * W / 4 + rise * rise) / (2 * rise);
++    const segY = segR;
++    const segA = Math.asin(Math.min(1, W / (2 * segR)));
++    if (segment) {
++      ctx.moveTo(0, H);
++      ctx.lineTo(0, rise);
++      ctx.arc(W / 2, segY, segR, -Math.PI / 2 - segA, -Math.PI / 2 + segA);
++      ctx.lineTo(W, H);
++    } else if (arched) {
++      /* A round head: half a circle of the window's own width, on straight jambs. */
++      const r = W / 2;
++      ctx.moveTo(0, H);
++      ctx.lineTo(0, r);
++      ctx.arc(r, r, r, Math.PI, 0);
++      ctx.lineTo(W, H);
++    } else {
++      ctx.rect(0, 0, W, H);
++    }
++    ctx.closePath();
++    ctx.clip();
++    const sky = ctx.createLinearGradient(0, 0, 0, H);
++    sky.addColorStop(0, '#ffffff');
++    sky.addColorStop(1, '#e4eefb');
++    ctx.fillStyle = sky;
++    ctx.fillRect(0, 0, W, H);
++    ctx.fillStyle = '#1d222b';
++    for (let i = 0; i <= cols; i += 1) {
++      const x = Math.round((i / cols) * (W - m));
++      ctx.fillRect(x, 0, m, H);
++    }
++    for (let j = 0; j <= rows; j += 1) {
++      const y = Math.round((j / rows) * (H - m));
++      ctx.fillRect(0, y, W, m);
++    }
++    ctx.restore();
++    if (segment) {
++      ctx.strokeStyle = '#1d222b';
++      ctx.lineWidth = m * 2;
++      ctx.beginPath();
++      ctx.arc(W / 2, segY + m, segR, -Math.PI / 2 - segA, -Math.PI / 2 + segA);
++      ctx.stroke();
++    } else if (arched) {
++      ctx.strokeStyle = '#1d222b';
++      ctx.lineWidth = m * 2;
++      ctx.beginPath();
++      ctx.arc(W / 2, W / 2, W / 2 - m, Math.PI, 0);
++      ctx.stroke();
++    }
++  }, false);
++}
++/* MDC fork, round 3. A ROUND WALL CLOCK: a white face in a dark rim, twelve ticks, two hands; nothing outside the
++ * rim (alpha 0). And A SPRAY OF LEAVES for a potted plant: a few hundred leaf shapes in three greens inside an egg
++ * shaped crown, thin at its foot, with gaps between them; two such panels crossed at a right angle read as a bush
++ * from any side. Seeded, so the same plant every time. */
++function clockTexture() {
++  return blockTexture('clock', 256, 256, (ctx, N) => {
++    const c = N / 2;
++    ctx.clearRect(0, 0, N, N);
++    ctx.fillStyle = '#2b2e34';
++    ctx.beginPath();
++    ctx.arc(c, c, c - 2, 0, Math.PI * 2);
++    ctx.fill();
++    ctx.fillStyle = '#f7f6f1';
++    ctx.beginPath();
++    ctx.arc(c, c, c * 0.86, 0, Math.PI * 2);
++    ctx.fill();
++    ctx.strokeStyle = '#2b2e34';
++    ctx.lineCap = 'butt';
++    for (let i = 0; i < 12; i += 1) {
++      const a = (i / 12) * Math.PI * 2;
++      ctx.lineWidth = i % 3 === 0 ? 7 : 4;
++      ctx.beginPath();
++      ctx.moveTo(c + Math.sin(a) * c * 0.68, c - Math.cos(a) * c * 0.68);
++      ctx.lineTo(c + Math.sin(a) * c * 0.8, c - Math.cos(a) * c * 0.8);
++      ctx.stroke();
++    }
++    const hand = (a, len, wd) => {
++      ctx.lineWidth = wd;
++      ctx.beginPath();
++      ctx.moveTo(c, c);
++      ctx.lineTo(c + Math.sin(a) * c * len, c - Math.cos(a) * c * len);
++      ctx.stroke();
++    };
++    hand(-1.05, 0.42, 9);
++    hand(1.2, 0.66, 6);
++  }, false);
++}
++function foliageTexture(hex) {
++  return blockTexture(`foliage|${hex}`, 256, 512, (ctx, W, H) => {
++    const rnd = makeRng(9100 + hex);
++    const base = new THREE.Color(hex);
++    ctx.clearRect(0, 0, W, H);
++    for (let i = 0; i < 420; i += 1) {
++      /* A point inside an egg: wide a third of the way down, a point at the foot. */
++      const v = rnd();
++      const half = Math.sin(Math.PI * Math.min(1, v * 1.08) ** 0.75) * 0.46 + 0.03;
++      const x = W * (0.5 + (rnd() * 2 - 1) * half);
++      const y = H * (0.03 + v * 0.94);
++      const c = base.clone().multiplyScalar(0.62 + rnd() * 0.7);
++      ctx.fillStyle = `#${c.getHexString()}`;
++      ctx.save();
++      ctx.translate(x, y);
++      ctx.rotate(rnd() * Math.PI);
++      ctx.beginPath();
++      ctx.ellipse(0, 0, W * (0.045 + rnd() * 0.03), W * (0.016 + rnd() * 0.012), 0, 0, Math.PI * 2);
++      ctx.fill();
++      ctx.restore();
++    }
++  }, false);
++}
++/* A window's own material for a texture and a light: unlit and unfogged, so it is daylight whatever the hall is,
++ * and past 1 with `glow` so it blooms on High. One per texture and light, shared. */
++const WINDOW_MATS = new Map();
++function windowMaterial(tex, hex, gain) {
++  const key = `${tex.uuid}|${hex}|${gain}`;
++  if (!WINDOW_MATS.has(key)) {
++    const mat = new THREE.MeshBasicMaterial({ map: tex, alphaTest: 0.5, fog: false });
++    mat.color.set(hex).multiplyScalar(gain);
++    mat.userData.noInk = true;
++    mat.userData.nightKeep = true;
++    WINDOW_MATS.set(key, mat);
++  }
++  return WINDOW_MATS.get(key);
++}
++
++/* The six faces of a box w wide, h high and d deep about its own centre, as planes: [geometry, across, up, axis].
++ * Planes and not a BoxGeometry, because a look is on two of the faces and the other four are the plain colour. */
++function boxFaces(w, h, d, inset = 0, lift = 0) {
++  /* `inset` pulls each face in from its own edges and `lift` stands it off the box: a panel inside a bezel. */
++  const face = (a, b, turn, axis, at) => {
++    const geo = new THREE.PlaneGeometry(Math.max(1e-4, a - inset * 2), Math.max(1e-4, b - inset * 2));
++    turn(geo);
++    geo.translate(at[0], at[1], at[2]);
++    return { geo, a, b, axis };
++  };
++  return [
++    face(w, h, () => {}, 'z', [0, 0, d / 2 + lift]),
++    face(w, h, (g) => g.rotateY(Math.PI), 'z', [0, 0, -d / 2 - lift]),
++    face(d, h, (g) => g.rotateY(Math.PI / 2), 'x', [w / 2 + lift, 0, 0]),
++    face(d, h, (g) => g.rotateY(-Math.PI / 2), 'x', [-w / 2 - lift, 0, 0]),
++    face(w, d, (g) => g.rotateX(-Math.PI / 2), 'y', [0, h / 2 + lift, 0]),
++    face(w, d, (g) => g.rotateX(Math.PI / 2), 'y', [0, -h / 2 - lift, 0]),
++  ];
++}
++/* Scale a face's uv so a texture repeats every `tu` by `tv` scene metres across it. */
++function tileUv(geo, a, b, tu, tv) {
++  const uv = geo.attributes.uv;
++  for (let i = 0; i < uv.count; i += 1) {
++    uv.setXY(i, uv.getX(i) * (a / tu), uv.getY(i) * (b / tv));
++  }
++  return geo;
++}
++/*
++ * The tops of the solid blocks, filed by plan cell so the height query walks the few over one spot and not every
++ * block in the hall. Built once per scene; a deck is filed in every cell its plan touches.
++ */
++const BLOCK_DECK_CELL = 4;
++function indexBlockDecks(decks) {
++  let ox = Infinity;
++  let oz = Infinity;
++  let ex = -Infinity;
++  let ez = -Infinity;
++  for (const d of decks) {
++    ox = Math.min(ox, d.x0);
++    oz = Math.min(oz, d.z0);
++    ex = Math.max(ex, d.x1);
++    ez = Math.max(ez, d.z1);
++  }
++  const nx = Math.floor((ex - ox) / BLOCK_DECK_CELL) + 1;
++  const nz = Math.floor((ez - oz) / BLOCK_DECK_CELL) + 1;
++  const cells = [];
++  for (let c = 0; c < nx * nz; c += 1) {
++    cells.push([]);
++  }
++  for (const d of decks) {
++    const cx1 = Math.floor((d.x1 - ox) / BLOCK_DECK_CELL);
++    const cz1 = Math.floor((d.z1 - oz) / BLOCK_DECK_CELL);
++    for (let cx = Math.floor((d.x0 - ox) / BLOCK_DECK_CELL); cx <= cx1; cx += 1) {
++      for (let cz = Math.floor((d.z0 - oz) / BLOCK_DECK_CELL); cz <= cz1; cz += 1) {
++        cells[cx * nz + cz].push(d);
++      }
++    }
++  }
++  return { ox, oz, nx, nz, cells };
++}
++/*
++ * A BANNER'S CLOTH (notes/CONTRACT.md 6b): the cloth colour with the document's words on it, in a heavy sans face,
++ * as large as fits inside the margins on one line or on two, whichever is the larger. Letters and nothing else.
++ * The canvas has the panel's own proportions, so a letter is as wide as it is drawn.
++ */
++const BANNER_FACE = '900 100px "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif';
++function bannerTexture(text, clothHex, inkHex, aspect, vertical = false, fill = false, down = false) {
++  const a = Math.max(0.2, Math.min(16, aspect));
++  const key = `banner|${text}|${clothHex}|${inkHex}|${a.toFixed(2)}|${vertical ? (down ? 'd' : 'v') : 'h'}${fill ? 'f' : ''}`;
++  const H = a >= 1 ? Math.max(128, Math.min(512, Math.round(2048 / a))) : 1024;
++  const W = Math.max(128, Math.round(H * a));
++  return blockTexture(key, W, H, (ctx) => {
++    ctx.fillStyle = cssHex(clothHex);
++    ctx.fillRect(0, 0, W, H);
++    if (!text) {
++      return;
++    }
++    /* MDC fork, fix round 4: `fill` is a logo's block lettering, printed as large and as fat as the cloth takes:
++     * the ink of the one line is stretched to the panel, less a 4 % margin, and thickened with an outline of its
++     * own colour (the 'm' and 'D' of the championship board, race DVR 34.3 to 34.8). Never set by a stock document. */
++    if (fill) {
++      const m4 = Math.min(W, H) * 0.04;
++      const bw = (vertical ? H : W) - m4 * 2;
++      const bh = (vertical ? W : H) - m4 * 2;
++      const fat = 7;
++      ctx.font = BANNER_FACE;
++      ctx.textAlign = 'left';
++      ctx.textBaseline = 'alphabetic';
++      const tm = ctx.measureText(text);
++      const l = (tm.actualBoundingBoxLeft ?? 0) + fat / 2;
++      const r = (tm.actualBoundingBoxRight ?? tm.width) + fat / 2;
++      const up = (tm.actualBoundingBoxAscent ?? 72) + fat / 2;
++      const dn = (tm.actualBoundingBoxDescent ?? 0) + fat / 2;
++      ctx.translate(W / 2, H / 2);
++      if (vertical) {
++        ctx.rotate(down ? Math.PI / 2 : -Math.PI / 2);
++      }
++      ctx.scale(bw / Math.max(1, l + r), bh / Math.max(1, up + dn));
++      ctx.fillStyle = cssHex(inkHex);
++      ctx.strokeStyle = cssHex(inkHex);
++      ctx.lineWidth = fat;
++      ctx.lineJoin = 'round';
++      const x0 = l - (l + r) / 2;
++      const y0 = up - (up + dn) / 2;
++      ctx.fillText(text, x0, y0);
++      ctx.strokeText(text, x0, y0);
++      return;
++    }
++    const mx = Math.min(W, H) * 0.12;
++    /* MDC fork, round 3: `vertical` lettering runs up the cloth (a feather flag): the same fit in a box turned a
++     * quarter, drawn turned a quarter to the left. */
++    const boxW = (vertical ? H : W) - mx * 2;
++    const boxH = (vertical ? W : H) - mx * 2;
++    ctx.font = BANNER_FACE;
++    const widthOf = (line) => Math.max(1, ctx.measureText(line).width);
++    /* The size, in px, a set of lines can be drawn at: held by the widest line and by the lines' height. */
++    const sizeOf = (lines) => Math.min(
++      ...lines.map((line) => (boxW / widthOf(line)) * 100),
++      boxH / (lines.length * 1.12),
++    );
++    let best = [text];
++    const words = text.split(' ');
++    for (let i = 1; i < words.length; i += 1) {
++      const two = [words.slice(0, i).join(' '), words.slice(i).join(' ')];
++      if (sizeOf(two) > sizeOf(best) * 1.001) {
++        best = two;
++      }
++    }
++    const size = sizeOf(best);
++    ctx.font = BANNER_FACE.replace('100px', `${size.toFixed(1)}px`);
++    ctx.fillStyle = cssHex(inkHex);
++    ctx.textAlign = 'center';
++    ctx.textBaseline = 'middle';
++    ctx.translate(W / 2, H / 2);
++    if (vertical) {
++      ctx.rotate(down ? Math.PI / 2 : -Math.PI / 2);
++    }
++    best.forEach((line, i) => {
++      ctx.fillText(line, 0, (i - (best.length - 1) / 2) * size * 1.12 + size * 0.04);
++    });
++  }, false);
++}
++
++/*
++ * A DECORATED CHRISTMAS TREE (notes/CONTRACT.md 6a), standing with its foot at `y`: a short brown trunk, five
++ * tiers of dark green cone each narrower than the one under it and each overlapping it, small lit baubles in warm
++ * white, red and gold scattered over the tiers, and a lit gold star on the top. The baubles are placed from the
++ * tree's own position, so the same document is the same tree. Solid: see the end.
++ */
++const TREE_TIERS = 5;
++const TREE_GREENS = [0x0f4a23, 0x15592b]; /* MDC fork, round 3: a shade darker (a real fir against white walls) */
++const TREE_BAUBLES = [0xfff0c8, 0xff2a2a, 0xffb000];
++const TREE_STAR = 0xffd23c;
++function starGeometry(R, depth) {
++  /* Five points: ten corners round the rim, a point out of the middle of each face. */
++  const rim = [];
++  for (let i = 0; i < 10; i += 1) {
++    const a = Math.PI / 2 + (Math.PI * i) / 5;
++    const rr = i % 2 === 0 ? R : R * 0.42;
++    rim.push([rr * Math.cos(a), rr * Math.sin(a)]);
++  }
++  const pos = [];
++  for (let i = 0; i < 10; i += 1) {
++    const p = rim[i];
++    const q = rim[(i + 1) % 10];
++    pos.push(0, 0, depth, p[0], p[1], 0, q[0], q[1], 0);
++    pos.push(0, 0, -depth, q[0], q[1], 0, p[0], p[1], 0);
++  }
++  /* Indexed, with a normal and a uv like every geometry it is baked with: a merge wants them all alike. */
++  const geo = new THREE.BufferGeometry();
++  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
++  geo.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2));
++  geo.setIndex([...Array(pos.length / 3).keys()]);
++  geo.computeVertexNormals();
++  return geo;
++}
++function christmasTree(s, y, colliders, baker) {
++  const H = s.dims.height;
++  const R = s.dims.radius;
++  const root = new THREE.Group();
++  root.position.set(s.x, y, s.z);
++  root.rotation.y = s.yaw;
++  const trunkH = H * 0.13;
++  const trunkR = Math.max(R * 0.13, H * 0.022);
++  const trunk = new THREE.Mesh(
++    new THREE.CylinderGeometry(trunkR * 0.85, trunkR, trunkH * 1.3, 8),
++    celMaterial({ color: 0x6b4226, rim: 0.18 }),
++  );
++  trunk.position.y = trunkH * 0.65;
++  trunk.castShadow = true;
++  outlineHull(trunk, 1.08);
++  root.add(trunk);
++  /* The tiers. Tier i's skirt is at `base` with radius `rad`, and its point is well inside the tier above. */
++  const star = H * 0.065; /* MDC fork, repair round: a smaller star (it read as a lamp over the tree) */
++  const crownTop = H - star * 0.9;
++  const span = crownTop - trunkH;
++  const tiers = [];
++  for (let i = 0; i < TREE_TIERS; i += 1) {
++    const f = i / TREE_TIERS;
++    const base = trunkH + span * f * 0.93;
++    const rad = R * (1 - 0.74 * (i / (TREE_TIERS - 1)));
++    const top = i === TREE_TIERS - 1 ? crownTop : Math.min(crownTop, base + span * (1 / TREE_TIERS) * 1.9);
++    tiers.push({ base, rad, top });
++    const cone = new THREE.Mesh(
++      new THREE.ConeGeometry(rad, top - base, 14, 1),
++      celMaterial({ color: TREE_GREENS[i % 2], rim: 0.25 }),
++    );
++    cone.position.y = (base + top) / 2;
++    cone.rotation.y = i * 0.37;
++    cone.castShadow = true;
++    outlineHull(cone, 1.04);
++    root.add(cone);
++  }
++  /* The baubles and lights, on the visible part of each tier's slope (below where the next tier's skirt covers it). */
++  const rng = makeRng(Math.floor(Math.abs(s.x * 977 + s.z * 613 + H * 131)) + 7);
++  const lights = [];
++  const halos = [];
++  /* MDC fork, repair round: fairy lights, not footballs: 0.6 of the size, nearly twice as many (race DVR 71.9-72.5). */
++  const size = Math.max(H * 0.0105, R * 0.026);
++  for (let i = 0; i < TREE_TIERS; i += 1) {
++    const t = tiers[i];
++    const next = tiers[i + 1];
++    const shown = next ? Math.min(0.92, ((next.base - t.base) / (t.top - t.base)) * 1.15) : 0.8;
++    const count = Math.max(8, Math.round(24 * (t.rad / R) + 5));
++    for (let k = 0; k < count; k += 1) {
++      const u = 0.06 + shown * ((k % 3) / 3 + rng() * 0.3);
++      const a = ((k + rng() * 0.6) / count) * Math.PI * 2 + i * 1.3;
++      const rr = t.rad * (1 - u) + size * 0.35;
++      const hex = TREE_BAUBLES[(k + i) % TREE_BAUBLES.length];
++      const big = hex === TREE_BAUBLES[0] ? 0.72 : 1;
++      const at = [rr * Math.cos(a), t.base + (t.top - t.base) * u, rr * Math.sin(a)];
++      lights.push(glowPaint(new THREE.SphereGeometry(size * big, 8, 6).translate(at[0], at[1], at[2]), hex, ledGain(hex)));
++      halos.push(glowPaint(new THREE.SphereGeometry(size * big * 1.7, 8, 6).translate(at[0], at[1], at[2]), hex, ledGain(hex) * 0.14));
++    }
++  }
++  const topper = starGeometry(star, star * 0.3).translate(0, H - star, 0);
++  const starMesh = new THREE.Mesh(glowPaint(topper, TREE_STAR, 1.45), glowMaterial());
++  starMesh.layers.set(1);
++  root.add(starMesh);
++  halos.push(glowPaint(new THREE.SphereGeometry(star * 1.2, 10, 8).translate(0, H - star, 0), TREE_STAR, 0.14));
++  const bulbs = new THREE.Mesh(mergeGeometries(lights, false), glowMaterial());
++  bulbs.layers.set(1);
++  root.add(bulbs);
++  const shine = new THREE.Mesh(mergeGeometries(halos, false), glowHaloMaterial());
++  shine.layers.set(1);
++  root.add(shine);
++  baker.bake(root);
++
++  /*
++   * Solid, as the cone the tiers stand in: the trunk as a post, seven balls up the middle each touching that cone
++   * from inside, a ring of eight short capsules round the lowest skirt (the one corner balls on the axis cannot
++   * reach), and a thin capsule up to the star. Nothing is proud of the drawn skirts by more than a few
++   * centimetres, and no ball hangs under the foot, so a tree on an upper floor is not solid in the room below.
++   */
++  const coneH = H - trunkH;
++  const cosA = coneH / Math.hypot(coneH, R);
++  colliders.addPost('wall', s.x, s.z, y, y + trunkH, trunkR);
++  for (let i = 0; i < 7; i += 1) {
++    const f = ((i + 0.35) / 7) * 0.92;
++    const r = R * (1 - f) * cosA;
++    colliders.addSphere('wall', s.x, y + Math.max(r, trunkH + coneH * f), s.z, r);
++  }
++  const rimR = R * 0.13;
++  const ringR = R * 0.86;
++  for (let i = 0; i < 8; i += 1) {
++    const a = (Math.PI * 2 * i) / 8;
++    const b = (Math.PI * 2 * (i + 1)) / 8;
++    colliders.add(
++      'wall',
++      s.x + ringR * Math.cos(a), y + trunkH + rimR, s.z + ringR * Math.sin(a),
++      s.x + ringR * Math.cos(b), y + trunkH + rimR, s.z + ringR * Math.sin(b),
++      rimR,
++    );
++  }
++  colliders.add('wall', s.x, y + trunkH + coneH * 0.8, s.z, s.x, y + H - star, s.z, R * 0.08);
++}
++
++const BLOCK_COLOUR = 0xe9e6e1;
++const WINDOW_LIGHT = 0xeaf4ff;
++const BANNER_CLOTH = 0x1c2740;
++/*
++ * A BLOCK: the fork's building material. An oriented box standing with its bottom face at `y`, drawn in its look
++ * and, when it is solid, given a collider.
++ *
++ * THE COLLIDER IS ONE EXACT BOX at a quarter turn, which is what makes a block a floor: only a box top can be
++ * landed on (world_select_support in src/native/world.c) and a box has an underside to fly beneath. At any other
++ * heading the physics has no turned box, so the block falls back to the stock barrier's collider, capsules laid
++ * along the longer of its plan sides: stacked up its height when it is a wall, side by side across its plan when
++ * it is a slab, their radius half its thinnest dimension. Rounded ends, and nothing to land on.
++ */
++function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
++  /* `K` is the course's own scale, the one its dims came through (1 on a field, MICRO_SCALE in a room), so a
++   * lattice module is half a document metre in either. */
++  const w = s.dims.width;
++  const d = s.dims.depth;
++  const h = s.dims.height;
++  const root = new THREE.Group();
++  root.position.set(s.x, y + h * 0.5, s.z);
++  root.rotation.y = s.yaw;
++  /* MDC fork, fix round 2: `tilt` leans a drawn-only block about its own depth axis, so its width runs uphill (a
++   * sloping boom). The yaw is applied after it. Solid blocks never carry it: their colliders are upright boxes. */
++  if (s.tilt && s.solid === false) {
++    root.rotation.set(0, s.yaw, s.tilt, 'YXZ');
++  }
++  const look = s.look || 'plain';
++  const faces = boxFaces(w, h, d);
++  /* The look is on the two largest faces: the two sides of a wall, the top and underside of a slab. */
++  const area = { z: w * h, x: d * h, y: w * d };
++  const lookAxis = area.z >= area.x && area.z >= area.y ? 'z' : (area.y >= area.x ? 'y' : 'x');
++  const add = (geo, mat) => {
++    const mesh = new THREE.Mesh(geo, mat);
++    root.add(mesh);
++    return mesh;
++  };
++  const lit = s.emissive != null;
++  const plainMat = () => celMaterial({ color: s.color ?? BLOCK_COLOUR, rim: 0.2 });
++  if (look === 'plain' && lit) {
++    /* Self lit: its own light and nothing else's, past 1 with `glow` so it blooms on High. */
++    for (const f of faces) {
++      add(glowPaint(f.geo, s.emissive, s.glow), glowMaterial());
++    }
++  } else if (look === 'lattice') {
++    const tex = latticeTexture();
++    const colour = s.color ?? 0xf4f2ee;
++    const pierced = celMaterial({ color: colour, rim: 0.2, map: tex, alphaTest: 0.5, key: `mdc-lattice|${colour}` });
++    const solid = celMaterial({ color: colour, rim: 0.2 });
++    for (const f of faces) {
++      if (f.axis === lookAxis) {
++        add(tileUv(f.geo, f.a, f.b, LATTICE_MODULE * K, LATTICE_MODULE * K), pierced);
++      } else {
++        add(f.geo, solid);
++      }
++    }
++  } else if (look === 'shelf') {
++    const boards = s.color ?? 0x8a6a48;
++    const tex = shelfTexture(boards, s.muted === true);
++    const books = celMaterial({ color: 0xffffff, rim: 0.1, map: tex, key: `mdc-shelf|${boards}${s.muted === true ? '|m' : ''}` });
++    const wood = celMaterial({ color: boards, rim: 0.2 });
++    for (const f of faces) {
++      if (f.axis === lookAxis) {
++        add(tileUv(f.geo, f.a, f.b, SHELF_TILE_W * K, SHELF_TILE_H * K), books);
++      } else {
++        add(f.geo, wood);
++      }
++    }
++  } else if (look === 'clock' || look === 'foliage') {
++    /* MDC fork, round 3: a cut-out on the two large faces and nothing on the other four (a disc, a spray of leaves). */
++    const tex = look === 'clock' ? clockTexture() : foliageTexture(s.color ?? 0x2f8a3e);
++    const mat = celMaterial({
++      color: 0xffffff, rim: 0.1, map: tex, alphaTest: 0.5, key: `mdc-${look}|${s.color ?? 0}`,
++    });
++    for (const f of faces) {
++      if (f.axis === lookAxis) {
++        add(f.geo, mat);
++      }
++    }
++  } else if (look === 'window' || look === 'archWindow') {
++    const [fa, fb] = [faces.find((f) => f.axis === lookAxis).a, faces.find((f) => f.axis === lookAxis).b];
++    const segment = look === 'archWindow' && lookAxis !== 'y';
++    const arched = segment || (lookAxis !== 'y' && fb > fa * 1.02);
++    const cols = Math.max(1, Math.min(8, Math.round(fa / (0.55 * K))));
++    const rows = Math.max(1, Math.min(12, Math.round(fb / (0.6 * K))));
++    const tex = windowTexture(cols, rows, arched, fb / fa, segment);
++    const mat = windowMaterial(tex, s.emissive ?? WINDOW_LIGHT, s.emissive != null ? s.glow : 1);
++    for (const f of faces) {
++      if (f.axis === lookAxis) {
++        add(f.geo, mat);
++      } else if (!arched) {
++        /* The reveal of a square window. An arched one is the pane alone: its box would show square corners. */
++        add(f.geo, celMaterial({ color: s.color ?? 0x2a2f3a, rim: 0.2 }));
++      }
++    }
++  } else if (look === 'banner') {
++    /* Cloth with words on its two large faces. The far face is the near one turned half round about its upright,
++     * so the words read from left to right from whichever side they are seen. */
++    const cloth = s.color ?? BANNER_CLOTH;
++    const ink = s.textColor ?? 0xffffff;
++    const face = faces.find((f) => f.axis === lookAxis);
++    const tex = bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
++    const printed = celMaterial({
++      color: 0xffffff, rim: 0.1, map: tex, key: `mdc-banner|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`,
++    });
++    const edge = celMaterial({ color: cloth, rim: 0.2 });
++    /* MDC fork, fix round 2: `mirror` is thin cloth seen from behind: the far face shows the near face's print
++     * the wrong way round (race DVR 52.4, 54.2) instead of a second readable print. */
++    const farFace = s.mirror === true ? faces.filter((f) => f.axis === lookAxis)[1] : null;
++    if (farFace) {
++      const uv = farFace.geo.attributes.uv;
++      for (let i = 0; i < uv.count; i += 1) {
++        uv.setX(i, 1 - uv.getX(i));
++      }
++    }
++    for (const f of faces) {
++      add(f.geo, f.axis === lookAxis ? printed : edge);
++    }
++  } else if (look === 'screen') {
++    /* A wall television: a dark panel, a thin bright bezel round it. Both its own light. */
++    const bezel = 0.025 * K;
++    const dark = s.color ?? 0x0c0f16;
++    const edge = s.emissive ?? 0xcfe8ff;
++    const gain = s.emissive != null ? s.glow : 1;
++    for (const f of faces) {
++      if (f.axis !== lookAxis) {
++        add(f.geo, celMaterial({ color: dark, rim: 0.2 }));
++        continue;
++      }
++      add(glowPaint(f.geo, edge, gain), glowMaterial());
++    }
++    /* The panel, inside the bezel and a hair proud of its plane so the two never share a depth. */
++    for (const f of boxFaces(w, h, d, bezel, 0.004 * K)) {
++      if (f.axis === lookAxis && f.a > bezel * 3 && f.b > bezel * 3) {
++        add(glowPaint(f.geo, dark, 1), glowMaterial());
++      }
++    }
++  } else {
++    for (const f of faces) {
++      add(f.geo, plainMat());
++    }
++  }
++  baker.bake(root);
++
++  if (s.solid === false) {
++    return;
++  }
++  const quarter = Math.round(s.yaw / (Math.PI / 2));
++  if (Math.abs(s.yaw - quarter * (Math.PI / 2)) < 1e-4) {
++    const odd = ((quarter % 2) + 2) % 2 === 1;
++    const ex = (odd ? d : w) * 0.5;
++    const ez = (odd ? w : d) * 0.5;
++    colliders.addBox('wall', s.x - ex, y, s.z - ez, s.x + ex, y + h, s.z + ez);
++    /*
++     * ITS TOP IS A FLOOR TO THE SHELL TOO. The physics lands a craft on the box by itself; the shell's own height
++     * query (the returned map's `height`) is what the altitude readout, the camera's floor and the take off test
++     * read, and without the top in it a craft standing on an upper floor reads as three metres up. Offered under
++     * the query's own step rule, so from underneath the slab the floor is still the floor. It carries its
++     * underside too: a top less than a quarter of a metre over its own underside (`thin`, a finish slab is 5 cm)
++     * is within a step of a craft pressed against it from below, and such a deck is only offered to a query made
++     * from at or over that underside. See the block decks in the returned `height`.
++     */
++    decks.push({ x0: s.x - ex, x1: s.x + ex, z0: s.z - ez, z1: s.z + ez, top: y + h, bottom: y, thin: h < 0.25 });
++    return;
++  }
++  /*
++   * The capsules lie along the longer of the block's two plan sides and are never fatter than the block: their
++   * radius is half its thinnest dimension, whichever that is. The rows fill the other side of its cross section,
++   * up its height when that is the larger (a wall) and across its plan when it is not (a slab). A sheet so thin
++   * that it would want more rows than the cap is left with gaps between them, narrower than any craft, rather
++   * than rows swollen past what is drawn.
++   */
++  const lengthwise = w >= d;
++  const len = lengthwise ? w : d;
++  const across = lengthwise ? d : w;
++  const wall = h >= across;
++  const thin = Math.min(across, h);
++  const span = wall ? h : across;
++  const rows = Math.min(256, Math.max(1, Math.ceil(span / Math.max(thin, 1e-6))));
++  const pitch = span / rows;
++  const r = thin * 0.5;
++  const half = Math.max(0, len * 0.5 - r);
++  const cs = Math.cos(s.yaw);
++  const sn = Math.sin(s.yaw);
++  /* The box's own x in the world is (cs, -sn) and its own z is (sn, cs): the run is one, the rows' step the other. */
++  const ux = lengthwise ? cs : sn;
++  const uz = lengthwise ? -sn : cs;
++  const vx = lengthwise ? sn : cs;
++  const vz = lengthwise ? cs : -sn;
++  for (let i = 0; i < rows; i += 1) {
++    const off = (i + 0.5) * pitch;
++    const cy = wall ? y + off : y + h * 0.5;
++    const o = wall ? 0 : off - across * 0.5;
++    const cx = s.x + o * vx;
++    const cz = s.z + o * vz;
++    colliders.add('wall', cx - half * ux, cy, cz - half * uz, cx + half * ux, cy, cz + half * uz, r);
++  }
++}
++
+ /*
+  * THE ROOM a micro track is flown in.
+  *
+@@ -341,6 +1356,8 @@ const ROOM_KEY_DIR = new THREE.Vector3(0.16, 1, 0.24).normalize();
+ /* How far off the centre line the lamps and their panels stand, as a
+  * fraction of the room's width. */
+ const ROOM_LAMP_X = 1 / 6;
++/* MDC fork: how fast a document's own light falls off inside its range. See the lights in buildFieldScene. */
++const DOC_LIGHT_DECAY = 1.0;
+ /* Zenith blue. Measured at 0x2e6bb8 the sky's linear luminance was 0.248
+  * and the lit meadow's was 0.257, so sky and ground occupied ONE value
+  * band and separated by hue alone. Blue carries little luminance, so the
+@@ -2086,6 +3103,8 @@ function apertureMarkers(group, sills, clearWs, clearHs, stack, isStart, primary
+   haloMat.userData.nightKeep = true;
+   const rings = [];
+   const halos = [];
++  /* MDC fork: the piece's own LED strip, when it has a colour. See the end of the loop. */
++  let led = null;
+   for (let k = 0; k < stack; k += 1) {
+     const outlineGeos = [];
+     const haloGeos = [];
+@@ -2231,6 +3250,46 @@ function apertureMarkers(group, sills, clearWs, clearHs, stack, isStart, primary
+         group.add(strip);
+       }
+     }
++    /*
++     * MDC fork: THE PIECE'S OWN LED COLOUR (notes/CONTRACT.md 3), a lit tube round this opening. Its inner face is
++     * on the clear opening's edge, where the pipe's is, and it is at least a shade thicker than the pipe, so the
++     * grey pipe is inside it and the target's bars, which are inside the opening, still read. The pipe, the
++     * colliders and the opening that scores are the stock ones. A portal has no bottom edge.
++     */
++    if (ledBuild && !holes) {
++      const stockR = (micro ? RACEGOW_PIPE_OD : BUILT_FRAME_TUBE_OD) * 0.5;
++      const r = Math.max(ledBuild.tube, stockR * 1.05);
++      const segs = [];
++      if (shape === 'square') {
++        const x = halfW + r;
++        const top = cy + halfH + r;
++        /* A bottom edge only where there is a bar to wear it: not on the floor, and not on a portal. */
++        /* Nor on an upper level of a stack that shares its bar with the level under it: that level's top edge
++         * is the strip on that bar, and a second one would lie in it (two colours of a rainbow in one tube). */
++        const below = k > 0 ? sills[k - 1] + (Array.isArray(clearHs) ? clearHs[k - 1] : clearHs) : 0;
++        const shared = k > 0 && sills[k] - below < r * 4;
++        const bottom = !ledBuild.portal && !shared && (k > 0 || sills[0] > r * 2);
++        const bot = bottom ? cy - halfH - r : cy - halfH;
++        segs.push([[-x, bot, 0], [-x, top, 0]], [[-x, top, 0], [x, top, 0]], [[x, top, 0], [x, bot, 0]]);
++        if (bottom) {
++          segs.push([[x, bot, 0], [-x, bot, 0]]);
++        }
++      } else if (!(shape === 'circle' && Math.abs(halfW - halfH) < 1e-6)) {
++        const pts = outlineOf(shape, halfW + r * (shape === 'hex' ? 1.155 : 1), halfH + r);
++        for (let i = 0; i < pts.length; i += 1) {
++          const a = pts[i];
++          const b = pts[(i + 1) % pts.length];
++          segs.push([[a[0], cy + a[1], 0], [b[0], cy + b[1], 0]]);
++        }
++      }
++      /* Into a group of its own and not onto `group`: a leaning gate's `group` is the live pivot its target is
++       * on, which the placement loop takes off and, for a piece that is not flown, drops. The strip is the
++       * piece's own light, not the target's, so the builder hangs it on the frame, where it bakes. */
++      if (!led) {
++        led = new THREE.Group();
++      }
++      ledRun(led, segs, ledBuild.color, r, segs.length ? null : { y: cy, radius: halfW + r }, ledBuild);
++    }
+   }
+   const ring = rings[0];
+   const halo = halos[0];
+@@ -2367,7 +3426,7 @@ function apertureMarkers(group, sills, clearWs, clearHs, stack, isStart, primary
+   }
+   group.add(cue);
+   return {
+-    ring, halo, rings, halos, glow, cue, fillMat: cue.userData.fillMat, ringColor, primary,
++    ring, halo, rings, halos, glow, cue, fillMat: cue.userData.fillMat, ringColor, primary, led,
+   };
+ }
+ 
+@@ -3121,7 +4180,7 @@ function circuitGuideCues(placements) {
+  * already tells the author when their line clips one, so the two halves
+  * agree about what a barrier is.
+  */
+-function courseProps(course, height, scene, colliders, baker, kit, padDecks = []) {
++function courseProps(course, height, scene, colliders, baker, kit, padDecks = [], blockDecks = []) {
+   const mats = sharedObstacleMats();
+   /* Live groups the next-flag glow can parent onto, keyed by element id.
+    * A glow that lives on the scoring square, even a small one, is still
+@@ -3147,7 +4206,11 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
+         const [x0, y0, z0, x1, y1, z1] = o.box;
+         const part = new THREE.Mesh(
+           new THREE.BoxGeometry(x1 - x0, y1 - y0, z1 - z0),
+-          celMaterial({ color: ROOM_COLOURS[o.m], rim: 0.2 }),
++          /* MDC fork: the piece's own colour on its top, its seat or its panel; the legs and feet stay stock. */
++          celMaterial({
++            color: s.color != null && (o.m === 'top' || o.m === 'seat' || o.m === 'panel') ? s.color : ROOM_COLOURS[o.m],
++            rim: 0.2,
++          }),
+         );
+         part.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+         part.castShadow = true;
+@@ -3158,6 +4221,16 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
+       addSolids(colliders, solids);
+       continue;
+     }
++    /* MDC fork: a decorated Christmas tree. See christmasTree. */
++    if (s.kind === 'obstacle' && s.xmasTree) {
++      christmasTree(s, y, colliders, baker);
++      continue;
++    }
++    /* MDC fork: the building material. See blockPiece. */
++    if (s.kind === 'obstacle' && s.block) {
++      blockPiece(s, y, colliders, baker, blockDecks, course.trackClass === 'micro' ? MICRO_SCALE : 1);
++      continue;
++    }
+     if (s.kind === 'obstacle') {
+       const w = s.dims.width;
+       const d = s.dims.depth;
+@@ -3165,15 +4238,25 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
+       /* A length of frame pipe (isPvcPipe in elements.js) is a tube in the frame's
+        * material rather than a white board. Its collider below is the same either way:
+        * one capsule along it, radius half its depth, which is the pipe. */
+-      const box = s.pvc
+-        ? new THREE.Mesh(new THREE.CylinderGeometry(d * 0.5, d * 0.5, w, 8).rotateZ(Math.PI * 0.5), mats.frame)
+-        : new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mats.panel);
+-      box.position.set(s.x, y + h * 0.5, s.z);
+-      box.rotation.y = s.yaw;
+-      box.castShadow = true;
+-      box.receiveShadow = true;
+-      outlineHull(box, 1.02);
+-      baker.bake(box);
++      if (s.led) {
++        /* MDC fork: a bar in its LED colour is a lit tube along its width. Its collider, below, is the stock one. */
++        const bar = new THREE.Group();
++        bar.position.set(s.x, y + h * 0.5, s.z);
++        bar.rotation.y = s.yaw;
++        ledRun(bar, [[[-w * 0.5, 0, 0], [w * 0.5, 0, 0]]], s.led.color, Math.max(s.led.tube, Math.min(d, h) * 0.5), null, s.led);
++        baker.bake(bar);
++      } else {
++        const box = s.pvc
++          ? new THREE.Mesh(new THREE.CylinderGeometry(d * 0.5, d * 0.5, w, 8).rotateZ(Math.PI * 0.5), mats.frame)
++          /* MDC fork: a barrier in its own colour when it has one. mats.panel is every gate's board: never mutated. */
++          : new THREE.Mesh(new THREE.BoxGeometry(w, h, d), s.color != null ? celMaterial({ color: s.color, rim: 0.22 }) : mats.panel);
++        box.position.set(s.x, y + h * 0.5, s.z);
++        box.rotation.y = s.yaw;
++        box.castShadow = true;
++        box.receiveShadow = true;
++        outlineHull(box, 1.02);
++        baker.bake(box);
++      }
+       /*
+        * Capsules along the barrier's long axis, radius half the SHORT one,
+        * stacked up the height. A box collider would be exact and the
+@@ -3284,20 +4367,28 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
+       const { r, h } = markerBuild('pole', s.dims);
+       /* A length of frame pipe (isPvcPipe in elements.js) is the frame's own tube, and
+        * shares its material, so the baker folds it into the frame's draw. */
+-      const pipe = new THREE.Mesh(
+-        new THREE.CylinderGeometry(r, r, h, 10),
+-        s.pvc ? mats.frame : celMaterial({ color: 0xc0392b, rim: 0.22 }),
+-      );
+-      pipe.position.set(s.x, y + h * 0.5, s.z);
+-      pipe.castShadow = true;
+-      outlineHull(pipe, 1.06);
+-      baker.bake(pipe);
++      if (s.led) {
++        /* MDC fork: a pole in its LED colour is a lit tube. Its collider, below, is the stock pole's. */
++        const lit = new THREE.Group();
++        lit.position.set(s.x, y, s.z);
++        ledRun(lit, [[[0, r * 1.6, 0], [0, h, 0]]], s.led.color, Math.max(s.led.tube, r), null, s.led);
++        baker.bake(lit);
++      } else {
++        const pipe = new THREE.Mesh(
++          new THREE.CylinderGeometry(r, r, h, 10),
++          s.pvc ? mats.frame : celMaterial({ color: 0xc0392b, rim: 0.22 }),
++        );
++        pipe.position.set(s.x, y + h * 0.5, s.z);
++        pipe.castShadow = true;
++        outlineHull(pipe, 1.06);
++        baker.bake(pipe);
++      }
+       /* A stub foot, the same shape a gate upright stands on: one pipe
+        * thick and four across, so it reads as standing rather than as
+        * growing out of the floor. */
+       const foot = new THREE.Mesh(
+         new THREE.BoxGeometry(r * 4, r * 1.6, r * 4),
+-        s.pvc ? mats.frame : celMaterial({ color: 0xc0392b, rim: 0.18 }),
++        s.pvc ? mats.frame : celMaterial({ color: s.led ? 0x2e3542 : 0xc0392b, rim: 0.18 }),
+       );
+       foot.position.set(s.x, y + r * 0.8, s.z);
+       foot.castShadow = true;
+@@ -3397,8 +4488,26 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
+           cos: Math.cos(s.yaw),
+           sin: Math.sin(s.yaw),
+           deck: startBlockDeck(s.dims.padSize),
++          /* MDC fork: how far over the floor the stand's own base is. 0 for every pad that is not raised. */
++          base: s.baseY,
+         });
+       }
++      if (s.led) {
++        /* MDC fork: the start in its LED colour is a lit strip on the floor round the row of stands. */
++        const r = s.led.tube;
++        const halfRow = ((n - 1) * s.dims.spacing + s.dims.padSize) * 0.5 + r * 2;
++        const halfPad = s.dims.padSize * 0.5 + r * 2;
++        const strip = new THREE.Group();
++        strip.position.set(s.x, y + r, s.z);
++        strip.rotation.y = s.yaw;
++        ledRun(strip, [
++          [[-halfRow, 0, -halfPad], [halfRow, 0, -halfPad]],
++          [[halfRow, 0, -halfPad], [halfRow, 0, halfPad]],
++          [[halfRow, 0, halfPad], [-halfRow, 0, halfPad]],
++          [[-halfRow, 0, halfPad], [-halfRow, 0, -halfPad]],
++        ], s.led.color, r, null, s.led);
++        baker.bake(strip);
++      }
+       if (course.trackClass !== 'micro') {
+         pilotsCorner(course, s, height, colliders, baker);
+       }
+@@ -3591,12 +4700,18 @@ function coursePlacements(course) {
+     /* An opening that is a gap in the lattice: it scores and it
+      * lights, and no pipe is built for it. See isUnbuilt in
+      * src/trackbuilder/elements.js. */
+-    unbuilt: structure.unbuilt === true,
++    /* MDC fork: a portal is its lit edges and no pipe. `portal` says the pipe was left off for that, not by the
++     * document, so obstacle() still gives its three edges their colliders. */
++    unbuilt: structure.unbuilt === true || Boolean(structure.led && structure.led.portal),
++    ...(structure.led ? { led: structure.led } : {}),
++    ...(structure.led && structure.led.portal && structure.unbuilt !== true ? { portal: true } : {}),
+     /* Hung in the air: no uprights to the floor and no feet (isFloating in src/trackbuilder/elements.js). Not there for a
+      * gate that stands, which is every gate that has ever shipped. */
+     ...(structure.floating ? { floating: true } : {}),
+     /* 'circle' for a hoop and 'hex' for a hex gate; not there for a gate. */
+     ...(structure.shape ? { shape: structure.shape } : {}),
++    /* MDC fork: a hoop that is an arch standing on the floor. See archGate. */
++    ...(structure.arch ? { arch: true } : {}),
+     /* A letter: which one, which way round it is built, and the size of its PRIMARY hole, which is what its pipe is
+      * laid out from whichever hole the first pass is through. Not there for a gate. */
+     ...(structure.letter ? {
+@@ -3997,6 +5112,12 @@ function tiltedGate(spec, index, isStart, pitch, opts = {}) {
+   lit.rotation.x = pitch;
+   g.add(lit);
+   const marks = apertureMarkers(lit, [-clearH * 0.5], clearW, clearH, 1, isStart, 0, micro);
++  /* MDC fork: the LED strip leans with the frame and bakes with it, so a gate that is not flown keeps it. */
++  if (marks.led) {
++    marks.led.position.copy(lit.position);
++    marks.led.rotation.x = pitch;
++    g.add(marks.led);
++  }
+ 
+   /* The header rides on the leaning frame, above the opening in the frame's
+    * own plane, so a pilot approaching from above reads it square on.
+@@ -4133,6 +5254,12 @@ function shapedGate(spec, index, isStart, pitch, opts = {}) {
+   /* The lit target: the same outline, halo, glow and pane as a gate's, on this shape, in the pivot
+    * so it leans with the frame. Built at a sill of zero because the pivot is at the hole's centre. */
+   const marks = apertureMarkers(pivot, [-clearH * 0.5], clearW, clearH, 1, isStart, 0, micro, shape);
++  /* MDC fork: the LED strip leans with the frame and bakes with it, so a hoop that is not flown keeps it. */
++  if (marks.led) {
++    marks.led.position.copy(pivot.position);
++    marks.led.rotation.x = pitch;
++    g.add(marks.led);
++  }
+   const aperture = { shape, index: 0, sillH: spec.sillH, centreY, clearW, clearH };
+ 
+   return {
+@@ -4156,6 +5283,63 @@ function shapedGate(spec, index, isStart, pitch, opts = {}) {
+   };
+ }
+ 
++/*
++ * MDC fork: AN ARCH STANDING ON THE FLOOR (notes/CONTRACT.md 6c): a half circle of LED tube whose two ends come
++ * straight down to the floor. No pipe, legs or feet: the tube is the piece. Its inner face is on the opening's
++ * edge, the opening is the half disc and the rectangle under it (archOutline in src/props/aperture.js, the same
++ * list the pass is scored against in src/game/trackdoc.js), and it is solid along the tube. Always upright.
++ */
++function archGate(spec, index, isStart, opts = {}) {
++  const micro = Boolean(opts.micro);
++  const g = new THREE.Group();
++  const clearW = spec.clearW;
++  const clearH = spec.clearH;
++  const led = spec.led || { color: 0xffffff, tube: 0 };
++  const r = Math.max(led.tube, (micro ? RACEGOW_PIPE_OD : BUILT_FRAME_TUBE_OD) * 0.5 * 1.05);
++  /* The tube's centre line: the opening's outline pushed out by the tube, in the group's frame (y up from the floor). */
++  const midY = (clearH + r) * 0.5;
++  const line = archOutline(clearW * 0.5 + r, midY).map(([x, yy]) => [x, yy + midY, 0]);
++  const run = [...line.slice(1), line[0]];
++  const segs = [];
++  const caps = [];
++  for (let i = 0; i + 1 < run.length; i += 1) {
++    const a = run[i];
++    const b = run[i + 1];
++    if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 1e-6) {
++      continue;
++    }
++    segs.push([a, b]);
++    caps.push({ kind: 'gate', ax: a[0], ay: a[1], az: 0, bx: b[0], by: b[1], bz: 0, r });
++  }
++  ledRun(g, segs, led.color, r, null, led);
++  /* The lit target, on the hole as it is: the polygon a letter's hole has. */
++  const poly = archOutline(clearW * 0.5, clearH * 0.5).map(([x, yy]) => [x, yy + clearH * 0.5]);
++  const holes = [{ poly, bx: 0, by: clearH * 0.5, bw: clearW, bh: clearH }];
++  const marks = apertureMarkers(g, [0], clearW, clearH, 1, isStart, 0, micro, 'letter', holes);
++  const aperture = {
++    shape: 'poly', index: 0, sillH: 0, centreY: clearH * 0.5, clearW, clearH, glowAt: [0, clearH * 0.5],
++  };
++  return {
++    group: g,
++    kindName: spec.kindName ?? 'hoop',
++    top: clearH + r * 2,
++    animate: [...marks.rings, ...marks.halos, marks.glow, marks.cue],
++    ringMat: marks.ring.material,
++    haloMat: marks.halo.material,
++    ringMeshes: marks.rings,
++    haloMeshes: marks.halos,
++    glowMat: marks.glow.material,
++    glowMesh: marks.glow,
++    cueGroup: marks.cue,
++    fillMat: marks.fillMat,
++    ringColor: marks.ringColor,
++    apertures: [aperture],
++    primary: 0,
++    aperture,
++    colliders: caps,
++  };
++}
++
+ /*
+  * A LETTER: a run of straight tubes in the shape of a capital, with one to three holes to fly through.
+  *
+@@ -4495,6 +5679,14 @@ function obstacle(spec, index, isStart, opts = {}) {
+   if (!unbuilt) {
+     cornerFittings(g, sills, own ? widths : clearW, own ? heights : clearH, tubeR, sides ? stretchBuilt : null);
+   }
++  /* MDC fork: a portal draws no pipe, and is still solid where a gate's two uprights and its top bar are. */
++  if (spec.portal) {
++    for (const sx of [-1, 1]) {
++      caps.push({ kind: 'gate', ax: sx * upX, ay: sills[0], az: 0, bx: sx * upX, by: upTop, bz: 0, r: tubeR });
++    }
++    const topLen = memberLens[stack - 1];
++    caps.push({ kind: 'gate', ax: -topLen * 0.5, ay: members[stack - 1], az: 0, bx: topLen * 0.5, by: members[stack - 1], bz: 0, r: tubeR });
++  }
+ 
+   /*
+    * The printed sleeves, outboard of each upright. They are what a pilot
+@@ -4571,6 +5763,9 @@ function obstacle(spec, index, isStart, opts = {}) {
+ 
+   /* The lit target, shared with the tilted gate builder. */
+   const marks = apertureMarkers(g, sills, own ? widths : clearW, own ? heights : clearH, stack, isStart, opts.primary, micro);
++  if (marks.led) {
++    g.add(marks.led);
++  }
+   const { ring, halo, glow, cue, ringColor, primary } = marks;
+ 
+   /*
+@@ -5125,8 +6320,11 @@ function attractOrbit(course, gates, tops, heightFn) {
+    */
+   /* 0.8 m of clearance off the wall, in the room's own metres, so it comes
+    * through the same factor the room did. */
+-  const ROOM_ORBIT_MAX = ROOM_WIDTH * 0.5 - 0.8 * MICRO_SCALE;
+-  const ROOM_EYE_MAX = ROOM_HEIGHT * 0.66;
++  /* MDC fork: a hall the document sized itself (field.height, field.exact) holds the title camera to its own walls
++   * and ceiling. Every other course keeps RaceGOW's, as it always has. */
++  const own = course && course.roomOwn && course.room ? course.room : null;
++  const ROOM_ORBIT_MAX = (own ? Math.min(own.width, own.depth) : ROOM_WIDTH) * 0.5 - 0.8 * MICRO_SCALE;
++  const ROOM_EYE_MAX = (own ? Math.min(own.height, ROOM_HEIGHT) : ROOM_HEIGHT) * 0.66;
+   const room = course && course.trackClass === 'micro';
+   if (!course.structures.length && !gates.length) {
+     return {
+@@ -5523,13 +6721,53 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+    * all move out together. A course built without a room is RaceGOW's.
+    */
+   const hall = indoor ? { ...ROOM, ...(course.room || {}) } : ROOM;
++  /*
++   * MDC fork (notes/CONTRACT.md 1): THE HALL'S OWN COLOURS, LIGHTS AND BRIGHTNESS, when the document has them.
++   * `hall` is ROOM's palette for a stock course, so every read of it below is the stock value. A wall colour is
++   * the whole wall, the dark gate band and its rail included; `bare` takes the stock dressing out (the band, the
++   * rail, the skirting, the beams, the light panels, the posters). `ambient` scales the room's general light,
++   * and the air with it when it is under one, so a dim hall recedes into dim air and a coloured light reads.
++   */
++  const roomStyle = (indoor && course.roomStyle) || null;
++  const bare = Boolean(roomStyle && roomStyle.bare);
++  const ambient = indoor && Number.isFinite(course.ambient) ? course.ambient : 1;
++  const dimmed = (hex, k) => (k === 1 ? hex : new THREE.Color(hex).multiplyScalar(k).getHex());
++  if (roomStyle) {
++    if (roomStyle.wall != null) {
++      hall.wall = roomStyle.wall;
++    }
++    if (roomStyle.wall != null || bare) {
++      hall.wallLow = hall.wall;
++      hall.rail = hall.wall;
++      hall.skirt = bare ? hall.wall : dimmed(hall.wall, 0.6);
++    }
++    if (roomStyle.floor != null) {
++      hall.floor = roomStyle.floor;
++      hall.floorEdge = roomStyle.floor;
++    }
++    if (roomStyle.ceiling != null) {
++      hall.ceiling = roomStyle.ceiling;
++      hall.joist = dimmed(roomStyle.ceiling, 0.92);
++    }
++  }
++  /* MDC fork, round 3: a bare (document-dressed) hall is a white daylit interior: neutral shading (celmat.js) and
++   * pale neutral air, which also starts further off (below), because the hall is 34 m long and not 12. */
++  setCelRampNeutral(bare);
++  if (bare) {
++    hall.air = 0xe4e7ea;
++  }
++  if (ambient < 1) {
++    hall.air = dimmed(hall.air, ambient);
++    hall.ceiling = dimmed(hall.ceiling, ambient);
++    hall.lamp = dimmed(hall.lamp, Math.max(ambient, 0.35));
++  }
+   /*
+    * The wall art's two modules, asked for now so they arrive while the room
+    * is being built rather than after it. Only a room asks: the race field
+    * must not fetch a byte of it, and a failure here costs the posters and
+    * nothing else, so it is caught here and the room goes up bare.
+    */
+-  const wallArtModules = indoor
++  const wallArtModules = indoor && !bare
+     ? Promise.all([import('../art/wallart.js'), import('../art/wallart-atlas.js')])
+       .catch((e) => {
+         console.warn(`scene: the whoop room's wall art did not load: ${e && e.message}`);
+@@ -5544,7 +6782,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+    * fog is short and dark instead: it is what makes the far wall recede and
+    * it is doing the job the sky dome does outdoors.
+    */
+-  scene.background = new THREE.Color(indoor ? ROOM.air : (night ? NIGHT.horizon : HORIZON));
++  scene.background = new THREE.Color(indoor ? hall.air : (night ? NIGHT.horizon : HORIZON));
+   /* The ink reads this: a room's course is a frame of tubes a few pixels
+    * across (buildComposer in src/render/post.js). */
+   scene.userData.indoor = indoor;
+@@ -5564,7 +6802,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+    * sixth of the way to the air and no further: enough to say it is far.
+    */
+   scene.fog = indoor
+-    ? new THREE.Fog(ROOM.air, 5.5 * MICRO_SCALE, 44 * MICRO_SCALE)
++    ? (bare ? new THREE.Fog(hall.air, 14 * MICRO_SCALE, 120 * MICRO_SCALE) : new THREE.Fog(hall.air, 5.5 * MICRO_SCALE, 44 * MICRO_SCALE))
+     : (night ? new THREE.Fog(NIGHT.horizon, NIGHT.fogNear, NIGHT.fogFar) : new THREE.Fog(HORIZON, FOG_NEAR, FOG_FAR));
+   if (!indoor) {
+     const sky = skyDome(q, night);
+@@ -5636,23 +6874,38 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+      * 45 to 75 above the band and its ink 110 or more below the plaster. At
+      * 15 each the far plaster crossed the bloom threshold and glowed.
+      */
++    /*
++     * MDC fork: the lamps hang 0.9 m under the ceiling, whatever the ceiling's height (notes/CONTRACT.md 1), which
++     * is the stock expression. Held down at RaceGOW's 3.1 m in a taller hall they stood a hand over an upper
++     * floor at three metres and burnt a white disc into it. NOT DRIVEN HARDER FOR BEING HIGHER: that was tried
++     * (by the 1.7 they fall off at, so the hall's floor was lit as the stock room's is) and looked at on a 9 m
++     * hall, where it put five times the light on the upper walls a metre or two from each lamp, bleached the pale
++     * ones white and washed the document's own coloured lights out. A tall hall is therefore dimmer at its floor
++     * than a stock room, by the lamps' share, and `ambient` is what a document raises if it wants more.
++     */
++    const lampY = hall.height - 0.9 * MICRO_SCALE;
+     for (const lx of [-hall.width * ROOM_LAMP_X, hall.width * ROOM_LAMP_X]) {
+       for (const lz of [-hall.depth * 0.25, hall.depth * 0.25]) {
+-        const lamp = new THREE.PointLight(ROOM.light, 10 * MICRO_SCALE ** 1.7, hall.depth * 2.5, 1.7);
+-        lamp.position.set(lx, hall.height - 0.9 * MICRO_SCALE, lz);
++        /* MDC fork, round 3: a bare hall is lit white, not sakura cream (the library is white plaster). */
++        const lamp = new THREE.PointLight(bare ? 0xffffff : ROOM.light, 10 * MICRO_SCALE ** 1.7 * ambient, hall.depth * 2.5, 1.7);
++        lamp.position.set(lx, lampY, lz);
+         lamp.castShadow = false;
+         scene.add(lamp);
+       }
+     }
+-    scene.add(new THREE.HemisphereLight(0xfbf6f4, 0xc8b5b8, 0.6));
++    /* MDC fork, round 3: in a bare hall the light off the floor is a pale neutral, so the underside of an upper
++     * floor reads as a light ceiling and not as a dark pink-grey one. Stock rooms keep their own two colours. */
++    scene.add(bare
++      ? new THREE.HemisphereLight(0xffffff, 0xe9e9e6, 0.72 * ambient)
++      : new THREE.HemisphereLight(0xfbf6f4, 0xc8b5b8, 0.6 * ambient));
+   }
+ 
+   /* The key light's direction: the sun's on the field, the ceiling's in a
+    * room. updateShadowFocus below re-aims it every frame along this. */
+   const keyDir = indoor ? ROOM_KEY_DIR : (night ? NIGHT.moonDir : SUN_DIR);
+   const sun = new THREE.DirectionalLight(
+-    indoor ? ROOM.light : (night ? NIGHT.moon : 0xffe9c4),
+-    indoor ? 0.45 : (night ? NIGHT.moonI : 1.45),
++    indoor ? (bare ? 0xffffff : ROOM.light) : (night ? NIGHT.moon : 0xffe9c4),
++    indoor ? 0.45 * ambient : (night ? NIGHT.moonI : 1.45),
+   );
+   sun.position.copy(keyDir).multiplyScalar(120);
+   /*
+@@ -5822,13 +7075,26 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+     const H = hall.height;
+     const T = 0.10 * K; /* wall thickness, so a corner reads as a corner */
+     const y0 = height(0, 0);
++    /*
++     * MDC fork: THE DOCUMENT'S OWN LIGHTS, coloured and local. A point light with a cutoff at its range, so what is
++     * near it is that colour and what is past the range is not touched at all, and a gentle decay inside it, so
++     * the colour holds across a room rather than pooling under the lamp. At intensity 1 a surface 0.4 of the range
++     * away is lit about as hard as the stock lamps light the floor. Nothing casts: light goes through walls, and
++     * the range is what keeps a purple room from tinting its neighbour.
++     */
++    for (const l of course.lights || []) {
++      const lamp = new THREE.PointLight(l.color, 1.6 * l.intensity * (0.4 * l.range) ** DOC_LIGHT_DECAY, l.range, DOC_LIGHT_DECAY);
++      lamp.position.set(l.x, y0 + l.y, l.z);
++      lamp.castShadow = false;
++      scene.add(lamp);
++    }
+ 
+     /* The room's rim light is warm. The field's is sky blue, for a sky this
+      * room does not have, and on sakura plaster it read as a cold edge. */
+     const RIM = 0xffe8ec;
+-    const wallMat = celMaterial({ color: ROOM.wall, rim: 0.16, rimColor: RIM, spec: 0.06 });
+-    const wallLowMat = celMaterial({ color: ROOM.wallLow, rim: 0.12, rimColor: RIM, spec: 0.04 });
+-    const railMat = celMaterial({ color: ROOM.rail, rim: 0.16, rimColor: RIM, spec: 0.10 });
++    const wallMat = celMaterial({ color: hall.wall, rim: 0.16, rimColor: RIM, spec: 0.06 });
++    const wallLowMat = celMaterial({ color: hall.wallLow, rim: 0.12, rimColor: RIM, spec: 0.04 });
++    const railMat = celMaterial({ color: hall.rail, rim: 0.16, rimColor: RIM, spec: 0.10 });
+     /*
+      * THE CEILING IS PAINTED AS LIT, not lit. Under four lamps a metre below
+      * it, a lit ceiling took a hot streak over every lamp that swallowed the
+@@ -5837,15 +7103,15 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+      * one even cream, a step under the plaster, and the beams, which are lit,
+      * and the panels, which are the light, read against it.
+      */
+-    const ceilMat = new THREE.MeshBasicMaterial({ color: ROOM.ceiling });
+-    const joistMat = celMaterial({ color: ROOM.joist, rim: 0.14, rimColor: RIM, spec: 0.05 });
+-    const skirtMat = celMaterial({ color: ROOM.skirt, rim: 0.18, rimColor: RIM, spec: 0.10 });
+-    const matMat = celMaterial({ color: ROOM.floor, rim: 0.10, rimColor: RIM, spec: 0.05 });
+-    const edgeMat = celMaterial({ color: ROOM.floorEdge, rim: 0.08, rimColor: RIM, spec: 0.03 });
+-    const frameMat = celMaterial({ color: ROOM.lampFrame, rim: 0.10, rimColor: RIM, spec: 0.05 });
++    const ceilMat = new THREE.MeshBasicMaterial({ color: hall.ceiling });
++    const joistMat = celMaterial({ color: hall.joist, rim: 0.14, rimColor: RIM, spec: 0.05 });
++    const skirtMat = celMaterial({ color: hall.skirt, rim: 0.18, rimColor: RIM, spec: 0.10 });
++    const matMat = celMaterial({ color: hall.floor, rim: 0.10, rimColor: RIM, spec: 0.05 });
++    const edgeMat = celMaterial({ color: hall.floorEdge, rim: 0.08, rimColor: RIM, spec: 0.03 });
++    const frameMat = celMaterial({ color: hall.lampFrame, rim: 0.10, rimColor: RIM, spec: 0.05 });
+     /* A light panel IS the light, so it is not lit and not fogged: it reads
+      * as on from anywhere in the room. */
+-    const lampMat = new THREE.MeshBasicMaterial({ color: ROOM.lamp, fog: false });
++    const lampMat = new THREE.MeshBasicMaterial({ color: hall.lamp, fog: false });
+ 
+     /*
+      * The mat, and a border of honey floorboards round it, so the floor has
+@@ -5907,6 +7173,17 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+     const railH = 0.06 * K;
+     const skirtH = 0.08 * K;
+     for (const w of wallSpecs) {
++      /* MDC fork: a bare hall's wall is one face from the floor to the ceiling: no band, rail or skirting to
++       * draw a line across it. Its collider, below, is the one every wall has. */
++      if (bare) {
++        const whole = new THREE.Mesh(new THREE.BoxGeometry(w.w, H, w.d), wallMat);
++        whole.position.set(w.x, y0 + H * 0.5, w.z);
++        shellGroup.add(whole);
++        colliders.addBox('wall',
++          w.x - w.w * 0.5, y0, w.z - w.d * 0.5,
++          w.x + w.w * 0.5, y0 + H, w.z + w.d * 0.5);
++        continue;
++      }
+       const upperY = band + railH;
+       const upper = new THREE.Mesh(new THREE.BoxGeometry(w.w, H - upperY, w.d), wallMat);
+       upper.position.set(w.x, y0 + upperY + (H - upperY) * 0.5, w.z);
+@@ -5961,7 +7238,8 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+      * 10 m clear span is a thing that would be on the floor.
+      */
+     const purlinPitch = 0.9 * K;
+-    const purlins = Math.max(3, Math.round(hall.depth / purlinPitch));
++    /* MDC fork: a bare hall has no beams and no light panels: the document's own pieces are its ceiling. */
++    const purlins = bare ? 0 : Math.max(3, Math.round(hall.depth / purlinPitch));
+     /* Judged on the room RaceGOW would recognise, not the built one, or every
+      * room is over 7 m and the branch is dead. */
+     const purlinD = (ROOM_WIDTH_TRUE > 7 ? 0.14 : 0.075) * K;
+@@ -6162,9 +7440,13 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+    * the last round still drew a box.
+    */
+   const padDecks = [];
++  /* MDC fork: the tops of the document's solid blocks, as floors for the height query. Empty for a stock course. */
++  const blockDecks = [];
+   const markerHosts = course
+-    ? courseProps(course, height, scene, colliders, baker, kit, padDecks)
++    ? courseProps(course, height, scene, colliders, baker, kit, padDecks, blockDecks)
+     : new Map();
++  /* Filed by plan cell once, here: the height query is asked on the physics path and a hall is hundreds of blocks. */
++  const blockIndex = blockDecks.length ? indexBlockDecks(blockDecks) : null;
+ 
+   /*
+    * How high a structure stands, at the point it stands, so the title
+@@ -6185,12 +7467,16 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+      * on it at all, and the slot it would have taken belongs to a structure
+      * that actually prints something. */
+     const dress = st.virtual ? null : kit.forGate(st.dress ?? i);
++    /* MDC fork: the LED colour of the piece being built, read by apertureMarkers. Module state, as nightBuild is. */
++    ledBuild = (!st.virtual && st.spec && st.spec.led) || null;
+     const made = st.virtual
+       ? virtualGate(st.spec.clearW, st.spec.clearH, st.marker)
+       : (st.spec.letter
+         ? letterGate(st.spec, flyOrder, st.isStart, { primary: st.primary })
+         : (st.spec.shape
+-          ? shapedGate(st.spec, flyOrder, st.isStart, st.pitch, { micro })
++          ? (st.spec.arch
++            ? archGate(st.spec, flyOrder, st.isStart, { micro })
++            : shapedGate(st.spec, flyOrder, st.isStart, st.pitch, { micro }))
+           : (Math.abs(st.pitch) > 1e-6
+             ? tiltedGate(st.spec, flyOrder, st.isStart, st.pitch, { kit: dress, micro, bothWays: st.bothWays })
+             : obstacle(st.spec, flyOrder, st.isStart, {
+@@ -6203,6 +7489,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+               flagH: st.flagH,
+               flagPoleR: st.flagPoleR,
+             }))));
++    ledBuild = null;
+     const g = made.group;
+     const y = height(st.x, st.z) + st.baseY;
+     const yaw = st.yaw;
+@@ -7601,7 +8888,16 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+   /* A designed course parks the quad on its own start pads. The built in
+    * circuit has no pads, so it stands the quad back from its timing gate. */
+   const spawn = course
+-    ? { x: course.spawn.x, z: course.spawn.z, yaw: course.spawn.yaw, pitch: course.spawn.pitch || 0 }
++    ? {
++      x: course.spawn.x,
++      z: course.spawn.z,
++      yaw: course.spawn.yaw,
++      pitch: course.spawn.pitch || 0,
++      /* MDC fork: raised start pads. `y` is the height the shell asks the surface from (a fromY hint, see
++       * adoptSpawn in src/main.js), a little over the pads' own base, so the answer is the stand up there and
++       * not the hall floor under it. No key for a course whose pads are on the floor. */
++      ...(course.spawn.y ? { y: height(course.spawn.x, course.spawn.z) + course.spawn.y + 0.3 } : {}),
++    }
+     : {
+       x: start.position.x + Math.sin(start.heading) * SPAWN_BACK,
+       z: start.position.z + Math.cos(start.heading) * SPAWN_BACK,
+@@ -7768,9 +9064,9 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+      * matching the city's step rule, so scenery placed with height(x, z)
+      * stays on the dirt and the stands do not sit on themselves.
+      */
+-    height: (x, z, fromY) => {
++    height: (x, z, fromY, cgY) => {
+       const g = height(x, z);
+-      if (!padDecks.length && !clubDecks.length) {
++      if (!padDecks.length && !clubDecks.length && !blockIndex) {
+         return g;
+       }
+       /*
+@@ -7807,6 +9103,30 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+         }
+         offer(deck.top);
+       }
++      /*
++       * MDC fork: the tops of the document's solid blocks, from the one plan cell the query is in. A block whose
++       * underside is over the craft is not its floor, the rule the built maps keep (topUnder in
++       * src/maps/built/place.js): `cgY` is the craft's own height, which every query made for the craft passes.
++       * A query that passes none is held to the step rule alone, as it was, except on a thin deck, which it is
++       * given only from at or over the deck's underside: a step reaches through a 5 cm slab from below.
++       */
++      if (blockIndex) {
++        const cx = Math.floor((x - blockIndex.ox) / BLOCK_DECK_CELL);
++        const cz = Math.floor((z - blockIndex.oz) / BLOCK_DECK_CELL);
++        if (cx >= 0 && cx < blockIndex.nx && cz >= 0 && cz < blockIndex.nz) {
++          const list = blockIndex.cells[cx * blockIndex.nz + cz];
++          for (let i = 0; i < list.length; i += 1) {
++            const deck = list[i];
++            if (x < deck.x0 || x > deck.x1 || z < deck.z0 || z > deck.z1) {
++              continue;
++            }
++            if (cgY != null ? deck.bottom > cgY : (deck.thin && fromY != null && deck.bottom > fromY)) {
++              continue;
++            }
++            offer(deck.top);
++          }
++        }
++      }
+       for (const pad of padDecks) {
+         const dx = x - pad.x;
+         const dz = z - pad.z;
+@@ -7816,7 +9136,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality
+         if (deck == null) {
+           continue;
+         }
+-        offer(g + deck);
++        offer(g + pad.base + deck);
+       }
+       return best;
+     },
+diff --git a/src/trackbuilder/elements.js b/src/trackbuilder/elements.js
+index 2bd1ae6..f855b11 100644
+--- a/src/trackbuilder/elements.js
++++ b/src/trackbuilder/elements.js
+@@ -981,6 +981,38 @@ export const ELEMENTS = {
+      * commonest obstacle on a RaceGOW track by a wide margin. */
+     microDims: { width: 1.8, depth: 0.85, height: 0.75 },
+   },
++  /*
++   * MDC fork: THE BUILDING MATERIAL (notes/CONTRACT.md). An oriented box with the barrier's axes, any size up to a
++   * hall's, whose position.z is the height of its bottom face and is kept: a wall, an upper floor, a window pane.
++   * It carries a colour, a look and whether it is solid on the element itself (see elementExtras in model.js). On
++   * no palette: a document is given them by a generator, and the builder keeps them and draws them as boxes.
++   */
++  block: {
++    id: 'block',
++    label: 'Block',
++    group: 'track',
++    kind: KIND.OBSTACLE,
++    note: 'A box to build a hall with: a wall, a floor, a pane. Solid unless it says it is not. Its base is where it is put.',
++    standsFree: true,
++    dims: { width: 1, depth: 0.1, height: 1 },
++    microDims: { width: 1, depth: 0.1, height: 1 },
++  },
++  /*
++   * MDC fork: A DECORATED CHRISTMAS TREE (notes/CONTRACT.md 6a). A height and a radius at its widest; `width` and
++   * `depth` are that radius twice and are worked out by the reader (model.js), so everything that asks an obstacle
++   * for its plan gets a square the tree fits in. Its position.z is the height of its foot and is kept. On no palette.
++   * Not `tree`: that is a map's own asset (src/props/types.js).
++   */
++  xmasTree: {
++    id: 'xmasTree',
++    label: 'Christmas tree',
++    group: 'track',
++    kind: KIND.OBSTACLE,
++    note: 'A decorated Christmas tree: a conifer with lights and a star. Solid. Its base is where it is put.',
++    standsFree: true,
++    dims: { height: 2.6, radius: 0.9, width: 1.8, depth: 1.8 },
++    microDims: { height: 2.6, radius: 0.9, width: 1.8, depth: 1.8 },
++  },
+   /*
+    * THE FURNITURE OF A ROOM, which a RaceGOW track is flown round and under and
+    * until now had a barrier to stand in for. Each is a solid obstacle like the
+diff --git a/src/trackbuilder/model.js b/src/trackbuilder/model.js
+index 4e70e2f..fca413d 100644
+--- a/src/trackbuilder/model.js
++++ b/src/trackbuilder/model.js
+@@ -1086,6 +1086,193 @@ export function sequenceRefCount(doc, elementId) {
+   return doc.sequence.filter((s) => s.elementId === elementId).length;
+ }
+ 
++
++/* ------------------------------------------------------------------ */
++/* MDC fork: optional document extensions                              */
++/* ------------------------------------------------------------------ */
++
++/*
++ * THE FORK'S OPTIONAL FIELDS (notes/CONTRACT.md in the fork's project): a
++ * hall with a height, colours and lights of its own, a `block` to build
++ * with, and a colour on the stock pieces. Each is read here ONCE, for
++ * normalize and for toPlain alike, so what is kept on the way in is what is
++ * written on the way out, and each is written only when it is set, so a
++ * document that has none of them is the bytes it always was. A document is
++ * untrusted input: a colour is '#rrggbb' or it is nothing, a look is one of
++ * the five, a number is held to its range.
++ */
++const HEX_COLOUR = /^#[0-9a-f]{6}$/i;
++function hexOf(v) {
++  return typeof v === 'string' && HEX_COLOUR.test(v) ? v.toLowerCase() : null;
++}
++function held(v, lo, hi, fallback) {
++  const n = Number(v);
++  return Number.isFinite(n) ? num(Math.max(lo, Math.min(hi, n))) : fallback;
++}
++/* MDC fork, round 3 (CONTRACT.md 6g): 'archWindow' (a window with a low segmental head whatever its shape), 'clock'
++ * (a round wall clock) and 'foliage' (a cut-out of leaves, for a potted plant). */
++export const BLOCK_LOOKS = ['plain', 'lattice', 'window', 'shelf', 'screen', 'banner', 'archWindow', 'clock', 'foliage'];
++/* How long a banner's lettering may be (CONTRACT.md 6b), and what a Christmas tree may measure (6a). */
++export const BANNER_TEXT_MAX = 40;
++export const TREE_HEIGHT_MIN = 0.3;
++export const TREE_HEIGHT_MAX = 12;
++export const TREE_RADIUS_MIN = 0.1;
++export const TREE_RADIUS_MAX = 5;
++/* The word that stands for a colour-cycling RGB strip, where a '#rrggbb' would be (CONTRACT.md 6d). */
++export const LED_CYCLE = 'cycle';
++export const BLOCK_SIZE_MIN = 0.02;
++export const BLOCK_SIZE_MAX = 60;
++export const HALL_HEIGHT_MIN = 2.5;
++export const HALL_HEIGHT_MAX = 16;
++export const LIGHTS_MAX = 12;
++/* Which stock pieces a `color` is an LED colour on, and which it repaints. */
++const LED_TYPES = ['gate', 'hoop', 'hexGate', 'doubleStack', 'pole', 'horizontalPole', 'startPads'];
++const TINT_TYPES = ['table', 'chair', 'banner', 'barrier'];
++
++/* The hall's own: field.height, field.exact, field.room. */
++function fieldExtras(rawField) {
++  const f = rawField && typeof rawField === 'object' ? rawField : {};
++  const out = {};
++  if (typeof f.height === 'number' && Number.isFinite(f.height)) {
++    out.height = held(f.height, HALL_HEIGHT_MIN, HALL_HEIGHT_MAX, undefined);
++  }
++  if (f.exact === true) {
++    out.exact = true;
++  }
++  if (f.room && typeof f.room === 'object') {
++    const room = {};
++    for (const key of ['wall', 'floor', 'ceiling']) {
++      const c = hexOf(f.room[key]);
++      if (c) {
++        room[key] = c;
++      }
++    }
++    if (f.room.bare === true) {
++      room.bare = true;
++    }
++    if (Object.keys(room).length) {
++      out.room = room;
++    }
++  }
++  return out;
++}
++
++/* The document's own: lights and ambient. */
++function docExtras(raw) {
++  const src = raw && typeof raw === 'object' ? raw : {};
++  const out = {};
++  if (Array.isArray(src.lights)) {
++    const lights = [];
++    for (const l of src.lights) {
++      if (lights.length >= LIGHTS_MAX) {
++        break;
++      }
++      if (!l || typeof l !== 'object' || !Number.isFinite(Number(l.x)) || !Number.isFinite(Number(l.y))) {
++        continue;
++      }
++      lights.push({
++        x: num(l.x),
++        y: num(l.y),
++        z: num(l.z),
++        color: hexOf(l.color) || '#ffffff',
++        intensity: held(l.intensity, 0, 10, 1),
++        range: held(l.range, 0.5, 60, 8),
++      });
++    }
++    if (lights.length) {
++      out.lights = lights;
++    }
++  }
++  if (typeof src.ambient === 'number' && Number.isFinite(src.ambient)) {
++    out.ambient = held(src.ambient, 0, 2, 1);
++  }
++  return out;
++}
++
++/* An element's own: colour, LED tube, portal, raised, and what a block is. */
++function elementExtras(type, raw) {
++  const el = raw && typeof raw === 'object' ? raw : {};
++  const out = {};
++  const block = type === 'block';
++  const led = LED_TYPES.includes(type);
++  const colour = hexOf(el.color) || (led && el.color === LED_CYCLE ? LED_CYCLE : null);
++  if (colour && (block || led || TINT_TYPES.includes(type))) {
++    out.color = colour;
++  }
++  /* Pixel LEDs: the tube as separate dots. On its own it is a white strip, as a portal with no colour is. */
++  /* MDC fork, fix round 4: a dark housing round a plain lit tube, so a white ring reads against a white wall. */
++  if (led && el.rim === true) {
++    out.rim = true;
++  }
++  if (led && el.dotted === true) {
++    out.dotted = true;
++  }
++  /* A hoop that is an arch standing on the floor: a half circle on two straight legs. */
++  if (type === 'hoop' && el.arch === true) {
++    out.arch = true;
++  }
++  if (led && colour && typeof el.tube === 'number' && el.tube > 0) {
++    out.tube = held(el.tube, 0.005, 0.2, 0.02);
++  }
++  if (type === 'gate' && el.portal === true) {
++    out.portal = true;
++  }
++  if (block) {
++    const emissive = hexOf(el.emissive);
++    if (emissive) {
++      out.emissive = emissive;
++    }
++    if (typeof el.glow === 'number' && Number.isFinite(el.glow)) {
++      out.glow = held(el.glow, 0, 3, 1);
++    }
++    if (BLOCK_LOOKS.includes(el.look) && el.look !== 'plain') {
++      out.look = el.look;
++    }
++    if (el.solid === false) {
++      out.solid = false;
++    }
++    /* A banner's lettering: plain characters only, no line breaks or control codes, and its colour. */
++    if (out.look === 'banner') {
++      const text = typeof el.text === 'string'
++        ? el.text.replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, BANNER_TEXT_MAX)
++        : '';
++      if (text) {
++        out.text = text;
++      }
++      const ink = hexOf(el.textColor);
++      if (ink) {
++        out.textColor = ink;
++      }
++      /* MDC fork, round 3: lettering that runs UP the cloth (a feather flag), read with the head tilted left. */
++      if (el.vertical === true) {
++        out.vertical = true;
++      }
++      /* MDC fork, fix round 2: thin cloth, its far face shows the print the wrong way round. */
++      if (el.mirror === true) {
++        out.mirror = true;
++      }
++      if (el.fill === true) {
++        out.fill = true;
++      }
++      if (el.down === true) {
++        out.down = true;
++      }
++    }
++    /* MDC fork, fix round 4: a shelf of pale, muted books (grey metal library shelving). */
++    if (out.look === 'shelf' && el.muted === true) {
++      out.muted = true;
++    }
++    /* MDC fork, fix round 2: a drawn-only block may lean about its depth axis (degrees, a sloping boom). */
++    if (out.solid === false && typeof el.tilt === 'number' && Number.isFinite(el.tilt) && el.tilt !== 0) {
++      out.tilt = Math.max(-80, Math.min(80, el.tilt));
++    }
++  }
++  if (el.raised === true) {
++    out.raised = true;
++  }
++  return out;
++}
++
+ /* ------------------------------------------------------------------ */
+ /* Repair                                                              */
+ /* ------------------------------------------------------------------ */
+@@ -1139,7 +1326,11 @@ export function normalize(raw) {
+       /* 0.005 rather than 0.1: a RaceGOW grid is one inch, 0.0254, and a
+        * floor of a tenth of a metre is a MultiGP field's assumption. */
+       gridSize: Math.max(0.005, num(src.field?.gridSize, room ? room.gridSize : base.field.gridSize)),
++      /* The fork's hall: a height, an exact plan and colours, only when the document has them and only in a room. */
++      ...(cls === 'micro' ? fieldExtras(src.field) : {}),
+     },
++    /* The fork's lights, the same way. */
++    ...(cls === 'micro' ? docExtras(src) : {}),
+     settings: {
+       tangentScale: Math.max(0.01, num(src.settings?.tangentScale, base.settings.tangentScale)),
+       minCurveRadius: Math.max(0.1, num(src.settings?.minCurveRadius, base.settings.minCurveRadius)),
+@@ -1251,7 +1442,13 @@ export function normalize(raw) {
+   const rawIds = (Array.isArray(src.elements) ? src.elements : []).map((e) => str(e?.id));
+   let startSeen = false;
+   for (const rawEl of Array.isArray(src.elements) ? src.elements : []) {
+-    const type = str(rawEl?.type);
++    let type = str(rawEl?.type);
++    /* MDC fork: the Christmas tree is `xmasTree` (CONTRACT.md 6a), because `tree` is a map's own asset. A whoop
++     * race track that says `tree` and gives it none of that asset's sizes means the Christmas tree. */
++    if (type === 'tree' && doc.trackClass === 'micro' && doc.mode !== 'freestyle'
++        && rawEl.dims?.size === undefined && rawEl.dims?.variant === undefined) {
++      type = 'xmasTree';
++    }
+     /* Own keys only: a type of "constructor" or "__proto__" in a shared link
+      * or a published file read Object's own members as a piece, and the
+      * dims loop below threw, so the file would not open at all. */
+@@ -1334,6 +1531,24 @@ export function normalize(raw) {
+         dims[key] = fallback;
+       }
+     }
++    /* A block is the fork's building material: any size a building has, and never nothing. */
++    if (type === 'block') {
++      for (const key of Object.keys(dims)) {
++        dims[key] = num(Math.max(BLOCK_SIZE_MIN, Math.min(BLOCK_SIZE_MAX, dims[key] > 0 ? dims[key] : def.dims[key])));
++      }
++    }
++    /* MDC fork: a Christmas tree is a height and a radius; its plan square is the radius twice, for every reader
++     * that asks an obstacle how wide and how deep it is. */
++    if (type === 'xmasTree') {
++      dims.height = num(Math.max(TREE_HEIGHT_MIN, Math.min(TREE_HEIGHT_MAX, dims.height > 0 ? dims.height : def.dims.height)));
++      dims.radius = num(Math.max(TREE_RADIUS_MIN, Math.min(TREE_RADIUS_MAX, dims.radius > 0 ? dims.radius : def.dims.radius)));
++      dims.width = num(dims.radius * 2);
++      dims.depth = num(dims.radius * 2);
++    }
++    /* MDC fork: an arch stands on the floor (CONTRACT.md 6c), so it has no sill. */
++    if (type === 'hoop' && rawEl.arch === true) {
++      dims.sillH = 0;
++    }
+     /* Dimensions that hold one another to a limit, now each is in its own. */
+     if (isProp) {
+       fitDims(type, dims);
+@@ -1555,6 +1770,8 @@ export function normalize(raw) {
+         repairs.push(`${id}: style "${String(rawEl.style).slice(0, 40)}" is not a dress this build knows, so it wears the usual one.`);
+       }
+     }
++    /* The fork's colour, look and the rest: see elementExtras. Nothing is written for a piece that has none. */
++    Object.assign(el, elementExtras(el.type, rawEl));
+     doc.elements.push(el);
+   }
+ 
+@@ -1677,7 +1894,10 @@ export function normalize(raw) {
+    * is harmless: the shift keeps the track where it stood about the middle,
+    * and the game centres on the field either way.
+    */
+-  if (doc.trackClass === 'micro' && doc.field.width === OLD_ROOM.width && doc.field.depth === OLD_ROOM.depth) {
++  /* MDC fork: a hall that says it is exactly its field (field.exact) is not an old room to bring up, whatever its
++   * size; and a document's lights move with its pieces when one is. */
++  if (doc.trackClass === 'micro' && doc.field.exact !== true
++      && doc.field.width === OLD_ROOM.width && doc.field.depth === OLD_ROOM.depth) {
+     const T = tuningFor('micro');
+     const dx = (T.fieldWidth - doc.field.width) * 0.5;
+     const dy = (T.fieldDepth - doc.field.depth) * 0.5;
+@@ -1686,6 +1906,10 @@ export function normalize(raw) {
+         el.position.x += dx;
+         el.position.y += dy;
+       }
++      for (const l of doc.lights || []) {
++        l.x = num(l.x + dx);
++        l.y = num(l.y + dy);
++      }
+       doc.field.width = T.fieldWidth;
+       doc.field.depth = T.fieldDepth;
+     }
+@@ -1729,7 +1953,9 @@ export function toPlain(doc) {
+       width: num(doc.field.width),
+       depth: num(doc.field.depth),
+       gridSize: num(doc.field.gridSize),
++      ...(trackClassOf(doc) === 'micro' && !freestyle ? fieldExtras(doc.field) : {}),
+     },
++    ...(trackClassOf(doc) === 'micro' && !freestyle ? docExtras(doc) : {}),
+     settings: {
+       tangentScale: num(doc.settings.tangentScale),
+       minCurveRadius: num(doc.settings.minCurveRadius),
+@@ -1876,6 +2102,7 @@ export function toPlain(doc) {
+           out.style = el.style;
+         }
+       }
++      Object.assign(out, elementExtras(el.type, el));
+       return out;
+     }),
+     sequence: doc.sequence.map((s) => ({
+diff --git a/src/trackbuilder/seat.js b/src/trackbuilder/seat.js
+index 8e31f17..31f8aea 100644
+--- a/src/trackbuilder/seat.js
++++ b/src/trackbuilder/seat.js
+@@ -88,6 +88,11 @@ export function needsSeat(el) {
+   if (!def || def.standsFree) {
+     return false;
+   }
++  /* MDC fork: a piece that says it is raised keeps its base, in any document: a gate standing on an upper floor
++   * that is itself a piece (a `block`, which stands free). Only ever true when the document wrote it. */
++  if (el.raised === true) {
++    return false;
++  }
+   switch (def.kind) {
+     case KIND.ANNOTATION:
+     case KIND.DECAL:

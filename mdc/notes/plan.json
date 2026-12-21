@@ -1,0 +1,4713 @@
+{
+ "title": "BCUM library, Manresa: venue plan for the mini drone race",
+ "frame": {
+  "text": "Metres. Y is the long axis of the nave. y = 0 is the inside face of the end wall with the big white PROJECTION SCREEN (blue-lit end; double exit door with a round clock on the ground floor). y = 34 is the ENTRANCE end wall (tall arched window above a white vestibule; lobby with sofas; Christmas tree a few metres inside). x = 0 is the outer wall on the COUNTER side (service counter, timing screen, 'Serveis / Elevador', blue ring room upstairs), on your left when you stand at the screen end facing the entrance; x = 22 is the outer wall on the RED side (red-lit ground wall, notice board, flown staircase, dark bookshelf room upstairs). Labels: south = screen end, north = entrance end, west = counter side, east = red side; true compass not established. z = 0 ground floor (G), z = 3.8 upper floor (U).",
+  "length_y": 34,
+  "width_x": 22,
+  "floors": {
+   "G": 0,
+   "U": 3.8
+  },
+  "bay": 4.857,
+  "column_lines_y": [
+   4.86,
+   9.71,
+   14.57,
+   19.43,
+   24.29,
+   29.14
+  ],
+  "lattice_lines_x": [
+   6.0,
+   16.0
+  ],
+  "void_x": [
+   8.8,
+   13.2
+  ],
+  "bridges_y": {
+   "bridge1": [
+    16.0,
+    18.0
+   ],
+   "bridge2": [
+    25.7,
+    28.1
+   ]
+  },
+  "door_rule": "Lattice doors sit under the MIDDLE panel of their bay: y = 2.4, 7.3, 12.1, 17.0, (21.9 = stairs, no lattice door), 26.8, 31.6"
+ },
+ "overall": "A rectangular basilica-section hall, 34 x 22 m (pilot's figures): the central pavilion of the former Manresa slaughterhouse (Ignasi Oms, 1906-08) converted into a library in 2003-05. A full-height central nave about 10 m wide is flanked by two-storey side aisles about 6 m deep. Seven structural bays of 4.86 m. At upper level the nave walls are white perforated lattice screens (three arched panels per bay between round columns with leaf capitals), then one wide segmental clerestory window per bay, then a white pitched roof on tied trusses (ridge about 13 m). The upper floor is a slab inserted in the conversion that does not fill the nave: a gallery about 2.8 m deep runs inside the nave along each lattice wall, the two are joined ONLY by two bridges (bridge 1 in the middle bay, glass floor, with a TV on each face; bridge 2 two bays further north, glass floor); at both end walls each gallery simply stops with a rounded glass corner and the void runs to the wall. Everything else between the galleries is void open from the ground to the roof: south void, middle void, entrance void. Behind the lattice walls are the upper side rooms (east: one long dark bookshelf room; west: not entered). On the ground the nave is one continuous hall with walls and pilasters under the lattice lines; the side aisles behind them were not entered. Two mirror-image straight staircases cross the side aisles at y about 22, each starting at a doorway in the nave wall with a broad wooden plinth of 3 to 4 treads projecting into the nave and climbing outward to the exterior wall.",
+ "dimensions": [
+  {
+   "what": "Building length along Y",
+   "metres": 34,
+   "how": "Pilot statement 12. Used as given. (A scaled roof plan of the neighbouring project measures about 32 m to the roof edge; the pilot's figure wins.)",
+   "confidence": "high (given)"
+  },
+  {
+   "what": "Building width along X",
+   "metres": 22,
+   "how": "Pilot statement 12. (Roof plan measures about 24 m to the eaves.)",
+   "confidence": "high (given)"
+  },
+  {
+   "what": "Structural bays along Y (count)",
+   "metres": 7,
+   "how": "Counted on the east lattice wall: the bay with the plain door at bridge 1 is the 4th from the south wall (64.5: plain door bay, red-LED bay, red-LED bay, lamp column, end bay) and the 4th from the north wall (41.5 and 131.5: plain door bay, two bays, lamp column, end bay). 4 + 4 - 1 = 7. A published side-elevation photo also shows 7 clerestory groups.",
+   "confidence": "medium-high"
+  },
+  {
+   "what": "Bay length along Y",
+   "metres": 4.86,
+   "how": "34 / 7. Column lines at y = 4.86, 9.71, 14.57, 19.43, 24.29, 29.14",
+   "confidence": "medium-high"
+  },
+  {
+   "what": "Nave clear width between lattice lines (x 6 to 16)",
+   "metres": 10,
+   "how": "Video estimates 10.5 to 11; published roof plan gives nave : aisle roof bands of about 10 : 7 in 24 m. Taken as 10.0.",
+   "confidence": "low-medium"
+  },
+  {
+   "what": "Side aisle depth each (lattice line to outer wall)",
+   "metres": 6,
+   "how": "(22 - 10) / 2; one straight stair flight fits across it (140-144.5)",
+   "confidence": "low-medium"
+  },
+  {
+   "what": "Gallery depth each side",
+   "metres": 2.8,
+   "how": "One 1.6 m table set across plus a walkway (59.0, 64.5)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Central void width (bridge length)",
+   "metres": 4.4,
+   "how": "Nave width minus two galleries; top-down views 68.4-69.9",
+   "confidence": "low-medium"
+  },
+  {
+   "what": "Upper floor level above ground",
+   "metres": 3.8,
+   "how": "Gallery soffit about 3.4 m against standing people and 2 m doors (81, 146.5), plus slab",
+   "confidence": "medium"
+  },
+  {
+   "what": "Gallery soffit above ground",
+   "metres": 3.4,
+   "how": "As above",
+   "confidence": "medium"
+  },
+  {
+   "what": "Top of lattice panels / clerestory sill above ground",
+   "metres": 8.6,
+   "how": "Lattice about 4.8 m tall against 2 m door openings cut in it (41.5, 62.5, 133)",
+   "confidence": "low-medium"
+  },
+  {
+   "what": "Nave eaves above ground",
+   "metres": 10.8,
+   "how": "Clerestory windows about 1.6 m tall plus arch head",
+   "confidence": "low"
+  },
+  {
+   "what": "Ridge above ground",
+   "metres": 13,
+   "how": "Shallow pitched roof on tied trusses (114-127); the sister pavilion is published at 13.82 m",
+   "confidence": "low"
+  },
+  {
+   "what": "Bridge 1 width along Y",
+   "metres": 2.0,
+   "how": "Two parallel parapets about a person apart (41.5, 64.5); y 16.0 to 18.0, centred on the door axis 17.0",
+   "confidence": "medium"
+  },
+  {
+   "what": "Bridge 2 width along Y",
+   "metres": 2.4,
+   "how": "Glass floor three panels wide from below (152.5-154) and from above (133.6); y 25.7 to 28.1, centred on the door axis 26.8",
+   "confidence": "medium-low"
+  },
+  {
+   "what": "Parapet / balustrade height",
+   "metres": 1.1,
+   "how": "Against people and chairs (64.5); bridge boards about 1.2 to 1.3",
+   "confidence": "medium"
+  },
+  {
+   "what": "Stair clear width",
+   "metres": 1.3,
+   "how": "Between white side walls (142.5-144)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Projection screen",
+   "metres": 4.5,
+   "how": "About 4.5 m wide x 4.5 m high (92.5-94)",
+   "confidence": "medium"
+  },
+  {
+   "what": "Christmas tree height",
+   "metres": 2.5,
+   "how": "Top just below gallery soffit level (12.5-15)",
+   "confidence": "medium"
+  },
+  {
+   "what": "mini DRONE CHAMPIONSHIP board width",
+   "metres": 2.6,
+   "how": "Cloth about 2.6 m wide x 1.6 m tall on two tripods, top (LED bar) at about 2.3 m, at least 0.9 m clear below the 3.4 m bridge soffit (151.0-153.4; race 34.45-34.9). Was 3 x 2.6 m reaching the soffit: wrong, the lap flies through that slot.",
+   "confidence": "medium"
+  },
+  {
+   "what": "Honeycomb rack",
+   "metres": 3.9,
+   "how": "Two tripods about 3.9 m apart (x 10.3 to 14.2), bar at about 2.6 m, four cells about 1.0 m across the flats (167.5-170.5)",
+   "confidence": "medium"
+  },
+  {
+   "what": "White LED arch",
+   "metres": 1.8,
+   "how": "About 1.8 m wide x 1.45 m high: a guess between the night video (tall hoop) and GATE_TRUTH (2 x 1.2 m)",
+   "confidence": "low"
+  },
+  {
+   "what": "Stair plinths",
+   "metres": 2.1,
+   "how": "About 2.1 m along the wall x 1.1 m out x 0.6 m high, 3-4 treads (73.0, 5.6, 146.2)",
+   "confidence": "medium"
+  }
+ ],
+ "spaces": [
+  {
+   "id": "G-NAVE-S",
+   "floor": "G",
+   "name": "Nave south (slalom zone)",
+   "x0": 6.0,
+   "y0": 0,
+   "x1": 16.0,
+   "y1": 12,
+   "kind": "zone",
+   "description": "Carpeted floor of the nave at the screen end. End wall: central white double door with panic bars, round clock above, glazed openings either side. Free-standing bookshelves stand end-on against both side walls under the galleries. East half: one straight row of tables along the nave, under the east gallery, carrying the short LED slalom poles with an LED rope snaking over the table tops; it runs from the dark doorway in the east wall to the potted tree. West half and centre: tables with seated crew. Feather flag in front of the clock door.",
+   "evidence": "33-36.5, 68.4-69.9, 89-92.5, 162-164.5; race 43.1-49.4",
+   "confidence": "high (contents), medium (metres)",
+   "label_at": [
+    9.3,
+    9.6
+   ],
+   "label_lines": [
+    "NAVE SOUTH",
+    "(slalom)"
+   ]
+  },
+  {
+   "id": "G-NAVE-M",
+   "floor": "G",
+   "name": "Nave middle (timing screen, honeycomb, counter)",
+   "x0": 6.0,
+   "y0": 12,
+   "x1": 16.0,
+   "y1": 19.43,
+   "kind": "zone",
+   "description": "Timing screen on a stand west of centre, honeycomb rack across the nave just south of bridge 1 and EAST of centre (its west upper cell is on the nave centre line, its lowest cell near the east gallery edge), fixed orange/wood service counter along the west side, red-lit wall with pilasters on the east side with tables and red chairs in front. Bridge 1 overhead.",
+   "evidence": "0-4, 30-33, 69.4-72, 78-88, 158-161, 164.5-177.5",
+   "confidence": "high (relations), medium (metres)",
+   "label_at": [
+    8.2,
+    12.95
+   ],
+   "label_lines": [
+    "NAVE MIDDLE"
+   ]
+  },
+  {
+   "id": "G-NAVE-T",
+   "floor": "G",
+   "name": "Nave tree zone (stairs, arch, tree, hexagons, banner)",
+   "x0": 6.0,
+   "y0": 19.43,
+   "x1": 16.0,
+   "y1": 28.1,
+   "kind": "zone",
+   "description": "Both stair doorways face each other here. Each stair starts with a broad wooden plinth of 3 to 4 treads standing about 1.1 m out into the nave and about 2.1 m long (wider than the doorway), and a wooden catalogue desk with a monitor stands against the wall just south of each plinth. Centre: white LED arch (turned 45 degrees), Christmas tree, red/pink hexagon west of the tree, cyan/white hexagon east of it, then the mini DRONE CHAMPIONSHIP board under bridge 2. East wall north of the stair: tall plant, armchairs, notice board, dark glass door 'Treball en grup', grid panel, shutter. West wall north of the stair: defibrillator, jigsaw table, white shelf unit, 'Serveis / Elevador' panel.",
+   "evidence": "4.5-30, 5.6-6.05, 72-77, 73.0, 144.5-149, 146.2, 154-158, 157.3",
+   "confidence": "high (relations), medium (metres)",
+   "label_at": [
+    14.3,
+    28.6
+   ],
+   "label_lines": [
+    "TREE ZONE"
+   ]
+  },
+  {
+   "id": "G-LOBBY",
+   "floor": "G",
+   "name": "Entrance lobby",
+   "x0": 6.0,
+   "y0": 28.1,
+   "x1": 16.0,
+   "y1": 34,
+   "kind": "zone",
+   "description": "Double height in the middle (entrance void). End wall: white vestibule box with arched glazed doors each side, security gates, wreath. West half: lockers, roller shutter, wire grid panels, round white table with red chairs on a round rug, cork board. East half: black sofas with a small table, white desk, flip chart, shutter, grid panels.",
+   "evidence": "7-11.5, 149.5-154.5",
+   "confidence": "high",
+   "label_at": [
+    14.7,
+    33.0
+   ],
+   "label_lines": [
+    "ENTRANCE",
+    "LOBBY"
+   ]
+  },
+  {
+   "id": "G-VEST",
+   "floor": "G",
+   "name": "Entrance vestibule",
+   "x0": 8.6,
+   "y0": 32.6,
+   "x1": 13.4,
+   "y1": 34,
+   "kind": "room",
+   "description": "White box about 5 m wide and 3 m high with a shallow arched top, projecting about 1.4 m into the lobby (depth is a guess).",
+   "evidence": "7.5-8.5, 150-151",
+   "confidence": "high (exists), low (depth)",
+   "label_at": [
+    11,
+    33.3
+   ],
+   "label_lines": [
+    "Vestibule"
+   ]
+  },
+  {
+   "id": "G-AISLE-W-S",
+   "floor": "G",
+   "name": "West ground aisle, south (behind counter and bookshelves)",
+   "x0": 0,
+   "y0": 0,
+   "x1": 6.0,
+   "y1": 21.2,
+   "kind": "unknown",
+   "description": "NOT ENTERED. Seen only as the nave-side wall: bookshelves against it at the south end, a dot-pattern panel, wooden shelving and a lit white pier behind the counter. UPC text puts the loan desk and toilets on this side. Interior UNKNOWN.",
+   "evidence": "69.4-69.9, 158-164",
+   "confidence": "unknown inside, medium for the wall",
+   "label_at": [
+    3,
+    10
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "WEST GROUND AISLE  ?  (not entered)"
+   ]
+  },
+  {
+   "id": "G-STAIR-W",
+   "floor": "G",
+   "name": "West staircase (race: the DOWN stair)",
+   "x0": 0.7,
+   "y0": 21.2,
+   "x1": 7.1,
+   "y1": 22.6,
+   "kind": "stair",
+   "description": "Mirror of the east stair: dark doorway in the west nave wall with an exit sign above, a wooden plinth of 4 risers projecting into the nave, one straight flight rising westward to the outer wall. Not flown in the cinematic video; the race DVR descends it heading east (GATE_TRUTH row 35).",
+   "evidence": "146.2, 73.0, 29.2; race 67.7-69.1",
+   "confidence": "high (doorway), medium (flight)",
+   "up": "W",
+   "wall_x": 6.0,
+   "label_at": [
+    3.2,
+    20.5
+   ],
+   "label_lines": [
+    "WEST STAIR"
+   ]
+  },
+  {
+   "id": "G-AISLE-W-N",
+   "floor": "G",
+   "name": "West ground aisle, north (toilets, goods lift)",
+   "x0": 0,
+   "y0": 22.6,
+   "x1": 6.0,
+   "y1": 34,
+   "kind": "unknown",
+   "description": "NOT ENTERED. Nave-side wall carries the green defibrillator cabinet, the 'Serveis / Elevador' panel with round holes, a notice board, a roller shutter and lockers toward the corner. UPC text: toilets on this side and a goods lift not for public use. Interior UNKNOWN.",
+   "evidence": "8-9.5, 17-18, 154.5-157.5",
+   "confidence": "unknown inside, medium for the wall",
+   "label_at": [
+    3,
+    28.4
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "WEST AISLE N  ?",
+    "(services, lift)"
+   ]
+  },
+  {
+   "id": "G-AISLE-E-S",
+   "floor": "G",
+   "name": "East ground aisle, south (rooms behind the red wall)",
+   "x0": 16.0,
+   "y0": 0,
+   "x1": 22,
+   "y1": 21.2,
+   "kind": "unknown",
+   "description": "NOT ENTERED. Nave-side wall: white wall lettered 'la factoria de recursos docents' at the south end, bookshelves, a dark doorway at about y 11, then the red-lit stretch with pilasters and a red poster. UPC text puts the group study rooms, the map room and the training classroom on this side. Interior UNKNOWN.",
+   "evidence": "0-4.5, 69.9, 78-86, 92.0, 165-170",
+   "confidence": "unknown inside, medium for the wall",
+   "label_at": [
+    19,
+    10
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "EAST GROUND AISLE  ?  (not entered)"
+   ]
+  },
+  {
+   "id": "G-STAIR-E",
+   "floor": "G",
+   "name": "East staircase (race: the UP stair)",
+   "x0": 14.9,
+   "y0": 21.2,
+   "x1": 21.3,
+   "y1": 22.6,
+   "kind": "stair",
+   "description": "One straight flight across the aisle. Dark doorway in the east nave wall with an exit sign above and a wooden plinth of 3 treads projecting into the nave; catalogue desk south of it, tall potted plant and armchairs north of it. Rises eastward between white walls to a landing at the outer wall with a low arched window.",
+   "evidence": "5.6-6.05, 20-24.5, 73.0, 136.5-144.5 (flown down 140-144.5)",
+   "confidence": "high (existence, direction), medium (y)",
+   "up": "E",
+   "wall_x": 16.0,
+   "label_at": [
+    18.9,
+    20.5
+   ],
+   "label_lines": [
+    "EAST STAIR"
+   ]
+  },
+  {
+   "id": "G-AISLE-E-N",
+   "floor": "G",
+   "name": "East ground aisle, north (group rooms)",
+   "x0": 16.0,
+   "y0": 22.6,
+   "x1": 22,
+   "y1": 34,
+   "kind": "unknown",
+   "description": "NOT ENTERED. Nave-side wall: cork notice board, dark glass door with white dots 'Treball en grup', wire grid panel, roller shutter near the corner. Interior UNKNOWN.",
+   "evidence": "6.5, 14-16, 25-26, 75.5-76.5, 151-152.5",
+   "confidence": "unknown inside, medium for the wall",
+   "label_at": [
+    19,
+    28.4
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "EAST AISLE N  ?",
+    "(group rooms)"
+   ]
+  },
+  {
+   "id": "U-GAL-W",
+   "floor": "U",
+   "name": "West gallery",
+   "x0": 6.0,
+   "y0": 0,
+   "x1": 8.8,
+   "y1": 34,
+   "kind": "gallery",
+   "description": "Balcony inside the nave along the west lattice wall, full length, black-top tables with yellow/wood chairs. South part lit blue. Edge to the void along its whole length: a white fascia about 1 m deep with a glass balustrade and handrail about 1.1 m high on top (banners hang on the glass). Rounded glass corner at each end wall; it does NOT continue across the end walls. Both bridges land on it. Wooden cart with a monitor at the north-west corner of bridge 1, wooden shelf cart above the west stair doorway.",
+   "evidence": "36-41.5, 50.5-68, 61.0, 62.5, 92-93, 146.4-146.8",
+   "confidence": "high",
+   "label_at": [
+    7.5,
+    30.3
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "WEST GALLERY"
+   ]
+  },
+  {
+   "id": "U-GAL-E",
+   "floor": "U",
+   "name": "East gallery",
+   "x0": 13.2,
+   "y0": 0,
+   "x1": 16.0,
+   "y1": 34,
+   "kind": "gallery",
+   "description": "Mirror balcony along the east lattice wall, tables and chairs, same white fascia with glass balustrade along its whole length. Wooden book trolley beside the plain door at bridge 1. Ends at the north as a box balcony against the entrance wall, carrying the green ring gate; ends at the south with a rounded glass corner at the screen wall.",
+   "evidence": "40.4-43.5, 54.5, 61.0, 63.5-68.9, 131.5-135, 151.0-151.8",
+   "confidence": "high",
+   "label_at": [
+    14.2,
+    29.5
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "EAST GALLERY"
+   ]
+  },
+  {
+   "id": "U-VOID-S",
+   "floor": "U",
+   "name": "South void",
+   "x0": 8.8,
+   "y0": 0,
+   "x1": 13.2,
+   "y1": 16.0,
+   "kind": "void",
+   "description": "Open from the ground floor to the roof, and it runs right up to the screen wall: there is NO walkway across the screen end. Each side gallery ends against the end wall with a rounded glass corner. Red LED rope sags across it in two places.",
+   "evidence": "33-35.5, 68.4-69.9, 88-93; no link: 35.6, 36.2, 50.8, 92.0, 92.9",
+   "confidence": "high",
+   "label_at": [
+    12.4,
+    10.2
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "SOUTH VOID"
+   ]
+  },
+  {
+   "id": "U-BR1",
+   "floor": "U",
+   "name": "Bridge 1 (TV bridge)",
+   "x0": 8.8,
+   "y0": 16.0,
+   "x1": 13.2,
+   "y1": 18.0,
+   "kind": "bridge",
+   "description": "Crosses the void in the middle bay (bay 4 of 7), on the axis of the START door and the east plain door (y 17.0). Solid white parapet boards standing slightly proud like a box; a white panel with a flat TV hangs on the outer face of each parapet (one faces south, one north). Glass floor (seen from below at 171.0-171.5 and in the race DVR).",
+   "evidence": "0-4.5, 30-31.5, 40.4-41.9, 60-60.75, 64.5-66, 69.4-72, 79, 171.0-171.5; race 78.1-79.3",
+   "confidence": "high (y medium)",
+   "label_at": [
+    11,
+    17.0
+   ],
+   "label_lines": [
+    "BRIDGE 1 (TV)",
+    "glass floor"
+   ]
+  },
+  {
+   "id": "U-VOID-M",
+   "floor": "U",
+   "name": "Middle void",
+   "x0": 8.8,
+   "y0": 18.0,
+   "x1": 13.2,
+   "y1": 25.7,
+   "kind": "void",
+   "description": "Open from the ground floor to the roof between the two bridges; arch, tree and hexagons stand under it.",
+   "evidence": "4.5-6, 23-24.5, 61, 131.5-133",
+   "confidence": "high",
+   "label_at": [
+    11,
+    22.3
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "MIDDLE VOID"
+   ]
+  },
+  {
+   "id": "U-BR2",
+   "floor": "U",
+   "name": "Bridge 2 (glass bridge)",
+   "x0": 8.8,
+   "y0": 25.7,
+   "x1": 13.2,
+   "y1": 28.1,
+   "kind": "bridge",
+   "description": "Wider bridge with a glass floor in panels (three across seen from below), solid white parapets, coloured LED dots along it, red LED bar on its lower south edge. It lies on the axis of the doors D-W5 / D-E5, which are under the MIDDLE lattice panel of bay 6 (y about 26.8), not at the bridge's north edge.",
+   "evidence": "12.5-14, 23.0, 61-62, 133.6-134.6, 147-149, 151-154; race 29.9-30.35 (frontal view of the east wall from the bridge: its door is under the 2nd clerestory window from the entrance end, centred in its bay)",
+   "confidence": "high (y medium)",
+   "label_at": [
+    11,
+    26.9
+   ],
+   "label_lines": [
+    "BRIDGE 2",
+    "glass floor"
+   ]
+  },
+  {
+   "id": "U-VOID-N",
+   "floor": "U",
+   "name": "Entrance void",
+   "x0": 8.8,
+   "y0": 28.1,
+   "x1": 13.2,
+   "y1": 34,
+   "kind": "void",
+   "description": "Open from the lobby to the roof from bridge 2 to the entrance wall: there is NO walkway in front of the tall window. Above the vestibule the end wall rises straight to the window sill. The west gallery ends against the end wall with a rounded glass corner; the east gallery ends as a box balcony (white fascia, glass) against the end wall east of the window, with the green ring on it.",
+   "evidence": "7.6, 8.6, 133.6-134.6, 151.0-151.8; race DVR dive (GATE_TRUTH rows 8-9)",
+   "confidence": "high (exists), medium (bridge-2 edge)",
+   "label_at": [
+    10.1,
+    31.3
+   ],
+   "label_lines": [
+    "ENTRANCE",
+    "VOID"
+   ]
+  },
+  {
+   "id": "U-ROOM-E",
+   "floor": "U",
+   "name": "Upper east room (long bookshelf room)",
+   "x0": 16.0,
+   "y0": 0,
+   "x1": 22,
+   "y1": 34,
+   "kind": "room",
+   "description": "One long dark room behind the east lattice wall under a sloping beamed ceiling (high at the lattice). Bookshelves across the room, reading tables along the lattice, low arched windows in the outer wall. Stair head at about y 22 fenced by solid white parapets with a SORTIDA sign. Window in the south gable. No partitions seen, but it was very dark.",
+   "evidence": "44.0-50.5, 135.0-142",
+   "confidence": "high (one room, contents), low (partitions)",
+   "label_at": [
+    21.2,
+    11.5
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "UPPER EAST ROOM (bookshelves)"
+   ]
+  },
+  {
+   "id": "U-STAIR-E",
+   "floor": "U",
+   "name": "East stair head",
+   "x0": 16.6,
+   "y0": 21.2,
+   "x1": 21.3,
+   "y1": 22.6,
+   "kind": "stair",
+   "description": "Hole of the east stair, top landing at the outer wall by an arched window carrying a banner; yellow LED square gate at the top.",
+   "evidence": "136.5-144.5",
+   "confidence": "high",
+   "up": "E",
+   "label_at": [
+    18.3,
+    20.45
+   ],
+   "label_lines": [
+    "E stair head"
+   ]
+  },
+  {
+   "id": "U-ROOM-W",
+   "floor": "U",
+   "name": "Upper west rooms (ring room, bookshelf aisle, glass corridor, start room)",
+   "x0": 0,
+   "y0": 0,
+   "x1": 6.0,
+   "y1": 34,
+   "kind": "unknown",
+   "description": "NOT ENTERED in the cinematic video: only its doors and blue light through the lattice are seen. From the race DVR (low-medium confidence): it is ONE continuous room along the lattice side from the ring room at the south end to at least y 30, under a sloping beamed ceiling that is high at the lattice; no wall may be built across it between the START door (y 17) and the bridge-2 door (y 26.8), because the lap flies that leg. Ring room with two rings in line at the south end; behind the door at y 12.1 a hexagon and a narrow aisle between tall bookshelves ending at a west window; a glass-partitioned corridor along the west windows from y about 12 to 21 with bookshelves between it and the lattice-side tables; start room with a pole on a table inside the START door; the open west stair head, fenced by solid white parapets, flown over; further north the two-square stand directly west of the bridge-2 door. Partition positions inside are UNKNOWN.",
+   "evidence": "36-41, 50.5-60.75, 62.5, 99.5-104 (doors and glow only); race 23.7-29.9, 54.5-57.3, 62.7-67.9 (GATE_TRUTH rows 1-5, 24-35)",
+   "confidence": "low-medium (one room, order of things), low (metres)",
+   "label_at": [
+    0.95,
+    29.7
+   ],
+   "label_rot": -90,
+   "label_lines": [
+    "UPPER WEST ROOM  ?",
+    "(race DVR only)"
+   ],
+   "q_at": [
+    1.6,
+    9
+   ]
+  },
+  {
+   "id": "U-STAIR-W",
+   "floor": "U",
+   "name": "West stair head",
+   "x0": 0.7,
+   "y0": 21.2,
+   "x1": 5.4,
+   "y1": 22.6,
+   "kind": "stair",
+   "description": "Upper end of the west stair: an open hole fenced by solid white parapets about 1.1 m high (no enclosure), top landing at the west outer wall. Not seen in the cinematic video; position mirrored from the east stair. Race DVR: flown OVER on the leg from the start door to the two-square stand (24.5-24.9) and entered from its west end by a sharp right turn after the floor ring (67.5-67.9).",
+   "evidence": "race 24.5-24.9, 67.3-67.9 (GATE_TRUTH rows 2-3, 34-35); ground doorway 146.2",
+   "confidence": "medium (exists, open hole with parapets), low (metres)",
+   "up": "W",
+   "label_at": [
+    2.0,
+    23.6
+   ],
+   "label_lines": [
+    "W stair",
+    "head ?"
+   ]
+  }
+ ],
+ "walls": [
+  {
+   "floor": "G",
+   "x0": 0,
+   "y0": 0,
+   "x1": 22,
+   "y1": 0,
+   "type": "exterior"
+  },
+  {
+   "floor": "G",
+   "x0": 22,
+   "y0": 0,
+   "x1": 22,
+   "y1": 34,
+   "type": "exterior"
+  },
+  {
+   "floor": "G",
+   "x0": 22,
+   "y0": 34,
+   "x1": 0,
+   "y1": 34,
+   "type": "exterior"
+  },
+  {
+   "floor": "G",
+   "x0": 0,
+   "y0": 34,
+   "x1": 0,
+   "y1": 0,
+   "type": "exterior"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 0,
+   "x1": 22,
+   "y1": 0,
+   "type": "exterior"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 0,
+   "x1": 22,
+   "y1": 34,
+   "type": "exterior"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 34,
+   "x1": 0,
+   "y1": 34,
+   "type": "exterior"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 34,
+   "x1": 0,
+   "y1": 0,
+   "type": "exterior"
+  },
+  {
+   "floor": "G",
+   "x0": 6.0,
+   "y0": 0,
+   "x1": 6.0,
+   "y1": 34,
+   "type": "solid",
+   "label": "nave wall with pilasters"
+  },
+  {
+   "floor": "G",
+   "x0": 16.0,
+   "y0": 0,
+   "x1": 16.0,
+   "y1": 34,
+   "type": "solid",
+   "label": "nave wall with pilasters"
+  },
+  {
+   "floor": "G",
+   "x0": 8.6,
+   "y0": 32.6,
+   "x1": 13.4,
+   "y1": 32.6,
+   "type": "solid"
+  },
+  {
+   "floor": "G",
+   "x0": 8.6,
+   "y0": 32.6,
+   "x1": 8.6,
+   "y1": 34,
+   "type": "solid"
+  },
+  {
+   "floor": "G",
+   "x0": 13.4,
+   "y0": 32.6,
+   "x1": 13.4,
+   "y1": 34,
+   "type": "solid"
+  },
+  {
+   "floor": "U",
+   "x0": 6.0,
+   "y0": 0,
+   "x1": 6.0,
+   "y1": 34,
+   "type": "lattice",
+   "label": "WEST LATTICE WALL"
+  },
+  {
+   "floor": "U",
+   "x0": 16.0,
+   "y0": 0,
+   "x1": 16.0,
+   "y1": 34,
+   "type": "lattice",
+   "label": "EAST LATTICE WALL"
+  },
+  {
+   "floor": "G",
+   "x0": 0.7,
+   "y0": 21.2,
+   "x1": 6.0,
+   "y1": 21.2,
+   "type": "solid"
+  },
+  {
+   "floor": "G",
+   "x0": 0.7,
+   "y0": 22.6,
+   "x1": 6.0,
+   "y1": 22.6,
+   "type": "solid"
+  },
+  {
+   "floor": "G",
+   "x0": 16.0,
+   "y0": 21.2,
+   "x1": 21.3,
+   "y1": 21.2,
+   "type": "solid"
+  },
+  {
+   "floor": "G",
+   "x0": 16.0,
+   "y0": 22.6,
+   "x1": 21.3,
+   "y1": 22.6,
+   "type": "solid"
+  },
+  {
+   "floor": "U",
+   "x0": 16.6,
+   "y0": 21.2,
+   "x1": 21.3,
+   "y1": 21.2,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 16.6,
+   "y0": 22.6,
+   "x1": 21.3,
+   "y1": 22.6,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 16.6,
+   "y0": 21.2,
+   "x1": 16.6,
+   "y1": 22.6,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 0.7,
+   "y0": 21.2,
+   "x1": 5.4,
+   "y1": 21.2,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 0.7,
+   "y0": 22.6,
+   "x1": 5.4,
+   "y1": 22.6,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 5.4,
+   "y0": 21.2,
+   "x1": 5.4,
+   "y1": 22.6,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 1.3,
+   "x1": 8.8,
+   "y1": 16.0,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 18.0,
+   "x1": 8.8,
+   "y1": 25.7,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 13.2,
+   "y0": 1.3,
+   "x1": 13.2,
+   "y1": 16.0,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 13.2,
+   "y0": 18.0,
+   "x1": 13.2,
+   "y1": 25.7,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 28.1,
+   "x1": 8.8,
+   "y1": 32.7,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 13.2,
+   "y0": 28.1,
+   "x1": 13.2,
+   "y1": 34,
+   "type": "balustrade"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 16.0,
+   "x1": 13.2,
+   "y1": 16.0,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 18.0,
+   "x1": 13.2,
+   "y1": 18.0,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 25.7,
+   "x1": 13.2,
+   "y1": 25.7,
+   "type": "parapet"
+  },
+  {
+   "floor": "U",
+   "x0": 8.8,
+   "y0": 28.1,
+   "x1": 13.2,
+   "y1": 28.1,
+   "type": "parapet"
+  }
+ ],
+ "overhead_on_ground": [
+  {
+   "x0": 8.8,
+   "y0": 0,
+   "x1": 13.2,
+   "y1": 16.0
+  },
+  {
+   "x0": 8.8,
+   "y0": 18.0,
+   "x1": 13.2,
+   "y1": 25.7
+  },
+  {
+   "x0": 8.8,
+   "y0": 28.1,
+   "x1": 13.2,
+   "y1": 34
+  }
+ ],
+ "windows": [
+  {
+   "floor": "U",
+   "x0": 9.4,
+   "y0": 34,
+   "x1": 12.6,
+   "y1": 34,
+   "what": "Tall three-light arched end window, sill about 1 m above the upper floor, head about 10 m",
+   "confidence": "high",
+   "evidence": "61.5, 133-134.5"
+  },
+  {
+   "floor": "U",
+   "x0": 9.9,
+   "y0": 0,
+   "x1": 12.1,
+   "y1": 0,
+   "what": "Small three-pane arched window high in the screen wall (z about 9 to 10.5), above the projection screen",
+   "confidence": "high",
+   "evidence": "92-97"
+  },
+  {
+   "floor": "G",
+   "x0": 9.0,
+   "y0": 34,
+   "x1": 9.9,
+   "y1": 34,
+   "what": "Arched glazed entrance door, west side of the vestibule",
+   "confidence": "medium",
+   "evidence": "7.5-8.5, 150-151"
+  },
+  {
+   "floor": "G",
+   "x0": 12.1,
+   "y0": 34,
+   "x1": 13.0,
+   "y1": 34,
+   "what": "Arched glazed entrance door, east side of the vestibule",
+   "confidence": "medium",
+   "evidence": "7.5-8.5, 150-151"
+  },
+  {
+   "floor": "G",
+   "x0": 8.3,
+   "y0": 0,
+   "x1": 9.5,
+   "y1": 0,
+   "what": "Glazed opening left of the clock door",
+   "confidence": "medium-low",
+   "evidence": "35.5-36, 92.0"
+  },
+  {
+   "floor": "G",
+   "x0": 12.5,
+   "y0": 0,
+   "x1": 13.7,
+   "y1": 0,
+   "what": "Glazed opening right of the clock door",
+   "confidence": "medium-low",
+   "evidence": "35.5-36, 92.0"
+  },
+  {
+   "floor": "U",
+   "x0": 17.6,
+   "y0": 0,
+   "x1": 20.4,
+   "y1": 0,
+   "what": "Window in the south gable of the upper east room",
+   "confidence": "medium-low",
+   "evidence": "49-50"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 0.55,
+   "x1": 0,
+   "y1": 1.9,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 2.95,
+   "x1": 0,
+   "y1": 4.3,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 0.55,
+   "x1": 22,
+   "y1": 1.9,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 2.95,
+   "x1": 22,
+   "y1": 4.3,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 5.41,
+   "x1": 0,
+   "y1": 6.76,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 7.81,
+   "x1": 0,
+   "y1": 9.16,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 5.41,
+   "x1": 22,
+   "y1": 6.76,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 7.81,
+   "x1": 22,
+   "y1": 9.16,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 10.26,
+   "x1": 0,
+   "y1": 11.61,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 12.66,
+   "x1": 0,
+   "y1": 14.01,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 10.26,
+   "x1": 22,
+   "y1": 11.61,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 12.66,
+   "x1": 22,
+   "y1": 14.01,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 15.12,
+   "x1": 0,
+   "y1": 16.47,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 17.52,
+   "x1": 0,
+   "y1": 18.87,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 15.12,
+   "x1": 22,
+   "y1": 16.47,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 17.52,
+   "x1": 22,
+   "y1": 18.87,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 19.98,
+   "x1": 0,
+   "y1": 21.33,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 22.38,
+   "x1": 0,
+   "y1": 23.73,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 19.98,
+   "x1": 22,
+   "y1": 21.33,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 22.38,
+   "x1": 22,
+   "y1": 23.73,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 24.84,
+   "x1": 0,
+   "y1": 26.19,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 27.24,
+   "x1": 0,
+   "y1": 28.59,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 24.84,
+   "x1": 22,
+   "y1": 26.19,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 27.24,
+   "x1": 22,
+   "y1": 28.59,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 29.69,
+   "x1": 0,
+   "y1": 31.04,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 0,
+   "y0": 32.09,
+   "x1": 0,
+   "y1": 33.44,
+   "what": "Low segmental-arched window, upper west outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 29.69,
+   "x1": 22,
+   "y1": 31.04,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 32.09,
+   "x1": 22,
+   "y1": 33.44,
+   "what": "Low segmental-arched window, upper east outer wall (about two per bay: guess)",
+   "confidence": "low",
+   "evidence": "race 24.9-25.1 (at least four arched windows along about two bays of the west room); cinematic 44-50 (east room, dark)"
+  },
+  {
+   "floor": "U",
+   "x0": 22,
+   "y0": 21.3,
+   "x1": 22,
+   "y1": 22.5,
+   "what": "Arched window at the east stair landing (banner hangs in it)",
+   "confidence": "medium-high",
+   "evidence": "136.5-139.5; race 75.5-76.1"
+  }
+ ],
+ "clerestory": {
+  "count_per_side": 7,
+  "note": "One wide segmental-arched clerestory window per bay above each lattice wall (z about 8.8 to 10.4), 7 per side. They sit on the lattice lines x = 6 and x = 16 and look outdoors over the lean-to aisle roofs. Not drawn as wall segments on the plan to keep the lattice lines readable.",
+  "evidence": "41.5, 64.5, 113.5, 131.5",
+  "confidence": "medium-high"
+ },
+ "columns": [
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 4.86,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 4.86,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 9.71,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 9.71,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 14.57,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 14.57,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 19.43,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 19.43,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 24.29,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 24.29,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 6.0,
+   "y": 29.14,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  },
+  {
+   "floor": "both",
+   "x": 16.0,
+   "y": 29.14,
+   "what": "Round column with leaf capital at upper level, white pier/pilaster below",
+   "confidence": "medium"
+  }
+ ],
+ "doors": [
+  {
+   "id": "D-W1",
+   "floor": "U",
+   "x": 6.0,
+   "y": 2.4,
+   "w": 1.0,
+   "style": "blue",
+   "label": "Ring-room door (blue-lit), W",
+   "what": "Blue-lit opening in the first bay of the west lattice wall, box gate standing just outside it. Race: gate row 24.",
+   "evidence": "36.5-38, 50.5-53, 56-57.5, 92-93",
+   "confidence": "high",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-W2",
+   "floor": "U",
+   "x": 6.0,
+   "y": 7.3,
+   "w": 1.0,
+   "style": "pink",
+   "label": "Pink-LED door, W (ring-room exit)",
+   "what": "Doorway with a pink/purple LED strip on its jamb, second bay. Race: gate row 27, then straight across the void.",
+   "evidence": "37.5-40, 50.5, 52.5, 58.5-59",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-W3",
+   "floor": "U",
+   "x": 6.0,
+   "y": 12.1,
+   "w": 1.0,
+   "style": "pink",
+   "label": "Pink-LED door, W (hexagon inside)",
+   "what": "Blue/magenta-lit doorway with a hexagon gate visible inside, third bay. Race: gate row 31.",
+   "evidence": "60.0, 66.2, 87.25",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-W4",
+   "floor": "U",
+   "x": 6.0,
+   "y": 17.0,
+   "w": 1.0,
+   "style": "plain",
+   "label": "START door, W end of bridge 1",
+   "what": "Plain doorway at the west end of bridge 1 (start/finish, gate row 1).",
+   "evidence": "60.5-60.75, 65.2-65.7",
+   "confidence": "high",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-W5",
+   "floor": "U",
+   "x": 6.0,
+   "y": 26.8,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Plain door, W end of bridge 2",
+   "what": "Plain doorway at the west end of bridge 2, on the bridge axis, under the middle lattice panel of bay 6 (race gate row 5).",
+   "evidence": "61-62; race 29.5-29.9",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-W6",
+   "floor": "U",
+   "x": 6.0,
+   "y": 31.6,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Plain door, W, north bay",
+   "what": "Further plain doorway in the last bay.",
+   "evidence": "62.2-62.6, 133.9 (dark door beside the north-west wall lamp)",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E1",
+   "floor": "U",
+   "x": 16.0,
+   "y": 2.4,
+   "w": 1.0,
+   "style": "plain",
+   "label": "White door/opening, E, south bay",
+   "what": "Opening in the first bay of the east lattice wall; the camera left the east room through it with the screen wall on its left.",
+   "evidence": "49.4-50.5, 54.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E2",
+   "floor": "U",
+   "x": 16.0,
+   "y": 7.3,
+   "w": 1.0,
+   "style": "red",
+   "label": "Red-LED door, E (south one)",
+   "what": "Red-LED-outlined doorway, second bay, Team BlackSheep banner on the railing in front of it. Race: gate row 28.",
+   "evidence": "48.25-48.5, 64.5, 67-68.9",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E3",
+   "floor": "U",
+   "x": 16.0,
+   "y": 12.1,
+   "w": 1.0,
+   "style": "red",
+   "label": "Red-LED door, E (north one)",
+   "what": "Red-LED-outlined doorway, third bay, just south of bridge 1. Race: gate row 30 (probably).",
+   "evidence": "41.5, 42-43, 44.5-47.5, 64.5, 131.5",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E4",
+   "floor": "U",
+   "x": 16.0,
+   "y": 17.0,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Plain door, E end of bridge 1",
+   "what": "Plain dark doorway at the east end of bridge 1; camera entered here. Race: gate row 40.",
+   "evidence": "42.5-44, 64.5, 131.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E5",
+   "floor": "U",
+   "x": 16.0,
+   "y": 26.8,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Plain door, E end of bridge 2 (not entered)",
+   "what": "Dark doorway at the east end of bridge 2 on the bridge axis, under the middle panel of bay 6. The LED-rope frame stands in front of it; the race does not enter it.",
+   "evidence": "race 29.9-30.35 (three east doors seen from bridge 2: under the 1st, 2nd and 4th clerestory windows from the entrance end; this is the 2nd), 31.0-31.5",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-E6",
+   "floor": "U",
+   "x": 16.0,
+   "y": 31.6,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Plain door, E, north bay (blue sign)",
+   "what": "Plain doorway in the last bay of the east lattice wall with a blue sign on its south jamb; the wall lamp is on the pier just north of it and the green ring stands in front of it. The cinematic camera entered the east room here.",
+   "evidence": "133.9, 134.6, 135.1 (lamp, door with blue sign, one panel, thick column), entered 135.5; race 30.05 (door under the first clerestory window, ring just left of it), 32.2-32.8",
+   "confidence": "high (exists), medium (y)",
+   "source": "video",
+   "lx": 0.75,
+   "ly": -0.95
+  },
+  {
+   "id": "D-G1",
+   "floor": "G",
+   "x": 11,
+   "y": 0,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Clock door (double, panic bars)",
+   "what": "Double white door under the round clock in the screen-end wall.",
+   "evidence": "35.5-36, 90.5-92.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 1.1,
+   "ly": -0.5
+  },
+  {
+   "id": "D-G2",
+   "floor": "G",
+   "x": 16.0,
+   "y": 11.0,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Dark doorway, E ground wall",
+   "what": "Dark doorway into the east ground aisle with bookshelves either side.",
+   "evidence": "0-2, 83.5-84, 165",
+   "confidence": "medium-low",
+   "source": "video"
+  },
+  {
+   "id": "D-G3",
+   "floor": "G",
+   "x": 16.0,
+   "y": 27.3,
+   "w": 1.0,
+   "style": "plain",
+   "label": "Door 'Treball en grup', E",
+   "what": "Dark glass door with white dots.",
+   "evidence": "6.5, 14-16, 75.5-76.5",
+   "confidence": "medium",
+   "source": "video"
+  },
+  {
+   "id": "D-G4",
+   "floor": "G",
+   "x": 6.0,
+   "y": 26.0,
+   "w": 1.0,
+   "style": "plain",
+   "label": "'Serveis / Elevador' panel, W",
+   "what": "White double door/panel with round holes lettered Serveis / Elevador.",
+   "evidence": "155-156.5",
+   "confidence": "medium-high",
+   "source": "video"
+  }
+ ],
+ "connections": [
+  {
+   "frm": "G-NAVE-T",
+   "to": "U-ROOM-E",
+   "how": "East staircase: doorway in the east nave wall at y about 21.9, one straight flight rising EAST to the outer wall, arriving at the stair head of the upper east room",
+   "evidence": "flown down 140-144.5; door 20-24.5, 23.0",
+   "confidence": "high"
+  },
+  {
+   "frm": "G-NAVE-T",
+   "to": "U-ROOM-W",
+   "how": "West staircase: doorway with a projecting wooden plinth in the west nave wall directly opposite the east one, flight rising WEST to an open stair head fenced by white parapets",
+   "evidence": "146.2, 73.0; race 67.7-69.1 flown down",
+   "confidence": "high (doorway, direction), medium (upper end)"
+  },
+  {
+   "frm": "U-GAL-W",
+   "to": "U-GAL-E",
+   "how": "ONLY by bridge 1 (y 16.0-18.0) and bridge 2 (y 25.7-28.1). There is no walkway across either end wall.",
+   "evidence": "41.5, 64.5, 133.6; no links: 35.6, 50.8, 92.0, 7.6, 151.0",
+   "confidence": "high"
+  },
+  {
+   "frm": "U-GAL-E",
+   "to": "U-ROOM-E",
+   "how": "Doors D-E1 (y 2.4), D-E2 (y 7.3, red LED), D-E3 (y 12.1, red LED), D-E4 (y 17.0, bridge 1), D-E5 (y 26.8, bridge 2, rope frame in front), D-E6 (y 31.6, blue sign)",
+   "evidence": "42.5-44 flown in (D-E4); 135.5 flown in (D-E6); 49.4-50.5 flown out (D-E1); race 29.9-30.35",
+   "confidence": "high (D-E1, 4, 6), medium-high (D-E2, 3, 5)"
+  },
+  {
+   "frm": "U-GAL-W",
+   "to": "U-ROOM-W",
+   "how": "Doors D-W1 (y 2.4, blue, ring room), D-W2 (y 7.3, pink LED), D-W3 (y 12.1, pink LED, hexagon inside), D-W4 (y 17.0, START, bridge 1), D-W5 (y 26.8, bridge 2), D-W6 (y 31.6)",
+   "evidence": "36.5-38, 52.5, 60.0-60.75, 62.0-62.5, 66.2",
+   "confidence": "high (D-W1, 4), medium (others)"
+  },
+  {
+   "frm": "ground",
+   "to": "upper",
+   "how": "Open air: a drone passes between floors anywhere in the south void (now reaching the screen wall), the middle void and the entrance void (now reaching the entrance wall). The race uses the entrance void (down), the south-west corner of the south void (up), the west stair (down) and the east stair (up).",
+   "evidence": "32-36.5 climb, 68.4-69.9 dive, 86.5-94, 7.5-8.2",
+   "confidence": "high"
+  },
+  {
+   "frm": "G-LOBBY",
+   "to": "outside",
+   "how": "Vestibule with arched glazed doors in the y = 34 wall",
+   "evidence": "7.5-8.5, 150-151",
+   "confidence": "high"
+  },
+  {
+   "frm": "G-NAVE-S",
+   "to": "outside or back rooms (UNKNOWN)",
+   "how": "Double door with panic bars under the clock in the y = 0 wall",
+   "evidence": "35.5-36, 90.5-92.5",
+   "confidence": "medium"
+  },
+  {
+   "frm": "G-NAVE-M",
+   "to": "G-AISLE-E-S",
+   "how": "Dark doorway in the east ground wall at y about 11",
+   "evidence": "0-2, 83.5-84, 165",
+   "confidence": "medium-low"
+  }
+ ],
+ "landmarks": [
+  {
+   "id": "clock",
+   "floor": "G",
+   "what": "Round wall clock above the double exit door, screen-end wall",
+   "label": "Clock above the exit door",
+   "x": 11,
+   "y": 0.1,
+   "z": 2.6,
+   "shape": {
+    "type": "dot",
+    "color": "#444"
+   },
+   "evidence": "35.5-36, 90.5-92.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0.0,
+   "ly": -0.6
+  },
+  {
+   "id": "flag",
+   "floor": "G",
+   "what": "Feather flag, white with blue text 'Federacio Aeria Catalana' (text from the race DVR), on a floor stand by the clock door",
+   "label": "Feather flag 'Federacio Aeria Catalana'",
+   "x": 10.3,
+   "y": 2.0,
+   "z": 0,
+   "shape": {
+    "type": "line",
+    "x0": 10.0,
+    "y0": 2.0,
+    "x1": 10.6,
+    "y1": 2.0,
+    "color": "#3b6fd6"
+   },
+   "evidence": "34.5-36.5, 54.5, 89.5-92.5",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -1.5,
+   "ly": 1.0,
+   "text": "Federacio Aeria Catalana"
+  },
+  {
+   "id": "plant-s",
+   "floor": "G",
+   "what": "Potted tree near the screen end",
+   "label": "Potted tree",
+   "x": 13.6,
+   "y": 2.2,
+   "z": 0,
+   "shape": {
+    "type": "dot",
+    "color": "#2c8a3c",
+    "r": 0.35
+   },
+   "evidence": "34.5, 36, 92.0",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 1.5,
+   "ly": -1.3
+  },
+  {
+   "id": "slalom",
+   "floor": "G",
+   "what": "One straight row of library tables along the nave on the east half of the ground floor, under the east gallery, about 2 m out from the bookshelves that stand end-on against the east wall. Short LED tubes (about 1.5 m) stand ON the table tops and an LED rope snakes over the tables between them. The row runs from about the dark doorway in the east wall (y 11.5) to the potted tree (y 3.5). Five poles are rounded in the race (R, L, R, L, R seen heading south); the night video shows about seven tubes on the same tables. Pole centres at y 11.5, 9.5, 7.5, 5.5, 3.5 (even spacing is a guess).",
+   "label": "Slalom: 5 short LED poles on ONE straight row of tables (+2 spare poles)",
+   "x": 14.0,
+   "y": 7.5,
+   "z": 0.75,
+   "shape": {
+    "type": "slalom",
+    "x": 14.0,
+    "y0": 3.5,
+    "y1": 11.5,
+    "n": 5,
+    "tw": 0.8,
+    "color": "#12a04a"
+   },
+   "evidence": "33.5, 34.5, 68.4 (from above: tubes and rope on the tables under the east gallery edge), 89.0, 91.0, 163.75, 164.5; race 43.1-49.4 (bookshelves end-on on the left, tables with orange chairs, dot panel on the east wall, tree and clock door at the end)",
+   "confidence": "medium (straight row on tables along the east side), low-medium (x within about 0.7 m, pole spacing)",
+   "source": "video",
+   "lx": 1.5,
+   "ly": 2.0,
+   "poles": [
+    [
+     14.0,
+     11.5
+    ],
+    [
+     14.0,
+     9.5
+    ],
+    [
+     14.0,
+     7.5
+    ],
+    [
+     14.0,
+     5.5
+    ],
+    [
+     14.0,
+     3.5
+    ]
+   ],
+   "pole_height": 1.5,
+   "table_height": 0.75,
+   "pilot_flag": "Pilot statement 13 says the slalom of the draft was wrong, without saying how. Re-derived from all three videos it is still a straight row of tables on the east side at ground level; only x (13.6 to 14.0) and the ends moved. See PLAN_QUESTIONS 1."
+  },
+  {
+   "id": "crew",
+   "floor": "G",
+   "what": "Tables with seated and standing people and gear (crew/pilots during the cinematic video)",
+   "label": "Crew tables (people seated), west half and centre",
+   "x": 9.6,
+   "y": 6.0,
+   "z": 0,
+   "shape": {
+    "type": "rect",
+    "w": 3.4,
+    "h": 5.0,
+    "color": "#999",
+    "fill": "#eee"
+   },
+   "evidence": "33.5, 89.0, 91.0, 163.75; race 46.7, 47.3",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "timing",
+   "floor": "G",
+   "what": "TIMING SCREEN: large bright display about 2 m wide on a stand, west of centre, face toward the screen end (south / south-west)",
+   "label": "Timing screen (faces south)",
+   "x": 8.7,
+   "y": 12.3,
+   "z": 1.4,
+   "shape": {
+    "type": "line",
+    "x0": 7.7,
+    "y0": 12.3,
+    "x1": 9.7,
+    "y1": 12.3,
+    "color": "#1b9be0",
+    "width": 6
+   },
+   "evidence": "0-1.5, 69.4-71, 161.6-168.5",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.6,
+   "ly": -1.1
+  },
+  {
+   "id": "honey",
+   "floor": "G",
+   "what": "Rack of four flat-top hexagon cells (each about 1.0 m across the flats) hung in a zigzag under a black horizontal bar at about 2.6 m on two tripods. Plane across the nave, about 1 m south of bridge 1's south face, and EAST of centre: the west upper cell is on the nave centre line (flown through at 170.5 with the bridge-1 TV directly above and the tree dead ahead), the lowest cell is at the east end near the east gallery edge beside the red wall.",
+   "label": "Honeycomb: 4 hexagon cells in a zigzag (A high, B low, C high, D lowest), east of centre",
+   "x": 12.25,
+   "y": 15.0,
+   "z": 1.5,
+   "shape": {
+    "type": "honeycomb",
+    "y": 15.0,
+    "x0": 10.3,
+    "x1": 14.2,
+    "cells": [
+     [
+      11.0,
+      true
+     ],
+     [
+      11.9,
+      false
+     ],
+     [
+      12.7,
+      true
+     ],
+     [
+      13.5,
+      false
+     ]
+    ],
+    "color": "#e0672b"
+   },
+   "evidence": "165.25, 167.5-170.0 (four cells: high, low, high, lowest from west to east), 170.5 (through the west upper cell), 171.0 (bridge 1 overhead); race 41.6 (heading south: bright low cell at the EAST end on its own tripod, the others rising to the west)",
+   "confidence": "high (on the ground, across the nave, just south of bridge 1, zigzag of four), medium (x, cell flown on each pass)",
+   "source": "video",
+   "lx": -2.95,
+   "ly": -1.0,
+   "cells": [
+    {
+     "cell": "A",
+     "x": 11.0,
+     "y": 15.0,
+     "z": 2.0,
+     "what": "upper, west: on the nave centre line; race passes 1 and 2"
+    },
+    {
+     "cell": "B",
+     "x": 11.9,
+     "y": 15.0,
+     "z": 1.2,
+     "what": "lower, second from west; not flown"
+    },
+    {
+     "cell": "C",
+     "x": 12.7,
+     "y": 15.0,
+     "z": 2.0,
+     "what": "upper, third: directly above-left of the low cell; race pass 3"
+    },
+    {
+     "cell": "D",
+     "x": 13.5,
+     "y": 15.0,
+     "z": 0.9,
+     "what": "lowest, east end, on its own tripod, bright white in the race; race pass 4"
+    }
+   ],
+   "pilot_flag": "Pilot statement 13 says the honeycomb of the draft was not right, without saying how. Changed here: moved about 1.2 m east and the four cells are placed individually. See PLAN_QUESTIONS 2."
+  },
+  {
+   "id": "counter",
+   "floor": "G",
+   "what": "Fixed service counter, orange front with wooden ends, long side parallel to Y under the west gallery edge; wooden shelving and a lit white pier behind it; staff and monitors on it",
+   "label": "Service counter (orange/wood)",
+   "x": 7.4,
+   "y": 16.9,
+   "z": 0.55,
+   "shape": {
+    "type": "rect",
+    "w": 1.6,
+    "h": 5.8,
+    "color": "#b5651d",
+    "fill": "#f3c9a0"
+   },
+   "evidence": "30-32, 69.9, 78-82.5, 146.5, 158-161, 175-177.5",
+   "confidence": "medium-high (medium metres)",
+   "source": "video",
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "redwall",
+   "floor": "G",
+   "what": "Red-lit east wall with pilasters, red poster with white dots / quote marks; white tables with red chairs in front",
+   "label": "Red-lit wall, tables + red chairs",
+   "x": 15.2,
+   "y": 16.0,
+   "z": 1.5,
+   "shape": {
+    "type": "line",
+    "x0": 15.85,
+    "y0": 12.2,
+    "x1": 15.85,
+    "y1": 19.6,
+    "color": "#e02020",
+    "width": 4
+   },
+   "evidence": "0-4.5, 69.4-71.5, 78-86",
+   "confidence": "high",
+   "source": "video",
+   "lx": -0.9,
+   "ly": 2.6
+  },
+  {
+   "id": "desks",
+   "floor": "G",
+   "what": "Wooden catalogue desk with a monitor against the nave wall just south of each stair plinth.",
+   "label": "Catalogue desks with monitors, E and W",
+   "x": 15.4,
+   "y": 20.2,
+   "z": 0.5,
+   "shape": {
+    "type": "rects",
+    "items": [
+     [
+      14.9,
+      19.7,
+      15.9,
+      20.7
+     ],
+     [
+      6.1,
+      19.7,
+      7.1,
+      20.7
+     ]
+    ],
+    "color": "#777",
+    "fill": "#ddd"
+   },
+   "evidence": "5.6, 72.4-73.0, 146.2",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -1.3,
+   "ly": -0.75
+  },
+  {
+   "id": "plinth-e",
+   "floor": "G",
+   "what": "Wooden plinth of 3 treads at the foot of the east stair, wider than the doorway, top at about 0.6 m. An obstacle beside the racing line.",
+   "label": "Wooden stair plinths (3-4 treads, 0.6 m high), E and W",
+   "x": 15.45,
+   "y": 21.95,
+   "z": 0.3,
+   "shape": {
+    "type": "rects",
+    "items": [
+     [
+      14.9,
+      20.9,
+      16.0,
+      23.0
+     ],
+     [
+      6.0,
+      20.9,
+      7.1,
+      23.0
+     ]
+    ],
+    "color": "#8a5a14",
+    "fill": "#f2d19a"
+   },
+   "evidence": "5.6-6.05, 23.2, 73.0, 146.2, 29.2",
+   "confidence": "high (exist), medium (metres)",
+   "source": "video",
+   "lx": -1.25,
+   "ly": 0.8
+  },
+  {
+   "id": "arch",
+   "floor": "G",
+   "what": "White LED half hoop standing on the floor with an LED ring lying on the floor round its feet. Its plane runs north-west to south-east, so the opening faces north-east (white hexagon, tree) and south-west (counter, west stair door). About 1.8 m wide x 1.4-1.5 m high (guess between the night video, which shows a tall hoop, and GATE_TRUTH's 2 x 1.2 m).",
+   "label": "White LED arch, turned 45 degrees (opening faces NE / SW)",
+   "x": 10.6,
+   "y": 21.9,
+   "z": 0.75,
+   "shape": {
+    "type": "line",
+    "x0": 9.96,
+    "y0": 22.54,
+    "x1": 11.24,
+    "y1": 21.26,
+    "color": "#555",
+    "width": 5
+   },
+   "evidence": "5.6 (edge-on from the south-east), 6.05, 29.2 (from the north: broad, east foot farther away than the west foot), 73.0 (from the south: narrow), 146.2 (from the east stair door: broad), 157.3; race 69.1-69.9 (wide through the west stair doorway, flown heading east to north-east with the tree on the left)",
+   "confidence": "high (place), medium (45 degree turn; the two challengers read 45 and 90 degrees), low (size)",
+   "source": "video",
+   "lx": 1.55,
+   "ly": -1.25,
+   "normal_deg_from_x": 45,
+   "size": {
+    "w": 1.8,
+    "h": 1.45
+   }
+  },
+  {
+   "id": "jigsaw",
+   "floor": "G",
+   "what": "White table with a jigsaw on it, just north of the west stair plinth.",
+   "label": "White table with a jigsaw",
+   "x": 7.7,
+   "y": 23.4,
+   "z": 0.75,
+   "shape": {
+    "type": "rect",
+    "w": 1.4,
+    "h": 0.8,
+    "color": "#777",
+    "fill": "#fff"
+   },
+   "evidence": "73.0, 146.2, 157.3",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0.3,
+   "ly": -0.85
+  },
+  {
+   "id": "tree",
+   "floor": "G",
+   "what": "CHRISTMAS TREE, green with warm fairy lights and red ornaments, about 2.5 m tall",
+   "label": "Christmas tree (2.5 m)",
+   "x": 11.2,
+   "y": 25.0,
+   "z": 1.25,
+   "shape": {
+    "type": "tree",
+    "r": 0.75
+   },
+   "evidence": "6.3-7, 12.5-16.5, 23.0, 131.5-133, 146.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": -0.85,
+   "ly": -0.95
+  },
+  {
+   "id": "hex-red",
+   "floor": "G",
+   "what": "Hexagon gate, red/pink LED, on a tall stand (centre about 2.2 m up), west of the tree",
+   "label": "Red/pink hexagon (high, centre 2.2 m)",
+   "x": 9.6,
+   "y": 25.0,
+   "z": 2.2,
+   "shape": {
+    "type": "hex",
+    "r": 0.5,
+    "color": "#e0207a"
+   },
+   "evidence": "6-6.7, 12-19, 74-74.5, 146.5-148.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": -1.2,
+   "ly": -0.6
+  },
+  {
+   "id": "hex-cyan",
+   "floor": "G",
+   "what": "Hexagon gate, cyan/white LED, on a low tripod (centre about 1.3 m up), east of the tree",
+   "label": "Cyan/white hexagon (low, 1.3 m)",
+   "x": 13.1,
+   "y": 25.2,
+   "z": 1.3,
+   "shape": {
+    "type": "hex",
+    "r": 0.45,
+    "color": "#12b5c9"
+   },
+   "evidence": "6.3-7.0 and 25.5-26 (flown through), 14.5-16, 73.5-76",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0.9,
+   "ly": 1.1
+  },
+  {
+   "id": "board",
+   "floor": "G",
+   "what": "Printed cloth about 2.6 m wide x 1.6 m tall hanging from a crossbar with an LED bar on two tripods; top at about 2.3 m, bottom at about 0.6 m. Yellow letter blocks, red letters, dark ground. Printed on both faces. Stands under bridge 2 about 1 m inside the bridge's north edge. The race flies OVER it and UNDER bridge 2 (pilot statement 6): keep a clear slot of at least 0.9 m between its top and the 3.4 m bridge soffit across the whole void width.",
+   "label": "Board 'mini DRONE CHAMPIONSHIP' on two tripods, printed on BOTH faces, top 2.3 m: flown OVER, under bridge 2",
+   "x": 11.0,
+   "y": 27.1,
+   "z": 1.5,
+   "shape": {
+    "type": "line",
+    "x0": 9.7,
+    "y0": 27.1,
+    "x1": 12.3,
+    "y1": 27.1,
+    "color": "#111",
+    "width": 7,
+    "edge": "#f2c200"
+   },
+   "evidence": "23.2, 146.2 (south face), 151.0-151.8, 152.6-153.4 (north face; top well below the bridge soffit); race 34.45-34.9",
+   "confidence": "high (place, flown over), medium (size)",
+   "source": "video",
+   "lx": -2.2,
+   "ly": 0.0,
+   "text": "mini DRONE CHAMPIONSHIP",
+   "size": {
+    "w": 2.6,
+    "h": 1.6,
+    "top": 2.3
+   }
+  },
+  {
+   "id": "mat",
+   "floor": "G",
+   "what": "Floor strip printed 'miniDRONE' (yellow/red letters) on the floor on the entrance side of the board",
+   "label": "Floor strip 'miniDRONE'",
+   "x": 11.0,
+   "y": 28.9,
+   "z": 0,
+   "shape": {
+    "type": "rect",
+    "w": 2.4,
+    "h": 0.6,
+    "color": "#c79a00",
+    "fill": "#ffe680"
+   },
+   "evidence": "11, 27.0, 152.5-154",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 2.2,
+   "ly": 0.9,
+   "text": "miniDRONE"
+  },
+  {
+   "id": "sofas",
+   "floor": "G",
+   "what": "Two black sofas with seated people and a small round table",
+   "label": "Black sofas + small table",
+   "x": 13.8,
+   "y": 31.0,
+   "z": 0.4,
+   "shape": {
+    "type": "rect",
+    "w": 2.2,
+    "h": 1.6,
+    "color": "#333",
+    "fill": "#bbb"
+   },
+   "evidence": "7.0-7.5, 16-17, 150-152.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0,
+   "ly": 0
+  },
+  {
+   "id": "rtable",
+   "floor": "G",
+   "what": "Round white table with red chairs on a round rug; wire grid display panels with an advent calendar beside it",
+   "label": "Round white table, red chairs",
+   "x": 7.3,
+   "y": 30.6,
+   "z": 0.4,
+   "shape": {
+    "type": "dot",
+    "color": "#c33",
+    "r": 0.6,
+    "fill": "#fff"
+   },
+   "evidence": "7.5-10.5, 149.5-150, 153.5-154.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0,
+   "ly": 1.2
+  },
+  {
+   "id": "lockers",
+   "floor": "G",
+   "what": "White lockers and a roller shutter by the vestibule, west side",
+   "label": "Lockers + shutter",
+   "x": 7.8,
+   "y": 33.6,
+   "z": 1,
+   "shape": {
+    "type": "rect",
+    "w": 1.2,
+    "h": 0.5,
+    "color": "#777",
+    "fill": "#fff"
+   },
+   "evidence": "7.5-9, 150-150.5",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -1.0,
+   "ly": -0.9
+  },
+  {
+   "id": "defib",
+   "floor": "G",
+   "what": "Green defibrillator cabinet on the west wall just north of the west stair doorway",
+   "label": "Defibrillator cabinet (green)",
+   "x": 6.1,
+   "y": 23.5,
+   "z": 1.5,
+   "shape": {
+    "type": "dot",
+    "color": "#0a8f3a",
+    "r": 0.22
+   },
+   "evidence": "21.5, 146.5-148.5, 157.5",
+   "confidence": "high",
+   "source": "video",
+   "lx": 0.2,
+   "ly": 1.1
+  },
+  {
+   "id": "shelf-w",
+   "floor": "G",
+   "what": "White free-standing display shelf unit (leaflets) in front of the Serveis panel",
+   "label": "White display shelf unit",
+   "x": 7.0,
+   "y": 26.2,
+   "z": 0.9,
+   "shape": {
+    "type": "rect",
+    "w": 0.6,
+    "h": 1.0,
+    "color": "#777",
+    "fill": "#fff"
+   },
+   "evidence": "146.5, 155-156.5",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0.0,
+   "ly": 1.1
+  },
+  {
+   "id": "plant-e",
+   "floor": "G",
+   "what": "Tall potted plant and armchairs beside the east stair doorway (north side)",
+   "label": "Tall plant + armchairs",
+   "x": 15.5,
+   "y": 23.4,
+   "z": 1,
+   "shape": {
+    "type": "dot",
+    "color": "#2c8a3c",
+    "r": 0.35
+   },
+   "evidence": "5.5-6, 20-24.5, 76.5-77",
+   "confidence": "high",
+   "source": "video",
+   "lx": -1.1,
+   "ly": 0.35
+  },
+  {
+   "id": "board-e",
+   "floor": "G",
+   "what": "Cork notice board on the east wall",
+   "label": "Notice board, E wall",
+   "x": 15.9,
+   "y": 25.3,
+   "z": 1.5,
+   "shape": {
+    "type": "line",
+    "x0": 15.9,
+    "y0": 24.6,
+    "x1": 15.9,
+    "y1": 26.0,
+    "color": "#8a6a3a",
+    "width": 4
+   },
+   "evidence": "6.5, 14-16, 75.5-76.5",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": -0.85,
+   "ly": -0.2
+  },
+  {
+   "id": "screen",
+   "floor": "U",
+   "what": "Projection screen, white, rolled down, about 4.5 m wide x 4.5 m high on the screen-end wall, bottom edge at about gallery floor level, top at the sill of the small arched window. Nothing stands in front of it: the void reaches the wall.",
+   "label": "Projection screen on the end wall (4.5 x 4.5 m, bottom at gallery level)",
+   "x": 11,
+   "y": 0.1,
+   "z": 6.3,
+   "shape": {
+    "type": "line",
+    "x0": 8.75,
+    "y0": 0.12,
+    "x1": 13.25,
+    "y1": 0.12,
+    "color": "#777",
+    "width": 5
+   },
+   "evidence": "34.5, 50.5-56, 92-94",
+   "confidence": "high",
+   "source": "video",
+   "lx": 1.4,
+   "ly": 1.1
+  },
+  {
+   "id": "gemfan",
+   "floor": "U",
+   "what": "White cloth with GEMFAN lettering and a chequered flag on the rounded glass corner where the west gallery meets the screen wall, facing north-east into the void.",
+   "label": "White banner 'GEMFAN' on the SW corner glass (faces NE): flown over on the climb",
+   "x": 9.0,
+   "y": 0.8,
+   "z": 4.3,
+   "shape": {
+    "type": "line",
+    "x0": 8.8,
+    "y0": 1.35,
+    "x1": 9.35,
+    "y1": 0.25,
+    "color": "#8aa",
+    "width": 5
+   },
+   "evidence": "92.0, 92.9 (white cloth on the corner glass beside the screen's bottom corner); race 50.3-50.9 (text read)",
+   "confidence": "medium-high (text from DVR)",
+   "source": "video",
+   "lx": 2.3,
+   "ly": 1.0,
+   "text": "GEMFAN"
+  },
+  {
+   "id": "box",
+   "floor": "U",
+   "what": "TWO-HIGH LED BOX GATE: two stacked openings each about 0.9 m, colour cycling, on a stand on the west gallery against the lattice just north of the blue ring-room door",
+   "label": "Two-high LED box gate",
+   "x": 6.9,
+   "y": 3.7,
+   "z": 5.0,
+   "shape": {
+    "type": "line",
+    "x0": 6.3,
+    "y0": 3.7,
+    "x1": 7.5,
+    "y1": 3.7,
+    "color": "#16a34a",
+    "width": 5
+   },
+   "evidence": "36-38, 52.5-53.5, 56-58 (flown through 57.5-58.2), 92-93; GATE_TRUTH rows 22-23",
+   "confidence": "high",
+   "source": "video",
+   "lx": 1.7,
+   "ly": 0.3
+  },
+  {
+   "id": "pinkpole",
+   "floor": "U",
+   "what": "Pink LED pole about 2 m on the west gallery near the pink-LED door",
+   "label": "Pink LED pole",
+   "x": 6.5,
+   "y": 8.4,
+   "z": 4.8,
+   "shape": {
+    "type": "dot",
+    "color": "#e0207a",
+    "r": 0.2
+   },
+   "evidence": "38-41, 51-54, 59-60",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 1.0,
+   "ly": 0.9
+  },
+  {
+   "id": "vci1",
+   "floor": "U",
+   "what": "Orange banner 'VCI' (black angular logo) on the west gallery glass balustrade, face toward the void, in front of the pink-LED door",
+   "label": "Orange banner 'VCI' on W glass (south pair)",
+   "x": 8.8,
+   "y": 7.3,
+   "z": 4.4,
+   "shape": {
+    "type": "line",
+    "x0": 8.8,
+    "y0": 6.4,
+    "x1": 8.8,
+    "y1": 8.2,
+    "color": "#f08a00",
+    "width": 6
+   },
+   "evidence": "35.6, 36.2 (orange cloth with a black logo on the west glass in front of the pink-LED door; from below it looks hung high on the lattice), 58.5-59.5, 91.0; race 57.3-57.9",
+   "confidence": "high",
+   "source": "video",
+   "lx": 1.0,
+   "ly": 1.3,
+   "text": "VCI"
+  },
+  {
+   "id": "tbs1",
+   "floor": "U",
+   "what": "Red/orange banner with white lettering and striped ends 'Team BlackSheep' on the east gallery glass balustrade, face toward the void, in front of the southern red-LED door",
+   "label": "Red banner 'Team BlackSheep' on E glass (south pair)",
+   "x": 13.2,
+   "y": 7.3,
+   "z": 4.4,
+   "shape": {
+    "type": "line",
+    "x0": 13.2,
+    "y0": 6.4,
+    "x1": 13.2,
+    "y1": 8.2,
+    "color": "#e23b1a",
+    "width": 6
+   },
+   "evidence": "35.5, 68.4, 68.9, 91.0 (red cloth with white lettering in front of the southern red-LED door); race 57.9-58.4",
+   "confidence": "medium-high (text from DVR)",
+   "source": "video",
+   "lx": -1.0,
+   "ly": -1.3,
+   "text": "Team BlackSheep"
+  },
+  {
+   "id": "vci2",
+   "floor": "U",
+   "what": "Second VCI banner, on the EAST gallery glass in front of the northern red-LED door, facing west. Flown over on the second void crossing (east to west).",
+   "label": "Orange banner 'VCI' on E glass (north pair) [race DVR]",
+   "x": 13.2,
+   "y": 12.1,
+   "z": 4.4,
+   "shape": {
+    "type": "line",
+    "x0": 13.2,
+    "y0": 11.2,
+    "x1": 13.2,
+    "y1": 13.0,
+    "color": "#f08a00",
+    "width": 6
+   },
+   "evidence": "race 60.85-61.25 (dark back of a VCI banner on the near, east glass); not identified in the cinematic video",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -1.0,
+   "ly": 1.25,
+   "text": "VCI"
+  },
+  {
+   "id": "tbs2",
+   "floor": "U",
+   "what": "Second Team BlackSheep banner: red/orange cloth with white lettering on the WEST gallery glass in front of the pink-LED door with the hexagon inside, a little south of bridge 1's south-west corner, facing east.",
+   "label": "Red banner 'Team BlackSheep' on W glass (north pair)",
+   "x": 8.8,
+   "y": 12.6,
+   "z": 4.4,
+   "shape": {
+    "type": "line",
+    "x0": 8.8,
+    "y0": 11.7,
+    "x1": 8.8,
+    "y1": 13.5,
+    "color": "#e23b1a",
+    "width": 6
+   },
+   "evidence": "41.2, 60.0, 69.4, 69.9 (red cloth with white lettering on the west glass south of bridge 1); race 61.45-61.85 ('TEAM ...' lettering)",
+   "confidence": "medium-high (colour, side), medium (y: 12 to 15)",
+   "source": "video",
+   "lx": 1.0,
+   "ly": 1.25,
+   "text": "Team BlackSheep"
+  },
+  {
+   "id": "rope1",
+   "floor": "U",
+   "what": "Red LED rope sagging across the south void between the galleries (decor), southern span",
+   "label": "Red LED rope across the void (decor)",
+   "x": 11,
+   "y": 7.3,
+   "z": 4.8,
+   "shape": {
+    "type": "line",
+    "x0": 8.8,
+    "y0": 7.2,
+    "x1": 13.2,
+    "y1": 7.4,
+    "color": "#e02020",
+    "width": 2,
+    "dash": "3,3"
+   },
+   "evidence": "33-35.5, 54.5, 69.4-70.5, 81, 88-91",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0.6,
+   "ly": -2.3
+  },
+  {
+   "id": "rope2",
+   "floor": "U",
+   "what": "Red LED rope across the south void, northern span",
+   "label": "Red LED rope, second span",
+   "x": 11,
+   "y": 12.3,
+   "z": 4.8,
+   "shape": {
+    "type": "line",
+    "x0": 8.8,
+    "y0": 12.4,
+    "x1": 13.2,
+    "y1": 12.2,
+    "color": "#e02020",
+    "width": 2,
+    "dash": "3,3"
+   },
+   "evidence": "38.5-41.5, 69.4-69.9, 88-91",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.8,
+   "ly": -1.9
+  },
+  {
+   "id": "tv-s",
+   "floor": "U",
+   "what": "Flat TV on a white panel on the SOUTH face of bridge 1, tilted down, dropping a little below the bridge floor",
+   "label": "TV on bridge 1, south face",
+   "x": 11,
+   "y": 15.9,
+   "z": 4.2,
+   "shape": {
+    "type": "line",
+    "x0": 10.3,
+    "y0": 15.85,
+    "x1": 11.7,
+    "y1": 15.85,
+    "color": "#111",
+    "width": 5
+   },
+   "evidence": "0.5-3.5, 41.5, 69.4-71.5, 166.5-170",
+   "confidence": "high",
+   "source": "video",
+   "lx": -1.6,
+   "ly": -0.9
+  },
+  {
+   "id": "tv-n",
+   "floor": "U",
+   "what": "Flat TV on a white panel on the NORTH face of bridge 1 (the 'wall TV' seen dead ahead in the race at 35.4-36.2)",
+   "label": "TV on bridge 1, north face",
+   "x": 11,
+   "y": 18.1,
+   "z": 4.2,
+   "shape": {
+    "type": "line",
+    "x0": 10.3,
+    "y0": 18.15,
+    "x1": 11.7,
+    "y1": 18.15,
+    "color": "#111",
+    "width": 5
+   },
+   "evidence": "30.5-31.5, 64.5-65.7, 78-80",
+   "confidence": "high",
+   "source": "video",
+   "lx": 1.6,
+   "ly": 0.9
+  },
+  {
+   "id": "start",
+   "floor": "U",
+   "what": "START AREA (race DVR): launch mat with pad lights on the west gallery in front of the start door, pilots seated left and right of the door. Empty in the cinematic video.",
+   "label": "Start pad + pilots' chairs",
+   "x": 7.5,
+   "y": 17.0,
+   "z": 3.8,
+   "shape": {
+    "type": "rect",
+    "w": 1.0,
+    "h": 1.0,
+    "color": "#333",
+    "fill": "#ffd"
+   },
+   "evidence": "60.5-60.75 (door, empty gallery); DJIG0381 0-23.75",
+   "confidence": "medium (from DVR)",
+   "source": "dvr",
+   "lx": 0.2,
+   "ly": -1.5
+  },
+  {
+   "id": "trolley",
+   "floor": "U",
+   "what": "Wooden book trolley on the east gallery immediately north of the plain door at the east end of bridge 1",
+   "label": "Wooden book trolley beside the bridge-1 door",
+   "x": 15.3,
+   "y": 18.6,
+   "z": 3.8,
+   "shape": {
+    "type": "rect",
+    "w": 0.6,
+    "h": 1.0,
+    "color": "#777",
+    "fill": "#eee"
+   },
+   "evidence": "41.5, 131.5-132.2 (checked by the challenger)",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.9,
+   "ly": 0.3
+  },
+  {
+   "id": "cart-tv",
+   "floor": "U",
+   "what": "Wooden cart with a monitor at the north-west corner of bridge 1 on the west gallery.",
+   "label": "Wooden cart with a monitor",
+   "x": 8.3,
+   "y": 18.7,
+   "z": 3.8,
+   "shape": {
+    "type": "rect",
+    "w": 0.6,
+    "h": 0.9,
+    "color": "#777",
+    "fill": "#eee"
+   },
+   "evidence": "61.0, 64.7-65.2 (challenger)",
+   "confidence": "medium",
+   "source": "video",
+   "lx": -0.6,
+   "ly": 1.5
+  },
+  {
+   "id": "cart-w",
+   "floor": "U",
+   "what": "Wooden shelf cart with yellow chairs beside it on the west gallery above the west stair doorway.",
+   "label": "Wooden shelf cart, yellow chairs",
+   "x": 7.2,
+   "y": 22.0,
+   "z": 3.8,
+   "shape": {
+    "type": "rect",
+    "w": 0.6,
+    "h": 0.9,
+    "color": "#777",
+    "fill": "#eee"
+   },
+   "evidence": "146.0-146.8 (challenger)",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0.9,
+   "ly": 1.0
+  },
+  {
+   "id": "ropeframe",
+   "floor": "U",
+   "what": "Blue/purple LED-rope frame gate (stand, sloping boom, hanging rope; about 1.2 x 1.8 m) at the east end of bridge 2 in front of the east door. Seen here as a cyan LED rope frame at the bridge end; shape from the race DVR.",
+   "label": "LED-rope frame gate, E end of bridge 2",
+   "x": 13.5,
+   "y": 26.8,
+   "z": 4.8,
+   "shape": {
+    "type": "line",
+    "x0": 13.5,
+    "y0": 26.2,
+    "x1": 13.5,
+    "y1": 27.4,
+    "color": "#5b5bd6",
+    "width": 5
+   },
+   "evidence": "133.9, 134.6; race 31.0-31.55",
+   "confidence": "medium-high",
+   "source": "video",
+   "lx": 1.3,
+   "ly": -1.6
+  },
+  {
+   "id": "iflight",
+   "floor": "U",
+   "what": "Banner 'iFLIGHT': red/orange cloth with white lettering and chequer end, about 2.5 x 0.7 m, on the outside of the NORTH parapet of bridge 2, facing the entrance. Flown UNDER in the race.",
+   "label": "Banner 'iFLIGHT' on bridge 2's north parapet (faces north): flown UNDER",
+   "x": 11,
+   "y": 28.150000000000002,
+   "z": 4.4,
+   "shape": {
+    "type": "line",
+    "x0": 9.75,
+    "y0": 28.200000000000003,
+    "x1": 12.25,
+    "y1": 28.200000000000003,
+    "color": "#e23b1a",
+    "width": 6
+   },
+   "evidence": "151.0-154 (text read at 152.5)",
+   "confidence": "high",
+   "source": "video",
+   "lx": -1.9,
+   "ly": 0.85,
+   "text": "iFLIGHT"
+  },
+  {
+   "id": "ring",
+   "floor": "U",
+   "what": "GREEN LED RING GATE about 0.9 m on a tall tripod (centre about 1.6 m above the floor) at the north end of the east gallery in front of the tall window. ONE ring: the second ring seen beside it is its reflection in the window glass (pilot statement 3).",
+   "label": "Green ring gate (one; twin is a reflection)",
+   "x": 13.6,
+   "y": 32.4,
+   "z": 5.4,
+   "shape": {
+    "type": "ring",
+    "r": 0.45,
+    "color": "#12a04a"
+   },
+   "evidence": "133.6-135.1, 151.0-151.8; race 32.0-33.2",
+   "confidence": "high (medium metres)",
+   "source": "video",
+   "lx": 1.3,
+   "ly": 0.95
+  },
+  {
+   "id": "lamps",
+   "floor": "U",
+   "what": "Bright wall-washer lamps high on the lattice walls. Screen end: on the first round column (y 4.86) each side. Entrance end: on the pier just north of the last doors (D-W6 / D-E6), about 1.2 m from the end wall.",
+   "label": "Wall lamps (4): on the first column at the screen end, on the pier next to the entrance wall at the other end",
+   "x": 6.0,
+   "y": 4.86,
+   "z": 7.5,
+   "shape": {
+    "type": "lamps",
+    "pts": [
+     [
+      6.0,
+      4.86
+     ],
+     [
+      16.0,
+      4.86
+     ],
+     [
+      6.0,
+      32.8
+     ],
+     [
+      16.0,
+      32.8
+     ]
+    ]
+   },
+   "evidence": "50.8, 36.2 (south); 133.9, 134.6, 135.1 (north)",
+   "confidence": "medium-high (south), medium (north)",
+   "source": "video",
+   "lx": -0.75,
+   "ly": -0.85
+  },
+  {
+   "id": "ysquare",
+   "floor": "U",
+   "what": "YELLOW LED SQUARE GATE about 1.2 m at the head of the east stair, in front of the arched landing window",
+   "label": "Yellow LED square at E stair head",
+   "x": 20.6,
+   "y": 21.9,
+   "z": 4.8,
+   "shape": {
+    "type": "line",
+    "x0": 20.6,
+    "y0": 21.3,
+    "x1": 20.6,
+    "y1": 22.5,
+    "color": "#d4a800",
+    "width": 5
+   },
+   "evidence": "136-140; GATE_TRUTH row 39",
+   "confidence": "high (medium metres)",
+   "source": "video",
+   "lx": -0.7,
+   "ly": 1.6
+  },
+  {
+   "id": "stairbanner",
+   "floor": "U",
+   "what": "Banner hung in the arched landing window at the top of the east stair. Colours disputed (red cloth with large lettering / white cloth with red lettering / red-orange letters on blue-grey); text not read.",
+   "label": "Banner in E stair window (text unread)",
+   "x": 21.8,
+   "y": 21.9,
+   "z": 4.5,
+   "shape": {
+    "type": "line",
+    "x0": 21.8,
+    "y0": 21.3,
+    "x1": 21.8,
+    "y1": 22.5,
+    "color": "#e23b1a",
+    "width": 4
+   },
+   "evidence": "137.5-140; GATE_TRUTH row 39 and table 2 (75.8)",
+   "confidence": "medium (exists), low (colours, text)",
+   "source": "video",
+   "lx": -0.5,
+   "ly": 1.7
+  },
+  {
+   "id": "pole-e",
+   "floor": "U",
+   "what": "LED pole (purple/white, about 1.5 m) inside the upper east room near the red-LED doors; rounded in the race (row 29)",
+   "label": "LED pole in E room",
+   "x": 18.3,
+   "y": 9.3,
+   "z": 4.6,
+   "shape": {
+    "type": "dot",
+    "color": "#8b3fd6",
+    "r": 0.2
+   },
+   "evidence": "44.5-47.5 (pole glow in the red-lit room); race 59.1-59.7",
+   "confidence": "low-medium (position)",
+   "source": "video",
+   "lx": -0.45,
+   "ly": -0.95
+  },
+  {
+   "id": "sortida",
+   "floor": "U",
+   "what": "Green 'SORTIDA' exit sign at the east stair head",
+   "label": "'SORTIDA' sign",
+   "x": 17.6,
+   "y": 23.0,
+   "z": 6,
+   "shape": {
+    "type": "dot",
+    "color": "#0a8f3a",
+    "r": 0.18
+   },
+   "evidence": "139.5-141.5",
+   "confidence": "medium",
+   "source": "video",
+   "lx": 0.3,
+   "ly": 1.3
+  },
+  {
+   "id": "hex-w",
+   "floor": "U",
+   "what": "Single hexagon gate (white, red/orange lit) about 2.6 m inside the west door D-W3 (y 12.1), at the mouth of a narrow aisle between tall bookshelves",
+   "label": "Hexagon about 2.6 m inside the W door (aisle mouth)",
+   "x": 3.4,
+   "y": 12.1,
+   "z": 4.8,
+   "shape": {
+    "type": "hex",
+    "r": 0.45,
+    "color": "#e0672b"
+   },
+   "evidence": "race 62.7-63.4",
+   "confidence": "low-medium (x low)",
+   "source": "dvr",
+   "lx": 0.3,
+   "ly": 1.3
+  },
+  {
+   "id": "ring-aisle",
+   "floor": "U",
+   "what": "Ring gate at the west end of the bookshelf aisle in front of a window carrying the dark-blue 'KONEX DRONE' banner above an orange/yellow 'mini DRONE CHAMPIONSHIP' banner",
+   "label": "Ring + banners 'KONEX DRONE' / 'mini DRONE CHAMPIONSHIP' at aisle-end window",
+   "x": 0.9,
+   "y": 12.1,
+   "z": 4.8,
+   "shape": {
+    "type": "ring",
+    "r": 0.4,
+    "color": "#e0672b"
+   },
+   "evidence": "race 63.5-64.9",
+   "confidence": "low (position)",
+   "source": "dvr",
+   "lx": 1.0,
+   "ly": -1.3,
+   "text": "KONEX DRONE / mini DRONE CHAMPIONSHIP"
+  },
+  {
+   "id": "rings-rr",
+   "floor": "U",
+   "what": "Two ring gates about 1 m on tripods in line in the ring room, about 3 m apart; 'BETAFPV' white cloth over a table near the entry door",
+   "label": "Ring room: 2 rings in line, flown northward + 'BETAFPV' cloth on a table",
+   "x": 3.6,
+   "y": 5.45,
+   "z": 4.8,
+   "shape": {
+    "type": "rings2",
+    "pts": [
+     [
+      3.6,
+      4.0
+     ],
+     [
+      3.6,
+      6.9
+     ]
+    ],
+    "r": 0.45,
+    "color": "#7a5be0"
+   },
+   "evidence": "53.0 (one ring seen through the blue door); race 55.1-56.45, 61.65",
+   "confidence": "low-medium (position)",
+   "source": "dvr",
+   "lx": -1.5,
+   "ly": 0.0,
+   "text": "BETAFPV"
+  },
+  {
+   "id": "ring-corr",
+   "floor": "U",
+   "what": "Blue/white ring standing on the floor at the far (north) end of the glass corridor along the west windows, beside a white partition, just before the stair head",
+   "label": "Floor ring at end of glass corridor",
+   "x": 1.2,
+   "y": 20.4,
+   "z": 4.3,
+   "shape": {
+    "type": "ring",
+    "r": 0.4,
+    "color": "#3b6fd6"
+   },
+   "evidence": "race 65.5-67.5",
+   "confidence": "low-medium (position)",
+   "source": "dvr",
+   "lx": 1.2,
+   "ly": -1.0
+  },
+  {
+   "id": "startpole",
+   "floor": "U",
+   "what": "Warm-white LED pole on a table about 2 m inside the start door",
+   "label": "Start-room LED pole on a table",
+   "x": 4.2,
+   "y": 18.4,
+   "z": 4.6,
+   "shape": {
+    "type": "dot",
+    "color": "#d4a800",
+    "r": 0.2
+   },
+   "evidence": "race 24.0-24.45",
+   "confidence": "low-medium (position)",
+   "source": "dvr",
+   "lx": 1.0,
+   "ly": 0.9
+  },
+  {
+   "id": "squares",
+   "floor": "U",
+   "what": "Stand with two warm-white LED squares about 1 m (upper and lower, turned about 90 degrees to each other) in the west room directly west of the bridge-2 door D-W5: upper square flown heading north, lower square flown heading east toward the door 2 m behind it",
+   "label": "Two-square stand, directly west of the bridge-2 door (upper square flown north, lower square flown east)",
+   "x": 3.7,
+   "y": 26.9,
+   "z": 4.8,
+   "shape": {
+    "type": "line",
+    "x0": 3.2,
+    "y0": 27.2,
+    "x1": 4.2,
+    "y1": 26.7,
+    "color": "#d4a800",
+    "width": 5
+   },
+   "evidence": "race 24.9-25.9, 28.7-29.3",
+   "confidence": "low-medium (position)",
+   "source": "dvr",
+   "lx": 1.2,
+   "ly": 1.4
+  }
+ ],
+ "unknowns": [
+  "WHAT THE PILOT MEANT in statement 13: the slalom and the honeycomb of the draft were 'wrong', and no detail has arrived. Both were re-derived from all three videos and only moved by about a metre. If the pilot meant something bigger (other side, other floor, across instead of along), the plan is still wrong there.",
+  "All Y positions are tied to a 7-bay count; if the count were 8, everything between the end walls shifts by up to 1.5 m. Within a bay, positions are good to about 1 m.",
+  "Nave width versus aisle width (10 / 6 / 6 m) and gallery depth 2.8 m: estimates, nothing in the video measures them directly.",
+  "Interior of the upper WEST room (ring room, bookshelf aisle, glass corridor, start room, west stair head, two-square stand): never entered in the cinematic video. Everything there comes from the race DVR and is low-medium confidence in position; partitions are unknown.",
+  "Interior of all four ground-floor side-aisle blocks; position of the goods lift ('Elevador' is only lettering on the west wall); what is behind the clock door.",
+  "Whether the upper east room has partitions; exact position of the LED pole in it.",
+  "Arch: 45 degree turn is medium confidence (one challenger read 90 degrees); its size is a guess (the night video shows a taller hoop than the race audit).",
+  "Honeycomb: which cell is flown on passes 1 to 3, and the direction of the U-turns between the passes (drawn schematically).",
+  "Slalom: exact x of the table row (13.3 to 14.7), number of tables, pole spacing; the night video shows about seven tubes, the race rounds five.",
+  "Position of the second Team BlackSheep banner on the west glass (y 12 to 15) and whether the second VCI banner on the east glass was there on the night of the cinematic video.",
+  "Entrance end: exact shape of the east gallery's box-balcony end, and whether the wall lamps there are on a pier or on the last column.",
+  "Text of the banner in the east stair window (red/orange block letters on blue-grey, unread). GEMFAN, VCI, Team BlackSheep, Federacio Aeria Catalana, KONEX DRONE and BETAFPV are read from the race DVR; only iFLIGHT and the championship board are legible in the cinematic video.",
+  "Ground-floor outer-wall windows and doors: not seen from inside; not drawn. Upper outer-wall windows: about two per bay is a guess.",
+  "Heights (upper floor 3.8, lattice top 8.6, eaves 10.8, ridge 13) are eyeballed.",
+  "True compass orientation: not established. 'North' = entrance end, 'south' = screen end, 'west' = counter side, 'east' = red side are labels only."
+ ],
+ "decisions": [
+  {
+   "topic": "Frame alignment",
+   "options": "'path' and 'landmarks' plans: y = 0 at the projection-screen wall, x = 0 on the counter side. 'structure' plan: y = 0 at the entrance, x = 0 on the red side.",
+   "decision": "Adopt the path/landmarks frame. The structure plan is the same building rotated 180 degrees (x' = 22 - x, y' = 34 - y); it is not mirrored: all three put the counter, timing screen, red hexagon, Serveis panel and blue ring room on one side and the red wall, cyan hexagon, flown stair and bookshelf room on the other.",
+   "evidence": "0-4, 77.5-82, 146.5, 155-164"
+  },
+  {
+   "topic": "Number of bays",
+   "options": "8 (path, landmarks), 10 (structure), 7 (published elevation photo)",
+   "decision": "7 bays of 4.86 m. The bridge-1 door bay is 4th from each end.",
+   "evidence": "41.5, 64.5 (enlarged), 131.5, 113.5"
+  },
+  {
+   "topic": "Ground-floor sides: open aisles or walls",
+   "options": "path: side aisles open between piers with bookshelves; landmarks and structure: walls with pilasters, bookshelves against them, a few doors",
+   "decision": "Walls with pilasters on the lattice lines, bookshelves standing against/perpendicular to them, a few doors. The aisles behind were never entered: UNKNOWN. UPC's own description supports rooms there (group rooms and classroom on the east, toilets and loan desk on the west).",
+   "evidence": "69.4-69.9, 79-81, 146.5, 158-163.4; bibliotecnica.upc.edu/bcum/serveis/espais"
+  },
+  {
+   "topic": "Stairs",
+   "options": "all three agree: two mirror-image straight flights across the aisles at y about 22, rising outward",
+   "decision": "Accepted. y 21.2 to 22.6 (bay 5). East flown; west doorway seen, upper end from the race DVR.",
+   "evidence": "140-144.5, 146.5"
+  },
+  {
+   "topic": "Nave and gallery widths",
+   "options": "nave 11 / 10.5 / 10.6; gallery 3 / 2.75 / 3.3; void 5 / 5 / 4",
+   "decision": "Nave 10.0 (lattice lines x 6 and 16), galleries 2.8, void 4.4. Nudged toward the published roof plan proportion (nave about 10 of 24). Low-medium.",
+   "evidence": "59.0, 64.5, 68.4-69.9; ArchDaily FUB3 site plan"
+  },
+  {
+   "topic": "Counter extent",
+   "options": "y 13-20 (path), centre 17 (landmarks), 17-21 (structure, converted)",
+   "decision": "y 14 to 19.8 on the west side under the gallery edge: starts just north of the timing screen, runs under bridge 1, ends just south of the west stair steps.",
+   "evidence": "69.9, 79-81, 146.5, 158-160"
+  },
+  {
+   "topic": "Upper east room: one room or two",
+   "options": "path: south room and separate north part; landmarks, structure: one long room",
+   "decision": "One long room with the stair hole in it; partitions not excluded (dark).",
+   "evidence": "44-50.5, 135-142"
+  },
+  {
+   "topic": "Published dimensions",
+   "options": "Pilot: 34 x 22. Roof plan measured by the searcher: about 32 x 24 to the roof edge. Wikipedia 22.27 x 23.93 is the small lateral pavilion, not the library.",
+   "decision": "34 x 22 kept (pilot statement 12 is authoritative). No published plan of the library interior exists; only the bay count (7) and the nave/aisle proportion were taken from published material.",
+   "evidence": "PILOT_NOTES 12; search report"
+  },
+  {
+   "topic": "Bridge 1 position",
+   "options": "16.2-18.2 (synthesis) / centred on the door axis 17.0",
+   "decision": "y 16.0 to 18.0, on the axis of the START door and the east plain door, both under the middle lattice panel of bay 4.",
+   "evidence": "41.5, 64.5; race 78.1-79.3"
+  },
+  {
+   "topic": "Bridge 2 position",
+   "options": "26.6-29.0 with doors at its north edge (synthesis) / centred on doors under the middle panel of bay 6 (lap challenger)",
+   "decision": "y 25.7 to 28.1, doors D-W5 / D-E5 at y 26.8 on its axis. The door beside the north lamp is a DIFFERENT door (D-E6, y 31.6): tables stand on the east gallery between bridge 2 and that door.",
+   "evidence": "race 29.9-30.35; cinematic 133.9, 134.6, 135.1"
+  },
+  {
+   "topic": "End walls: link galleries or void to the wall",
+   "options": "narrow link gallery at each end (synthesis) / none (building challenger)",
+   "decision": "NONE at either end. The voids reach both end walls; the galleries are joined only by the two bridges. The 'bowed fascia' seen before was the rounded corner of a side gallery.",
+   "evidence": "south: 35.6, 36.2, 50.8, 92.0, 92.9; north: 7.6, 8.6, 133.9, 151.0, 151.8"
+  },
+  {
+   "topic": "Lattice doors",
+   "options": "2.6/6.6/12.8/17.2/28.3/31.0 west, 3.0/7.4/12.5/17.1/28.3 east (synthesis) / middle panel of each bay (lap challenger)",
+   "decision": "All under the middle panel of their bay: y 2.4, 7.3, 12.1, 17.0, 26.8, 31.6 on BOTH sides (six each). New door D-E6 at 31.6.",
+   "evidence": "50.8 (blue door under the middle panel of bay 1, pink-LED door under the middle panel of bay 2); race 29.9-30.35, 61.45-61.85"
+  },
+  {
+   "topic": "Arch orientation",
+   "options": "across the nave (synthesis) / 45 degrees (building challenger) / along the nave, facing the stair doors (lap challenger)",
+   "decision": "45 degrees: plane north-west to south-east, opening to the north-east and south-west. It is edge-on from the south-east (5.6) and oblique from the north with the east foot farther away (29.2); the lap still goes through it heading east to north-east, straight on to the white hexagon. Size about 1.8 x 1.45 m (guess).",
+   "evidence": "5.6, 6.05, 29.2, 73.0, 146.2; race 69.1-69.9"
+  },
+  {
+   "topic": "Honeycomb place and cells",
+   "options": "centred on x 11.2 as one line (synthesis) / x 11.5-11.8 (lap challenger) / pilot: 'not right'",
+   "decision": "Rack x 10.3 to 14.2 at y 15.0, i.e. east of centre; cells from west to east A high (x 11.0), B low (11.9), C high (12.7), D lowest (13.5, own tripod). Timing screen stays at (8.7, 12.3) facing south.",
+   "evidence": "165.25, 167.5-171.0; race 41.6"
+  },
+  {
+   "topic": "Slalom",
+   "options": "x 13.6, y 4.5-11 (synthesis) / x 12.8-13.0 (lap challenger) / pilot: 'still wrong'",
+   "decision": "One straight row of tables along the nave at x about 14.0, y 3.5 to 11.5, under the east gallery, 5 rounded poles. All three videos agree on a straight row on the east side at ground level; nothing better could be derived, so the pilot is asked (question 1).",
+   "evidence": "33.5, 34.5, 68.4, 89.0, 91.0, 163.75; race 43.1-49.4"
+  },
+  {
+   "topic": "Championship board",
+   "options": "3 x 2.6 m reaching the bridge soffit, front to the south (synthesis) / lower, both faces (both challengers)",
+   "decision": "2.6 m wide, top 2.3 m, on two tripods, printed on both faces, at y 27.1 under bridge 2; at least 0.9 m clear under the bridge. Tree at y 25.0, red/pink hexagon west, cyan/white hexagon east.",
+   "evidence": "151.0-153.4, 23.2; race 34.45-34.9; pilot statement 6"
+  },
+  {
+   "topic": "Banners on the gallery glass",
+   "options": "VCI x2 west, Team BlackSheep x2 east, plus two banners high on the lattice (synthesis)",
+   "decision": "South pair: VCI west, Team BlackSheep east (y 7.3). North pair SWAPPED: Team BlackSheep west (y about 12.6), VCI east (y 12.1). The two 'high' banners are deleted: they are the south pair seen from below through invisible glass.",
+   "evidence": "35.6, 36.2, 41.2, 60.0, 68.4, 69.4; race 57.3-58.4, 60.85-61.85"
+  },
+  {
+   "topic": "Stair plinths",
+   "options": "not drawn (synthesis) / broad plinths and desks (building challenger)",
+   "decision": "Drawn: two wooden plinths 2.1 x 1.1 m and a catalogue desk south of each, plus the jigsaw table.",
+   "evidence": "5.6, 73.0, 146.2"
+  },
+  {
+   "topic": "Upper west room",
+   "options": "UNKNOWN (synthesis) / one open room (lap challenger)",
+   "decision": "Kept shaded as not seen in the cinematic video, but recorded as one continuous room with an open stair head, because the race flies it. Do not wall it off.",
+   "evidence": "race 23.7-29.9, 67.3-67.9"
+  },
+  {
+   "topic": "Nave 10 m / aisles 6 m",
+   "options": "keep / 9 m nave and 6.5 m aisles (lap challenger, low confidence)",
+   "decision": "Kept 10 / 6. The only argument is one slow leg of the lap (door to hexagon to window ring in 2.0 s), which a turn-in explains as well. Asked of the pilot (question 6).",
+   "evidence": "race 62.72-64.75"
+  }
+ ],
+ "sources": {
+  "cinematic": "<videos>/DJIG0389.mov (timestamps in 'evidence' are seconds of this video unless marked GATE_TRUTH)",
+  "race": "<project>/notes/GATE_TRUTH.md (race DVR DJIG0381.mp4)",
+  "pilot": "<project>/notes/PILOT_NOTES.md",
+  "published": "No floor plan of the library interior is published. Used: UPC space description (bibliotecnica.upc.edu/bcum/serveis/espais), Arquitectura Catalana photos (7 bays), ArchDaily FUB3 site plan (roof proportions).",
+  "race_video": "<videos>/DJIG0381.mp4 (lap 1 = 23.75 to 79.3 s); 'race' timestamps in evidence are seconds of this video"
+ },
+ "gallery_corners": {
+  "note": "Rounded glass corners where a side gallery meets an end wall (gallery floor fills the corner; glass balustrade follows the curve). Radius is a guess (about 0.6 m across, 1.3 m along).",
+  "evidence": "92.0, 92.9, 50.8 (south); 8.6, 134.6 (north-west)",
+  "confidence": "medium (rounded), low (radius)",
+  "items": [
+   {
+    "floor": "U",
+    "corner": [
+     8.8,
+     0
+    ],
+    "curve": [
+     [
+      8.8,
+      1.3
+     ],
+     [
+      8.81,
+      1.05
+     ],
+     [
+      8.85,
+      0.8
+     ],
+     [
+      8.9,
+      0.58
+     ],
+     [
+      8.98,
+      0.38
+     ],
+     [
+      9.07,
+      0.22
+     ],
+     [
+      9.17,
+      0.1
+     ],
+     [
+      9.28,
+      0.02
+     ],
+     [
+      9.4,
+      0.0
+     ]
+    ]
+   },
+   {
+    "floor": "U",
+    "corner": [
+     13.2,
+     0
+    ],
+    "curve": [
+     [
+      13.2,
+      1.3
+     ],
+     [
+      13.19,
+      1.05
+     ],
+     [
+      13.15,
+      0.8
+     ],
+     [
+      13.1,
+      0.58
+     ],
+     [
+      13.02,
+      0.38
+     ],
+     [
+      12.93,
+      0.22
+     ],
+     [
+      12.83,
+      0.1
+     ],
+     [
+      12.72,
+      0.02
+     ],
+     [
+      12.6,
+      0.0
+     ]
+    ]
+   },
+   {
+    "floor": "U",
+    "corner": [
+     8.8,
+     34
+    ],
+    "curve": [
+     [
+      8.8,
+      32.7
+     ],
+     [
+      8.81,
+      32.95
+     ],
+     [
+      8.85,
+      33.2
+     ],
+     [
+      8.9,
+      33.42
+     ],
+     [
+      8.98,
+      33.62
+     ],
+     [
+      9.07,
+      33.78
+     ],
+     [
+      9.17,
+      33.9
+     ],
+     [
+      9.28,
+      33.98
+     ],
+     [
+      9.4,
+      34.0
+     ]
+    ]
+   }
+  ]
+ },
+ "lap": [
+  {
+   "n": 1,
+   "gate": "START/FINISH doorway D-W4",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6,
+   "y": 17.0,
+   "z": 4.8,
+   "t": 23.75,
+   "heading": "west, then 90 degrees right to north",
+   "confidence": "high",
+   "evidence": "race 23.5-23.9, 78.1-79.3; cinematic 60.5-60.75"
+  },
+  {
+   "n": 2,
+   "gate": "Start-room pole on a table (on the quad's right)",
+   "kind": "pole",
+   "floor": "U",
+   "x": 4.2,
+   "y": 18.4,
+   "z": 5.1,
+   "t": 24.45,
+   "heading": "turning west to north",
+   "confidence": "medium",
+   "evidence": "race 24.0-24.45"
+  },
+  {
+   "n": 3,
+   "gate": "Two-square stand, UPPER square",
+   "kind": "gate",
+   "floor": "U",
+   "x": 3.7,
+   "y": 26.9,
+   "z": 5.8,
+   "t": 25.85,
+   "heading": "north, slightly climbing (over the west stair-head parapets on the way)",
+   "confidence": "medium",
+   "evidence": "race 24.6-25.9"
+  },
+  {
+   "n": 4,
+   "gate": "Two-square stand, LOWER square",
+   "kind": "gate",
+   "floor": "U",
+   "x": 3.9,
+   "y": 26.8,
+   "z": 4.4,
+   "t": 29.22,
+   "heading": "east, at the lattice wall",
+   "confidence": "medium-high",
+   "evidence": "race 26.1-29.3"
+  },
+  {
+   "n": 5,
+   "gate": "Doorway D-W5 onto bridge 2",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6,
+   "y": 26.8,
+   "z": 4.8,
+   "t": 29.75,
+   "heading": "east",
+   "confidence": "medium-high",
+   "evidence": "race 29.5-29.9"
+  },
+  {
+   "n": 6,
+   "gate": "Bridge 2 funnel (not a gate)",
+   "kind": "funnel",
+   "floor": "U",
+   "x": 11,
+   "y": 26.8,
+   "z": 4.6,
+   "t": 30.95,
+   "heading": "east along the bridge centreline",
+   "confidence": "high",
+   "evidence": "race 29.9-31.0; cinematic 133.6-134.1"
+  },
+  {
+   "n": 7,
+   "gate": "Blue LED-rope frame at the east end of bridge 2",
+   "kind": "gate",
+   "floor": "U",
+   "x": 13.5,
+   "y": 26.8,
+   "z": 4.8,
+   "t": 31.45,
+   "heading": "east, rolling left to north",
+   "confidence": "medium-high",
+   "evidence": "race 31.0-31.55; cinematic 133.9"
+  },
+  {
+   "n": 8,
+   "gate": "Green ring on a tall tripod",
+   "kind": "gate",
+   "floor": "U",
+   "x": 13.6,
+   "y": 32.4,
+   "z": 5.4,
+   "t": 33.2,
+   "heading": "north, then hard left (about 150 degrees) out over the entrance void",
+   "confidence": "medium-high",
+   "evidence": "race 31.6-33.2; cinematic 133.9-135.1"
+  },
+  {
+   "n": 9,
+   "gate": "FLY-OVER: mini DRONE CHAMPIONSHIP board, under bridge 2 (not a gate)",
+   "kind": "flyover",
+   "floor": "U to G",
+   "x": 11,
+   "y": 27.1,
+   "z": 2.9,
+   "t": 34.9,
+   "heading": "south, diving",
+   "confidence": "high",
+   "evidence": "race 33.4-34.9; cinematic 151.0-153.4; pilot statement 6"
+  },
+  {
+   "n": 10,
+   "gate": "FLY-OVER: tree, hexagons, then the arch (not gates)",
+   "kind": "flyover",
+   "floor": "G",
+   "x": 11,
+   "y": 24.9,
+   "z": 3.0,
+   "t": 35.2,
+   "heading": "south",
+   "confidence": "high",
+   "evidence": "race 35.05-35.5"
+  },
+  {
+   "n": 11,
+   "gate": "FLY-OVER: honeycomb on arrival, then 180 degree turn (not a gate)",
+   "kind": "flyover",
+   "floor": "G",
+   "x": 11.6,
+   "y": 15.0,
+   "z": 3.0,
+   "t": 36.65,
+   "heading": "south, then turn back north",
+   "confidence": "high",
+   "evidence": "race 36.3-36.9"
+  },
+  {
+   "n": 12,
+   "gate": "Honeycomb pass 1: cell A (upper, west)",
+   "kind": "gate",
+   "floor": "G",
+   "x": 11.0,
+   "y": 15.0,
+   "z": 2.0,
+   "t": 38.2,
+   "heading": "north, then right U-turn at the red wall",
+   "confidence": "high (pass), medium (cell)",
+   "evidence": "race 37.5-38.3; cinematic 170.5"
+  },
+  {
+   "n": 13,
+   "gate": "Honeycomb pass 2: cell A again",
+   "kind": "gate",
+   "floor": "G",
+   "x": 11.0,
+   "y": 15.0,
+   "z": 2.0,
+   "t": 39.27,
+   "heading": "south, then U-turn",
+   "confidence": "high (pass), medium (cell)",
+   "evidence": "race 38.7-39.3"
+  },
+  {
+   "n": 14,
+   "gate": "Honeycomb pass 3: cell C (upper, above the low cell)",
+   "kind": "gate",
+   "floor": "G",
+   "x": 12.7,
+   "y": 15.0,
+   "z": 2.0,
+   "t": 40.55,
+   "heading": "north, then U-turn on the counter side",
+   "confidence": "high (pass), medium (cell)",
+   "evidence": "race 39.7-40.6"
+  },
+  {
+   "n": 15,
+   "gate": "Honeycomb pass 4: cell D (lowest, east end, own tripod)",
+   "kind": "gate",
+   "floor": "G",
+   "x": 13.5,
+   "y": 15.0,
+   "z": 0.9,
+   "t": 41.88,
+   "heading": "south, then wide banked left to the east wall",
+   "confidence": "high",
+   "evidence": "race 41.0-41.9, 41.6 frame; 42.2-42.8"
+  },
+  {
+   "n": 16,
+   "gate": "Slalom pole 1 (on the quad's right)",
+   "kind": "pole",
+   "floor": "G",
+   "x": 14.0,
+   "y": 11.5,
+   "z": 1.35,
+   "t": 43.95,
+   "heading": "south",
+   "confidence": "medium",
+   "evidence": "race 43.1-43.95; cinematic 33.5, 68.4"
+  },
+  {
+   "n": 17,
+   "gate": "Slalom pole 2 (on the left)",
+   "kind": "pole",
+   "floor": "G",
+   "x": 14.0,
+   "y": 9.5,
+   "z": 1.35,
+   "t": 45.45,
+   "heading": "south, turning left to south-east",
+   "confidence": "medium",
+   "evidence": "race 44.3-45.5"
+  },
+  {
+   "n": 18,
+   "gate": "Slalom pole 3 (on the right)",
+   "kind": "pole",
+   "floor": "G",
+   "x": 14.0,
+   "y": 7.5,
+   "z": 1.35,
+   "t": 46.7,
+   "heading": "turning right to west",
+   "confidence": "medium",
+   "evidence": "race 46.1-46.8"
+  },
+  {
+   "n": 19,
+   "gate": "Slalom pole 4 (on the left, wide left hairpin round it)",
+   "kind": "pole",
+   "floor": "G",
+   "x": 14.0,
+   "y": 5.5,
+   "z": 1.35,
+   "t": 47.6,
+   "heading": "west, round through south to east",
+   "confidence": "medium",
+   "evidence": "race 46.8-48.2"
+  },
+  {
+   "n": 20,
+   "gate": "Slalom pole 5 (on the right), then past the potted tree and the feather flag",
+   "kind": "pole",
+   "floor": "G",
+   "x": 14.0,
+   "y": 3.5,
+   "z": 1.35,
+   "t": 49.17,
+   "heading": "south-west toward the clock door",
+   "confidence": "medium",
+   "evidence": "race 48.5-49.7; cinematic 91.0"
+  },
+  {
+   "n": 21,
+   "gate": "FLY-OVER: GEMFAN banner on the south-west corner glass (not a gate)",
+   "kind": "flyover",
+   "floor": "G to U",
+   "x": 9.0,
+   "y": 0.9,
+   "z": 5.3,
+   "t": 50.95,
+   "heading": "west, climbing, turning right to north over the west gallery",
+   "confidence": "medium-high",
+   "evidence": "race 50.0-50.9; cinematic 92.0-92.9"
+  },
+  {
+   "n": 22,
+   "gate": "Two-high box gate, UPPER opening",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6.9,
+   "y": 3.7,
+   "z": 5.55,
+   "t": 52.63,
+   "heading": "south, toward the screen wall",
+   "confidence": "high",
+   "evidence": "race 51.5-52.7; cinematic 50.8, 53.0"
+  },
+  {
+   "n": 23,
+   "gate": "Two-high box gate, LOWER opening (after a left 360 over the south void)",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6.9,
+   "y": 3.7,
+   "z": 4.5,
+   "t": 54.52,
+   "heading": "south, then right into the door",
+   "confidence": "high (pass), medium (loop direction)",
+   "evidence": "race 52.9-54.5"
+  },
+  {
+   "n": 24,
+   "gate": "Blue ring-room doorway D-W1",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6,
+   "y": 2.4,
+   "z": 4.8,
+   "t": 54.95,
+   "heading": "west",
+   "confidence": "high",
+   "evidence": "race 54.5-55.1; cinematic 50.8"
+  },
+  {
+   "n": 25,
+   "gate": "Ring 1 in the ring room",
+   "kind": "gate",
+   "floor": "U",
+   "x": 3.6,
+   "y": 4.0,
+   "z": 5.0,
+   "t": 55.95,
+   "heading": "north",
+   "confidence": "low-medium",
+   "evidence": "race 55.1-55.95"
+  },
+  {
+   "n": 26,
+   "gate": "Ring 2 in the ring room",
+   "kind": "gate",
+   "floor": "U",
+   "x": 3.6,
+   "y": 6.9,
+   "z": 5.0,
+   "t": 56.45,
+   "heading": "north, then immediate right",
+   "confidence": "low-medium",
+   "evidence": "race 56.1-56.45, 61.65"
+  },
+  {
+   "n": 27,
+   "gate": "LED doorway D-W2 out of the ring room",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6,
+   "y": 7.3,
+   "z": 4.8,
+   "t": 57.28,
+   "heading": "east, over the VCI banner and the south void",
+   "confidence": "high",
+   "evidence": "race 56.5-57.9; cinematic 50.8, 36.2"
+  },
+  {
+   "n": 28,
+   "gate": "Red-LED doorway D-E2 into the east room",
+   "kind": "gate",
+   "floor": "U",
+   "x": 16,
+   "y": 7.3,
+   "z": 4.8,
+   "t": 58.96,
+   "heading": "east (over the Team BlackSheep banner just before it)",
+   "confidence": "high",
+   "evidence": "race 57.9-58.9; cinematic 68.4"
+  },
+  {
+   "n": 29,
+   "gate": "Pole in the east room (on the left, 180 degrees left round it)",
+   "kind": "pole",
+   "floor": "U",
+   "x": 18.3,
+   "y": 9.3,
+   "z": 4.6,
+   "t": 59.62,
+   "heading": "east, round through north to west",
+   "confidence": "low-medium",
+   "evidence": "race 59.1-59.7; cinematic 44.5-47.5"
+  },
+  {
+   "n": 30,
+   "gate": "Red-LED doorway D-E3 back out",
+   "kind": "gate",
+   "floor": "U",
+   "x": 16,
+   "y": 12.1,
+   "z": 4.8,
+   "t": 60.68,
+   "heading": "west, over the VCI banner on the east glass",
+   "confidence": "medium-high",
+   "evidence": "race 60.1-61.25"
+  },
+  {
+   "n": 31,
+   "gate": "Pink-LED doorway D-W3 (hexagon behind it)",
+   "kind": "gate",
+   "floor": "U",
+   "x": 6,
+   "y": 12.1,
+   "z": 4.8,
+   "t": 62.72,
+   "heading": "west (over the Team BlackSheep banner on the west glass just before it)",
+   "confidence": "high",
+   "evidence": "race 61.45-62.7; cinematic 60.0"
+  },
+  {
+   "n": 32,
+   "gate": "Hexagon at the mouth of the bookshelf aisle",
+   "kind": "gate",
+   "floor": "U",
+   "x": 3.4,
+   "y": 12.1,
+   "z": 4.9,
+   "t": 63.42,
+   "heading": "west",
+   "confidence": "medium (order), low (x)",
+   "evidence": "race 62.7-63.4"
+  },
+  {
+   "n": 33,
+   "gate": "Ring at the aisle-end window (KONEX DRONE over mini DRONE CHAMPIONSHIP banners)",
+   "kind": "gate",
+   "floor": "U",
+   "x": 0.9,
+   "y": 12.1,
+   "z": 4.9,
+   "t": 64.75,
+   "heading": "west, turning right to north",
+   "confidence": "medium (order), low (x)",
+   "evidence": "race 63.5-64.9"
+  },
+  {
+   "n": 34,
+   "gate": "Floor ring at the north end of the glass corridor",
+   "kind": "gate",
+   "floor": "U",
+   "x": 1.2,
+   "y": 20.4,
+   "z": 4.3,
+   "t": 67.53,
+   "heading": "north, then sharp right to east",
+   "confidence": "medium",
+   "evidence": "race 65.5-67.5"
+  },
+  {
+   "n": 35,
+   "gate": "West stair down, doorway at the bottom",
+   "kind": "gate",
+   "floor": "U to G",
+   "x": 6,
+   "y": 21.9,
+   "z": 1.3,
+   "t": 68.95,
+   "heading": "east, descending",
+   "confidence": "high",
+   "evidence": "race 67.7-69.1; cinematic 146.2"
+  },
+  {
+   "n": 36,
+   "gate": "White LED floor arch",
+   "kind": "gate",
+   "floor": "G",
+   "x": 10.6,
+   "y": 21.9,
+   "z": 0.7,
+   "t": 69.85,
+   "heading": "east to north-east, then left toward the tree",
+   "confidence": "high (pass), medium (orientation)",
+   "evidence": "race 69.1-69.9; cinematic 5.6, 29.2, 146.2"
+  },
+  {
+   "n": 37,
+   "gate": "White/cyan hexagon on a low tripod, east of the tree",
+   "kind": "gate",
+   "floor": "G",
+   "x": 13.1,
+   "y": 25.2,
+   "z": 1.3,
+   "t": 70.95,
+   "heading": "north-east, then left 180 round the north side of the tree",
+   "confidence": "high",
+   "evidence": "race 70.1-71.1"
+  },
+  {
+   "n": 38,
+   "gate": "Pink/red hexagon on a tall pole, west of the tree",
+   "kind": "gate",
+   "floor": "G",
+   "x": 9.6,
+   "y": 25.0,
+   "z": 2.2,
+   "t": 73.26,
+   "heading": "south-south-east (over the arch), then left to the east stair",
+   "confidence": "high",
+   "evidence": "race 71.3-73.3"
+  },
+  {
+   "n": 39,
+   "gate": "Yellow LED square at the top of the east stair",
+   "kind": "gate",
+   "floor": "G to U",
+   "x": 20.6,
+   "y": 21.9,
+   "z": 4.8,
+   "t": 76.0,
+   "heading": "east, climbing, then right to south",
+   "confidence": "high",
+   "evidence": "race 73.9-76.1; cinematic 137-144.5"
+  },
+  {
+   "n": 40,
+   "gate": "Doorway D-E4 onto bridge 1",
+   "kind": "gate",
+   "floor": "U",
+   "x": 16,
+   "y": 17.0,
+   "z": 4.8,
+   "t": 77.85,
+   "heading": "west",
+   "confidence": "high",
+   "evidence": "race 76.3-77.9; cinematic 42.5-44"
+  },
+  {
+   "n": 41,
+   "gate": "Bridge 1 funnel (not a gate); lap closes through 1 at 79.3",
+   "kind": "funnel",
+   "floor": "U",
+   "x": 11,
+   "y": 17.0,
+   "z": 4.6,
+   "t": 78.7,
+   "heading": "west, to the start door",
+   "confidence": "high",
+   "evidence": "race 78.1-79.3"
+  }
+ ],
+ "lap_note": "One lap of <videos>/DJIG0381.mp4 (lap 1 = 23.75 to 79.3 s), order and times from GATE_TRUTH, placed on this plan. x, y, z = the gate, pole or fly-over point; z is the height flown above the GROUND floor. kind: gate (28), pole (7), funnel (2), flyover (4: rows 9, 10, 11, 21). 'lap_path' is the drawn racing line (drone positions, schematic between gates; the honeycomb U-turns and the slalom weave are drawn smaller than flown).",
+ "lap_path": [
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 17.0,
+   "n": 1,
+   "lo": [
+    -0.75,
+    0.75
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 4.8,
+   "y": 17.2
+  },
+  {
+   "floor": "U",
+   "x": 3.9,
+   "y": 17.9,
+   "n": 2,
+   "lo": [
+    -0.8,
+    -0.1
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 3.6,
+   "y": 20.5
+  },
+  {
+   "floor": "U",
+   "x": 3.6,
+   "y": 24.5
+  },
+  {
+   "floor": "U",
+   "x": 3.7,
+   "y": 26.9,
+   "n": 3,
+   "lo": [
+    -0.95,
+    -0.75
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 3.5,
+   "y": 28.6
+  },
+  {
+   "floor": "U",
+   "x": 2.6,
+   "y": 29.0
+  },
+  {
+   "floor": "U",
+   "x": 2.1,
+   "y": 28.0
+  },
+  {
+   "floor": "U",
+   "x": 2.6,
+   "y": 26.9
+  },
+  {
+   "floor": "U",
+   "x": 3.9,
+   "y": 26.8,
+   "n": 4,
+   "lo": [
+    0.6,
+    -0.8
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 26.8,
+   "n": 5,
+   "lo": [
+    0.75,
+    -0.75
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 11,
+   "y": 26.8,
+   "n": 6,
+   "lo": [
+    0.0,
+    -0.8
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 13.5,
+   "y": 26.8,
+   "n": 7,
+   "lo": [
+    0.55,
+    -0.7
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 14.9,
+   "y": 27.6
+  },
+  {
+   "floor": "U",
+   "x": 15.2,
+   "y": 30.4
+  },
+  {
+   "floor": "U",
+   "x": 13.6,
+   "y": 32.4,
+   "n": 8,
+   "lo": [
+    0.9,
+    -0.1
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 12.6,
+   "y": 33.0
+  },
+  {
+   "floor": "U",
+   "x": 12.0,
+   "y": 32.2
+  },
+  {
+   "floor": "U",
+   "x": 11.8,
+   "y": 30.4,
+   "mark": "DOWN (dive)"
+  },
+  {
+   "floor": "G",
+   "x": 11.8,
+   "y": 30.4,
+   "mark": "from U"
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 27.1,
+   "n": 9,
+   "lo": [
+    0.85,
+    0.7
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 24.9,
+   "n": 10,
+   "lo": [
+    0.85,
+    -1.3
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 11.4,
+   "y": 19.0
+  },
+  {
+   "floor": "G",
+   "x": 11.6,
+   "y": 15.0,
+   "n": 11,
+   "lo": [
+    0.5,
+    -2.3
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 11.7,
+   "y": 13.6
+  },
+  {
+   "floor": "G",
+   "x": 11.3,
+   "y": 13.2
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 13.8
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 15.0,
+   "lab": "L12+13",
+   "n": 12,
+   "lo": [
+    -1.55,
+    0.75
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 10.7,
+   "y": 16.3
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 17.3
+  },
+  {
+   "floor": "G",
+   "x": 11.5,
+   "y": 16.9
+  },
+  {
+   "floor": "G",
+   "x": 11.3,
+   "y": 16.0
+  },
+  {
+   "floor": "G",
+   "x": 11.0,
+   "y": 15.0,
+   "n": 13
+  },
+  {
+   "floor": "G",
+   "x": 11.2,
+   "y": 13.9
+  },
+  {
+   "floor": "G",
+   "x": 12.0,
+   "y": 13.4
+  },
+  {
+   "floor": "G",
+   "x": 12.6,
+   "y": 13.9
+  },
+  {
+   "floor": "G",
+   "x": 12.7,
+   "y": 15.0,
+   "n": 14,
+   "lo": [
+    0.1,
+    2.9
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 12.5,
+   "y": 16.5
+  },
+  {
+   "floor": "G",
+   "x": 13.0,
+   "y": 17.2
+  },
+  {
+   "floor": "G",
+   "x": 13.6,
+   "y": 16.5
+  },
+  {
+   "floor": "G",
+   "x": 13.5,
+   "y": 15.0,
+   "n": 15,
+   "lo": [
+    1.3,
+    -0.7
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 13.7,
+   "y": 13.8
+  },
+  {
+   "floor": "G",
+   "x": 14.9,
+   "y": 13.0
+  },
+  {
+   "floor": "G",
+   "x": 14.8,
+   "y": 11.5,
+   "n": 16,
+   "lo": [
+    0.8,
+    0.2
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 14.2,
+   "y": 10.5
+  },
+  {
+   "floor": "G",
+   "x": 13.3,
+   "y": 9.5,
+   "n": 17,
+   "lo": [
+    -0.85,
+    0.1
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 13.8,
+   "y": 8.5
+  },
+  {
+   "floor": "G",
+   "x": 14.7,
+   "y": 7.5,
+   "n": 18,
+   "lo": [
+    0.85,
+    0.1
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 14.2,
+   "y": 6.5
+  },
+  {
+   "floor": "G",
+   "x": 13.2,
+   "y": 6.1
+  },
+  {
+   "floor": "G",
+   "x": 12.9,
+   "y": 5.2,
+   "n": 19,
+   "lo": [
+    -0.9,
+    -0.1
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 13.4,
+   "y": 4.5
+  },
+  {
+   "floor": "G",
+   "x": 14.3,
+   "y": 4.4
+  },
+  {
+   "floor": "G",
+   "x": 14.8,
+   "y": 3.7,
+   "n": 20,
+   "lo": [
+    0.9,
+    -0.1
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 14.6,
+   "y": 2.9
+  },
+  {
+   "floor": "G",
+   "x": 13.9,
+   "y": 1.6
+  },
+  {
+   "floor": "G",
+   "x": 12.5,
+   "y": 1.3
+  },
+  {
+   "floor": "G",
+   "x": 11.2,
+   "y": 1.3
+  },
+  {
+   "floor": "G",
+   "x": 9.9,
+   "y": 1.3,
+   "mark": "UP (climb)"
+  },
+  {
+   "floor": "U",
+   "x": 9.9,
+   "y": 1.3,
+   "mark": "from G"
+  },
+  {
+   "floor": "U",
+   "x": 9.0,
+   "y": 1.0,
+   "n": 21,
+   "lo": [
+    1.0,
+    -0.7
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 8.0,
+   "y": 1.6
+  },
+  {
+   "floor": "U",
+   "x": 7.5,
+   "y": 2.8
+  },
+  {
+   "floor": "U",
+   "x": 7.5,
+   "y": 4.6
+  },
+  {
+   "floor": "U",
+   "x": 7.2,
+   "y": 5.2
+  },
+  {
+   "floor": "U",
+   "x": 6.9,
+   "y": 4.7
+  },
+  {
+   "floor": "U",
+   "x": 6.9,
+   "y": 3.7,
+   "lab": "L22+23",
+   "n": 22,
+   "lo": [
+    0.35,
+    2.65
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 7.1,
+   "y": 2.6
+  },
+  {
+   "floor": "U",
+   "x": 8.2,
+   "y": 2.1
+  },
+  {
+   "floor": "U",
+   "x": 9.8,
+   "y": 2.7
+  },
+  {
+   "floor": "U",
+   "x": 10.2,
+   "y": 4.2
+  },
+  {
+   "floor": "U",
+   "x": 9.4,
+   "y": 5.5
+  },
+  {
+   "floor": "U",
+   "x": 8.0,
+   "y": 5.7
+  },
+  {
+   "floor": "U",
+   "x": 7.1,
+   "y": 5.3
+  },
+  {
+   "floor": "U",
+   "x": 6.9,
+   "y": 4.7
+  },
+  {
+   "floor": "U",
+   "x": 6.9,
+   "y": 3.7,
+   "n": 23
+  },
+  {
+   "floor": "U",
+   "x": 6.7,
+   "y": 2.6
+  },
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 2.4,
+   "n": 24,
+   "lo": [
+    0.85,
+    -0.95
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 4.6,
+   "y": 2.5
+  },
+  {
+   "floor": "U",
+   "x": 3.7,
+   "y": 3.0
+  },
+  {
+   "floor": "U",
+   "x": 3.6,
+   "y": 4.0,
+   "n": 25,
+   "lo": [
+    -0.9,
+    0.0
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 3.6,
+   "y": 6.9,
+   "n": 26,
+   "lo": [
+    -0.9,
+    0.2
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 4.2,
+   "y": 7.3
+  },
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 7.3,
+   "n": 27,
+   "lo": [
+    -0.9,
+    0.85
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 16,
+   "y": 7.3,
+   "n": 28,
+   "lo": [
+    0.75,
+    0.7
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 17.8,
+   "y": 7.4
+  },
+  {
+   "floor": "U",
+   "x": 19.2,
+   "y": 8.2
+  },
+  {
+   "floor": "U",
+   "x": 19.3,
+   "y": 9.6,
+   "n": 29,
+   "lo": [
+    0.8,
+    0.3
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 18.6,
+   "y": 11.2
+  },
+  {
+   "floor": "U",
+   "x": 17.4,
+   "y": 12.0
+  },
+  {
+   "floor": "U",
+   "x": 16,
+   "y": 12.1,
+   "n": 30,
+   "lo": [
+    0.75,
+    0.75
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 12.1,
+   "n": 31,
+   "lo": [
+    0.75,
+    -0.75
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 3.4,
+   "y": 12.1,
+   "n": 32,
+   "lo": [
+    0.1,
+    -0.85
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 1.3,
+   "y": 12.2,
+   "n": 33,
+   "lo": [
+    -0.4,
+    -0.9
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 0.9,
+   "y": 13.2
+  },
+  {
+   "floor": "U",
+   "x": 1.0,
+   "y": 19.0
+  },
+  {
+   "floor": "U",
+   "x": 1.2,
+   "y": 20.4,
+   "n": 34,
+   "lo": [
+    -0.5,
+    -0.6
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 1.2,
+   "y": 21.5
+  },
+  {
+   "floor": "U",
+   "x": 1.7,
+   "y": 21.9
+  },
+  {
+   "floor": "U",
+   "x": 3.4,
+   "y": 21.9,
+   "mark": "DOWN (stair)"
+  },
+  {
+   "floor": "G",
+   "x": 3.4,
+   "y": 21.9,
+   "mark": "from U"
+  },
+  {
+   "floor": "G",
+   "x": 6,
+   "y": 21.9,
+   "n": 35,
+   "lo": [
+    0.3,
+    -0.85
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 9.0,
+   "y": 21.7
+  },
+  {
+   "floor": "G",
+   "x": 10.6,
+   "y": 21.9,
+   "n": 36,
+   "lo": [
+    -0.75,
+    -0.85
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 12.9,
+   "y": 23.0
+  },
+  {
+   "floor": "G",
+   "x": 13.1,
+   "y": 25.2,
+   "n": 37,
+   "lo": [
+    0.95,
+    -0.5
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 13.4,
+   "y": 26.1
+  },
+  {
+   "floor": "G",
+   "x": 12.4,
+   "y": 26.5
+  },
+  {
+   "floor": "G",
+   "x": 10.6,
+   "y": 26.4
+  },
+  {
+   "floor": "G",
+   "x": 9.8,
+   "y": 25.9
+  },
+  {
+   "floor": "G",
+   "x": 9.6,
+   "y": 25.0,
+   "n": 38,
+   "lo": [
+    -1.0,
+    0.45
+   ]
+  },
+  {
+   "floor": "G",
+   "x": 9.5,
+   "y": 23.6
+  },
+  {
+   "floor": "G",
+   "x": 10.3,
+   "y": 22.5
+  },
+  {
+   "floor": "G",
+   "x": 12.6,
+   "y": 21.5
+  },
+  {
+   "floor": "G",
+   "x": 15.0,
+   "y": 21.9
+  },
+  {
+   "floor": "G",
+   "x": 18.4,
+   "y": 21.9,
+   "mark": "UP (stair)"
+  },
+  {
+   "floor": "U",
+   "x": 18.4,
+   "y": 21.9,
+   "mark": "from G"
+  },
+  {
+   "floor": "U",
+   "x": 20.6,
+   "y": 21.9,
+   "n": 39,
+   "lo": [
+    0.7,
+    -0.9
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 20.4,
+   "y": 20.8
+  },
+  {
+   "floor": "U",
+   "x": 19.6,
+   "y": 18.6
+  },
+  {
+   "floor": "U",
+   "x": 18.0,
+   "y": 17.2
+  },
+  {
+   "floor": "U",
+   "x": 16,
+   "y": 17.0,
+   "n": 40,
+   "lo": [
+    0.9,
+    0.85
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 11,
+   "y": 17.0,
+   "n": 41,
+   "lo": [
+    2.9,
+    0.7
+   ]
+  },
+  {
+   "floor": "U",
+   "x": 6,
+   "y": 17.0
+  }
+ ],
+ "revision": {
+  "note": "Revision after two challenges (one against the cinematic video, one by flying the audited race lap). Each objection was checked on frames (sheets under scratchpad/plan/fin/).",
+  "accepted": [
+   "No link gallery at the screen end: void to the wall, rounded gallery corners (checked 35.6, 36.2, 50.8, 92.0, 92.9)",
+   "No link gallery at the entrance end: void to the wall; west gallery ends in a rounded corner, east gallery as a box balcony (checked 7.6, 8.6, 133.9, 151.0, 151.8)",
+   "Arch is not across the nave: turned 45 degrees (checked 5.6, 29.2, 73.0, 146.2)",
+   "Bridge 2 and its doors moved south onto the middle of bay 6 (y 26.8); new east door D-E6 in the last bay is the one with the blue sign (checked race 29.9-30.35, cinematic 133.9-135.1)",
+   "All lattice doors under the middle panel of their bay (checked 50.8)",
+   "North banner pair swapped: Team BlackSheep on the west glass, VCI on the east glass (west one checked 69.4-69.9; east one from the race DVR as reported)",
+   "Championship board lowered to 2.3 m with a clear slot under bridge 2, printed on both faces (checked 151.0-151.8)",
+   "Stair plinths, catalogue desks and jigsaw table added (checked 5.6, 73.0, 146.2, 157.3)",
+   "Book trolley moved to the bridge-1 door; two carts added on the west gallery (not re-checked, medium)",
+   "Gallery edges: glass on a white fascia along both galleries; solid parapets only on the bridges",
+   "Bridge 1 marked glass-floored; upper stair heads labelled DN; link labels removed",
+   "Upper west room recorded as one open room with an open, parapet-fenced stair head (race DVR, as reported)",
+   "Two banners 'high on the lattice' deleted as double counts (checked 35.6, 36.2: a banner on the glass seen from below covers the lattice up to its top)",
+   "Ring room rings, hexagon and aisle ring re-placed from the lap (low-medium)",
+   "Upper outer walls: about two low windows per bay (low confidence, drawn light)"
+  ],
+  "rejected": [
+   "Arch plane parallel to the nave axis (lap challenger): rejected in favour of 45 degrees; 5.6 shows it edge-on from the south-east and 29.2 shows it oblique from due north, which a plane along the nave cannot give. The lap still works.",
+   "Arch position x 10.0: kept at 10.6 (seen left of the tree line from the south at 73.0, about in line with the red hexagon to tree gap).",
+   "Honeycomb passes at x 11.5-11.8 (lap challenger): replaced by cell positions read from 167.5-170.5 and race 41.6 (A 11.0, C 12.7, D 13.5).",
+   "Slalom row at x 12.8-13.0 inside the void (lap challenger): from 33.5, 89.0 and 91.0 the tables stand under the east gallery nearer the bookshelves; set to 14.0. From above (68.4, 68.9) one can see under the gallery edge, so that view does not put them in the void.",
+   "Second west banner at y 15.0 touching bridge 1 (building challenger) versus y 12.1 (lap challenger): set between, 12.6, range 12 to 15.",
+   "Nave 9 m / aisles 6.5 m (lap challenger, offered as low confidence): not adopted, see decisions.",
+   "Green ring at (13.9, 32.5) or (13.0, 32.3): set to (13.6, 32.4) on the north end of the east gallery."
+  ]
+ }
+}
