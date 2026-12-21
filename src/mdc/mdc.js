@@ -94,6 +94,11 @@ export function mdcAction(action) {
   if (action === 'feel-report') {
     return true;
   }
+  /* La ventana de donativos de WebFPV («Keep it flying!»): como los enlaces de
+   * Patreon, fuera; la fila «WebFPV, la versión completa» lleva a su web. */
+  if (action === 'support-prompt') {
+    return true;
+  }
   return false;
 }
 

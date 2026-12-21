@@ -26580,6 +26580,10 @@ export class Ui {
       this.gateTurn = 'back';
       this.setCursor(this.titleStop());
       this.renderMenu();
+    } else if (action === 'title' && mdcAction('title-back')) {
+      /* Edición MDC: el título es la raíz, sin las cartas de modos. */
+      this.setCursor(this.titleStop());
+      this.renderMenu();
     } else if (action === 'title' && (from === 'paused' || from === 'flight' || from === 'results') && !this.careerLesson) {
       /* Quit to title from any other flight is the front screen's root,
        * the picture pages (the owner, 2026-11-11: "when i quit to title i
@@ -26641,6 +26645,9 @@ export class Ui {
    * never on screen together whichever came first.
    */
   supportPromptBlocked(up = false) {
+    if (mdcAction('support-prompt')) {
+      return true;
+    }
     return Boolean(
       (!up && this.tuneAskTimer)
       /* In a room and on the menus, the page's job is the way back to

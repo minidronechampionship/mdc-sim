@@ -26,3 +26,5 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Fila fija «WebFPV, la versión completa» en el título y la pausa.
 - Fuera también: «Cómo volar» (carrera de WebFPV), Escape del título a las cartas de modos, «Sensación de vuelo» y
   el cuestionario «¿Cómo vuela?», publicar tiempos y circuitos.
+- «Atrás» desde Quad, Configuración o Acerca de y «Salir al título» vuelven al título MDC, no a las cartas
+  de modos de WebFPV; sin la ventana de donativos «Keep it flying!».
