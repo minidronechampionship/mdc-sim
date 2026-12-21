@@ -319,7 +319,7 @@ function buildMdc() {
     add('block', 'Tall end window, lower light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 1.0, 0, { width: 0.86, depth: 0.04, height: 3.25 }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
     add('block', 'Tall end window, upper light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 4.5, 0, { width: 0.86, depth: 0.04, height: 1.7 }, ext(PANE, { look: 'archWindow', color: '#b9cfe6', emissive: '#a9c8ee', glow: 0.9 }));
   }
-  paneAlongX('Small arched window above the end window', 9.9, 12.1, 0.05, 9.0, 10.5);
+  // (La ventanita rectangular de encima, z 9-10.5, era de cuando estaba la cortina: se solapaba con esta y no existe.)
   paneAlongX('Glazed opening left of the clock door', 8.3, 9.5, 0.05, 0.2, 2.4);
   paneAlongX('Glazed opening right of the clock door', 12.5, 13.7, 0.05, 0.2, 2.4);
   box('Clock door (double, panic bars)', 10.1, 11.9, 0.03, 0.08, 0, 2.2, { color: '#e3e1d8', solid: false });
