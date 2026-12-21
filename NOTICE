@@ -369,8 +369,10 @@ keeps the message itself.
                 Brahe: Punch Deck, https://punchdeck.bandcamp.com/track/brahe
     Licence     Creative Commons Attribution 4.0 International (CC BY 4.0),
                 https://creativecommons.org/licenses/by/4.0/
-    Changes     Re-encoded by scripts/music.js (Opus 80 kbps and LAME V7)
-                from the mp3 downloads, no other change.
+    Changes     The four flight tracks were levelled to -12 LUFS integrated
+                (two-pass ffmpeg loudnorm, linear, -1 dBTP), a plain gain
+                change. Then all were re-encoded by scripts/music.js (Opus
+                80 kbps and LAME V7). No other change.
 
 All five licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
 described below is not in this fork: it was removed because its licence is

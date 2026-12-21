@@ -79,6 +79,11 @@ function rec(id, name) {
  * del repo; scripts/music.js los convierte a assets/music/<id>.webm y .mp3.
  * Para volar: house (Camilla North x Jens East, Free Music Archive), synthwave
  * y dance (Sascha Ende, ende.app).
+ *
+ * Las de vuelo llegaban de −8,4 a −13,4 LUFS: sus masters en assets/music-src
+ * son FLAC igualados a −12 LUFS (loudnorm de dos pasadas, lineal, pico −1 dBTP)
+ * desde las descargas, que se guardan en assets/music-src/originales.
+ * scripts/music.js sigue sin tocar el volumen: codifica el master tal cual.
  */
 export const TRACKS = [
   rec('invisible', 'Invisible'),
