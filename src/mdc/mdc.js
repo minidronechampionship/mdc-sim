@@ -36,20 +36,65 @@ export { MDC_EDITION };
  */
 export const MDC_HIDDEN_ACTIONS = new Set([
   'rooms', 'room-back',
-  'leaderboard', 'seat-board', 'card-board', 'autopost', 'postrun',
+  'leaderboard', 'seat-board', 'card-board', 'autopost', 'postrun', 'posttime', 'publishcourse',
   'support', 'partners',
   'courses', 'next-track', 'mode-gate',
   // el constructor (el circuito de la MDC se abre como si viniera de él)
   'editown', 'trackbuilder', 'mapbuilder',
   // informar de un fallo va al board de WebFPV
   'reportbug',
+  // «Cómo volar» es ahora la carrera de piloto de WebFPV (lecciones en sus
+  // mapas). La ayuda de los mandos sigue en Configuración (stickhelp).
+  'howto',
+  // «Sensación de vuelo»: la opinión sobre el ajuste va al board de WebFPV
+  'feel',
 ]);
 
-export function mdcItems(rows) {
+/*
+ * WebFPV, la versión completa: una fila fija en el título y en la pausa,
+ * justo antes de «‹ Mini Drone Championship» (o al final si no se vino de la
+ * web). Abre webfpv.org en otra pestaña: allí están los demás circuitos, las
+ * salas online, los minijuegos y el constructor.
+ */
+export const WEBFPV_URL = 'https://webfpv.org/sim/';
+const WEBFPV_SCREENS = new Set(['title', 'paused']);
+const WEBFPV_ROW = Object.freeze({
+  label: 'WebFPV, la versión completa',
+  action: 'mdc-webfpv',
+  note: 'El simulador original de Mathew Harvey, gratis: más circuitos, salas online con otros pilotos, minijuegos y el constructor. Se abre en otra pestaña.',
+});
+
+export function mdcItems(rows, screen) {
   if (!MDC_EDITION || !Array.isArray(rows)) {
     return rows;
   }
-  return rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+  const out = rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+  if (WEBFPV_SCREENS.has(screen)) {
+    const at = out.findIndex((r) => r && r.action === 'host-back');
+    out.splice(at < 0 ? out.length : at, 0, { ...WEBFPV_ROW });
+  }
+  return out;
+}
+
+/* Las acciones propias de la edición. true si la ha atendido. */
+export function mdcAction(action) {
+  if (!MDC_EDITION) {
+    return false;
+  }
+  if (action === 'mdc-webfpv') {
+    window.open(WEBFPV_URL, '_blank', 'noopener');
+    return true;
+  }
+  /* Escape en el título: en WebFPV abre las cartas (Volar solo, Freestyle,
+   * Mapas, Minijuegos…). En la edición MDC el título es la raíz. */
+  if (action === 'title-back') {
+    return true;
+  }
+  /* El cuestionario «¿Cómo vuela?» y su invitación: se envían a WebFPV. */
+  if (action === 'feel-report') {
+    return true;
+  }
+  return false;
 }
 
 /*
@@ -72,7 +117,9 @@ export function mdcCredits(roll) {
     (block || n).remove();
   });
   roll.querySelectorAll('.credit.person .credit-stack').forEach((n) => n.remove());
-  roll.querySelectorAll('img[alt="Betaflight"]').forEach((img) => {
+  /* credits.js mete los logos como <span class="credit-logo" role="img"
+   * aria-label="…"> con el SVG en línea (y alguno como <img alt="…">). */
+  roll.querySelectorAll('.credit-logo[aria-label="Betaflight"], img[alt="Betaflight"]').forEach((img) => {
     const box = img.closest('.credit-logo') || img;
     const word = document.createElement('span');
     word.className = 'credit-title-text';
@@ -122,11 +169,61 @@ function mdcBlock() {
 }
 
 /* La hoja de estilos de la edición (src/mdc/mdc.css), la última de la página
- * para que mande sobre las de WebFPV. */
+ * para que mande sobre las de WebFPV, y la piel MDC (html.mdc-piel):
+ * los recuadros y la letra de la web de la MDC.
+ * ?piel=off la quita (para comparar con WebFPV), sin tocar lo demás. */
+const SKIN = (() => {
+  try {
+    return new URLSearchParams(window.location.search).get('piel') !== 'off';
+  } catch (e) {
+    return true;
+  }
+})();
+
 if (MDC_EDITION && typeof document !== 'undefined') {
-  document.documentElement.classList.add('mdc');
+  const root = document.documentElement;
+  root.classList.add('mdc');
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = new URL('./mdc.css', import.meta.url).href;
   document.head.append(link);
+  if (SKIN) {
+    root.classList.add('mdc-piel');
+    /* Sin el rotulado de cómic de los títulos: es el modo «sin manga» que
+     * WebFPV ya tiene (letterHeading mira .no-manga en un antecesor), así
+     * los títulos quedan como texto y los pinta mdc.css. */
+    root.classList.add('no-manga');
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,700;1,600;1,800&display=swap';
+    document.head.append(font);
+    whenTitle(addLogo);
+  }
+}
+
+/* El logo de la MDC en el título, en lugar de la palabra WEBFPV, con
+ * «basado en WebFPV» debajo. */
+function addLogo(brand) {
+  if (brand.querySelector('.mdc-brand')) {
+    return;
+  }
+  const box = document.createElement('div');
+  box.className = 'mdc-brand';
+  const img = document.createElement('img');
+  img.src = new URL('./mdc-logo-h.svg', import.meta.url).href;
+  img.alt = 'Mini Drone Championship';
+  const sub = document.createElement('div');
+  sub.className = 'mdc-based';
+  sub.textContent = 'FPV sim · basado en WebFPV';
+  box.append(img, sub);
+  brand.prepend(box);
+}
+
+function whenTitle(fn, tries = 600) {
+  const brand = document.querySelector('.screen-title .brand');
+  if (brand) {
+    fn(brand);
+  } else if (tries > 0) {
+    requestAnimationFrame(() => whenTitle(fn, tries - 1));
+  }
 }

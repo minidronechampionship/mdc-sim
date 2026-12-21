@@ -301,7 +301,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { mdcCredits, mdcItems } from '../mdc/mdc.js';
+import { mdcAction, mdcCredits, mdcItems } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -10196,6 +10196,9 @@ export class Ui {
   }
 
   openFeelReport() {
+    if (mdcAction('feel-report')) {
+      return;
+    }
     if (this.bugFiling || (this.nameDialog && !this.nameDialog.hidden)) {
       return;
     }
@@ -10965,7 +10968,7 @@ export class Ui {
    * repeated section headings and Back, which do.
    */
   items() {
-    return stampIds(mdcItems(this.buildItems()), this.screen);
+    return stampIds(mdcItems(this.buildItems(), this.screen), this.screen);
   }
 
   buildItems() {
@@ -22702,6 +22705,9 @@ export class Ui {
    * card that is ignored three times stops coming and one that blinked between
    * a bounce and the landing after it is not held against anyone. */
   raiseInvite() {
+    if (mdcAction('feel-report')) {
+      return;
+    }
     const inv = this.invite;
     const card = this.osdAir && this.osdAir.invite;
     const words = inviteWords(inv.reason, inv.state, this.tuneCaps);
@@ -25219,6 +25225,9 @@ export class Ui {
         this.confirmLeave();
         return;
       }
+      if (mdcAction('title-back')) {
+        return;
+      }
       this.craftGate = true;
       this.mode = null;
       if (this.onUiSound) {
@@ -25677,6 +25686,9 @@ export class Ui {
       this.settings.autoPost = !this.settings.autoPost;
       saveSettings(this.settings);
       this.renderMenu();
+      return;
+    }
+    if (mdcAction(action)) {
       return;
     }
     if (action === 'host-back') {

@@ -21,3 +21,8 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
   socios, fotos de personas, logo de Betaflight ni música grabada.
 - Volver a la web de la MDC (`?back=`) y título en la salida (`?title=start`).
 - «Acerca de» con la edición MDC, la versión y la base de WebFPV.
+- Piel MDC, como la web: logo de la MDC, recuadros en hoja con el LED del «FPV sim» (#00ffb3), Barlow Condensed,
+  títulos sin rotulado de cómic; también la pantalla de carga y los resultados (`?piel=off` para comparar).
+- Fila fija «WebFPV, la versión completa» en el título y la pausa.
+- Fuera también: «Cómo volar» (carrera de WebFPV), Escape del título a las cartas de modos, «Sensación de vuelo» y
+  el cuestionario «¿Cómo vuela?», publicar tiempos y circuitos.

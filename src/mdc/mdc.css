@@ -24,3 +24,142 @@ html.mdc .mdc-about a { color: inherit; text-decoration: underline; }
 
 /* Patreon también en la cabecera de las pantallas (frame-top). */
 html.mdc .frame-top .patreon { display: none !important; }
+
+/* ------------------------------------------------------------------ *
+ * PIEL MDC (html.mdc-piel; ?piel=off la quita). Como los recuadros de la
+ * web minidronechampionship.com: fondo casi negro, forma de hoja (esquinas
+ * arriba-izquierda y abajo-derecha redondeadas), borde fino del color LED
+ * con brillo, Barlow Condensed, títulos en cursiva y mayúsculas.
+ * LED: el del recuadro «FPV sim» de la web, #00ffb3.
+ * Colores de la web: fondo #0b0b0f, texto #f2f2f5, azul #506ffd,
+ * azul claro #a8b7fd, amarillo #fdde34, magenta neón #ff2bd6.
+ *
+ * Solo estilos sobre las clases de WebFPV: si Mathew renombra alguna, esa
+ * parte vuelve a su aspecto. Revisar a ojo tras cada fusión de upstream.
+ * ------------------------------------------------------------------ */
+
+html.mdc-piel {
+  --led: #00ffb3;
+  --mdc-bg: rgb(9, 9, 15);
+  --mdc-font: "Barlow Condensed", system-ui, sans-serif;
+  --mdc-leaf: 22px 0 22px 0;
+  --mdc-leaf-s: 12px 0 12px 0;
+  --mdc-glow: 0 0 0 1px color-mix(in srgb, var(--led) 45%, transparent), 0 0 22px color-mix(in srgb, var(--led) 40%, transparent),
+              inset 0 0 18px color-mix(in srgb, var(--led) 14%, transparent);
+  /* Las variables de WebFPV, con los colores de la web. */
+  --cream: #f2f2f5;
+  --sakura: #ff2bd6;
+  --amber: #fdde34;
+  --mint: #00ffb3;
+  --slate: #a8b7fd;
+  --deep: #0b0b0f;
+  --panel: #15151f;
+  --ui-font: var(--mdc-font);
+}
+
+/* El logo de la MDC en lugar de WEBFPV. */
+html.mdc-piel .screen-title .brand > .wordmark { display: none !important; }
+html.mdc .mdc-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+html.mdc .mdc-brand img { width: min(520px, 76vw); height: auto; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55)); }
+html.mdc .mdc-based { font-family: var(--mdc-font); font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(242, 242, 245, 0.7); }
+
+/* La letra, en todo lo que es interfaz (no en el OSD del vuelo). */
+html.mdc-piel .screen, html.mdc-piel .menu, html.mdc-piel .row, html.mdc-piel .menu-help,
+html.mdc-piel .frame-top, html.mdc-piel .frame-bot, html.mdc-piel .brand-sub,
+html.mdc-piel .credits-roll { font-family: var(--mdc-font); }
+
+/* Los recuadros del menú, en hoja con LED. */
+html.mdc-piel .menu {
+  border: 1px solid var(--led); border-top: 1px solid var(--led);
+  border-radius: var(--mdc-leaf);
+  background: color-mix(in srgb, var(--mdc-bg) 86%, transparent);
+  box-shadow: var(--mdc-glow);
+  backdrop-filter: blur(6px);
+}
+html.mdc-piel .row { text-transform: uppercase; letter-spacing: 0.04em; font-weight: 500; font-size: clamp(17px, 2vw, 22px); }
+html.mdc-piel .row.on {
+  border-left-color: var(--led);
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led) 22%, transparent), transparent 60%);
+}
+
+/* Títulos de pantalla, como los de la web. */
+html.mdc-piel .screen h1, html.mdc-piel .screen h2 {
+  font-family: var(--mdc-font); font-style: italic; font-weight: 800;
+  text-transform: uppercase; letter-spacing: 0.06em;
+  text-shadow: 0 0 18px color-mix(in srgb, var(--led) 45%, transparent);
+}
+html.mdc-piel .menu-help { font-size: 16px; }
+
+/* El botón principal de abajo a la derecha (Volar, Continuar). */
+html.mdc-piel .frame-primary {
+  border-radius: var(--mdc-leaf-s); font-family: var(--mdc-font); font-style: italic;
+  font-weight: 800; letter-spacing: 0.16em; text-transform: uppercase;
+  background: var(--led); color: #06120d; box-shadow: 0 0 22px color-mix(in srgb, var(--led) 55%, transparent);
+}
+html.mdc-piel .frame-top, html.mdc-piel .frame-bot { letter-spacing: 0.08em; }
+
+/* Resultados al acabar la ronda: la ficha de papel de cómic pasa a hoja
+ * oscura con LED, los tiempos en Barlow. */
+html.mdc-piel .screen-results .results-top {
+  background: rgb(9, 9, 15); background-image: none;
+  border: 1px solid var(--led); border-radius: var(--mdc-leaf);
+  box-shadow: var(--mdc-glow); color: #f2f2f5;
+  scrollbar-color: color-mix(in srgb, var(--led) 55%, transparent) transparent;
+}
+html.mdc-piel .screen-results .results-kicker {
+  background: transparent; color: var(--led); padding: 0;
+  font-family: var(--mdc-font); font-weight: 700; letter-spacing: 0.2em;
+}
+html.mdc-piel .screen-results .results-head,
+html.mdc-piel .screen-results.is-record .results-head { font-family: var(--mdc-font); font-style: italic; font-weight: 800; text-transform: uppercase; }
+html.mdc-piel .screen-results.is-record .results-head { color: var(--amber); }
+html.mdc-piel .screen-results .results-hero-cap { color: rgba(242, 242, 245, 0.6); }
+html.mdc-piel .screen-results .results-hero-time,
+html.mdc-piel .screen-results.is-record .results-hero-time {
+  font-family: var(--mdc-font); font-style: italic; font-weight: 800; color: #f2f2f5;
+  text-shadow: 0 0 24px color-mix(in srgb, var(--led) 50%, transparent);
+}
+html.mdc-piel .screen-results .results-hero-meta { color: rgba(242, 242, 245, 0.75); }
+html.mdc-piel .screen-results .results-hero-meta.gain { color: var(--led); }
+html.mdc-piel .screen-results .result-row {
+  border: 0; border-bottom: 1px solid rgba(255, 255, 255, 0.1); background: transparent;
+  font-family: var(--mdc-font);
+}
+html.mdc-piel .screen-results .result-row + .result-row { margin-top: 0; }
+html.mdc-piel .screen-results .result-row.fastest {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led) 26%, transparent), transparent 80%);
+  border-left: 3px solid var(--led);
+}
+html.mdc-piel .screen-results .result-row.total {
+  margin-top: 8px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--mdc-leaf-s);
+}
+html.mdc-piel .screen-results .result-row.total .result-label { color: #f2f2f5; }
+html.mdc-piel .screen-results .result-row.total .result-time { color: var(--sakura); }
+html.mdc-piel .screen-results .result-label { color: rgba(242, 242, 245, 0.75); }
+html.mdc-piel .screen-results .result-time, html.mdc-piel .screen-results .result-tag { color: #f2f2f5; }
+html.mdc-piel .screen-results .result-why, html.mdc-piel .screen-results .result-row.void .result-time { color: rgba(242, 242, 245, 0.5); }
+html.mdc-piel .screen-results .result-bar { background: rgba(255, 255, 255, 0.08); }
+html.mdc-piel .screen-results .result-bar-fill,
+html.mdc-piel .screen-results .result-row.fastest .result-bar-fill { background: var(--led); }
+html.mdc-piel .screen-results .results-note { color: rgba(242, 242, 245, 0.6); }
+
+/* La fila principal (Volar, Continuar, Volar otra vez): en hoja, y elegida,
+ * con el texto en amarillo (WebFPV la rellena de verde con texto oscuro, que
+ * sobre nuestro degradado no se leía). */
+html.mdc-piel .row-primary { border-radius: var(--mdc-leaf-s); }
+html.mdc-piel .row-primary.on {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led) 26%, transparent), color-mix(in srgb, var(--led) 6%, transparent));
+  box-shadow: inset 0 0 0 1px var(--led), 0 0 16px color-mix(in srgb, var(--led) 35%, transparent);
+  border-left-color: var(--led);
+  color: var(--amber);
+}
+html.mdc-piel .row-primary.on .row-label,
+html.mdc-piel .picker-has-keys .row-primary.on .row-label { color: var(--amber); }
+
+/* Las páginas largas (Quad, Configuración): en WebFPV la última fila
+ * («Atrás») puede quedar debajo de la barra de abajo al elegirla; pasa igual
+ * en su versión sin tocar (comprobado 2026-12-21 en 3ea9293). Aquí se deja
+ * sitio al final y las filas se desplazan con margen para la barra. */
+html.mdc .screen-page { padding-bottom: calc(var(--bar-bot) + 28px); }
+html.mdc .row { scroll-margin-bottom: calc(var(--bar-bot) + 16px); scroll-margin-top: calc(var(--bar-top) + 8px); }
