@@ -349,3 +349,28 @@ function whenTitle(fn, tries = 600) {
     requestAnimationFrame(() => whenTitle(fn, tries - 1));
   }
 }
+
+/* Música en los menús desde el primer toque. WebFPV deja los menús en
+ * silencio hasta que el piloto pide la música (las flechas del dock, que en
+ * el título no se ven), para no descargar una pista a quien solo mira. En la
+ * edición MDC, como en la web, suena «Brahe» en cuanto hay un gesto (el
+ * navegador no deja sonar nada antes), salvo que el piloto haya quitado la
+ * música o el sonido en Ajustes: askMenuBed() lo respeta. Se usa
+ * window.__audio, que main.js deja siempre puesto. */
+function menuBedOnGesture() {
+  if (!MDC_EDITION || typeof window === 'undefined') {
+    return;
+  }
+  const kinds = ['pointerdown', 'keydown', 'touchstart'];
+  const ask = () => {
+    for (const k of kinds) {
+      window.removeEventListener(k, ask, true);
+    }
+    /* Después del gesto: main.js monta el audio en ese mismo gesto. */
+    setTimeout(() => window.__audio?.music?.askMenuBed?.(), 0);
+  };
+  for (const k of kinds) {
+    window.addEventListener(k, ask, true);
+  }
+}
+menuBedOnGesture();
