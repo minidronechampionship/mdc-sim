@@ -83,11 +83,19 @@ del zip de la primera entrega y quedan como histórico.
 - Para comprobaciones rápidas, mira las del `CLAUDE.md` de Mathew (`npm run lint:*`, `node scripts/shots.js`).
   `npm run verify` es lento: solo si se toca la física.
 
-## Despliegue (en preparación)
+## Despliegue
 
-- Cloudflare, solo archivos estáticos (gratis): primero un dominio de **staging** y después
-  `sim.minidronechampionship.com` para `production`.
-- Al publicar, la web cambia la `url` de su `public/data/simulador.yml`, que ahora apunta a `127.0.0.1:8766`.
+Cloudflare, solo archivos estáticos (gratis). Hay un dominio por rama:
+
+| Rama | Dominio | Cómo se despliega |
+|---|---|---|
+| `staging` | https://sim-staging.minidronechampionship.com | `bash mdc/deploy/deploy.sh staging` |
+| `production` | https://sim.minidronechampionship.com (aún sin desplegar) | `bash mdc/deploy/deploy.sh production` |
+
+- El script sube lo commiteado en `origin/<rama>` (con `git archive`), no la carpeta de trabajo.
+- La configuración está en `mdc/deploy/wrangler.jsonc`. Hace falta `wrangler login` con la cuenta de Cloudflare de la MDC.
+- La web tiene su propio staging en https://staging.minidronechampionship.com: fuera de buscadores, sin avisos y
+  volando sim-staging. La web de producción vuela `sim.`.
 
 ## Pendiente
 
