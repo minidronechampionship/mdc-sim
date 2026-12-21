@@ -1,0 +1,23 @@
+// Despliegue de mdc-sim en Cloudflare: solo archivos estáticos (sin Worker), gratis y sin límite de visitas.
+// No se usa a mano: mdc/deploy/deploy.sh exporta la rama a .deploy/site (lo commiteado, nada local) y despliega.
+//   staging    → sim-staging.minidronechampionship.com  (rama staging)
+//   production → sim.minidronechampionship.com          (rama production)
+{
+  "$schema": "https://unpkg.com/wrangler@4.152.0/config-schema.json",
+  "compatibility_date": "2026-10-19",
+  "assets": {
+    "directory": "../../.deploy/site",
+    // la entrada de la edición MDC es mdc/load.html; sin html_handling raro: las rutas son las del repo
+    "not_found_handling": "404-page"
+  },
+  "env": {
+    "staging": {
+      "name": "mdc-sim-staging",
+      "routes": [{ "pattern": "sim-staging.minidronechampionship.com", "custom_domain": true }]
+    },
+    "production": {
+      "name": "mdc-sim",
+      "routes": [{ "pattern": "sim.minidronechampionship.com", "custom_domain": true }]
+    }
+  }
+}
