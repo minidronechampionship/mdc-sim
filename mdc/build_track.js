@@ -305,21 +305,32 @@ function buildMdc() {
   }
 
   // ---- end walls and outer walls: windows, clock door, vestibule ----------
-  // Repair round (race DVR 32.3-33.1): the entrance-end window is THREE tall narrow lights between stone mullions,
-  // with a transom: the lower lights are plain bright glass (blown out in the DVR), the three short upper lights are
-  // darker, blue-tinted and divided into panes. It was one arched grid 3.2 m wide.
-  for (k = 0; k < 3; k++) {
-    add('block', 'Tall end window, lower light ' + (k + 1) + ' (entrance end)', 9.95 + 1.05 * k, FD - 0.05, UF + 1.0, 0, { width: 0.86, depth: 0.04, height: 3.25 }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
-    add('block', 'Tall end window, upper light ' + (k + 1) + ' (entrance end)', 9.95 + 1.05 * k, FD - 0.05, UF + 4.5, 0, { width: 0.86, depth: 0.04, height: 1.7 }, ext(PANE, { look: 'archWindow', color: '#b9cfe6', emissive: '#a9c8ee', glow: 0.9 }));
+  // Las dos ventanas altas de los extremos (entrada y fondo) son iguales. Repair round (race DVR 32.3-33.1): tres
+  // luces altas entre montantes, con travesaño. Edición MDC, 22-12-2026, con la foto de la biblioteca
+  // (bcum-carrussel-5): es UNA ventana con un solo arco rebajado que cubre las tres luces, montantes finos y una
+  // franja oscura de travesaño; antes eran tres ventanas sueltas, cada una con su arco. En la pared del fondo no
+  // había pantalla de proyección: el rectángulo blanco del DVR era una cortina (y la ventanita de encima, tampoco).
+  function endWindow(label, y) {
+    var X0 = 9.47, X1 = 12.53, W = X1 - X0, MUL = 0.1, LIGHT = (W - 2 * MUL) / 3;
+    var Z0 = UF + 1.0, ZT = UF + 4.25, ZU = UF + 4.65, ZA = UF + 6.4;
+    var GLASS = ext(PANE, { look: 'window', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 });
+    var STONE = { color: '#9a9c9f', solid: false };
+    // Cada luz, en cuatro paños apilados: el simulador pone cabeza redonda a toda ventana más alta que ancha, y estas
+    // luces van rectas hasta el travesaño; el único arco es el de arriba.
+    var ROWS = 4, RH = (ZT - Z0) / ROWS;
+    for (var q = 0; q < 3; q++) {
+      for (var w = 0; w < ROWS; w++) {
+        add('block', 'Tall end window, lower light ' + (q + 1) + ' pane ' + (w + 1) + ' (' + label + ')', r(X0 + LIGHT / 2 + q * (LIGHT + MUL)), y, r(Z0 + w * RH), 0, { width: r(LIGHT), depth: 0.04, height: r(RH) }, GLASS);
+      }
+    }
+    add('block', 'Tall end window, transom (' + label + ')', 11, y, ZT, 0, { width: r(W), depth: 0.05, height: r(ZU - ZT) }, STONE);
+    add('block', 'Tall end window, arched head (' + label + ')', 11, y, ZU, 0, { width: r(W), depth: 0.04, height: r(ZA - ZU) }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
+    for (q = 1; q < 3; q++) {   // montantes finos por delante del cristal, hasta casi el arco
+      add('block', 'Tall end window, mullion ' + q + ' (' + label + ')', r(X0 + q * (LIGHT + MUL) - MUL / 2), y + (y < 1 ? 0.03 : -0.03), Z0, 0, { width: MUL, depth: 0.05, height: r(ZA - 0.08 - Z0) }, STONE);
+    }
   }
-  // Edición MDC (22-12-2026): en esta pared no había pantalla de proyección. El rectángulo blanco salía de una cortina
-  // en el DVR; la foto de la biblioteca (bcum-carrussel-5) enseña la misma ventana alta y segmentada que en la entrada:
-  // tres luces entre montantes, con travesaño y las de arriba más oscuras y divididas en cristales.
-  for (k = 0; k < 3; k++) {
-    add('block', 'Tall end window, lower light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 1.0, 0, { width: 0.86, depth: 0.04, height: 3.25 }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
-    add('block', 'Tall end window, upper light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 4.5, 0, { width: 0.86, depth: 0.04, height: 1.7 }, ext(PANE, { look: 'archWindow', color: '#b9cfe6', emissive: '#a9c8ee', glow: 0.9 }));
-  }
-  // (La ventanita rectangular de encima, z 9-10.5, era de cuando estaba la cortina: se solapaba con esta y no existe.)
+  endWindow('entrance end', FD - 0.05);
+  endWindow('screen end', 0.05);
   paneAlongX('Glazed opening left of the clock door', 8.3, 9.5, 0.05, 0.2, 2.4);
   paneAlongX('Glazed opening right of the clock door', 12.5, 13.7, 0.05, 0.2, 2.4);
   box('Clock door (double, panic bars)', 10.1, 11.9, 0.03, 0.08, 0, 2.2, { color: '#e3e1d8', solid: false });
