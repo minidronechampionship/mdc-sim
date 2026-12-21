@@ -45,11 +45,39 @@ export const MDC_HIDDEN_ACTIONS = new Set([
   'reportbug',
 ]);
 
-export function mdcItems(rows) {
+/*
+ * WebFPV, la versión completa: una fila fija en el título y en la pausa,
+ * justo antes de «‹ Mini Drone Championship» (o al final si no se vino de la
+ * web). Abre webfpv.org en otra pestaña: allí están los demás circuitos, las
+ * salas online, los minijuegos y el constructor.
+ */
+export const WEBFPV_URL = 'https://webfpv.org/sim/';
+const WEBFPV_SCREENS = new Set(['title', 'paused']);
+const WEBFPV_ROW = Object.freeze({
+  label: 'WebFPV, la versión completa',
+  action: 'mdc-webfpv',
+  note: 'El simulador original de Mathew Harvey, gratis: más circuitos, salas online con otros pilotos, minijuegos y el constructor. Se abre en otra pestaña.',
+});
+
+export function mdcItems(rows, screen) {
   if (!MDC_EDITION || !Array.isArray(rows)) {
     return rows;
   }
-  return rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+  const out = rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+  if (WEBFPV_SCREENS.has(screen)) {
+    const at = out.findIndex((r) => r && r.action === 'host-back');
+    out.splice(at < 0 ? out.length : at, 0, { ...WEBFPV_ROW });
+  }
+  return out;
+}
+
+/* Las acciones propias de la edición. true si la ha atendido. */
+export function mdcAction(action) {
+  if (!MDC_EDITION || action !== 'mdc-webfpv') {
+    return false;
+  }
+  window.open(WEBFPV_URL, '_blank', 'noopener');
+  return true;
 }
 
 /*
@@ -122,11 +150,65 @@ function mdcBlock() {
 }
 
 /* La hoja de estilos de la edición (src/mdc/mdc.css), la última de la página
- * para que mande sobre las de WebFPV. */
+ * para que mande sobre las de WebFPV.
+ *
+ * PIEL, EN PRUEBAS: ?piel=a|b|c pone html.piel-a|b|c para comparar las
+ * opciones (mdc.css). Cuando se elija una, se queda fija y se quita esto. */
+const PIEL = (() => {
+  try {
+    const p = new URLSearchParams(window.location.search).get('piel');
+    if (p) {
+      sessionStorage.setItem('mdc.piel', p);
+    }
+    return p || sessionStorage.getItem('mdc.piel') || '';
+  } catch (e) {
+    return '';
+  }
+})();
+
 if (MDC_EDITION && typeof document !== 'undefined') {
   document.documentElement.classList.add('mdc');
+  if (/^[abc]$/.test(PIEL)) {
+    document.documentElement.classList.add(`piel-${PIEL}`);
+  }
   const link = document.createElement('link');
   link.rel = 'stylesheet';
   link.href = new URL('./mdc.css', import.meta.url).href;
   document.head.append(link);
+  if (PIEL === 'b' || PIEL === 'c') {
+    const font = document.createElement('link');
+    font.rel = 'stylesheet';
+    font.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,700;1,800&display=swap';
+    document.head.append(font);
+  }
+  if (PIEL) {
+    whenTitle(addLogo);
+  }
+}
+
+/* El logo de la MDC en el título, en lugar de la palabra WEBFPV, con
+ * «basado en WebFPV» debajo. */
+function addLogo(brand) {
+  if (brand.querySelector('.mdc-brand')) {
+    return;
+  }
+  const box = document.createElement('div');
+  box.className = 'mdc-brand';
+  const img = document.createElement('img');
+  img.src = new URL('./mdc-logo-h.svg', import.meta.url).href;
+  img.alt = 'Mini Drone Championship';
+  const sub = document.createElement('div');
+  sub.className = 'mdc-based';
+  sub.textContent = 'FPV sim · basado en WebFPV';
+  box.append(img, sub);
+  brand.prepend(box);
+}
+
+function whenTitle(fn, tries = 600) {
+  const brand = document.querySelector('.screen-title .brand');
+  if (brand) {
+    fn(brand);
+  } else if (tries > 0) {
+    requestAnimationFrame(() => whenTitle(fn, tries - 1));
+  }
 }

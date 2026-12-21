@@ -24,3 +24,55 @@ html.mdc .mdc-about a { color: inherit; text-decoration: underline; }
 
 /* Patreon también en la cabecera de las pantallas (frame-top). */
 html.mdc .frame-top .patreon { display: none !important; }
+
+/* ------------------------------------------------------------------ *
+ * PIEL MDC, EN PRUEBAS: tres opciones con ?piel=a|b|c (src/mdc/mdc.js).
+ * Colores de la web: fondo #0b0b0f, texto #f2f2f5, azul #506ffd,
+ * azul claro #a8b7fd, amarillo #fdde34, magenta neón #ff2bd6, verde neón #39ff14.
+ * ------------------------------------------------------------------ */
+
+/* A, B y C: el logo de la MDC en lugar de WEBFPV. */
+html.mdc[class*="piel-"] .screen-title .brand > .wordmark { display: none !important; }
+html.mdc .mdc-brand { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+html.mdc .mdc-brand img { width: min(440px, 70vw); height: auto; filter: drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55)); }
+html.mdc .mdc-based { font-size: 13px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(242, 242, 245, 0.7); }
+
+/* B y C: colores y letra de la web. */
+html.mdc.piel-b, html.mdc.piel-c {
+  --cream: #f2f2f5;
+  --sakura: #ff2bd6;
+  --amber: #fdde34;
+  --mint: #39ff14;
+  --slate: #a8b7fd;
+  --deep: #0b0b0f;
+  --panel: #15151f;
+  --ui-font: "Barlow Condensed", system-ui, sans-serif;
+}
+html.mdc.piel-b .menu, html.mdc.piel-c .menu,
+html.mdc.piel-b .row, html.mdc.piel-c .row,
+html.mdc.piel-b .mdc-based, html.mdc.piel-c .mdc-based { font-family: "Barlow Condensed", system-ui, sans-serif; }
+html.mdc.piel-b .row, html.mdc.piel-c .row { letter-spacing: 0.04em; font-weight: 500; }
+html.mdc.piel-b .menu {
+  background: rgba(11, 11, 15, 0.78);
+  border-top-color: #ff2bd6;
+}
+html.mdc.piel-b .row.on {
+  border-left-color: #ff2bd6;
+  background: linear-gradient(90deg, rgba(255, 43, 214, 0.16), rgba(255, 43, 214, 0) 55%);
+}
+
+/* C: además, el menú como los recuadros de la web: cristal oscuro, borde
+ * fino azul, sin el marco de cómic, filas en mayúsculas. */
+html.mdc.piel-c .menu {
+  background: rgba(11, 11, 15, 0.62);
+  backdrop-filter: blur(8px);
+  border-top: 0;
+  border-radius: 10px;
+  box-shadow: 0 0 0 1px rgba(168, 183, 253, 0.35), 0 12px 40px rgba(0, 0, 0, 0.5);
+}
+html.mdc.piel-c .row { text-transform: uppercase; font-size: clamp(17px, 2vw, 22px); }
+html.mdc.piel-c .row.on {
+  border-left-color: #506ffd;
+  background: linear-gradient(90deg, rgba(80, 111, 253, 0.28), rgba(80, 111, 253, 0) 60%);
+}
+html.mdc.piel-c .mdc-brand img { width: min(520px, 76vw); }
