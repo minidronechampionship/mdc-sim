@@ -103,6 +103,31 @@ export function mdcCraftItem(s, airframeById) {
   };
 }
 
+/* La salida a la web cuando el simulador se abre sin ?back= (un enlace
+ * directo): en la edición MDC siempre hay salida, a la web de la MDC, con la
+ * vuelta espacial (?menu&from=sim) y en el idioma del navegador. Con ?back=
+ * manda lo que diga la web (HOST_BACK en ui.js). Null fuera de la edición. */
+const MDC_WEB = 'https://minidronechampionship.com/';
+const MDC_BACK_LABEL = {
+  ca: '‹ Sortir i tornar a la web de la MDC',
+  es: '‹ Salir y volver a la web de la MDC',
+  en: '‹ Exit to the MDC website',
+};
+
+export function mdcHostBack() {
+  if (!MDC_EDITION) {
+    return null;
+  }
+  let lang = 'en';
+  try {
+    const nav = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+    lang = nav.startsWith('ca') ? 'ca' : nav.startsWith('es') ? 'es' : 'en';
+  } catch (e) {
+    /* Sin navigator: en inglés. */
+  }
+  return { url: `${MDC_WEB}?menu&from=sim&lang=${lang}`, label: MDC_BACK_LABEL[lang] };
+}
+
 /* Las acciones propias de la edición. true si la ha atendido. */
 export function mdcAction(action) {
   if (!MDC_EDITION) {

@@ -33,4 +33,5 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
   (`mdc/tools/pilotos_sentados.py`).
 - Sin temblor con el ratón al final de las páginas largas (Quad, Configuración): la nota de la fila solo crece mientras se está en la pantalla, así la página no se encoge bajo el ratón (bug de WebFPV).
 - Solo whoop: en Quad, la fila Aeronave es una lectura («Whoop») y no se puede elegir el 5''.
+- Salida a la web siempre: sin `?back=` (enlace directo) lleva a minidronechampionship.com con la vuelta espacial, en el idioma del navegador.
 - La fila de vuelta a la web (`?back=`) va la última en el título y la pausa, separada y en el color del LED.
