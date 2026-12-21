@@ -143,3 +143,16 @@ html.mdc-piel .screen-results .result-bar { background: rgba(255, 255, 255, 0.08
 html.mdc-piel .screen-results .result-bar-fill,
 html.mdc-piel .screen-results .result-row.fastest .result-bar-fill { background: var(--led); }
 html.mdc-piel .screen-results .results-note { color: rgba(242, 242, 245, 0.6); }
+
+/* La fila principal (Volar, Continuar, Volar otra vez): en hoja, y elegida,
+ * con el texto en amarillo (WebFPV la rellena de verde con texto oscuro, que
+ * sobre nuestro degradado no se leía). */
+html.mdc-piel .row-primary { border-radius: var(--mdc-leaf-s); }
+html.mdc-piel .row-primary.on {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--led) 26%, transparent), color-mix(in srgb, var(--led) 6%, transparent));
+  box-shadow: inset 0 0 0 1px var(--led), 0 0 16px color-mix(in srgb, var(--led) 35%, transparent);
+  border-left-color: var(--led);
+  color: var(--amber);
+}
+html.mdc-piel .row-primary.on .row-label,
+html.mdc-piel .picker-has-keys .row-primary.on .row-label { color: var(--amber); }
