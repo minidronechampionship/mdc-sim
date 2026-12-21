@@ -301,7 +301,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { mdcItems } from '../mdc/mdc.js';
+import { mdcCredits, mdcItems } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -7600,6 +7600,7 @@ export class Ui {
     credits.append(el('p', 'rates-lede', 'Who made this, whose work it stands on, and how to reach them.'));
     this.creditsRoll = el('div', 'credits-roll');
     fillCredits(this.creditsRoll, { assetBase: 'assets/credits' });
+    mdcCredits(this.creditsRoll);
     const creditsBlock = wrapMenu();
     this.creditsMenu = creditsBlock.menu;
     this.creditsHelp = creditsBlock.help;

@@ -1,0 +1,23 @@
+# Versiones de la edición MDC
+
+Numeración como en la web de la MDC: **1.x** = contenido (circuitos, piel, idiomas, novedades) · **1.x.y** = mejoras,
+arreglos y traer cambios de WebFPV sin novedades visibles.
+
+- La versión se fija al pasar de `staging` a `production`: `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED = true`),
+  una entrada aquí y la etiqueta `vX.Y` en `production`, con la base de WebFPV en el mensaje.
+- Nuestros commits empiezan por su versión (`1.0.1: …`); los de Mathew quedan como él los escribió.
+- **Base de WebFPV**: Mathew no versiona, así que cada fusión de `upstream/main` lleva la etiqueta
+  `webfpv-AAAA-MM-DD` en su commit y se anota en `WEBFPV_BASE` de `version.js`.
+  - Qué tiene Mathew que aún no tenemos: `git log webfpv-AAAA-MM-DD..upstream/main`
+  - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
+- «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
+
+## 1.0 — en preparación (staging)
+
+Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
+
+- Circuito de la final MDC 2026 en la Biblioteca UPC de Manresa y formato de pista v3 (miquelferrarons).
+- Edición MDC: sin online (salas, board, informes de fallos), menús recortados al circuito de la MDC, sin Patreon,
+  socios, fotos de personas, logo de Betaflight ni música grabada.
+- Volver a la web de la MDC (`?back=`) y título en la salida (`?title=start`).
+- «Acerca de» con la edición MDC, la versión y la base de WebFPV.

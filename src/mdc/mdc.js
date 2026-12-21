@@ -21,6 +21,7 @@
  */
 
 import { MDC_EDITION } from '../steam/edition.js';
+import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
 
 export { MDC_EDITION };
 
@@ -49,6 +50,75 @@ export function mdcItems(rows) {
     return rows;
   }
   return rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+}
+
+/*
+ * «Acerca de» en la edición MDC. fillCredits (src/ui/credits.js) lo pinta
+ * como en WebFPV; aquí, justo después:
+ * - arriba, quiénes somos, la versión y la base de WebFPV (version.js);
+ * - fuera los socios: «a fork that is not WebFPV has no partnership to show» (NOTICE);
+ * - fuera las fotos de personas (caras y avatares, material del autor, no GPL);
+ * - el logo de Betaflight pasa a ser su nombre en palabras (NOTICE);
+ * - el aviso legal sin la frase de los socios.
+ * Si un cambio de Mathew mueve estas clases, lo peor es que algo vuelva a
+ * verse: revisar «Acerca de» tras cada fusión de upstream.
+ */
+export function mdcCredits(roll) {
+  if (!MDC_EDITION || !roll) {
+    return;
+  }
+  roll.querySelectorAll('.credit.partner').forEach((n) => {
+    const block = n.closest('.credit-block');
+    (block || n).remove();
+  });
+  roll.querySelectorAll('.credit.person .credit-stack').forEach((n) => n.remove());
+  roll.querySelectorAll('img[alt="Betaflight"]').forEach((img) => {
+    const box = img.closest('.credit-logo') || img;
+    const word = document.createElement('span');
+    word.className = 'credit-title-text';
+    word.textContent = 'Betaflight';
+    box.replaceWith(word);
+  });
+  const legal = roll.querySelector('.credits-legal');
+  if (legal) {
+    for (const t of legal.childNodes) {
+      if (t.nodeType === 3) {
+        t.textContent = t.textContent.replace(/ The partners' marks belong to the partners, shown with their agreement\./, '');
+      }
+    }
+  }
+  roll.prepend(mdcBlock());
+}
+
+function mdcBlock() {
+  const a = (href, text) => {
+    const l = document.createElement('a');
+    l.href = href;
+    l.target = '_blank';
+    l.rel = 'noopener';
+    l.textContent = text;
+    return l;
+  };
+  const block = document.createElement('section');
+  block.className = 'credit-block mdc-about';
+  const k = document.createElement('div');
+  k.className = 'credit-kicker';
+  k.append(Object.assign(document.createElement('span'), { textContent: 'Edición MDC' }));
+  const h = document.createElement('h3');
+  h.textContent = 'Mini Drone Championship · FPV sim';
+  const p = document.createElement('p');
+  p.append(
+    'Los circuitos de la Mini Drone Championship, en el navegador. Basado en ',
+    a(WEBFPV_SOURCE, 'WebFPV'),
+    ', de Mathew Harvey (andAgainFPV), software libre GPLv3. Circuito de la final de Manresa adaptado por miquelferrarons. Código de esta edición: ',
+    a(MDC_SOURCE, 'minidronechampionship/mdc-sim'),
+    '.',
+  );
+  const v = document.createElement('p');
+  v.className = 'mdc-version';
+  v.textContent = versionLine();
+  block.append(k, h, p, v);
+  return block;
 }
 
 /* La hoja de estilos de la edición (src/mdc/mdc.css), la última de la página

@@ -17,3 +17,10 @@ html.mdc .bug-chip:not(.pause-chip) { display: none !important; }
 /* El reproductor de música: las canciones grabadas no se distribuyen (licencia
  * sin registrar, NOTICE) y no están en este repositorio. */
 html.mdc .music-dock { display: none !important; }
+
+/* «Acerca de»: la línea de versión. */
+html.mdc .mdc-about .mdc-version { opacity: 0.7; font-size: 0.9em; font-variant-numeric: tabular-nums; }
+html.mdc .mdc-about a { color: inherit; text-decoration: underline; }
+
+/* Patreon también en la cabecera de las pantallas (frame-top). */
+html.mdc .frame-top .patreon { display: none !important; }
