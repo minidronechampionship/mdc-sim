@@ -1,0 +1,146 @@
+--- a/sim-fork/src/ui/ui.js
++++ b/sim-fork/src/ui/ui.js
+@@ -329,6 +329,29 @@
+  */
+ /* card-board opens the board's page for one track in the board's tab, so it
+  * wears the link arrow the leaderboard row wears (MENUS-PLAN.md 1.38). */
++/*
++ * THE WAY BACK TO THE HOST SITE. A site that sends pilots here can name the
++ * page to return to: ?back=<url>&backLabel=<words>. The title and the pause
++ * menus then carry one more row that goes there, in the same tab. Only http
++ * and https addresses count; without ?back= nothing changes. Added for the
++ * Mini Drone Championship site (minidronechampionship.com), 2026-12-21.
++ */
++const HOST_BACK = (() => {
++  try {
++    const q = new URLSearchParams(location.search);
++    const raw = q.get('back');
++    if (!raw) return null;
++    const url = new URL(raw, location.href);
++    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
++    return { url: url.href, label: (q.get('backLabel') || 'Back').slice(0, 40) };
++  } catch {
++    return null;
++  }
++})();
++function hostBackRows() {
++  return HOST_BACK ? [{ label: HOST_BACK.label, action: 'host-back', note: 'Leaves the simulator and goes back to the site you came from.' }] : [];
++}
++
+ const LINK_ACTIONS = new Set(['leaderboard', 'seat-board', 'wiki', 'support', 'partners', 'card-board']);
+ /* mapbuilder is the builder's freestyle door, and it opens the same page
+  * trackbuilder does, so it wears the same chevron: the pause menu's Back to
+@@ -11369,6 +11392,7 @@
+           action: 'leaderboard',
+           note: 'Every published track and map, the times flown on them and who flew them. Opens in a new tab.',
+         },
++        ...hostBackRows(),
+         /*
+          * ABOUT, where Credits, Support and the FPV wiki were three rows of
+          * the front page answering "who made this" (MENUS-PLAN.md 2.1). The
+@@ -12929,6 +12953,7 @@
+           note: 'Your name, your radio, graphics and sound.',
+         },
+         { label: 'Quit to title', action: 'title' },
++        ...hostBackRows(),
+       ];
+     }
+     if (this.screen === 'results') {
+@@ -25647,6 +25672,10 @@
+       this.renderMenu();
+       return;
+     }
++    if (action === 'host-back') {
++      if (HOST_BACK) location.assign(HOST_BACK.url);
++      return;
++    }
+     if (action === 'leaderboard') {
+       openNamedWindow(boardPageUrl(this.share && this.share.board, this.settings.airframe), BOARD_WINDOW);
+       return;
+--- a/sim-fork/src/render/scene.js
++++ b/sim-fork/src/render/scene.js
+@@ -6296,6 +6296,44 @@
+ function attractOrbit(course, gates, tops, heightFn) {
+   const spawn = course.spawn || { x: 0, z: 0 };
+   /*
++   * THE TITLE ON THE START PADS. A site that sends pilots here with
++   * ?title=start (the Mini Drone Championship site, whose way in ends on the
++   * pads with the whoop) gets the title camera circling the spawn, close and
++   * low, so the craft is seen where the run will begin. Without the
++   * parameter nothing changes. Added 2026-12-21.
++   */
++  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('title') === 'start') {
++    const K = course && course.trackClass === 'micro' ? MICRO_SCALE : 1;
++    /* The spawn's own height when it has one: on a course with floors the
++     * pads can be upstairs, and the height function answers the ground
++     * floor under them (the Manresa library's pads are 13 m up). */
++    const ground = Number.isFinite(spawn.y) ? spawn.y : heightFn(spawn.x, spawn.z);
++    /* Facing the first gate, the way the run starts; the spawn's own yaw
++     * when the course has no gate. */
++    const g = gates[0] && gates[0].position;
++    let fx = g ? g.x - spawn.x : -Math.sin(spawn.yaw || 0);
++    let fz = g ? g.z - spawn.z : -Math.cos(spawn.yaw || 0);
++    const fl = Math.hypot(fx, fz) || 1;
++    fx /= fl;
++    fz /= fl;
++    /* The lens of a whoop hovering a hand over the pad, tilted up as the
++     * default camera angle is, with the default FPV field of view. */
++    const eyeY = ground + 0.1 * K;
++    const tilt = Math.tan((25 * Math.PI) / 180);
++    return {
++      x: spawn.x,
++      y: ground,
++      z: spawn.z,
++      path: null,
++      fpv: {
++        eye: { x: spawn.x, y: eyeY, z: spawn.z },
++        look: { x: spawn.x + fx * 3 * K, y: eyeY + tilt * 3 * K, z: spawn.z + fz * 3 * K },
++        sway: 0.004 * K,
++        fov: 85,
++      },
++    };
++  }
++  /*
+    * INDOORS THE CAMERA HAS TO BE IN THE ROOM.
+    *
+    * The floors below are a sixty metre field's: sixteen metres of orbit
+--- a/sim-fork/src/render/attract.js
++++ b/sim-fork/src/render/attract.js
+@@ -217,6 +217,37 @@
+   const spec = view && view.attract ? view.attract : null;
+   const pts = spec && Array.isArray(spec.path) ? spec.path : null;
+ 
++  /* THE PILOT'S OWN VIEW ON THE PADS (?title=start, see attractOrbit in
++   * scene.js): the title shot is the lens of the whoop waiting at the start,
++   * swaying a little as a hovering whoop does, with the craft itself out of
++   * the picture because the camera is in it. */
++  if (spec && spec.fpv) {
++    const f = spec.fpv;
++    return {
++      kind: 'fpv',
++      periodMs: ORBIT_PERIOD_MS,
++      update(nowMs, camera, opts) {
++        const overlay = Boolean(opts && opts.overlay);
++        const craft = opts && opts.craft;
++        if (craft) {
++          craft.visible = false;
++        }
++        if (Math.abs(camera.fov - f.fov) > 0.05) {
++          camera.fov = f.fov;
++          camera.updateProjectionMatrix();
++        }
++        const s = nowMs * 0.0011;
++        camera.up.set(0, 1, 0);
++        camera.position.set(
++          f.eye.x + Math.sin(s * 0.7) * f.sway,
++          f.eye.y + Math.sin(s * 1.3) * f.sway * 0.6,
++          f.eye.z + Math.cos(s * 0.9) * f.sway,
++        );
++        camera.lookAt(f.look.x, f.look.y, f.look.z);
++        frameOverlay(camera, overlay);
++      },
++    };
++  }
+   if (!pts || pts.length < 4) {
+     /* The orbit, kept verbatim so a map without a line behaves exactly as
+      * every map did before there were lines. The airframe, when asked for,

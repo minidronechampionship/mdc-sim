@@ -6296,6 +6296,44 @@ function attractPath(curve, tops, height) {
 function attractOrbit(course, gates, tops, heightFn) {
   const spawn = course.spawn || { x: 0, z: 0 };
   /*
+   * THE TITLE ON THE START PADS. A site that sends pilots here with
+   * ?title=start (the Mini Drone Championship site, whose way in ends on the
+   * pads with the whoop) gets the title camera circling the spawn, close and
+   * low, so the craft is seen where the run will begin. Without the
+   * parameter nothing changes. Added 2026-12-21.
+   */
+  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('title') === 'start') {
+    const K = course && course.trackClass === 'micro' ? MICRO_SCALE : 1;
+    /* The spawn's own height when it has one: on a course with floors the
+     * pads can be upstairs, and the height function answers the ground
+     * floor under them (the Manresa library's pads are 13 m up). */
+    const ground = Number.isFinite(spawn.y) ? spawn.y : heightFn(spawn.x, spawn.z);
+    /* Facing the first gate, the way the run starts; the spawn's own yaw
+     * when the course has no gate. */
+    const g = gates[0] && gates[0].position;
+    let fx = g ? g.x - spawn.x : -Math.sin(spawn.yaw || 0);
+    let fz = g ? g.z - spawn.z : -Math.cos(spawn.yaw || 0);
+    const fl = Math.hypot(fx, fz) || 1;
+    fx /= fl;
+    fz /= fl;
+    /* The lens of a whoop hovering a hand over the pad, tilted up as the
+     * default camera angle is, with the default FPV field of view. */
+    const eyeY = ground + 0.1 * K;
+    const tilt = Math.tan((25 * Math.PI) / 180);
+    return {
+      x: spawn.x,
+      y: ground,
+      z: spawn.z,
+      path: null,
+      fpv: {
+        eye: { x: spawn.x, y: eyeY, z: spawn.z },
+        look: { x: spawn.x + fx * 3 * K, y: eyeY + tilt * 3 * K, z: spawn.z + fz * 3 * K },
+        sway: 0.004 * K,
+        fov: 85,
+      },
+    };
+  }
+  /*
    * INDOORS THE CAMERA HAS TO BE IN THE ROOM.
    *
    * The floors below are a sixty metre field's: sixteen metres of orbit

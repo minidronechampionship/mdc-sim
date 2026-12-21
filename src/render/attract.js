@@ -217,6 +217,37 @@ export function makeAttractCamera(view) {
   const spec = view && view.attract ? view.attract : null;
   const pts = spec && Array.isArray(spec.path) ? spec.path : null;
 
+  /* THE PILOT'S OWN VIEW ON THE PADS (?title=start, see attractOrbit in
+   * scene.js): the title shot is the lens of the whoop waiting at the start,
+   * swaying a little as a hovering whoop does, with the craft itself out of
+   * the picture because the camera is in it. */
+  if (spec && spec.fpv) {
+    const f = spec.fpv;
+    return {
+      kind: 'fpv',
+      periodMs: ORBIT_PERIOD_MS,
+      update(nowMs, camera, opts) {
+        const overlay = Boolean(opts && opts.overlay);
+        const craft = opts && opts.craft;
+        if (craft) {
+          craft.visible = false;
+        }
+        if (Math.abs(camera.fov - f.fov) > 0.05) {
+          camera.fov = f.fov;
+          camera.updateProjectionMatrix();
+        }
+        const s = nowMs * 0.0011;
+        camera.up.set(0, 1, 0);
+        camera.position.set(
+          f.eye.x + Math.sin(s * 0.7) * f.sway,
+          f.eye.y + Math.sin(s * 1.3) * f.sway * 0.6,
+          f.eye.z + Math.cos(s * 0.9) * f.sway,
+        );
+        camera.lookAt(f.look.x, f.look.y, f.look.z);
+        frameOverlay(camera, overlay);
+      },
+    };
+  }
   if (!pts || pts.length < 4) {
     /* The orbit, kept verbatim so a map without a line behaves exactly as
      * every map did before there were lines. The airframe, when asked for,

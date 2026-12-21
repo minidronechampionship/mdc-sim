@@ -329,6 +329,29 @@ import {
  */
 /* card-board opens the board's page for one track in the board's tab, so it
  * wears the link arrow the leaderboard row wears (MENUS-PLAN.md 1.38). */
+/*
+ * THE WAY BACK TO THE HOST SITE. A site that sends pilots here can name the
+ * page to return to: ?back=<url>&backLabel=<words>. The title and the pause
+ * menus then carry one more row that goes there, in the same tab. Only http
+ * and https addresses count; without ?back= nothing changes. Added for the
+ * Mini Drone Championship site (minidronechampionship.com), 2026-12-21.
+ */
+const HOST_BACK = (() => {
+  try {
+    const q = new URLSearchParams(location.search);
+    const raw = q.get('back');
+    if (!raw) return null;
+    const url = new URL(raw, location.href);
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return null;
+    return { url: url.href, label: (q.get('backLabel') || 'Back').slice(0, 40) };
+  } catch {
+    return null;
+  }
+})();
+function hostBackRows() {
+  return HOST_BACK ? [{ label: HOST_BACK.label, action: 'host-back', note: 'Leaves the simulator and goes back to the site you came from.' }] : [];
+}
+
 const LINK_ACTIONS = new Set(['leaderboard', 'seat-board', 'wiki', 'support', 'partners', 'card-board']);
 /* mapbuilder is the builder's freestyle door, and it opens the same page
  * trackbuilder does, so it wears the same chevron: the pause menu's Back to
@@ -11369,6 +11392,7 @@ export class Ui {
           action: 'leaderboard',
           note: 'Every published track and map, the times flown on them and who flew them. Opens in a new tab.',
         },
+        ...hostBackRows(),
         /*
          * ABOUT, where Credits, Support and the FPV wiki were three rows of
          * the front page answering "who made this" (MENUS-PLAN.md 2.1). The
@@ -12929,6 +12953,7 @@ export class Ui {
           note: 'Your name, your radio, graphics and sound.',
         },
         { label: 'Quit to title', action: 'title' },
+        ...hostBackRows(),
       ];
     }
     if (this.screen === 'results') {
@@ -25645,6 +25670,10 @@ export class Ui {
       this.settings.autoPost = !this.settings.autoPost;
       saveSettings(this.settings);
       this.renderMenu();
+      return;
+    }
+    if (action === 'host-back') {
+      if (HOST_BACK) location.assign(HOST_BACK.url);
       return;
     }
     if (action === 'leaderboard') {
