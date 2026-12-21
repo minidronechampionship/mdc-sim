@@ -356,7 +356,7 @@ keeps the message itself.
                 assets/music/dadada.webm, dadada.mp3 (flight)
                 assets/music/bodyinmotion.webm, bodyinmotion.mp3 (flight)
                 assets/music/technofestival3.webm, technofestival3.mp3 (flight)
-                assets/music/brahe.webm, brahe.mp3 (menus)
+                assets/music/chillhouse3.webm, chillhouse3.mp3 (menus)
     Named in    src/render/tracks.js
     Authors     Invisible: Camilla North x Jens East,
                 https://freemusicarchive.org/music/Camilla_North_x_Jens_East/Invisible/Camilla_North_x_Jens_East_-_Invisible_39_Mastered_MP3/
@@ -369,15 +369,17 @@ keeps the message itself.
                 https://ende.app/es/song/13649-techno-festival-vol-3
                 (licence page https://ende.app/es/standard-license: CC BY 4.0,
                 attribution optional; no Content ID registration)
-                Brahe: Punch Deck, https://punchdeck.bandcamp.com/track/brahe
+                Chill House Vol. 3: Sascha Ende,
+                https://ende.app/es/song/13009-chill-house-vol-3
     Licence     Creative Commons Attribution 4.0 International (CC BY 4.0),
                 https://creativecommons.org/licenses/by/4.0/
     Changes     The five flight tracks were levelled to -12 LUFS integrated
                 (two-pass ffmpeg loudnorm, linear, -1 dBTP), a plain gain
-                change. Then all were re-encoded by scripts/music.js (Opus
+                change. The menu track was levelled the same way to -15 LUFS.
+                Then all were re-encoded by scripts/music.js (Opus
                 80 kbps and LAME V7). No other change.
 
-All six licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
+All six licences were checked on the tracks' own pages on 2026-12-21 and 2026-12-22. The upstream crate
 described below is not in this fork: it was removed because its licence is
 not recorded. The credit is also shown in the About screen (src/mdc/mdc.js).
 

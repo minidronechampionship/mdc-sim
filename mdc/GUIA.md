@@ -66,7 +66,7 @@ del zip de la primera entrega y quedan como histórico.
   | `?title=start` | El título enseña la vista FPV desde los pads. |
   | `?piel=off` | Quita la piel MDC. |
 - **Música** (`src/render/tracks.js`):
-  - 5 pistas para volar (Camilla North x Jens East y Sascha Ende/ende.app) y «Brahe» (Punch Deck) en los menús.
+  - 5 pistas para volar (Camilla North x Jens East y Sascha Ende/ende.app) y «Chill House Vol. 3» (Sascha Ende) en los menús.
     Todas CC BY 4.0, con créditos en `NOTICE` y en «Acerca de».
   - Los masters, en `assets/music-src/`, están fuera de git: FLAC igualados a −12 LUFS, con las descargas
     originales en `originales/`.

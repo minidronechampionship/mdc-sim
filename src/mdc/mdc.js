@@ -224,10 +224,8 @@ function mdcBlock() {
   m.append(
     'Música: «Invisible», de ',
     a('https://freemusicarchive.org/music/Camilla_North_x_Jens_East/', 'Camilla North x Jens East'),
-    '; «The Real 80s, Full Tank, No Plan», «Da Da Da», «Body in Motion» y «Techno Festival Vol. 3», de Sascha Ende en ',
+    '; «The Real 80s, Full Tank, No Plan», «Da Da Da», «Body in Motion», «Techno Festival Vol. 3» y, en los menús, «Chill House Vol. 3», de Sascha Ende en ',
     a('https://ende.app', 'ende.app'),
-    ', y «Brahe», de ',
-    a('https://punchdeck.bandcamp.com', 'Punch Deck'),
     ', todas con licencia ',
     a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
     '.',
@@ -353,7 +351,7 @@ function whenTitle(fn, tries = 600) {
 /* Música en los menús desde el primer toque. WebFPV deja los menús en
  * silencio hasta que el piloto pide la música (las flechas del dock, que en
  * el título no se ven), para no descargar una pista a quien solo mira. En la
- * edición MDC, como en la web, suena «Brahe» en cuanto hay un gesto (el
+ * edición MDC, como en la web, suena la música de los menús en cuanto hay un gesto (el
  * navegador no deja sonar nada antes), salvo que el piloto haya quitado la
  * música o el sonido en Ajustes: askMenuBed() lo respeta. Se usa
  * window.__audio, que main.js deja siempre puesto. */

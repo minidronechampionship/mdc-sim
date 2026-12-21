@@ -105,9 +105,10 @@ export const TRACKS = [
  * refuses to put a gain in the encode: a loudness that lives in the file
  * is a loudness nobody can find later.
  */
-/* Edición MDC: el fondo de los menús es Brahe, de Punch Deck (CC BY 4.0). */
+/* Edición MDC: el fondo de los menús es Chill House Vol. 3, de Sascha Ende
+ * (ende.app, CC BY 4.0), igualada a −15 LUFS como el fondo anterior. */
 export const MENU_TRACKS = [
-  rec('brahe', 'Brahe'),
+  rec('chillhouse3', 'Chill House Vol. 3'),
 ];
 
 export function trackById(id) {
