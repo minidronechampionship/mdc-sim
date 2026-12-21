@@ -222,9 +222,11 @@ function mdcBlock() {
    * licencia y enlace. */
   const m = document.createElement('p');
   m.append(
-    'Música: «Redline» y «Brahe», de ',
+    'Música: «Invisible», de ',
+    a('https://freemusicarchive.org/music/Camilla_North_x_Jens_East/', 'Camilla North x Jens East'),
+    ', y «Brahe», de ',
     a('https://punchdeck.bandcamp.com', 'Punch Deck'),
-    ', con licencia ',
+    ', las dos con licencia ',
     a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
     '.',
   );

@@ -351,18 +351,18 @@ keeps the message itself.
 
 ## Music in the MDC edition (mdc-sim)
 
-    Files       assets/music/redline.webm, redline.mp3 (flight)
+    Files       assets/music/invisible.webm, invisible.mp3 (flight)
                 assets/music/brahe.webm, brahe.mp3 (menus)
     Named in    src/render/tracks.js
-    Author      Punch Deck, https://punchdeck.bandcamp.com
-    Sources     https://punchdeck.bandcamp.com/track/redline
-                https://punchdeck.bandcamp.com/track/brahe
+    Authors     Invisible: Camilla North x Jens East,
+                https://freemusicarchive.org/music/Camilla_North_x_Jens_East/Invisible/Camilla_North_x_Jens_East_-_Invisible_39_Mastered_MP3/
+                Brahe: Punch Deck, https://punchdeck.bandcamp.com/track/brahe
     Licence     Creative Commons Attribution 4.0 International (CC BY 4.0),
                 https://creativecommons.org/licenses/by/4.0/
     Changes     Re-encoded by scripts/music.js (Opus 80 kbps and LAME V7)
                 from the 320 kbps mp3 downloads, no other change.
 
-Both were checked on their Bandcamp pages on 2026-12-21. The upstream crate
+Both licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
 described below is not in this fork: it was removed because its licence is
 not recorded. The credit is also shown in the About screen (src/mdc/mdc.js).
 

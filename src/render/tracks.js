@@ -73,14 +73,14 @@ function rec(id, name) {
 
 /*
  * EDICIÓN MDC (mdc-sim). Las pistas de WebFPV se retiraron del fork porque
- * su licencia no está registrada (NOTICE, mdc/HANDOVER.md). Estas son de
- * Punch Deck (punchdeck.bandcamp.com), con licencia CC BY 4.0: créditos en
- * NOTICE y en «Acerca de» (src/mdc/mdc.js). Los originales (MP3 320 de
- * Bandcamp) van en assets/music-src, fuera del repo; scripts/music.js los
- * convierte a assets/music/<id>.webm y .mp3.
+ * su licencia no está registrada (NOTICE, mdc/HANDOVER.md). Estas tienen
+ * licencia CC BY 4.0, con créditos en NOTICE y en «Acerca de»
+ * (src/mdc/mdc.js). Los originales (MP3 320) van en assets/music-src, fuera
+ * del repo; scripts/music.js los convierte a assets/music/<id>.webm y .mp3.
+ * Para volar: house (Camilla North x Jens East, Free Music Archive).
  */
 export const TRACKS = [
-  rec('redline', 'Redline'),
+  rec('invisible', 'Invisible'),
 ];
 
 /*
