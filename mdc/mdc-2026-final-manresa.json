@@ -12457,186 +12457,6 @@
    "raised": true
   },
   {
-   "id": "el-615",
-   "type": "block",
-   "name": "Seated pilot (legs)",
-   "position": {
-    "x": 6.7,
-    "y": 17.82,
-    "z": 4.22
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.45,
-    "depth": 0.36,
-    "height": 0.14
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-616",
-   "type": "block",
-   "name": "Seated pilot (body)",
-   "position": {
-    "x": 6.7,
-    "y": 18,
-    "z": 4.3
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.42,
-    "height": 0.58
-   },
-   "color": "#b9b7a8",
-   "solid": false
-  },
-  {
-   "id": "el-617",
-   "type": "block",
-   "name": "Seated pilot (head)",
-   "position": {
-    "x": 6.7,
-    "y": 18,
-    "z": 4.9
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.2,
-    "depth": 0.2,
-    "height": 0.22
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
-   "id": "el-618",
-   "type": "block",
-   "name": "Seated pilot (legs)",
-   "position": {
-    "x": 7.3,
-    "y": 18.07,
-    "z": 4.22
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.45,
-    "depth": 0.36,
-    "height": 0.14
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-619",
-   "type": "block",
-   "name": "Seated pilot (body)",
-   "position": {
-    "x": 7.3,
-    "y": 18.25,
-    "z": 4.3
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.42,
-    "height": 0.58
-   },
-   "color": "#5f7466",
-   "solid": false
-  },
-  {
-   "id": "el-620",
-   "type": "block",
-   "name": "Seated pilot (head)",
-   "position": {
-    "x": 7.3,
-    "y": 18.25,
-    "z": 4.9
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.2,
-    "depth": 0.2,
-    "height": 0.22
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
-   "id": "el-621",
-   "type": "block",
-   "name": "Seated pilot (legs)",
-   "position": {
-    "x": 6.7,
-    "y": 16.13,
-    "z": 4.22
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.45,
-    "depth": 0.36,
-    "height": 0.14
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-622",
-   "type": "block",
-   "name": "Seated pilot (body)",
-   "position": {
-    "x": 6.7,
-    "y": 15.95,
-    "z": 4.3
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.42,
-    "height": 0.58
-   },
-   "color": "#3a3d42",
-   "solid": false
-  },
-  {
-   "id": "el-623",
-   "type": "block",
-   "name": "Seated pilot (head)",
-   "position": {
-    "x": 6.7,
-    "y": 15.95,
-    "z": 4.9
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.2,
-    "depth": 0.2,
-    "height": 0.22
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
    "id": "el-624",
    "type": "table",
    "name": "Table",
@@ -20286,6 +20106,1392 @@
    },
    "unbuilt": true,
    "raised": true
+  },
+  {
+   "id": "el-974",
+   "type": "block",
+   "name": "Seated pilot (legs)",
+   "position": {
+    "x": 6.7,
+    "y": 17.88,
+    "z": 4.225
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.38,
+    "depth": 0.4,
+    "height": 0.13
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-975",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.8,
+    "y": 17.66,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-976",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.6,
+    "y": 17.66,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-977",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.8,
+    "y": 17.6,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-978",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.6,
+    "y": 17.6,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-979",
+   "type": "block",
+   "name": "Seated pilot (body)",
+   "position": {
+    "x": 6.7,
+    "y": 18.07,
+    "z": 4.275
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.36,
+    "depth": 0.22,
+    "height": 0.5
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-980",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 6.925,
+    "y": 18.05,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-981",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 6.475,
+    "y": 18.05,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-982",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 6.87,
+    "y": 17.9,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-983",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 6.53,
+    "y": 17.9,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-984",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 6.82,
+    "y": 17.75,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-985",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 6.58,
+    "y": 17.75,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-986",
+   "type": "block",
+   "name": "Seated pilot (radio)",
+   "position": {
+    "x": 6.7,
+    "y": 17.73,
+    "z": 4.415
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.11,
+    "height": 0.07
+   },
+   "color": "#1b1d22",
+   "solid": false
+  },
+  {
+   "id": "el-987",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 6.77,
+    "y": 17.7,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-988",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 6.63,
+    "y": 17.7,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-989",
+   "type": "block",
+   "name": "Seated pilot (neck)",
+   "position": {
+    "x": 6.7,
+    "y": 18.04,
+    "z": 4.775
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.1,
+    "height": 0.06
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-990",
+   "type": "block",
+   "name": "Seated pilot (head)",
+   "position": {
+    "x": 6.7,
+    "y": 18.02,
+    "z": 4.825
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.19,
+    "depth": 0.21,
+    "height": 0.22
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-991",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 6.7,
+    "y": 18.03,
+    "z": 5.015
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.22,
+    "height": 0.05
+   },
+   "color": "#3b2a20",
+   "solid": false
+  },
+  {
+   "id": "el-992",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 6.7,
+    "y": 18.12,
+    "z": 4.865
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.03,
+    "height": 0.17
+   },
+   "color": "#3b2a20",
+   "solid": false
+  },
+  {
+   "id": "el-993",
+   "type": "block",
+   "name": "Seated pilot (goggles strap)",
+   "position": {
+    "x": 6.7,
+    "y": 18.02,
+    "z": 4.915
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.205,
+    "depth": 0.22,
+    "height": 0.03
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-994",
+   "type": "block",
+   "name": "Seated pilot (goggles)",
+   "position": {
+    "x": 6.7,
+    "y": 17.89,
+    "z": 4.885
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.21,
+    "depth": 0.09,
+    "height": 0.085
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-995",
+   "type": "block",
+   "name": "Seated pilot (goggles antenna)",
+   "position": {
+    "x": 6.62,
+    "y": 17.9,
+    "z": 4.97
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.012,
+    "depth": 0.012,
+    "height": 0.07
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-996",
+   "type": "block",
+   "name": "Seated pilot (goggles led)",
+   "position": {
+    "x": 6.77,
+    "y": 17.843,
+    "z": 4.945
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.025,
+    "depth": 0.006,
+    "height": 0.012
+   },
+   "color": "#3cff96",
+   "emissive": "#3cff96",
+   "glow": 0.8,
+   "solid": false
+  },
+  {
+   "id": "el-997",
+   "type": "block",
+   "name": "Seated pilot (legs)",
+   "position": {
+    "x": 7.3,
+    "y": 18.13,
+    "z": 4.225
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.38,
+    "depth": 0.4,
+    "height": 0.13
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-998",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 7.4,
+    "y": 17.91,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-999",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 7.2,
+    "y": 17.91,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1000",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 7.4,
+    "y": 17.85,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1001",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 7.2,
+    "y": 17.85,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1002",
+   "type": "block",
+   "name": "Seated pilot (body)",
+   "position": {
+    "x": 7.3,
+    "y": 18.32,
+    "z": 4.275
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.36,
+    "depth": 0.22,
+    "height": 0.5
+   },
+   "color": "#5f7466",
+   "solid": false
+  },
+  {
+   "id": "el-1003",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 7.525,
+    "y": 18.3,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#5f7466",
+   "solid": false
+  },
+  {
+   "id": "el-1004",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 7.075,
+    "y": 18.3,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#5f7466",
+   "solid": false
+  },
+  {
+   "id": "el-1005",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 7.47,
+    "y": 18.15,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#5f7466",
+   "solid": false
+  },
+  {
+   "id": "el-1006",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 7.13,
+    "y": 18.15,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#5f7466",
+   "solid": false
+  },
+  {
+   "id": "el-1007",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 7.42,
+    "y": 18.0,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1008",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 7.18,
+    "y": 18.0,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1009",
+   "type": "block",
+   "name": "Seated pilot (radio)",
+   "position": {
+    "x": 7.3,
+    "y": 17.98,
+    "z": 4.415
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.11,
+    "height": 0.07
+   },
+   "color": "#1b1d22",
+   "solid": false
+  },
+  {
+   "id": "el-1010",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 7.37,
+    "y": 17.95,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1011",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 7.23,
+    "y": 17.95,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1012",
+   "type": "block",
+   "name": "Seated pilot (neck)",
+   "position": {
+    "x": 7.3,
+    "y": 18.29,
+    "z": 4.775
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.1,
+    "height": 0.06
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1013",
+   "type": "block",
+   "name": "Seated pilot (head)",
+   "position": {
+    "x": 7.3,
+    "y": 18.27,
+    "z": 4.825
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.19,
+    "depth": 0.21,
+    "height": 0.22
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1014",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 7.3,
+    "y": 18.28,
+    "z": 5.015
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.22,
+    "height": 0.05
+   },
+   "color": "#1e1a18",
+   "solid": false
+  },
+  {
+   "id": "el-1015",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 7.3,
+    "y": 18.37,
+    "z": 4.865
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.03,
+    "height": 0.17
+   },
+   "color": "#1e1a18",
+   "solid": false
+  },
+  {
+   "id": "el-1016",
+   "type": "block",
+   "name": "Seated pilot (goggles strap)",
+   "position": {
+    "x": 7.3,
+    "y": 18.27,
+    "z": 4.915
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.205,
+    "depth": 0.22,
+    "height": 0.03
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1017",
+   "type": "block",
+   "name": "Seated pilot (goggles)",
+   "position": {
+    "x": 7.3,
+    "y": 18.14,
+    "z": 4.885
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.21,
+    "depth": 0.09,
+    "height": 0.085
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1018",
+   "type": "block",
+   "name": "Seated pilot (goggles antenna)",
+   "position": {
+    "x": 7.22,
+    "y": 18.15,
+    "z": 4.97
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.012,
+    "depth": 0.012,
+    "height": 0.07
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1019",
+   "type": "block",
+   "name": "Seated pilot (goggles led)",
+   "position": {
+    "x": 7.37,
+    "y": 18.093,
+    "z": 4.945
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.025,
+    "depth": 0.006,
+    "height": 0.012
+   },
+   "color": "#3cff96",
+   "emissive": "#3cff96",
+   "glow": 0.8,
+   "solid": false
+  },
+  {
+   "id": "el-1020",
+   "type": "block",
+   "name": "Seated pilot (legs)",
+   "position": {
+    "x": 6.7,
+    "y": 16.07,
+    "z": 4.225
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.38,
+    "depth": 0.4,
+    "height": 0.13
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1021",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.6,
+    "y": 16.29,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1022",
+   "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.8,
+    "y": 16.29,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1023",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.6,
+    "y": 16.35,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1024",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.8,
+    "y": 16.35,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1025",
+   "type": "block",
+   "name": "Seated pilot (body)",
+   "position": {
+    "x": 6.7,
+    "y": 15.88,
+    "z": 4.275
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.36,
+    "depth": 0.22,
+    "height": 0.5
+   },
+   "color": "#3a3d42",
+   "solid": false
+  },
+  {
+   "id": "el-1026",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 6.475,
+    "y": 15.9,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#3a3d42",
+   "solid": false
+  },
+  {
+   "id": "el-1027",
+   "type": "block",
+   "name": "Seated pilot (arm)",
+   "position": {
+    "x": 6.925,
+    "y": 15.9,
+    "z": 4.475
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.09,
+    "depth": 0.1,
+    "height": 0.28
+   },
+   "color": "#3a3d42",
+   "solid": false
+  },
+  {
+   "id": "el-1028",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 6.53,
+    "y": 16.05,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#3a3d42",
+   "solid": false
+  },
+  {
+   "id": "el-1029",
+   "type": "block",
+   "name": "Seated pilot (forearm)",
+   "position": {
+    "x": 6.87,
+    "y": 16.05,
+    "z": 4.435
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#3a3d42",
+   "solid": false
+  },
+  {
+   "id": "el-1030",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 6.58,
+    "y": 16.2,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1031",
+   "type": "block",
+   "name": "Seated pilot (hand)",
+   "position": {
+    "x": 6.82,
+    "y": 16.2,
+    "z": 4.425
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.07,
+    "depth": 0.08,
+    "height": 0.07
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1032",
+   "type": "block",
+   "name": "Seated pilot (radio)",
+   "position": {
+    "x": 6.7,
+    "y": 16.22,
+    "z": 4.415
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.11,
+    "height": 0.07
+   },
+   "color": "#1b1d22",
+   "solid": false
+  },
+  {
+   "id": "el-1033",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 6.63,
+    "y": 16.25,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1034",
+   "type": "block",
+   "name": "Seated pilot (radio antenna)",
+   "position": {
+    "x": 6.77,
+    "y": 16.25,
+    "z": 4.485
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.015,
+    "depth": 0.015,
+    "height": 0.13
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1035",
+   "type": "block",
+   "name": "Seated pilot (neck)",
+   "position": {
+    "x": 6.7,
+    "y": 15.91,
+    "z": 4.775
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.1,
+    "height": 0.06
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1036",
+   "type": "block",
+   "name": "Seated pilot (head)",
+   "position": {
+    "x": 6.7,
+    "y": 15.93,
+    "z": 4.825
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.19,
+    "depth": 0.21,
+    "height": 0.22
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1037",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 6.7,
+    "y": 15.92,
+    "z": 5.015
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.22,
+    "height": 0.05
+   },
+   "color": "#6b4a2b",
+   "solid": false
+  },
+  {
+   "id": "el-1038",
+   "type": "block",
+   "name": "Seated pilot (hair)",
+   "position": {
+    "x": 6.7,
+    "y": 15.83,
+    "z": 4.865
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.2,
+    "depth": 0.03,
+    "height": 0.17
+   },
+   "color": "#6b4a2b",
+   "solid": false
+  },
+  {
+   "id": "el-1039",
+   "type": "block",
+   "name": "Seated pilot (goggles strap)",
+   "position": {
+    "x": 6.7,
+    "y": 15.93,
+    "z": 4.915
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.205,
+    "depth": 0.22,
+    "height": 0.03
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1040",
+   "type": "block",
+   "name": "Seated pilot (goggles)",
+   "position": {
+    "x": 6.7,
+    "y": 16.06,
+    "z": 4.885
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.21,
+    "depth": 0.09,
+    "height": 0.085
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1041",
+   "type": "block",
+   "name": "Seated pilot (goggles antenna)",
+   "position": {
+    "x": 6.78,
+    "y": 16.05,
+    "z": 4.97
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.012,
+    "depth": 0.012,
+    "height": 0.07
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1042",
+   "type": "block",
+   "name": "Seated pilot (goggles led)",
+   "position": {
+    "x": 6.63,
+    "y": 16.107,
+    "z": 4.945
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.025,
+    "depth": 0.006,
+    "height": 0.012
+   },
+   "color": "#3cff96",
+   "emissive": "#3cff96",
+   "glow": 0.8,
+   "solid": false
   }
  ],
  "sequence": [

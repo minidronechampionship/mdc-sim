@@ -29,3 +29,5 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - «Atrás» desde Quad, Configuración o Acerca de y «Salir al título» vuelven al título MDC, no a las cartas
   de modos de WebFPV; sin la ventana de donativos «Keep it flying!».
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
+- Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
+  (`mdc/tools/pilotos_sentados.py`).
