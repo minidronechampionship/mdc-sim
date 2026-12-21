@@ -198,10 +198,7 @@ if (MDC_EDITION && typeof document !== 'undefined') {
      * WebFPV ya tiene (letterHeading mira .no-manga en un antecesor), así
      * los títulos quedan como texto y los pinta mdc.css. */
     root.classList.add('no-manga');
-    const font = document.createElement('link');
-    font.rel = 'stylesheet';
-    font.href = 'https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,700;1,600;1,800&display=swap';
-    document.head.append(font);
+    // La fuente (Barlow Condensed) la trae mdc-boot.css, servida desde src/mdc/fonts.
     whenTitle(addLogo);
   }
 }
