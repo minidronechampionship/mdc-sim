@@ -156,3 +156,10 @@ html.mdc-piel .row-primary.on {
 }
 html.mdc-piel .row-primary.on .row-label,
 html.mdc-piel .picker-has-keys .row-primary.on .row-label { color: var(--amber); }
+
+/* Las páginas largas (Quad, Configuración): en WebFPV la última fila
+ * («Atrás») puede quedar debajo de la barra de abajo al elegirla; pasa igual
+ * en su versión sin tocar (comprobado 2026-12-21 en 3ea9293). Aquí se deja
+ * sitio al final y las filas se desplazan con margen para la barra. */
+html.mdc .screen-page { padding-bottom: calc(var(--bar-bot) + 28px); }
+html.mdc .row { scroll-margin-bottom: calc(var(--bar-bot) + 16px); scroll-margin-top: calc(var(--bar-top) + 8px); }
