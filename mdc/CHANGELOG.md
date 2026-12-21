@@ -31,3 +31,4 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
 - Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
   (`mdc/tools/pilotos_sentados.py`).
+- La fila de vuelta a la web (`?back=`) va la última en el título y la pausa, separada y en el color del LED.

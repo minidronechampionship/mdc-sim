@@ -70,8 +70,15 @@ export function mdcItems(rows, screen) {
   }
   const out = rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
   if (WEBFPV_SCREENS.has(screen)) {
+    /* La salida a la web (?back=, fila host-back) va la última, después de
+     * «WebFPV, la versión completa», y mdc.css la separa del resto: es la
+     * puerta de salida y se tiene que notar. */
     const at = out.findIndex((r) => r && r.action === 'host-back');
-    out.splice(at < 0 ? out.length : at, 0, { ...WEBFPV_ROW });
+    const exit = at < 0 ? null : out.splice(at, 1)[0];
+    out.push({ ...WEBFPV_ROW });
+    if (exit) {
+      out.push(exit);
+    }
   }
   return out;
 }
