@@ -355,6 +355,7 @@ keeps the message itself.
                 assets/music/fulltank.webm, fulltank.mp3 (flight)
                 assets/music/dadada.webm, dadada.mp3 (flight)
                 assets/music/bodyinmotion.webm, bodyinmotion.mp3 (flight)
+                assets/music/technofestival3.webm, technofestival3.mp3 (flight)
                 assets/music/brahe.webm, brahe.mp3 (menus)
     Named in    src/render/tracks.js
     Authors     Invisible: Camilla North x Jens East,
@@ -364,17 +365,19 @@ keeps the message itself.
                 Da Da Da: Sascha Ende, https://ende.app/es/song/13778-da-da-da
                 Body in Motion: Sascha Ende,
                 https://ende.app/es/song/13346-body-in-motion
+                Techno Festival Vol. 3: Sascha Ende,
+                https://ende.app/es/song/13649-techno-festival-vol-3
                 (licence page https://ende.app/es/standard-license: CC BY 4.0,
                 attribution optional; no Content ID registration)
                 Brahe: Punch Deck, https://punchdeck.bandcamp.com/track/brahe
     Licence     Creative Commons Attribution 4.0 International (CC BY 4.0),
                 https://creativecommons.org/licenses/by/4.0/
-    Changes     The four flight tracks were levelled to -12 LUFS integrated
+    Changes     The five flight tracks were levelled to -12 LUFS integrated
                 (two-pass ffmpeg loudnorm, linear, -1 dBTP), a plain gain
                 change. Then all were re-encoded by scripts/music.js (Opus
                 80 kbps and LAME V7). No other change.
 
-All five licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
+All six licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
 described below is not in this fork: it was removed because its licence is
 not recorded. The credit is also shown in the About screen (src/mdc/mdc.js).
 

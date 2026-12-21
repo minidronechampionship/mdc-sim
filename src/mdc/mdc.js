@@ -224,7 +224,7 @@ function mdcBlock() {
   m.append(
     'Música: «Invisible», de ',
     a('https://freemusicarchive.org/music/Camilla_North_x_Jens_East/', 'Camilla North x Jens East'),
-    '; «The Real 80s, Full Tank, No Plan», «Da Da Da» y «Body in Motion», de Sascha Ende en ',
+    '; «The Real 80s, Full Tank, No Plan», «Da Da Da», «Body in Motion» y «Techno Festival Vol. 3», de Sascha Ende en ',
     a('https://ende.app', 'ende.app'),
     ', y «Brahe», de ',
     a('https://punchdeck.bandcamp.com', 'Punch Deck'),

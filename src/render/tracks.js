@@ -77,8 +77,8 @@ function rec(id, name) {
  * licencia CC BY 4.0, con créditos en NOTICE y en «Acerca de»
  * (src/mdc/mdc.js). Los originales (MP3 320) van en assets/music-src, fuera
  * del repo; scripts/music.js los convierte a assets/music/<id>.webm y .mp3.
- * Para volar: house (Camilla North x Jens East, Free Music Archive), synthwave
- * y dance (Sascha Ende, ende.app).
+ * Para volar: house (Camilla North x Jens East, Free Music Archive), synthwave,
+ * dance y techno (Sascha Ende, ende.app).
  *
  * Las de vuelo llegaban de −8,4 a −13,4 LUFS: sus masters en assets/music-src
  * son FLAC igualados a −12 LUFS (loudnorm de dos pasadas, lineal, pico −1 dBTP)
@@ -90,6 +90,7 @@ export const TRACKS = [
   rec('fulltank', 'Full Tank, No Plan'),
   rec('dadada', 'Da Da Da'),
   rec('bodyinmotion', 'Body in Motion'),
+  rec('technofestival3', 'Techno Festival Vol. 3'),
 ];
 
 /*
