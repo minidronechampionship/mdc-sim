@@ -46,6 +46,8 @@
  * with WebFPV. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { MDC_CONTENT } from '../mdc/mdc-content.js';
+
 /* steam/content.json's values. Kept identical by tests/stage.test.js. */
 export const STEAM_CONTENT_DEFAULTS = Object.freeze({
   edition: 'steam',
@@ -84,6 +86,12 @@ function detect() {
     } else if (!desktop && document.documentElement.dataset.edition === 'steam') {
       steam = true;
     }
+    /* Edición MDC (Mini Drone Championship, fork minidronechampionship/mdc-sim):
+     * usa todo lo que la edición Steam ya apaga (red, socios, música grabada)
+     * con su propio perfil, MDC_CONTENT en src/mdc/mdc-content.js. */
+    if (!desktop && (asked === 'mdc' || (asked !== 'web' && document.documentElement.dataset.edition === 'mdc'))) {
+      return { steam: true, mdc: true, desktop, content: Object.freeze({ ...STEAM_CONTENT_DEFAULTS, ...MDC_CONTENT }) };
+    }
   } catch (e) {
     /* No location or no document: keep what the preload said. */
   }
@@ -93,6 +101,9 @@ function detect() {
 }
 
 const D = detect();
+
+/* True en la edición MDC (que también es STEAM_EDITION, sin red). */
+export const MDC_EDITION = Boolean(D.mdc);
 
 /* True in the Steam edition, in Electron or served from this checkout. */
 export const STEAM_EDITION = D.steam;

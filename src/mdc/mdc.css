@@ -1,0 +1,19 @@
+/*
+ * mdc.css: hoja de estilos de la edición MDC. La carga src/mdc/mdc.js solo en
+ * esa edición (html.mdc), la última, así que manda sobre las de WebFPV.
+ * Aquí irá la piel de la web de la MDC; de momento solo esconde lo que no
+ * es una fila de menú (esas se quitan en mdc.js).
+ *
+ * This file is part of the MDC edition of WebFPV (GPLv3 or later).
+ */
+
+/* Patreon en la cabecera del título. */
+html.mdc .brand-patreon { display: none !important; }
+
+/* «Informar de un fallo, dar tu opinión»: va al board de WebFPV. Los tres
+ * botones flotantes llevan bug-chip; el de pausa además pause-chip. */
+html.mdc .bug-chip:not(.pause-chip) { display: none !important; }
+
+/* El reproductor de música: las canciones grabadas no se distribuyen (licencia
+ * sin registrar, NOTICE) y no están en este repositorio. */
+html.mdc .music-dock { display: none !important; }
