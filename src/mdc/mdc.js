@@ -71,6 +71,7 @@ export function mdcItems(rows, screen) {
   if (!MDC_EDITION || !Array.isArray(rows)) {
     return rows;
   }
+  watchHelps();
   const out = rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de
@@ -226,6 +227,60 @@ if (MDC_EDITION && typeof document !== 'undefined') {
     root.classList.add('no-manga');
     // La fuente (Barlow Condensed) la trae mdc-boot.css, servida desde src/mdc/fonts.
     whenTitle(addLogo);
+  }
+}
+
+/* LA AYUDA QUIETA. En las páginas largas (Quad, Configuración…) la nota de
+ * la fila elegida (.menu-help) está en el flujo: cambia de alto con cada
+ * fila y con ella el alto de la página. Con la lista al final, una nota más
+ * corta (la de «Atrás» está vacía) encoge la página, el navegador baja el
+ * contenido, otra fila queda bajo el ratón, su nota la alarga y vuelta a
+ * empezar: el temblor al mover el ratón por abajo. Pasa igual en WebFPV.
+ *
+ * Aquí la nota solo crece mientras se está en una pantalla (min-height al
+ * mayor alto visto) y vuelve a su tamaño al salir de ella (la pantalla deja
+ * de verse y su caja pasa a 0). Se engancha desde mdcItems, que corre en
+ * cada render, y cada nota se observa una sola vez. */
+const helpSeen = new WeakSet();
+let helpRO = null;
+
+function watchHelps() {
+  if (typeof ResizeObserver === 'undefined' || typeof document === 'undefined') {
+    return;
+  }
+  if (!helpRO) {
+    helpRO = new ResizeObserver((entries) => {
+      for (const e of entries) {
+        const el = e.target;
+        if (el.classList.contains('menu-help')) {
+          const h = el.offsetHeight;
+          if (h > (el._mdcMax || 0)) {
+            el._mdcMax = h;
+            /* border-box: offsetHeight lleva el relleno; en content-box se
+             * sumaría otra vez en cada vuelta y la nota no pararía de crecer. */
+            el.style.boxSizing = 'border-box';
+            el.style.minHeight = `${h}px`;
+          }
+        } else if (el.offsetWidth === 0 && el.offsetHeight === 0) {
+          for (const help of el.querySelectorAll('.menu-help')) {
+            help._mdcMax = 0;
+            help.style.minHeight = '';
+          }
+        }
+      }
+    });
+  }
+  for (const help of document.querySelectorAll('.screen-page .menu-help')) {
+    if (helpSeen.has(help)) {
+      continue;
+    }
+    helpSeen.add(help);
+    helpRO.observe(help);
+    const screen = help.closest('.screen');
+    if (screen && !helpSeen.has(screen)) {
+      helpSeen.add(screen);
+      helpRO.observe(screen);
+    }
   }
 }
 
