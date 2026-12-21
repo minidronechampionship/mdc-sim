@@ -1,0 +1,98 @@
+# Guía de la edición MDC (mdc-sim): léela antes de tocar nada
+
+Para personas y para agentes de IA. Es el estado actual (2026-12-21). `mdc/README.md` y `mdc/HANDOVER.md` son
+del zip de la primera entrega y quedan como histórico.
+
+## Qué es
+
+- **mdc-sim** es la edición de la Mini Drone Championship de **WebFPV**, de Mathew Harvey (GPLv3). Es un fork
+  público: github.com/minidronechampionship/mdc-sim.
+- Contenido: el circuito de la final MDC 2026, en la Biblioteca UPC de Manresa (lo hizo Miquel, miquelferrarons).
+  Tiene menús recortados, piel MDC, sin online y solo whoop.
+- La web de la MDC (repo privado `minidronechampionship-web`) solo enlaza al simulador y da los créditos. Su sección
+  «FPV sim» hace una transición en 3D hasta la salida y abre el simulador en la misma pestaña.
+
+## Reglas
+
+- **El `CLAUDE.md` de la raíz es el de Mathew**, para su proyecto. Vale para el núcleo:
+  - no tocar `vendor/`, `dist/`, `patches/`, `src/fc`, `src/native` ni la física;
+  - licencia GPLv3.
+  
+  **No valen** sus reglas de despliegue, bug board, push a `main`, Render ni Steam: son de webfpv.org.
+- **Lo nuestro, lo mínimo dentro de los ficheros de Mathew.** Él hace unos 8 commits al día, y `src/ui/ui.js`
+  (25.000 líneas) cambia sin parar. Nuestro código vive en `src/mdc/` y entra por ganchos de una línea.
+- Idioma de commits, comentarios y documentos: castellano. Los commits empiezan por la versión: `1.0: …`.
+- Fin de línea: CRLF (autocrlf). Al editar, respeta el del fichero.
+
+## Ramas y versiones
+
+| Rama | Para qué |
+|---|---|
+| `staging` | Por defecto. Aquí se trabaja y se prueba. |
+| `production` | Lo publicado. Se pasa desde staging al sacar versión. |
+| `main` | Espejo de Mathew (`upstream/main`). No se trabaja aquí. |
+
+- **Traer cambios de Mathew:**
+  1. `git fetch upstream`;
+  2. fusionar `upstream/main` en `staging`;
+  3. ponerle la etiqueta `webfpv-AAAA-MM-DD` al commit fusionado;
+  4. anotarla en `WEBFPV_BASE` de `src/mdc/version.js`.
+  
+  Para ver qué falta: `git log webfpv-AAAA-MM-DD..upstream/main`.
+- **Versión:** `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED`) y `mdc/CHANGELOG.md`. Las 1.x son de contenido y
+  las 1.x.y, arreglos. La 1.0 aún no está publicada.
+
+## Dónde está cada cosa
+
+- **`src/mdc/`:**
+  - `mdc.js`: ganchos de menús. `mdcItems` reordena y recorta filas; `mdcAction`, `mdcCredits` y `mdcCraftItem`
+    (fuerza el whoop65); `mdcHostBack` es la salida por defecto a la web.
+  - `mdc-content.js`: lo que lleva la edición.
+  - `mdc.css` y `mdc-boot.css`: la piel (`html.mdc-piel`; `?piel=off` la quita).
+  - `version.js` y `fonts/` (Barlow).
+- **`src/steam/edition.js`:** el mecanismo de ediciones de Mathew; la nuestra es `mdc`. Corta red, socios, caras,
+  board, Patreon y música sin licencia.
+- **Ganchos en `src/ui/ui.js`:** líneas que llaman a `mdc*`. Al fusionar con Mathew, conservarlas.
+- **Circuito:**
+  - `mdc/mdc-2026-final-manresa.json`, generado por `mdc/build_track.js`;
+  - el formato está en `mdc/notes/CONTRACT.md`; el porqué de cada pieza, en `mdc/notes/BUILD.md`;
+  - entrada: **`mdc/load.html`**, que carga el circuito y abre el simulador;
+  - si cambia el mapa, hay que copiar el JSON a la web (`public/menu/sim/`, la maqueta de la transición).
+- **Parámetros de URL:**
+
+  | Parámetro | Qué hace |
+  |---|---|
+  | `?back=<url>&backLabel=<texto>` | Fila lila «Salir y volver a la web» en el título y la pausa. Sin él, va a minidronechampionship.com. |
+  | `?title=start` | El título enseña la vista FPV desde los pads. |
+  | `?piel=off` | Quita la piel MDC. |
+- **Música** (`src/render/tracks.js`):
+  - 5 pistas para volar (Camilla North x Jens East y Sascha Ende/ende.app) y «Brahe» (Punch Deck) en los menús.
+    Todas CC BY 4.0, con créditos en `NOTICE` y en «Acerca de».
+  - Los masters, en `assets/music-src/`, están fuera de git: FLAC igualados a −12 LUFS, con las descargas
+    originales en `originales/`.
+  - `node scripts/music.js --only=<id>` codifica a `assets/music/<id>.webm` y `.mp3`.
+  - La música de Mathew no está: su licencia no consta. Nada de Suno (plan gratuito, no comercial).
+- **Créditos y licencias:** `NOTICE`, `LICENSE` y «Acerca de» (Mathew/WebFPV, Betaflight solo con el nombre, sin
+  logo, y la música).
+
+## Probar en local
+
+- Es una web estática, sin compilar. Sírvela desde la raíz con cualquier servidor (p. ej. `python -m http.server 8766`)
+  y abre `http://127.0.0.1:8766/mdc/load.html`.
+- Para depurar, `window.__ui`: `act('quad'|'pilot'|'fly'|'title'|'back')`, `items()`, `cursor`, `screen`.
+- Para comprobaciones rápidas, mira las del `CLAUDE.md` de Mathew (`npm run lint:*`, `node scripts/shots.js`).
+  `npm run verify` es lento: solo si se toca la física.
+
+## Despliegue (en preparación)
+
+- Cloudflare, solo archivos estáticos (gratis): primero un dominio de **staging** y después
+  `sim.minidronechampionship.com` para `production`.
+- Al publicar, la web cambia la `url` de su `public/data/simulador.yml`, que ahora apunta a `127.0.0.1:8766`.
+
+## Pendiente
+
+- Despliegue de staging y producción.
+- Catalán en el simulador.
+- Prueba en móvil.
+- Avisar a Mathew de tres errores suyos: el scroll de «Atrás», el temblor de la ayuda del menú y el hueco XHR.
+  Hay una propuesta de PR en `mdc/pr-volver-a-la-web/`.

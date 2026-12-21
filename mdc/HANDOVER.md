@@ -1,3 +1,5 @@
+> Histórico (entrega en zip del 21-12-2026). El estado actual está en `mdc/GUIA.md`.
+
 # Handover: publishing the MDC 2026 Manresa track
 
 Audience: the person, or their coding agent, who will put this on the championship website. Read README.md first.

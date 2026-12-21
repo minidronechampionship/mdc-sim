@@ -1,3 +1,5 @@
+> Histórico (entrega en zip del 21-12-2026). El estado actual está en `mdc/GUIA.md`.
+
 # Mini Drone Championship 2026 final, Manresa: flyable in the browser
 
 PREVIEW HANDOVER, 21 December 2026. For review, not for publication yet. See "Known state" below.

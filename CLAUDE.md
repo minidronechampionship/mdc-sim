@@ -1,5 +1,7 @@
 # CLAUDE.md
 
+> **Edición MDC (mdc-sim):** este fichero es el de Mathew Harvey para WebFPV. Antes de nada, lee `mdc/GUIA.md`: qué reglas de aquí valen en este fork y cuáles no (despliegue, bug board, push a main).
+
 Project conventions. Read fully before any turn. These are decisions already made, not options.
 
 ## What this is
