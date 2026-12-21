@@ -31,6 +31,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
 - Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
   (`mdc/tools/pilotos_sentados.py`).
+- Música: «Redline» para volar y «Brahe» para los menús, de Punch Deck (CC BY 4.0), con créditos en Acerca de y en NOTICE. Las pistas de WebFPV siguen fuera (licencia sin registrar).
 - Sin temblor con el ratón al final de las páginas largas (Quad, Configuración): la nota de la fila solo crece mientras se está en la pantalla, así la página no se encoge bajo el ratón (bug de WebFPV).
 - Solo whoop: en Quad, la fila Aeronave es una lectura («Whoop») y no se puede elegir el 5''.
 - Salida a la web siempre: sin `?back=` (enlace directo) lleva a minidronechampionship.com con la vuelta espacial, en el idioma del navegador.

@@ -218,10 +218,20 @@ function mdcBlock() {
     a(MDC_SOURCE, 'minidronechampionship/mdc-sim'),
     '.',
   );
+  /* La música (src/render/tracks.js): CC BY 4.0 pide título, autor,
+   * licencia y enlace. */
+  const m = document.createElement('p');
+  m.append(
+    'Música: «Redline» y «Brahe», de ',
+    a('https://punchdeck.bandcamp.com', 'Punch Deck'),
+    ', con licencia ',
+    a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
+    '.',
+  );
   const v = document.createElement('p');
   v.className = 'mdc-version';
   v.textContent = versionLine();
-  block.append(k, h, p, v);
+  block.append(k, h, p, m, v);
   return block;
 }
 

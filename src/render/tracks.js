@@ -71,27 +71,16 @@ function rec(id, name) {
   return { id, name };
 }
 
+/*
+ * EDICIÓN MDC (mdc-sim). Las pistas de WebFPV se retiraron del fork porque
+ * su licencia no está registrada (NOTICE, mdc/HANDOVER.md). Estas son de
+ * Punch Deck (punchdeck.bandcamp.com), con licencia CC BY 4.0: créditos en
+ * NOTICE y en «Acerca de» (src/mdc/mdc.js). Los originales (MP3 320 de
+ * Bandcamp) van en assets/music-src, fuera del repo; scripts/music.js los
+ * convierte a assets/music/<id>.webm y .mp3.
+ */
 export const TRACKS = [
-  rec('tarmac-pulse', 'Tarmac Pulse'),
-  rec('neon-horizon', 'Neon Horizon'),
-  rec('pace-shift-skyline', 'Pace Shift Skyline'),
-  rec('fractal-current', 'Fractal Current'),
-  rec('subway-rattle', 'Subway Rattle'),
-  rec('shroom-spiral', 'Shroom Spiral'),
-  rec('barnstorm-break', 'Barnstorm Break'),
-  rec('bluegrass-circuit', 'Bluegrass Circuit'),
-  rec('celtic-riser', 'Celtic Riser'),
-  rec('driving-tension', 'Driving Tension'),
-  rec('gritty-breakbeats', 'Gritty Breakbeats'),
-  rec('hypnotic-acid-loop', 'Hypnotic Acid Loop'),
-  rec('prop-wash', 'Prop Wash'),
-  rec('ground-effect', 'Ground Effect'),
-  rec('hypnotic-arpeggio', 'Hypnotic Arpeggio'),
-  rec('gritty-breaks', 'Gritty Breaks'),
-  rec('polyrhythmic-build', 'Polyrhythmic Build'),
-  rec('piano-hook', 'Piano Hook'),
-  rec('piano-hook-in-the-rain', 'Piano Hook in the Rain'),
-  rec('shave-and-a-haircut-hoedown', 'Shave and a Haircut Hoedown'),
+  rec('redline', 'Redline'),
 ];
 
 /*
@@ -106,9 +95,9 @@ export const TRACKS = [
  * refuses to put a gain in the encode: a loudness that lives in the file
  * is a loudness nobody can find later.
  */
+/* Edición MDC: el fondo de los menús es Brahe, de Punch Deck (CC BY 4.0). */
 export const MENU_TRACKS = [
-  rec('neon-gate', 'Neon Gate'),
-  rec('neon-gate-take-2', 'Neon Gate Take 2'),
+  rec('brahe', 'Brahe'),
 ];
 
 export function trackById(id) {
