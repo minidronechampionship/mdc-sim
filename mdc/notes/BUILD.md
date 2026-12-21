@@ -23,7 +23,7 @@ LOOKS is untested; what is tested is geometry and timing, by `tools/check_route.
 | Columns | 6 per side on the column lines: pier 0.5 m below, 0.4 m column above (square, not round) | plan columns |
 | Clerestory | solid band z 8.6-10.8 on both lattice lines, one 3.4 m window per bay (7 per side) | plan clerestory |
 | Roof | white, stepped pitch from 10.8 at the eaves to 13 at the ridge; 6 truss ties; lean-to ceilings over the upper side rooms (6.6 at the outer wall to 8.0 at the lattice, three steps) | plan dimensions; step shapes are mine |
-| End walls | tall three-light window (entrance end, z 4.8-10), small arched window above the screen, projection screen 4.5 x 4.5 m from gallery level, clock door with clock and two glazed openings, south-gable window of the upper east room | plan windows / landmarks |
+| End walls | tall three-light window at BOTH ends (z 4.8-10; at the screen end since 22 Dec 2026: the 'projection screen' was a curtain in the DVR, the library photo shows the same window), small arched window above it, clock door with clock and two glazed openings, south-gable window of the upper east room | plan windows / landmarks |
 | Upper outer walls | 14 low arched windows per side (two per bay) + the east stair landing window | plan (itself a guess) |
 | Vestibule | white box x 8.6-13.4, y 32.6-34, 3 m high, two glazed doors on its lobby face | plan |
 | West stair (race: DOWN) | plinth of 3 treads in the nave (x 6-7.1, top 0.6), 8 stepped blocks climbing WEST from x 6 to the landing at x 0.7, white side walls, stairwell hole x 0.7-5.4 in the slab, parapets | plan G-STAIR-W / U-STAIR-W |

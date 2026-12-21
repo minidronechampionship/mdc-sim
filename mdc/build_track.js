@@ -304,7 +304,7 @@ function buildMdc() {
     box('Upper east room ceiling (lean-to)', FW - LEAN[k][1], FW - LEAN[k][0], 0, FD, LEAN[k][2], FH, { color: '#f6f5f0' });
   }
 
-  // ---- end walls and outer walls: windows, projection screen, clock door, vestibule ----------
+  // ---- end walls and outer walls: windows, clock door, vestibule ----------
   // Repair round (race DVR 32.3-33.1): the entrance-end window is THREE tall narrow lights between stone mullions,
   // with a transom: the lower lights are plain bright glass (blown out in the DVR), the three short upper lights are
   // darker, blue-tinted and divided into panes. It was one arched grid 3.2 m wide.
@@ -312,8 +312,14 @@ function buildMdc() {
     add('block', 'Tall end window, lower light ' + (k + 1) + ' (entrance end)', 9.95 + 1.05 * k, FD - 0.05, UF + 1.0, 0, { width: 0.86, depth: 0.04, height: 3.25 }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
     add('block', 'Tall end window, upper light ' + (k + 1) + ' (entrance end)', 9.95 + 1.05 * k, FD - 0.05, UF + 4.5, 0, { width: 0.86, depth: 0.04, height: 1.7 }, ext(PANE, { look: 'archWindow', color: '#b9cfe6', emissive: '#a9c8ee', glow: 0.9 }));
   }
-  paneAlongX('Small arched window above the screen', 9.9, 12.1, 0.05, 9.0, 10.5);
-  box('Projection screen', 8.75, 13.25, 0.04, 0.1, UF + 0.1, UF + 4.6, { color: '#ffffff', emissive: '#ffffff', glow: 0.35, solid: false });
+  // Edición MDC (22-12-2026): en esta pared no había pantalla de proyección. El rectángulo blanco salía de una cortina
+  // en el DVR; la foto de la biblioteca (bcum-carrussel-5) enseña la misma ventana alta y segmentada que en la entrada:
+  // tres luces entre montantes, con travesaño y las de arriba más oscuras y divididas en cristales.
+  for (k = 0; k < 3; k++) {
+    add('block', 'Tall end window, lower light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 1.0, 0, { width: 0.86, depth: 0.04, height: 3.25 }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
+    add('block', 'Tall end window, upper light ' + (k + 1) + ' (screen end)', 9.95 + 1.05 * k, 0.05, UF + 4.5, 0, { width: 0.86, depth: 0.04, height: 1.7 }, ext(PANE, { look: 'archWindow', color: '#b9cfe6', emissive: '#a9c8ee', glow: 0.9 }));
+  }
+  paneAlongX('Small arched window above the end window', 9.9, 12.1, 0.05, 9.0, 10.5);
   paneAlongX('Glazed opening left of the clock door', 8.3, 9.5, 0.05, 0.2, 2.4);
   paneAlongX('Glazed opening right of the clock door', 12.5, 13.7, 0.05, 0.2, 2.4);
   box('Clock door (double, panic bars)', 10.1, 11.9, 0.03, 0.08, 0, 2.2, { color: '#e3e1d8', solid: false });

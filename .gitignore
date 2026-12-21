@@ -25,3 +25,4 @@ assets/music-src/
 
 # Copia de lo que se sube a Cloudflare (mdc/deploy/deploy.sh)
 .deploy/
+.wrangler/

@@ -31,6 +31,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
 - Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
   (`mdc/tools/pilotos_sentados.py`).
+- Circuito: en la pared del fondo, la ventana alta segmentada (como en la entrada) en lugar del rectángulo blanco de la «pantalla», que era una cortina en el DVR.
 - Música (CC BY 4.0): «Invisible» (Camilla North x Jens East) «The Real 80s, Full Tank, No Plan», «Da Da Da», «Body in Motion» y «Techno Festival Vol. 3» (Sascha Ende) para volar, igualadas a −12 LUFS, y «Chill House Vol. 3» (Sascha Ende, −15 LUFS) para los menús, con créditos en Acerca de y en NOTICE. Las pistas de WebFPV siguen fuera (licencia sin registrar).
 - Los menús suenan desde el primer clic o tecla (en WebFPV, callados hasta pedir la música en el dock).
 - En castellano con el navegador en catalán, euskera o gallego (antes salía en inglés), salvo que se elija otro idioma; desde la web, el de la web (`&lang=`).
