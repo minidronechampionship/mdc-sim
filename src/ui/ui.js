@@ -301,7 +301,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { mdcAction, mdcCredits, mdcItems } from '../mdc/mdc.js';
+import { mdcAction, mdcCraftItem, mdcCredits, mdcItems } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -11901,7 +11901,7 @@ export class Ui {
          * decoration, and decoration is what gives way.
          */
         { label: 'The machine', section: true },
-        this.roomInfo ? roomCraftItem(s, this.roomInfo) : (onlyCraftItem(s) || craftItem(s, midRun)),
+        this.roomInfo ? roomCraftItem(s, this.roomInfo) : (mdcCraftItem(s, airframeById) || onlyCraftItem(s) || craftItem(s, midRun)),
         ...quadAskRow(s, this.roomInfo),
         tuneItem(s, midRun),
         {

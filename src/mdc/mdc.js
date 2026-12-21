@@ -64,6 +64,9 @@ const WEBFPV_ROW = Object.freeze({
   note: 'El simulador original de Mathew Harvey, gratis: más circuitos, salas online con otros pilotos, minijuegos y el constructor. Se abre en otra pestaña.',
 });
 
+/* El único aparato de la edición. */
+export const MDC_CRAFT = 'whoop65';
+
 export function mdcItems(rows, screen) {
   if (!MDC_EDITION || !Array.isArray(rows)) {
     return rows;
@@ -81,6 +84,22 @@ export function mdcItems(rows, screen) {
     }
   }
   return out;
+}
+
+/* La fila Aircraft de la pantalla Quad: en la edición MDC solo se vuela el
+ * whoop (es un campeonato de whoops), así que es una lectura y no una
+ * elección, como la de un mapa de un solo quad (onlyCraftItem en ui.js).
+ * Null fuera de la edición, y entonces manda la fila de WebFPV. */
+export function mdcCraftItem(s, airframeById) {
+  if (!MDC_EDITION || !s) {
+    return null;
+  }
+  return {
+    label: 'Aircraft',
+    value: airframeById(MDC_CRAFT).name,
+    note: 'Mini Drone Championship is a whoop championship, so this edition flies the whoop only. The five inch is in the full version, WebFPV.',
+    action: 'noop',
+  };
 }
 
 /* Las acciones propias de la edición. true si la ha atendido. */
