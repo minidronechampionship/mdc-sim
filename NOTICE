@@ -354,6 +354,7 @@ keeps the message itself.
     Files       assets/music/invisible.webm, invisible.mp3 (flight)
                 assets/music/fulltank.webm, fulltank.mp3 (flight)
                 assets/music/dadada.webm, dadada.mp3 (flight)
+                assets/music/bodyinmotion.webm, bodyinmotion.mp3 (flight)
                 assets/music/brahe.webm, brahe.mp3 (menus)
     Named in    src/render/tracks.js
     Authors     Invisible: Camilla North x Jens East,
@@ -361,6 +362,8 @@ keeps the message itself.
                 The Real 80s, Full Tank, No Plan: Sascha Ende,
                 https://ende.app/es/song/13904-the-real-80s-full-tank-no-plan
                 Da Da Da: Sascha Ende, https://ende.app/es/song/13778-da-da-da
+                Body in Motion: Sascha Ende,
+                https://ende.app/es/song/13346-body-in-motion
                 (licence page https://ende.app/es/standard-license: CC BY 4.0,
                 attribution optional; no Content ID registration)
                 Brahe: Punch Deck, https://punchdeck.bandcamp.com/track/brahe
@@ -369,7 +372,7 @@ keeps the message itself.
     Changes     Re-encoded by scripts/music.js (Opus 80 kbps and LAME V7)
                 from the mp3 downloads, no other change.
 
-All four licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
+All five licences were checked on the tracks' own pages on 2026-12-21. The upstream crate
 described below is not in this fork: it was removed because its licence is
 not recorded. The credit is also shown in the About screen (src/mdc/mdc.js).
 

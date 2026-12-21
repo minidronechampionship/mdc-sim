@@ -84,6 +84,7 @@ export const TRACKS = [
   rec('invisible', 'Invisible'),
   rec('fulltank', 'Full Tank, No Plan'),
   rec('dadada', 'Da Da Da'),
+  rec('bodyinmotion', 'Body in Motion'),
 ];
 
 /*
