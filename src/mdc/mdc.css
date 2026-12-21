@@ -165,22 +165,12 @@ html.mdc .screen-page { padding-bottom: calc(var(--bar-bot) + 28px); }
 html.mdc .row { scroll-margin-bottom: calc(var(--bar-bot) + 16px); scroll-margin-top: calc(var(--bar-top) + 8px); }
 
 /* La salida a la web de la MDC (?back=): la última fila del título y la
- * pausa, separada y en el magenta de la web (#ff2bd6) con su brillo, para
- * que se vea que es salir del simulador y volver a la web. Elegida, el
- * texto pasa a amarillo como las demás. */
-html.mdc-piel .row[data-row-id$=":a-host-back"] {
-  margin-top: 12px;
-  border-left: 3px solid #ff2bd6;
-  border-radius: var(--mdc-leaf-s);
-  background: linear-gradient(90deg, rgba(255, 43, 214, 0.22), rgba(255, 43, 214, 0.04));
-  box-shadow: inset 0 0 0 1px rgba(255, 43, 214, 0.55), 0 0 14px rgba(255, 43, 214, 0.25);
-}
+ * pausa, separada y con el texto en el magenta de la web (#ff2bd6) con su
+ * brillo, para que se vea que es salir del simulador y volver a la web.
+ * Elegida, el texto pasa a amarillo como las demás. */
+html.mdc-piel .row[data-row-id$=":a-host-back"] { margin-top: 10px; }
 html.mdc-piel .row[data-row-id$=":a-host-back"] .row-label {
   color: #ff6fe3; font-weight: 700; letter-spacing: .06em;
   text-shadow: 0 0 10px rgba(255, 43, 214, 0.7);
-}
-html.mdc-piel .row[data-row-id$=":a-host-back"].on {
-  background: linear-gradient(90deg, rgba(255, 43, 214, 0.38), rgba(255, 43, 214, 0.1));
-  box-shadow: inset 0 0 0 1px #ff2bd6, 0 0 18px rgba(255, 43, 214, 0.45);
 }
 html.mdc-piel .row[data-row-id$=":a-host-back"].on .row-label { color: var(--amber); text-shadow: 0 0 10px rgba(253, 222, 52, 0.5); }
