@@ -224,9 +224,11 @@ function mdcBlock() {
   m.append(
     'Música: «Invisible», de ',
     a('https://freemusicarchive.org/music/Camilla_North_x_Jens_East/', 'Camilla North x Jens East'),
+    '; «The Real 80s, Full Tank, No Plan», de Sascha Ende en ',
+    a('https://ende.app', 'ende.app'),
     ', y «Brahe», de ',
     a('https://punchdeck.bandcamp.com', 'Punch Deck'),
-    ', las dos con licencia ',
+    ', todas con licencia ',
     a('https://creativecommons.org/licenses/by/4.0/', 'CC BY 4.0'),
     '.',
   );

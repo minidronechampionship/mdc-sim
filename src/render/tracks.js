@@ -77,10 +77,12 @@ function rec(id, name) {
  * licencia CC BY 4.0, con créditos en NOTICE y en «Acerca de»
  * (src/mdc/mdc.js). Los originales (MP3 320) van en assets/music-src, fuera
  * del repo; scripts/music.js los convierte a assets/music/<id>.webm y .mp3.
- * Para volar: house (Camilla North x Jens East, Free Music Archive).
+ * Para volar: house (Camilla North x Jens East, Free Music Archive) y synthwave
+ * (Sascha Ende, ende.app).
  */
 export const TRACKS = [
   rec('invisible', 'Invisible'),
+  rec('fulltank', 'Full Tank, No Plan'),
 ];
 
 /*
