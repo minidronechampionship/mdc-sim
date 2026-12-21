@@ -10196,6 +10196,9 @@ export class Ui {
   }
 
   openFeelReport() {
+    if (mdcAction('feel-report')) {
+      return;
+    }
     if (this.bugFiling || (this.nameDialog && !this.nameDialog.hidden)) {
       return;
     }
@@ -22702,6 +22705,9 @@ export class Ui {
    * card that is ignored three times stops coming and one that blinked between
    * a bounce and the landing after it is not held against anyone. */
   raiseInvite() {
+    if (mdcAction('feel-report')) {
+      return;
+    }
     const inv = this.invite;
     const card = this.osdAir && this.osdAir.invite;
     const words = inviteWords(inv.reason, inv.state, this.tuneCaps);
@@ -25217,6 +25223,9 @@ export class Ui {
           return;
         }
         this.confirmLeave();
+        return;
+      }
+      if (mdcAction('title-back')) {
         return;
       }
       this.craftGate = true;

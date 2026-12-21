@@ -1,0 +1,80 @@
+/*
+ * mdc-boot.css: la pantalla de carga en la edición MDC. Va en el <head> de
+ * index.html (una línea) porque la carga se ve antes de que src/mdc/mdc.js
+ * exista; por eso mira html[data-edition="mdc"] y no html.mdc.
+ * Como los recuadros de la web de la MDC (ver mdc.css): fondo casi negro,
+ * hoja con borde LED #00ffb3, Barlow Condensed.
+ * ?piel=off no la quita (la carga ya ha pasado cuando se lee la query).
+ *
+ * This file is part of the MDC edition of WebFPV (GPLv3 or later).
+ */
+
+@import url("https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,400;0,500;0,700;1,600;1,800&display=swap");
+
+html[data-edition="mdc"] #loading {
+  --led: #00ffb3;
+  background: radial-gradient(120% 90% at 50% 42%, #15151f, #0b0b0f);
+  font-family: "Barlow Condensed", system-ui, sans-serif;
+  color: #f2f2f5;
+}
+
+/* El panel: de papel de cómic a hoja oscura con LED. */
+html[data-edition="mdc"] .loading-panel::before {
+  background: rgb(9, 9, 15);
+  border: 1px solid var(--led);
+  border-radius: 22px 0 22px 0;
+  transform: none;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--led) 45%, transparent), 0 0 22px color-mix(in srgb, var(--led) 40%, transparent),
+              inset 0 0 18px color-mix(in srgb, var(--led) 14%, transparent);
+}
+
+/* WEBFPV -> el logo de la MDC. */
+html[data-edition="mdc"] .loading-mark {
+  width: min(420px, 80vw); aspect-ratio: 1860 / 380;
+  font-size: 0; color: transparent; text-shadow: none;
+  background: url("mdc-logo-h.svg") no-repeat center / contain;
+}
+html[data-edition="mdc"] .loading-mark b { display: none; }
+html[data-edition="mdc"] .loading-panel::after {
+  content: "FPV sim · basado en WebFPV";
+  order: 1; margin-top: 6px;
+  font-size: 13px; letter-spacing: 0.2em; text-transform: uppercase; color: rgba(242, 242, 245, 0.6);
+}
+html[data-edition="mdc"] .loading-mark { order: 0; }
+html[data-edition="mdc"] .loading-stage, html[data-edition="mdc"] .loading-joke,
+html[data-edition="mdc"] .loading-track, html[data-edition="mdc"] .loading-meta,
+html[data-edition="mdc"] .loading-help { order: 2; }
+
+html[data-edition="mdc"] .loading-stage {
+  font-family: "Barlow Condensed", system-ui, sans-serif; font-weight: 800; letter-spacing: 0.1em;
+  color: #f2f2f5; text-shadow: 0 0 18px color-mix(in srgb, var(--led) 45%, transparent);
+}
+
+/* El chiste: de bocadillo de cómic a texto sobre la hoja. */
+html[data-edition="mdc"] .loading-joke {
+  color: rgba(242, 242, 245, 0.78); background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 12px 0 12px 0;
+  font-family: "Barlow Condensed", system-ui, sans-serif; font-size: 17px; font-weight: 500;
+}
+html[data-edition="mdc"] .loading-joke::before, html[data-edition="mdc"] .loading-joke::after { display: none; }
+
+/* La barra. */
+html[data-edition="mdc"] .loading-track {
+  background: rgba(255, 255, 255, 0.06); border: 1px solid color-mix(in srgb, var(--led) 60%, transparent);
+  border-radius: 8px 0 8px 0; overflow: hidden;
+}
+html[data-edition="mdc"] .loading-fill { background: var(--led); box-shadow: 0 0 14px var(--led); }
+html[data-edition="mdc"] .loading-meta, html[data-edition="mdc"] .loading-meta .loading-elapsed { color: rgba(242, 242, 245, 0.55); }
+
+/* Si algo falla. */
+html[data-edition="mdc"] .loading-help, html[data-edition="mdc"] .loading-help b { color: #f2f2f5; }
+html[data-edition="mdc"] .loading-help .loading-why, html[data-edition="mdc"] .loading-help .loading-detail { color: rgba(242, 242, 245, 0.7); }
+
+/* «Powered by Betaflight»: el logo solo lo puede usar WebFPV (NOTICE); el
+ * nombre, en palabras. */
+html[data-edition="mdc"] .loading-powered img { display: none; }
+html[data-edition="mdc"] .loading-powered span { color: rgba(242, 242, 245, 0.55); }
+html[data-edition="mdc"] .loading-powered::after {
+  content: "Betaflight"; font-family: "Barlow Condensed", system-ui, sans-serif;
+  font-weight: 700; font-size: 20px; letter-spacing: 0.06em; color: rgba(242, 242, 245, 0.72);
+}
