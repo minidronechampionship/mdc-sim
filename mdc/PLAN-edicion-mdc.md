@@ -66,3 +66,11 @@ Decidido el 2026-12-21:
 - [ ] Permiso para el modelo Fractal65 (o usar otro whoop).
 - [ ] Su modo ghost: ¿qué es y cuándo llega?
 - [ ] Nuestro PR (`pr-volver-a-la-web/`) y «empezar en vuelo».
+
+## Ramas (desde 2026-12-21)
+
+- **`staging`** (por defecto): cada cambio terminado se fusiona aquí y se despliega en la dirección de pruebas.
+- **`production`**: lo que se sirve al público. Solo entra por fusión desde `staging`, cuando se decide publicar.
+- **Ramas cortas para cada cambio** (`piel-mdc`, `catalan`…): salen de `staging`, vuelven a ella y se borran.
+- **`main`**: copia del WebFPV de Mathew (`upstream/main`). Cada versión suya entra por una rama corta
+  (`git merge upstream/main`), se prueba y pasa a `staging`.
