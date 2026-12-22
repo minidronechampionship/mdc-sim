@@ -14,6 +14,8 @@
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
 
+import { SIN } from './sin.js';
+
 const CADA_MS = 500;
 /* Al salir de las gafas sigue un poco, por si lo interesante es la salida. */
 const COLA_MS = 3000;
@@ -57,6 +59,7 @@ export function abrirDiario() {
       hilo.postMessage({ abre: id });
       manda('ajustes', {
         modo: u.vrMode,
+        sin: SIN.join(','),
         res: u.vrSharp,
         graficos: u.graphics,
         auto: u.graphicsAuto,

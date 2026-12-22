@@ -173,7 +173,7 @@ export function pretendHeadset() {
         delete document.hidden;
         document.dispatchEvent(new Event('visibilitychange'));
         const page = document.getElementById('view');
-        xr.askedAt = [page.width, page.height];
+        xr.askedAt = page && [page.width, page.height];
         const s = new Session();
         xr.session = s;
         setTimeout(() => { s.visibilityState = 'visible-blurred'; s.dispatchEvent(new Event('visibilitychange')); }, 100);
