@@ -579,22 +579,6 @@ async function diario() {
     comprobar('diario: y sigue contando después de un atasco', !hay('fin', () => true)
       && todo().slice(todo().findIndex((x) => x.que === 'vuelve' && x.dato > 5000)).some((x) => x.que === 'estado'), todo().slice(-4));
     comprobar('diario: nada del piloto', !/pilotName|callsign|"name"|email|lap/i.test(JSON.stringify(lineas)));
-    /* Las pruebas de las gafas (mdc/pruebas-gafas.html): la página mínima entra, y con todo apagado se vuela igual. */
-    await p.cdp.send('Page.navigate', { url: `${aqui}/mdc/pruebas-gafas.html?diario` }, p.sessionId);
-    await p.until('!!window.__gogglesNote && !!window.__gogglesState', 20000);
-    await p.cdp.send('Runtime.evaluate', { expression: "document.getElementById('m').click()", userGesture: true }, p.sessionId);
-    await p.until('window.__gogglesState().drawn > 5', 15000);
-    comprobar('pruebas de gafas: la página mínima dibuja en las gafas', await p.evaluate('window.__gogglesState().up'));
-    await p.evaluate('void window.__xr.session.end()');
-    await p.cdp.send('Page.navigate', { url: `${aqui}/mdc/load.html?lang=es&diario&sin=mandos,sonido,pantalla,capa,vallas` }, p.sessionId);
-    await p.sleep(800);
-    await p.until("window.__shellReady && window.__ui && window.__ui.screen === 'title' && !!window.__gogglesNote", 60000);
-    comprobar('pruebas de gafas: todo apagado de verdad', await p.evaluate("navigator.getGamepads().length === 0 && !WebGL2RenderingContext.prototype.fenceSync && !document.body.requestFullscreen && new XRWebGLLayer(null, document.createElement('canvas').getContext('webgl2')).fixedFoveation === null"));
-    await p.cdp.send('Runtime.evaluate', { expression: "void (window.__ui.settings.vrMode = 'fpv', window.__ui.act('launch-go'))", userGesture: true }, p.sessionId);
-    await p.until('window.__gogglesState().up && window.__gogglesState().rate > 0', 30000);
-    comprobar('pruebas de gafas: y vuela sin errores', p.fallos().filter((x) => !/prueba del diario/.test(x)).length === 0, p.fallos());
-    await llega(() => todo().some((x) => x.que === 'ajustes' && x.dato.sin === 'mandos,sonido,pantalla,capa,vallas'));
-    comprobar('pruebas de gafas: el diario dice qué estaba apagado', todo().some((x) => x.que === 'ajustes' && x.dato.sin === 'mandos,sonido,pantalla,capa,vallas') && todo().some((x) => x.que === 'ajustes' && x.dato.modo === 'minima'));
     const pide = (cabeza, body) => receptor.fetch(new Request(`${aqui}/mdc/diario`, { method: 'POST', headers: cabeza, body })).then((s) => s.status);
     comprobar('diario: el receptor rechaza lo de fuera, lo enorme y lo roto', same([await pide({ origin: 'https://otra.web' }, '{}'), await pide({ origin: aqui }, 'x'.repeat(40000)), await pide({ origin: aqui }, '{')], [403, 413, 400]));
   } finally {

@@ -858,7 +858,21 @@ function snapshotAxes(gp) {
  * poll. */
 const ROSTER_MS = 100;
 
+/*
+ * THE PADS AT REST. The last list, handed out in place of asking the browser
+ * while a headset session opens. A Quest 3 (browser 157) stopped giving the
+ * session frames, for good, in 5 openings of 6 with everything running, and in
+ * none of 10 with any one of three things off: these pads asked for every
+ * 2 ms, the sound, or the GPU's fences and the wake lock. So it is
+ * how much is asked of the browser just then, and why it matters is inside
+ * it. See mindGoggles in src/main.js.
+ */
+let padsAtRest = null;
+
 function listGamepads() {
+  if (padsAtRest) {
+    return padsAtRest;
+  }
   const out = [];
   const list = typeof navigator !== 'undefined' && navigator.getGamepads
     ? navigator.getGamepads()
@@ -5569,6 +5583,10 @@ export class InputManager {
     return this.firstGamepad() === null
       && this.hand !== 'keys'
       && Boolean(this.touchSource && this.touchSource.active());
+  }
+
+  restPads(on) {
+    padsAtRest = on ? (padsAtRest || listGamepads()) : null;
   }
 
   /* Called once per animation frame. Emits one timestamped sample when

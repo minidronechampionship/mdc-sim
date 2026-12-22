@@ -661,6 +661,8 @@ export function createGoggles(deps) {
       }
       note('spaces');
       Object.assign(counted, { asked: 0, blind: 0, shown: 0 });
+      rateSaid = 0;
+      rateN = 0;
       head = null;
       ahead = null;
       turned = null;
@@ -746,6 +748,8 @@ export function createGoggles(deps) {
     eyes,
     counted,
     visibility: () => (session ? session.visibilityState : ''),
+    /* Open, on the pilot's face, and the world running in it. */
+    calm: () => Boolean(session) && settling === 0 && session.visibilityState === 'visible',
     /* Frames of the world drawn in the last second. */
     rate: () => rateSaid,
     fov: () => fov,

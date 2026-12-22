@@ -506,6 +506,18 @@ try {
   /* Flown on a Quest 3 that stopped asking for frames as a flight began. */
   await option('vrSharp', 'normal');
   await evaluate('void (window.__steps = [], window.__gogglesNote = (s) => window.__steps.push(s))');
+  /* What stopped it was asking for the pads while it opened. */
+  await evaluate(`void (() => {
+    const ask = navigator.getGamepads.bind(navigator);
+    window.__asks = 0;
+    navigator.getGamepads = () => { window.__asks += 1; return window.__radio ? [window.__radio] : ask(); };
+    const note = window.__gogglesNote;
+    window.__gogglesNote = (s) => {
+      if (s === 'warm') { window.__asks = 0; }
+      if (s === 'settled') { window.__asksOpening = window.__asks; }
+      note(s);
+    };
+  })()`);
   await pressed("void (window.__ui.settings.vrMode = 'vr', window.__ui.act('resume'))");
   await until('window.__xr.session', 15000);
   check('the page is at the size of VR before the headset is asked', same(await evaluate('window.__xr.askedAt'), [1200, 1200]), await evaluate('window.__xr.askedAt'));
@@ -513,6 +525,16 @@ try {
   check('the world waits for the headset to settle', (await evaluate("window.__steps.includes('shown') && !window.__steps.includes('settled')")));
   await until("window.__steps.includes('settled')", 15000);
   check('and it is flying then', (await screen()) === 'flight');
+  check('the pads are not asked for while it opens', (await evaluate('window.__asksOpening')) <= 1, await evaluate('window.__asksOpening'));
+  const asks = async () => { const a = await evaluate('window.__asks'); await sleep(1500); return (await evaluate('window.__asks')) - a; };
+  const idle = await asks();
+  check('nor much with no radio there', idle > 0 && idle <= 12, idle);
+  await evaluate(`void (window.__radio = { id: 'Radio', index: 0, connected: true, mapping: '', timestamp: 1, axes: [0, 0, 0, 0, 0, 0], buttons: [] })`);
+  await sleep(1200);
+  const radio = await asks();
+  check('and a radio plugged in there is read as ever', radio > 40, radio);
+  await evaluate('void (window.__radio = null)');
+  await sleep(1200);
   await evaluate('void (window.__xr.quietAt = 1)');
   await sleep(1000);
   const quiet = await evaluate('window.__xr.frames');
@@ -526,6 +548,7 @@ try {
     () => check('and one that will not wake is left, on the pause menu', false),
   );
   await sleep(300);
+  check('and the page reads its pads again', (await asks()) > 40);
   check('with the page its own size again', (await canvasIs()).w !== 1200, await canvasIs());
   const errs = page.errors.filter((e) => !/favicon|ERR_|Failed to load resource/.test(e));
   check('no page error', errs.length === 0, errs.slice(0, 5));

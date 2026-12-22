@@ -724,9 +724,9 @@ console.log('a headset that has to settle, or goes quiet');
   r.session.visibilityState = 'visible';
   r.session.frame(EYES);
   r.session.frame(EYES);
-  check('hidden in between starts the wait again', frames() === 0);
+  check('hidden in between starts the wait again', frames() === 0 && !r.g.calm());
   r.session.frame(EYES);
-  check('and then the world runs', frames() === 1 && steps.includes('settled'), steps);
+  check('and then the world runs', frames() === 1 && steps.includes('settled') && r.g.calm(), steps);
 
   const wakes = () => steps.filter((x) => x.startsWith('wake')).length;
   r.g.mind(1000);
@@ -747,7 +747,7 @@ console.log('a headset that has to settle, or goes quiet');
   for (let t = 97000; t < 101000; t += 500) { r.g.mind(t); }
   check('three tries and it is ended, and said', !r.g.presenting() && r.log.includes('lost') && r.log.at(-1) === 'end', r.log.slice(-3));
   r.g.mind(200000);
-  check('and nothing is minded after', wakes() === 4, wakes());
+  check('and nothing is minded after', wakes() === 4 && !r.g.calm(), wakes());
 
   const slow = rig({ deps: { settle: 3 } });
   await slow.g.start();

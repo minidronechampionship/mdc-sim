@@ -866,7 +866,13 @@ export async function boot({ loading, bootStart, mapId }) {
    * See src/input/input.js for what that was costing feedforward. The GPU
    * guard's fences are polled on the same tick: one timer, not two.
    */
-  input.startPolling(2, (now) => gpuGate.poll(now));
+  input.startPolling(2, (now) => {
+    /* Not for a headset, which paces itself: see padsAtRest in input.js. The
+     * frame's own look at the fences is enough there. */
+    if (!gogglesUp && !gogglesNext) {
+      gpuGate.poll(now);
+    }
+  });
   /* Hide UI in replay clean mode. failReplay puts both back. */
   if (replayClean) {
     uiRoot.style.display = 'none';
@@ -12736,6 +12742,7 @@ export async function boot({ loading, bootStart, mapId }) {
     const from = gpuGate.state.drawn;
     let fence = null;
     gogglesNext = true;
+    input.restPads(true);
     gogglesSize();
     return new Promise((done) => {
       const look = setInterval(() => {
@@ -12751,7 +12758,27 @@ export async function boot({ loading, bootStart, mapId }) {
       }, 30);
     });
   }
+  /*
+   * The pads are left alone while the headset opens and whenever something of
+   * its own is in front (padsAtRest in input.js). Otherwise a radio is read as
+   * ever, and with none there it is only looked for, twice a second.
+   */
   let minder = 0;
+  function mindGoggles() {
+    goggles.mind(performance.now());
+    /* It may just have ended the session, and onEnd given the pads back. */
+    if (!gogglesUp) {
+      return;
+    }
+    if (!goggles.calm()) {
+      input.restPads(true);
+      return;
+    }
+    input.restPads(false);
+    if (!input.firstGamepad()) {
+      input.restPads(true);
+    }
+  }
   const goggles = createGoggles({
     renderer: shell.renderer,
     onFrame: () => {
@@ -12768,7 +12795,7 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     onStart: (sticks) => {
       gogglesUp = true;
-      minder = setInterval(() => goggles.mind(performance.now()), 500);
+      minder = setInterval(mindGoggles, 500);
       xrSticks = sticks;
       if (timerId !== 0) {
         clearTimeout(timerId);
@@ -12783,6 +12810,7 @@ export async function boot({ loading, bootStart, mapId }) {
     onEnd: () => {
       gogglesUp = false;
       clearInterval(minder);
+      input.restPads(false);
       /* Now and not next frame: a rebuild below would find no pipeline to size. */
       pageSize();
       input.attachTouch(sticksBefore);
@@ -12876,6 +12904,7 @@ export async function boot({ loading, bootStart, mapId }) {
     }).finally(() => {
       gogglesNext = false;
       if (!gogglesUp) {
+        input.restPads(false);
         pageSize();
       }
     });

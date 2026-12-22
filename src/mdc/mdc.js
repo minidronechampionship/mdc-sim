@@ -23,7 +23,6 @@
 import { MDC_EDITION } from '../steam/edition.js';
 import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
 import { currentLanguage } from '../i18n/i18n.js';
-import './sin.js';
 
 export { MDC_EDITION };
 
