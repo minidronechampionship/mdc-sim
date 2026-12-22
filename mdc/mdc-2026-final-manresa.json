@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T01:18:01Z",
+ "modifiedUtc": "2026-12-22T01:19:30Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -24066,7 +24066,7 @@
    "look": "banner",
    "color": "#141518",
    "solid": false,
-   "image": "mdc/img/logo-mdc-h.png"
+   "image": "mdc/img/logo-mdc.png"
   },
   {
    "id": "el-1206",

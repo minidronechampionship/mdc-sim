@@ -609,9 +609,9 @@ function buildMdc() {
   //    34.3-34.9 from the entrance side: yellow on the left, i.e. east; cinematic 151.1-153.5). Below the letters the
   //    cloth is plain black down to 0.6 m. Flown OVER, under the bridge (pilot statement 6).
   var BDY = 27.1, BDT = 2.5;
-  // Edición MDC: el logo entero de la MDC (el de la web, public/logo-h.svg) impreso en las dos caras, en lugar de los
+  // Edición MDC: el logo entero de la MDC (el apilado de la web, public/logo.svg) impreso en las dos caras, en lugar de los
   // trozos de letras que se veían en la carrera.
-  banner("Board 'mini DRONE CHAMPIONSHIP' (black cloth)", 11.0, BDY, 0.6, 2.4, BDT - 0.6, 0, '#141518', '', '#ffffff').image = 'mdc/img/logo-mdc-h.png';
+  banner("Board 'mini DRONE CHAMPIONSHIP' (black cloth)", 11.0, BDY, 0.6, 2.4, BDT - 0.6, 0, '#141518', '', '#ffffff').image = 'mdc/img/logo-mdc.png';
   // Fix round 2, cinematic 151.5-154.0 and race DVR 34.5-34.8: the logo is printed far larger than the frame and turned
   // a quarter, so only its head shows across the top metre of the cloth: a huge yellow 'm', a huge orange-red 'D' and
   // the pale-blue letters 'CHAM', all lying on their side. The rest of the cloth is plain black.
