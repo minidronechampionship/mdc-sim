@@ -589,6 +589,9 @@ function buildCourse(raw) {
       if (Array.isArray(el.panes)) {
         s.panes = el.panes;
       }
+      if (typeof el.rise === 'number') {
+        s.rise = el.rise;
+      }
       if (el.down === true) {
         s.down = true;
       }

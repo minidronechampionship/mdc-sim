@@ -673,8 +673,8 @@ function shelfTexture(boardHex, muted = false) {
 }
 /* A window: panes of pale sky between dark mullions, the top an arch when it is asked for (alpha 0 outside it).
  * White panes with a little sky in them: the material's colour is the light. */
-function windowTexture(cols, rows, arched, aspect, segment = false) {
-  const key = `window|${cols}|${rows}|${arched ? Math.round(aspect * 20) : 0}|${segment ? 's' : ''}`;
+function windowTexture(cols, rows, arched, aspect, segment = false, riseOf = 0.25) {
+  const key = `window|${cols}|${rows}|${arched ? Math.round(aspect * 20) : 0}|${segment ? 's' : ''}|${riseOf}`;
   const W = 256;
   const H = Math.max(64, Math.min(1024, Math.round(256 * aspect)));
   return blockTexture(key, W, H, (ctx) => {
@@ -684,7 +684,8 @@ function windowTexture(cols, rows, arched, aspect, segment = false) {
     ctx.beginPath();
     /* MDC fork, round 3 (look 'archWindow'): a low segmental head, rising a quarter of the window's height (but
      * never more than a half circle would), on straight jambs. `segR` is its radius and `segY` its centre. */
-    const rise = Math.min(W / 2, H * 0.25);
+    /* Edición MDC: `rise` del bloque (fracción de la altura) sube más el arco: los arcos anchos de las salas laterales. */
+    const rise = Math.min(W / 2, H * riseOf);
     const segR = (W * W / 4 + rise * rise) / (2 * rise);
     const segY = segR;
     const segA = Math.asin(Math.min(1, W / (2 * segR)));
@@ -1216,7 +1217,7 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     /* Edición MDC: `panes` [columnas, filas] fija los cristales (las ventanas altas de la biblioteca: tres luces). */
     const cols = s.panes ? s.panes[0] : Math.max(1, Math.min(8, Math.round(fa / (0.55 * K))));
     const rows = s.panes ? s.panes[1] : Math.max(1, Math.min(12, Math.round(fb / (0.6 * K))));
-    const tex = windowTexture(cols, rows, arched, fb / fa, segment);
+    const tex = windowTexture(cols, rows, arched, fb / fa, segment, s.rise ?? 0.25);
     const mat = windowMaterial(tex, s.emissive ?? WINDOW_LIGHT, s.emissive != null ? s.glow : 1);
     for (const f of faces) {
       if (f.axis === lookAxis) {

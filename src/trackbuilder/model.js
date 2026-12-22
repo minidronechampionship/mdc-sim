@@ -1268,6 +1268,10 @@ function elementExtras(type, raw) {
       && el.panes.every((n) => Number.isInteger(n))) {
       out.panes = [Math.max(1, Math.min(8, el.panes[0])), Math.max(1, Math.min(12, el.panes[1]))];
     }
+    /* Edición MDC: cuánto sube el arco de una 'archWindow', en fracción de su altura (de serie, un cuarto). */
+    if (out.look === 'archWindow' && typeof el.rise === 'number' && Number.isFinite(el.rise)) {
+      out.rise = Math.max(0.05, Math.min(1, el.rise));
+    }
     /* MDC fork, fix round 2: a drawn-only block may lean about its depth axis (degrees, a sloping boom). */
     if (out.solid === false && typeof el.tilt === 'number' && Number.isFinite(el.tilt) && el.tilt !== 0) {
       out.tilt = Math.max(-80, Math.min(80, el.tilt));

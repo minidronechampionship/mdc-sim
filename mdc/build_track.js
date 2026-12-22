@@ -397,14 +397,14 @@ function buildMdc() {
   box('Clock door panic bars', 10.2, 11.8, 0.08, 0.11, 1.0, 1.08, { color: '#8d9399', solid: false });
   add('block', 'Round clock above the exit door', 11.0, 0.07, 2.32, 0, { width: 0.56, depth: 0.03, height: 0.56 }, { look: 'clock', solid: false });
   paneAlongX('Window in the south gable, upper east room', 17.6, 20.4, 0.05, UF + 0.7, UF + 2.3);
-  // upper outer walls: low segmental-arched windows, two per bay (plan: a guess)
-  var wins = [0.55, 2.95, 5.41, 7.81, 10.26, 12.66, 15.12, 17.52, 19.98, 22.38, 24.84, 27.24, 29.69, 32.09];
-  for (k = 0; k < wins.length; k++) {
-    paneAlongY('Upper west outer window (tall, arched)', 0.05, wins[k], wins[k] + 1.35, UF + 0.08, UF + 2.7);
-    if (wins[k] !== 19.98 && wins[k] !== 22.38) paneAlongY('Upper east outer window', FW - 0.05, wins[k], wins[k] + 1.35, UF + 0.6, UF + 2.2);
+  // Edición MDC, 22-12-2026 (foto del exterior y de la reforma): las paredes exteriores de las salas de arriba tienen
+  // una ventana por tramo, alineada con las de la banda alta: un arco muy ancho que arranca casi desde abajo (casi
+  // medio punto, `rise`) y tres luces entre dos montantes. En el tramo 5 del este está la ventana del rellano.
+  for (k = 0; k < 7; k++) {
+    var wy = (k + 0.5) * BAY;
+    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.55, N_, { width: 2.6, depth: 0.04, height: 2.05 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.6 }));
+    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.55, N_, { width: 2.6, depth: 0.04, height: 2.05 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.6 }));
   }
-  paneAlongY('Upper east outer window', FW - 0.05, 19.98, 21.25, UF + 0.6, UF + 2.2);   // plan 19.98-21.33, cut at the landing window
-  paneAlongY('Upper east outer window', FW - 0.05, 22.55, 23.73, UF + 0.6, UF + 2.2);   // plan 22.38-23.73, cut at the landing window
   paneAlongY('Arched window at the east stair landing', FW - 0.05, 21.3, 22.5, UF + 0.2, UF + 2.0);
   // entrance vestibule: white box 4.8 x 1.4 x 3 m with two arched glazed doors (their place on the box: a guess)
   box('Entrance vestibule', 8.6, 13.4, 32.6, FD, 0, 3.0);
