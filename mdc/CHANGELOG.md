@@ -12,6 +12,14 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.0.3 — en preparación (rama `catala`)
+
+- El simulador en catalán: las 5224 frases de WebFPV (`src/i18n/lang/ca.js`) y los textos propios de la edición
+  (logo, «WebFPV, la versió completa», la salida a la web). `load.html` abre en catalán un navegador en catalán, y en
+  castellano uno en euskera o gallego. Para repasar las traducciones: `node mdc/traduccio/llistat.mjs` saca un CSV
+  con inglés, castellano y catalán.
+- «Directo a la parrilla de salida (circuito)» en lugar de «… of circuito», que salía en inglés en todos los idiomas.
+
 ## 1.0.2 — en preparación (staging)
 
 - Despliegue con GitHub Actions: un push a `staging_deploy` publica sim-staging y uno a `production_deploy` publica

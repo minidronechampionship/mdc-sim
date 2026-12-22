@@ -22,6 +22,7 @@
 
 import { MDC_EDITION } from '../steam/edition.js';
 import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
+import { currentLanguage } from '../i18n/i18n.js';
 
 export { MDC_EDITION };
 
@@ -63,6 +64,12 @@ const WEBFPV_ROW = Object.freeze({
   action: 'mdc-webfpv',
   note: 'El simulador original de Mathew Harvey, gratis: más circuitos, salas online con otros pilotos, minijuegos y el constructor. Se abre en otra pestaña.',
 });
+/* La misma fila con el simulador en catalán (1.0.3). */
+const WEBFPV_ROW_CA = Object.freeze({
+  label: 'WebFPV, la versió completa',
+  action: 'mdc-webfpv',
+  note: "El simulador original d'en Mathew Harvey, gratis: més circuits, sales en línia amb altres pilots, minijocs i el constructor. S'obre en una altra pestanya.",
+});
 
 /* El único aparato de la edición. */
 export const MDC_CRAFT = 'whoop65';
@@ -79,7 +86,7 @@ export function mdcItems(rows, screen) {
      * puerta de salida y se tiene que notar. */
     const at = out.findIndex((r) => r && r.action === 'host-back');
     const exit = at < 0 ? null : out.splice(at, 1)[0];
-    out.push({ ...WEBFPV_ROW });
+    out.push({ ...(currentLanguage() === 'ca' ? WEBFPV_ROW_CA : WEBFPV_ROW) });
     if (exit) {
       out.push(exit);
     }
@@ -118,10 +125,12 @@ export function mdcHostBack() {
   if (!MDC_EDITION) {
     return null;
   }
-  let lang = 'en';
+  /* Si el simulador va en catalán o en castellano, la salida también. */
+  const cur = currentLanguage();
+  let lang = cur === 'ca' || cur === 'es' ? cur : 'en';
   try {
     const nav = String((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
-    lang = nav.startsWith('ca') ? 'ca' : nav.startsWith('es') ? 'es' : 'en';
+    lang = lang !== 'en' ? lang : nav.startsWith('ca') ? 'ca' : nav.startsWith('es') ? 'es' : 'en';
   } catch (e) {
     /* Sin navigator: en inglés. */
   }
@@ -334,7 +343,7 @@ function addLogo(brand) {
   img.alt = 'Mini Drone Championship';
   const sub = document.createElement('div');
   sub.className = 'mdc-based';
-  sub.textContent = 'FPV sim · basado en WebFPV';
+  sub.textContent = currentLanguage() === 'ca' ? 'FPV sim · basat en WebFPV' : 'FPV sim · basado en WebFPV';
   box.append(img, sub);
   brand.prepend(box);
 }

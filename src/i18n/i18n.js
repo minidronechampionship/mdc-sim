@@ -87,6 +87,7 @@ export const LANGUAGES = Object.freeze([
   { code: 'ko', name: '한국어', tag: 'ko', steam: 'koreana', font: '"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR"' },
   { code: 'hi', name: 'हिन्दी', tag: 'hi', steam: 'hindi', font: '"Nirmala UI", "Kohinoor Devanagari", "Noto Sans Devanagari", "Mangal"' },
   { code: 'es', name: 'Español', tag: 'es', steam: 'spanish', font: null },
+  { code: 'ca', name: 'Català', tag: 'ca', steam: null, font: null },
   { code: 'pt-BR', name: 'Português (Brasil)', tag: 'pt-BR', steam: 'brazilian', font: null },
   { code: 'de', name: 'Deutsch', tag: 'de', steam: 'german', font: null },
   { code: 'fr', name: 'Français', tag: 'fr', steam: 'french', font: null },
@@ -95,7 +96,7 @@ export const LANGUAGES = Object.freeze([
 
 /* The languages whose catalogue file exists. A language in LANGUAGES with no
  * file is not offered, so the picker never lists an empty one. */
-export const SHIPPED = Object.freeze(['en', 'zh-Hans', 'ja', 'ko', 'hi', 'es', 'pt-BR', 'de', 'fr', 'ru']);
+export const SHIPPED = Object.freeze(['en', 'zh-Hans', 'ja', 'ko', 'hi', 'es', 'ca', 'pt-BR', 'de', 'fr', 'ru']);
 
 /* Steam's other names for a language this game has: Latin American Spanish
  * reads the Spanish, Portugal's Portuguese the Brazilian, and Traditional

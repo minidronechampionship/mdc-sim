@@ -177,6 +177,7 @@
     'src/game/tricks.js',
     'src/game/yardrace.js',
     'src/i18n/i18n.js',
+    'src/i18n/lang/ca.js',
     'src/i18n/lang/de.js',
     'src/i18n/lang/es.js',
     'src/i18n/lang/fr.js',

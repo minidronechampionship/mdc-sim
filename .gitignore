@@ -26,3 +26,6 @@ assets/music-src/
 # Copia de lo que se sube a Cloudflare (mdc/deploy/deploy.sh)
 .deploy/
 .wrangler/
+
+# Listado de traducciones (se regenera con node mdc/traduccio/llistat.mjs)
+mdc/traduccio/*.csv

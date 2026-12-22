@@ -11303,7 +11303,7 @@ export class Ui {
            * launchCardSeen. */
           note: seatIsRace(s) && this.seatMatchesMode()
             ? (launchCardSeen(s)
-              ? `Straight to the starting blocks${seat && seat.name ? ` of ${seat.name}` : ''}, set up as last time. Before you fly is under the track in Tracks.`
+              ? `Straight to the starting blocks${seat && seat.name ? ` (${seat.name})` : ''}, set up as last time. Before you fly is under the track in Tracks.`
               : 'Before you fly first: the laps, the pack and what this run counts as, then the grid. Once per track each visit.')
             : undefined,
         };
