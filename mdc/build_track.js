@@ -529,7 +529,7 @@ function buildMdc() {
   // the line scraped them (sim contact test, 43.4, 46.6, 49.2 s). Race DVR 45.4-45.8 and 48.2-48.8 shows the units
   // standing well back from the table row, so they are 0.6 m deep now (west ends at x 15.3) and all pale grey.
   for (k = 0; k < 7; k++) shelfX(15.3, 15.9, 12.4 - 1.5 * k, 0, 1.9, 'grey');
-  for (k = 0; k < 4; k++) box('Strip light under the east gallery', 14.55, 14.67, 3.2 + 2.6 * k, 4.4 + 2.6 * k, SOF - 0.05, SOF - 0.01, { color: '#ffffff', emissive: '#ffffff', glow: 1.6, solid: false });
+  for (k = 0; k < 4; k++) box('Strip light under the east gallery', 14.55, 14.67, 3.2 + 2.6 * k, 4.4 + 2.6 * k, SOF - 0.05, SOF - 0.01, { color: '#fbfcfd', solid: false });   // Edición MDC: panel claro sin luz propia; encendidos quemaban
   for (k = 0; k < 4; k++) shelfX(6.1, 7.2, 2.5 + 2 * k, 0, 1.8, 'grey');
   for (k = 0; k < 3; k++) {
     tbl(9.0, 4.3 + 1.7 * k, 0, 0, '#f4f4f0'); tbl(10.5, 4.3 + 1.7 * k, 0, 0, '#f4f4f0');

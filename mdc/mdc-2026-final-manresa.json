@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T01:29:31Z",
+ "modifiedUtc": "2026-12-22T01:35:52Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -20273,9 +20273,7 @@
     "depth": 1.2,
     "height": 0.04
    },
-   "color": "#ffffff",
-   "emissive": "#ffffff",
-   "glow": 1.6,
+   "color": "#fbfcfd",
    "solid": false
   },
   {
@@ -20295,9 +20293,7 @@
     "depth": 1.2,
     "height": 0.04
    },
-   "color": "#ffffff",
-   "emissive": "#ffffff",
-   "glow": 1.6,
+   "color": "#fbfcfd",
    "solid": false
   },
   {
@@ -20317,9 +20313,7 @@
     "depth": 1.2,
     "height": 0.04
    },
-   "color": "#ffffff",
-   "emissive": "#ffffff",
-   "glow": 1.6,
+   "color": "#fbfcfd",
    "solid": false
   },
   {
@@ -20339,9 +20333,7 @@
     "depth": 1.2,
     "height": 0.04
    },
-   "color": "#ffffff",
-   "emissive": "#ffffff",
-   "glow": 1.6,
+   "color": "#fbfcfd",
    "solid": false
   },
   {
