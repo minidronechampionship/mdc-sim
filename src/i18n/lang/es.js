@@ -5263,5 +5263,8 @@ export default {
 "1rrbkye": "16:9 grande",
 "n83mju": "Volar con los mandos VR",
 "1drcbld": "Encendido: sus palancas son tus sticks. Si hay una emisora o un mando conectado, manda ese.",
-"ml965w": "Apagado: vuelas con una emisora o un mando, y los mandos VR solo mueven los menús."
+"ml965w": "Apagado: vuelas con una emisora o un mando, y los mandos VR solo mueven los menús.",
+"5g4k48": "Seguimiento de la cabeza",
+"6nbt5k": "Encendido: gira la cabeza y la cámara gira contigo. El gatillo fija como «al frente» hacia donde estés mirando.",
+"4fkrxy": "Apagado: la cámara mira hacia donde mira el quad, como en uno de verdad."
 };

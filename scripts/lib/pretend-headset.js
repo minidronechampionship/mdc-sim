@@ -29,6 +29,8 @@ export function pretendHeadset() {
     axes: [0, 0, 0, 0],
     buttons: Array.from({ length: 6 }, () => ({ pressed: false, value: 0 })),
   });
+  /* Where the head points in the room. */
+  xr.head = { x: 0, y: 0, z: 0, w: 1 };
   xr.left = pad();
   xr.right = pad();
   xr.sources = [
@@ -112,7 +114,7 @@ export function pretendHeadset() {
 
     updateRenderState() {}
 
-    async requestReferenceSpace(kind) { xr.space = kind; return { kind }; }
+    async requestReferenceSpace(kind) { xr.space = xr.space || kind; return { kind }; }
 
     requestAnimationFrame(cb) { return this.cbs.push(cb); }
 
@@ -120,7 +122,7 @@ export function pretendHeadset() {
       const cbs = this.cbs;
       this.cbs = [];
       for (const cb of cbs) {
-        cb(performance.now(), { session: this, getViewerPose: () => ({ views }) });
+        cb(performance.now(), { session: this, getViewerPose: () => ({ views }), getPose: () => ({ transform: { orientation: xr.head } }) });
         xr.frames += 1;
       }
       if (xr.layer) {

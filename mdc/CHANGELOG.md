@@ -23,7 +23,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - Gafas VR (Quest y otras, desde su navegador), en pruebas. En el título y en la pausa sale «¡Modos VR detectados!», que lleva
   a **Opciones VR**: modo de visión (Web o FPV), formato de la pantalla (16:9, 4:3 o 16:9 grande) y volar o no con los
   mandos VR. En FPV, «Volar» entra directamente en las gafas; los botones de agarre cambian el tamaño de la pantalla.
-  Faltan el headtracking, el FPV 3D y el modo VR.
+  «Seguimiento de la cabeza» (apagado de serie) gira la cámara con la cabeza; el gatillo la vuelve a centrar.
+  Faltan el FPV 3D y el modo VR.
   - Probado en una Quest 3 el 2026-12-22. Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
     colgaba (ahora se aplican al quitárselas) y la pantalla copiaba la forma de la ventana, muy ancha y baja.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.

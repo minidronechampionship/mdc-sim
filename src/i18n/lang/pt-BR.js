@@ -5263,5 +5263,8 @@ export default {
 "1rrbkye": "16:9 grande",
 "n83mju": "Voar com os controles VR",
 "1drcbld": "Ligado: os analógicos deles são seus sticks. Um rádio ou controle conectado continua tendo prioridade.",
-"ml965w": "Desligado: você voa com um rádio ou controle, e os controles VR só movem os menus."
+"ml965w": "Desligado: você voa com um rádio ou controle, e os controles VR só movem os menus.",
+"5g4k48": "Rastreamento da cabeça",
+"6nbt5k": "Ligado: vire a cabeça e a câmera vira junto. O gatilho faz da direção em que você olha o seu “em frente”.",
+"4fkrxy": "Desligado: a câmera olha para onde o quad olha, como em um de verdade."
 };

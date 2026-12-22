@@ -265,6 +265,37 @@ try {
   check('and still walk the menu', (await evaluate('window.__ui.cursor')) === row + 1);
   await option('vrSticks', true);
 
+  /* Head tracking: the picture turns with the head, and only when asked. */
+  const turnedBy = async (yaw, ms = 250) => {
+    const half = (yaw * Math.PI) / 360;
+    await evaluate(`void (window.__xr.head = { x: 0, y: ${Math.sin(half)}, z: 0, w: ${Math.cos(half)} })`);
+    await sleep(ms);
+  };
+  const ahead = () => evaluate('window.__watch().look');
+  const apart = (a, b) => (Math.acos(Math.min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2])) * 180) / Math.PI;
+  await evaluate("window.__ui.act('resume')");
+  await frames(6);
+  const off0 = await ahead();
+  await turnedBy(30);
+  check('head tracking off, the camera stays on its mount', apart(off0, await ahead()) < 1);
+  await turnedBy(0);
+  await option('vrHead', true);
+  await frames(4);
+  const on0 = await ahead();
+  await turnedBy(30);
+  const on1 = await ahead();
+  check('on, the head turned 30 degrees turns it 30', Math.abs(apart(on0, on1) - 30) < 1.5, { on0, on1, by: apart(on0, on1) });
+  await press('right', 0);
+  await frames(4);
+  check('the trigger makes that straight ahead', apart(on0, await ahead()) < 1.5);
+  await turnedBy(45);
+  const heldAt = await ahead();
+  await evaluate("window.__ui.act('pause'), window.__ui.show('paused')");
+  await frames(4);
+  await turnedBy(0);
+  check('a menu holds the last look', apart(heldAt, await ahead()) < 1.5);
+  await option('vrHead', false);
+
   /* Flown on a Quest: the menu dragged behind the head, because every frame
    * on it read the seated course back out of storage and parsed it. */
   const reads = await evaluate(`new Promise((done) => {

@@ -2137,11 +2137,12 @@ const DEFAULTS = {
    * Off was dropped by the next page load and the prompts came back. */
   supportPrompts: true,
   /* What a VR headset shows, on a browser that has one: VR_MODES and
-   * GOGGLES_SCREENS in src/xr/goggles.js, and whether its own controllers
-   * fly. */
+   * GOGGLES_SCREENS in src/xr/goggles.js, whether its own controllers fly,
+   * and whether the camera turns with the head. */
   vrMode: 'web',
   vrScreen: '16:9',
   vrSticks: true,
+  vrHead: false,
   /* Named preset, not a bag of sliders. 'high' is the authored look and
    * the default on a first run that is not a Steam Deck; see
    * src/render/quality.js. A string so loadSettings' typeof gate accepts
@@ -12548,6 +12549,14 @@ export class Ui {
               : 'Off: you fly with a radio or a gamepad, and the controllers only move the menus.',
             s.vrSticks,
             (v) => { s.vrSticks = v; },
+          ),
+          toggle(
+            'Head tracking',
+            s.vrHead
+              ? 'On: turn your head and the camera turns with it. The trigger makes where you are looking straight ahead.'
+              : 'Off: the camera looks where the quad does, as on a real one.',
+            s.vrHead,
+            (v) => { s.vrHead = v; },
           ),
         ] : []),
         out

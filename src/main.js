@@ -12580,6 +12580,35 @@ export async function boot({ loading, bootStart, mapId }) {
   };
   let sticksBefore = null;
   let xrSticks = null;
+  /*
+   * HEAD TRACKING: the camera turned on its mount by the pilot's head, as a
+   * gimbal does. Drawing only, so the craft never knows. Straight ahead is
+   * where the head points when a flight starts or goes on, and a menu holds
+   * the last look, so the picture behind it stays put.
+   */
+  const headEuler = new THREE.Euler(0, 0, 0, 'YXZ');
+  const headQuat = new THREE.Quaternion();
+  let headLive = false;
+  function turnHead() {
+    if (!gogglesUp || !ui.settings.vrHead) {
+      headLive = false;
+      headQuat.identity();
+      return;
+    }
+    const live = mode === 'flight' && ui.screen === 'flight';
+    if (live && !headLive) {
+      goggles.recentre();
+    }
+    headLive = live;
+    const at = live ? goggles.look() : null;
+    if (at) {
+      headQuat.setFromEuler(headEuler.set(at.pitch, at.yaw, at.roll));
+    }
+    if (fpvLens && !camOverride) {
+      shell.camera.quaternion.multiply(headQuat);
+      shell.camera.updateMatrixWorld();
+    }
+  }
   function pauseFlight() {
     if (mode === 'flight' && ui.screen === 'flight') {
       ui.act('pause');
@@ -12640,8 +12669,12 @@ export async function boot({ loading, bootStart, mapId }) {
         }
       } else if (!flying) {
         input.onKey('Enter', false);
-      } else if (name === 'lower') {
-        input.onKey('KeyR', false);
+      } else {
+        /* The trigger, and a fresh start too. */
+        goggles.recentre();
+        if (name === 'lower') {
+          input.onKey('KeyR', false);
+        }
       }
     },
   });
@@ -14856,6 +14889,11 @@ export async function boot({ loading, bootStart, mapId }) {
       timerYield.pause();
     }
     timerJudging = judging;
+    /* On a frame that is not drawn too: the camera starts from the mount on
+     * every one, and the arrows over the picture are placed on every one. */
+    if (worldLive) {
+      turnHead();
+    }
     if (worldLive && drawThis) {
       placePropView();
       /* The pilot's fisheye, on their own lens only (live, held on the

@@ -404,7 +404,7 @@ async function gafas() {
     await p.evaluate("document.querySelector('.goggles-chip').click()");
     await p.evaluate("void (window.__ui.settings.vrMode = 'fpv', window.__ui.renderMenu())");
     const opciones = await p.evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
-    comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Volar', 'Enrere']
+    comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Seguiment del cap', 'Volar', 'Enrere']
       .every((x) => opciones.includes(x)), opciones);
     await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('back'))");
     await p.accion('fly');

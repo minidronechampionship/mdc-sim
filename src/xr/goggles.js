@@ -138,6 +138,11 @@ export function createGoggles(deps) {
   let starting = false;
   let layer = null;
   let viewer = null;
+  /* The room, to say where the head points: null where it cannot be had. */
+  let room = null;
+  /* The head as it was read last and where straight ahead is, radians. */
+  let head = null;
+  let ahead = null;
   /* Until when it is opening, by the first frame's clock, and whether that
    * is over. */
   let openUntil = 0;
@@ -308,6 +313,32 @@ export function createGoggles(deps) {
     giveBack();
   }
 
+  /* Pan, tilt and roll out of the pose, as a head tracker's three channels.
+   * A frame with no pose (the headset lost the room) keeps the last one. */
+  function readHead(xrFrame) {
+    const pose = room && xrFrame.getPose(viewer, room);
+    if (!pose) {
+      return;
+    }
+    const { x, y, z, w } = pose.transform.orientation;
+    head = {
+      yaw: Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)),
+      pitch: Math.asin(Math.max(-1, Math.min(1, 2 * (w * x - y * z)))),
+      roll: Math.atan2(2 * (x * y + w * z), 1 - 2 * (x * x + z * z)),
+    };
+    ahead = ahead || head;
+  }
+
+  /* Where the head points from straight ahead, or null when it is not known.
+   * Roll is from level and not from how the head was held. */
+  function look() {
+    return head && {
+      yaw: head.yaw - ahead.yaw,
+      pitch: head.pitch - ahead.pitch,
+      roll: head.roll,
+    };
+  }
+
   /* The grips: left for a smaller screen, right for a larger one. */
   function onSize(dir) {
     fov = Math.max(FOV_MIN, Math.min(FOV_MAX, fov + dir * FOV_STEP));
@@ -332,6 +363,7 @@ export function createGoggles(deps) {
         deps.onBlur();
       }
     }
+    readHead(frame);
     sticks.update(session.inputSources, now, (name, repeat) => {
       if (name === 'smaller' || name === 'larger') {
         onSize(name === 'larger' ? 1 : -1);
@@ -391,6 +423,13 @@ export function createGoggles(deps) {
       if (over) {
         return;
       }
+      /* The screen does without it, head tracking does not. */
+      room = await s.requestReferenceSpace('local').catch(() => null);
+      if (over) {
+        return;
+      }
+      head = null;
+      ahead = null;
       res = buildResources(gl);
       giveBack();
       layer = l;
@@ -432,6 +471,9 @@ export function createGoggles(deps) {
     stop,
     grab,
     presenting: () => session !== null,
+    look,
+    /* Where the head points now is straight ahead from here on. */
+    recentre: () => { ahead = head; },
     /* Asked for and not up yet: the page is already covered. */
     starting: () => starting,
     /* One of GOGGLES_SCREENS. The shell draws the picture in its shape. */

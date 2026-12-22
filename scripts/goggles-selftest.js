@@ -389,8 +389,8 @@ class FakeSession extends EventTarget {
   updateRenderState(s) { this.state = s; }
 
   async requestReferenceSpace(k) {
-    if (this.spaceFails) { throw new Error('no space'); }
-    this.space = k;
+    if (this.spaceFails || (k === 'local' && this.noRoom)) { throw new Error('no space'); }
+    this.space = this.space || k;
     return k;
   }
 
@@ -406,7 +406,7 @@ class FakeSession extends EventTarget {
     const cbs = this.cbs;
     this.cbs = [];
     now += 14;
-    cbs.forEach((cb) => cb(now, { session: this, getViewerPose: () => (views ? { views } : null) }));
+    cbs.forEach((cb) => cb(now, { session: this, getViewerPose: () => (views ? { views } : null), getPose: () => this.pose || null }));
   }
 }
 const eye = (name) => ({ name, projectionMatrix: `proj ${name}`, transform: { inverse: { matrix: `eye ${name}` } } });
@@ -558,7 +558,7 @@ console.log('a session');
   check('any other button is the shell\'s, the size never is', log.includes('back') && !log.includes('larger') && !log.includes('smaller'));
 
   const seen = log.length;
-  session.cbs[0](now, { session: new FakeSession(), getViewerPose: () => ({ views: EYES }) });
+  session.cbs[0](now, { session: new FakeSession(), getViewerPose: () => ({ views: EYES }), getPose: () => null });
   check('a frame of some other session is not ours to draw', log.length === seen);
 
   const turn = (state) => { session.visibilityState = state; session.dispatchEvent(new Event('visibilitychange')); };
@@ -580,6 +580,41 @@ console.log('a session');
   session.frame(EYES);
   g.stop();
   check('a late callback from it does nothing', log.length === n, log.slice(n));
+}
+
+console.log('the head');
+{
+  const r = rig();
+  /* Turned by yaw, then pitch, then roll, as a head on a neck. */
+  const turn = (yaw, pitch, roll) => {
+    const [a, b, c] = [yaw, pitch, roll].map((d) => (d * Math.PI) / 360);
+    const [sy, cy, sx, cx, sz, cz] = [Math.sin(a), Math.cos(a), Math.sin(b), Math.cos(b), Math.sin(c), Math.cos(c)];
+    r.session.pose = { transform: { orientation: {
+      x: cy * sx * cz + sy * cx * sz, y: sy * cx * cz - cy * sx * sz, z: cy * cx * sz - sy * sx * cz, w: cy * cx * cz + sy * sx * sz,
+    } } };
+    r.session.frame(EYES);
+  };
+  const at = (yaw, pitch, roll) => {
+    const l = r.g.look();
+    return [l.yaw - (yaw * Math.PI) / 180, l.pitch - (pitch * Math.PI) / 180, l.roll - (roll * Math.PI) / 180].every((d) => Math.abs(d) < 1e-9);
+  };
+  await r.g.start();
+  r.session.frame(EYES);
+  check('not known until the headset says', r.g.look() === null);
+  turn(30, 10, 0);
+  check('straight ahead is where it was first', at(0, 0, 0), r.g.look());
+  turn(50, -10, 15);
+  check('then pan, tilt and roll from there', at(20, -20, 15), r.g.look());
+  r.session.pose = null;
+  r.session.frame(EYES);
+  check('a frame with no pose keeps the last', at(20, -20, 15));
+  r.g.recentre();
+  check('recentred, only the roll is left', at(0, 0, 15), r.g.look());
+  const blind = rig();
+  blind.session.noRoom = true;
+  await blind.g.start();
+  blind.session.frame(EYES);
+  check('a headset with no room to say it in still shows the screen', blind.g.presenting() && blind.g.look() === null);
 }
 
 console.log('and a second one');

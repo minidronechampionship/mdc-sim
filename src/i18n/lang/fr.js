@@ -5263,5 +5263,8 @@ export default {
 "1rrbkye": "16:9 grand",
 "n83mju": "Voler avec les manettes VR",
 "1drcbld": "Activé : leurs joysticks sont tes manches. Une radio ou une manette branchée reste prioritaire.",
-"ml965w": "Désactivé : tu voles avec une radio ou une manette, et les manettes VR ne servent qu’aux menus."
+"ml965w": "Désactivé : tu voles avec une radio ou une manette, et les manettes VR ne servent qu’aux menus.",
+"5g4k48": "Suivi de la tête",
+"6nbt5k": "Activé : tourne la tête et la caméra tourne avec elle. La gâchette fait de ta direction de regard le tout droit.",
+"4fkrxy": "Désactivé : la caméra regarde là où regarde le quad, comme sur un vrai."
 };

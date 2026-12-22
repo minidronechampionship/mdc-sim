@@ -5264,5 +5264,8 @@ export default {
 "1rrbkye": "16:9 gran",
 "n83mju": "Volar amb els comandaments VR",
 "1drcbld": "Encès: les seves palanques són els teus sticks. Si hi ha una emissora o un comandament connectat, mana aquest.",
-"ml965w": "Apagat: voles amb una emissora o un comandament, i els comandaments VR només mouen els menús."
+"ml965w": "Apagat: voles amb una emissora o un comandament, i els comandaments VR només mouen els menús.",
+"5g4k48": "Seguiment del cap",
+"6nbt5k": "Engegat: gira el cap i la càmera gira amb tu. El gallet fixa com a «al davant» cap on estiguis mirant.",
+"4fkrxy": "Apagat: la càmera mira cap on mira el quad, com en un de veritat."
 };

@@ -5263,5 +5263,8 @@ export default {
 "1rrbkye": "16:9 groß",
 "n83mju": "Mit den VR-Controllern fliegen",
 "1drcbld": "An: ihre Daumensticks sind deine Sticks. Eine angeschlossene Fernsteuerung oder ein Gamepad hat weiter Vorrang.",
-"ml965w": "Aus: du fliegst mit Fernsteuerung oder Gamepad, die Controller bedienen nur die Menüs."
+"ml965w": "Aus: du fliegst mit Fernsteuerung oder Gamepad, die Controller bedienen nur die Menüs.",
+"5g4k48": "Kopfverfolgung",
+"6nbt5k": "An: Dreh den Kopf, und die Kamera dreht sich mit. Der Trigger macht deine Blickrichtung zu geradeaus.",
+"4fkrxy": "Aus: Die Kamera schaut dorthin, wo der Quad hinschaut, wie bei einem echten."
 };
