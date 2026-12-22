@@ -47,9 +47,13 @@ import { createXrSticks } from './xrsticks.js';
 const DISTANCE = 2.5;
 
 const FOV_MIN = 40;
-const FOV_MAX = 110;
+const FOV_MAX = 100;
 const FOV_STEP = 5;
-const FOV_KEY = 'webfpv.goggles.width';
+const FOV_KEY = 'webfpv.goggles.across';
+
+/* A session comes up behind the headset's own fade or question, and says it
+ * is not visible while it does. That is not the pilot leaving. */
+const OPENING_MS = 3000;
 
 /*
  * The screens there are: the picture's own shape in CSS pixels, and how wide
@@ -59,9 +63,9 @@ const FOV_KEY = 'webfpv.goggles.width';
  * width, and each screen keeps its own: see onSize.
  */
 export const GOGGLES_SCREENS = {
-  '16:9': { id: '16:9', w: 1280, h: 720, fov: 80 },
-  '4:3': { id: '4:3', w: 1200, h: 900, fov: 70 },
-  large: { id: 'large', w: 1280, h: 720, fov: 100 },
+  '16:9': { id: '16:9', w: 1280, h: 720, fov: 65 },
+  '4:3': { id: '4:3', w: 1200, h: 900, fov: 58 },
+  large: { id: 'large', w: 1280, h: 720, fov: 80 },
 };
 /* The view modes, the page itself first. */
 export const VR_MODES = ['web', 'fpv'];
@@ -134,6 +138,10 @@ export function createGoggles(deps) {
   let starting = false;
   let layer = null;
   let viewer = null;
+  /* Until when it is opening, by the first frame's clock, and whether that
+   * is over. */
+  let openUntil = 0;
+  let opened = false;
   let res = null;
   let screen = GOGGLES_SCREENS['16:9'];
   let fov = readFov(screen);
@@ -316,6 +324,14 @@ export function createGoggles(deps) {
     }
     /* First, as the shell's own loops do, so a thrown body stops nothing. */
     session.requestAnimationFrame(xrFrame);
+    if (openUntil === 0) {
+      openUntil = now + OPENING_MS;
+    } else if (!opened && now >= openUntil) {
+      opened = true;
+      if (session.visibilityState !== 'visible') {
+        deps.onBlur();
+      }
+    }
     sticks.update(session.inputSources, now, (name, repeat) => {
       if (name === 'smaller' || name === 'larger') {
         onSize(name === 'larger' ? 1 : -1);
@@ -378,9 +394,12 @@ export function createGoggles(deps) {
       res = buildResources(gl);
       giveBack();
       layer = l;
+      openUntil = 0;
+      opened = false;
       panel.reset();
       s.addEventListener('visibilitychange', () => {
-        if (s === session && s.visibilityState !== 'visible') {
+        /* At once, because a headset taken off gives no more frames. */
+        if (s === session && opened && s.visibilityState !== 'visible') {
           deps.onBlur();
         }
       });
@@ -413,6 +432,8 @@ export function createGoggles(deps) {
     stop,
     grab,
     presenting: () => session !== null,
+    /* Asked for and not up yet: the page is already covered. */
+    starting: () => starting,
     /* One of GOGGLES_SCREENS. The shell draws the picture in its shape. */
     setScreen(next) {
       if (next !== screen) {

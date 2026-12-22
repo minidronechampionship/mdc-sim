@@ -15808,7 +15808,7 @@ export async function boot({ loading, bootStart, mapId }) {
   document.addEventListener('visibilitychange', () => {
     /* The page may count as hidden while its headset session is what the
      * pilot is looking at. The session says for itself when it is not. */
-    if (goggles.presenting()) {
+    if (goggles.presenting() || goggles.starting()) {
       return;
     }
     if (!document.hidden) {

@@ -511,7 +511,7 @@ console.log('a session');
       && c.some((x) => x[0] === 'disable' && x[1] === k)));
   const size = () => named(c, 'uniform3f')[0].slice(2);
   const across = (s) => (2 * Math.atan(s[0] / s[2]) * 180) / Math.PI;
-  check('80 degrees across and the page\'s shape', near(across(size()), 80) && near(size()[0] / size()[1], 1280 / 720), size());
+  check('65 degrees across and the page\'s shape', near(across(size()), 65) && near(size()[0] / size()[1], 1280 / 720), size());
 
   check('the words are laid over the picture, not in place of it', c.findIndex((x) => x[0] === 'enable' && x[1] === 'BLEND')
     > c.findIndex((x) => x[0] === 'drawArrays') && same(named(c, 'blendFunc')[0].slice(1), ['ONE', 'ONE_MINUS_SRC_ALPHA']));
@@ -539,33 +539,38 @@ console.log('a session');
     session.frame(EYES);
   };
   squeeze('right', 1);
-  check('the right grip is five degrees more, kept', g.fov() === 85 && store.get('webfpv.goggles.width.16:9') === '85');
+  check('the right grip is five degrees more, kept', g.fov() === 70 && store.get('webfpv.goggles.across.16:9') === '70');
   c = r.take();
-  check('and is what is drawn', near(across(named(c, 'uniform3f').at(-1).slice(2)), 85));
+  check('and is what is drawn', near(across(named(c, 'uniform3f').at(-1).slice(2)), 70));
   squeeze('left', 1);
-  check('and the left five less', g.fov() === 80);
+  check('and the left five less', g.fov() === 65);
   for (let i = 0; i < 12; i += 1) { squeeze('right', 1); }
-  check('up to 110', g.fov() === 110);
+  check('up to 100', g.fov() === 100);
   storeThrows = true;
   for (let i = 0; i < 20; i += 1) { squeeze('left', 1); }
   storeThrows = false;
-  check('down to 40, and with nowhere to keep it all the same', g.fov() === 40 && store.get('webfpv.goggles.width.16:9') === '110');
+  check('down to 40, and with nowhere to keep it all the same', g.fov() === 40 && store.get('webfpv.goggles.across.16:9') === '100');
   squeeze('right', 5);
   g.setScreen(GOGGLES_SCREENS['4:3']);
-  check('another screen has a width of its own', g.fov() === 70 && g.screen().id === '4:3');
+  check('another screen has a width of its own', g.fov() === 58 && g.screen().id === '4:3');
   g.setScreen(GOGGLES_SCREENS['16:9']);
-  check('and the first one keeps what it was given', g.fov() === 110);
+  check('and the first one keeps what it was given', g.fov() === 100);
   check('any other button is the shell\'s, the size never is', log.includes('back') && !log.includes('larger') && !log.includes('smaller'));
 
   const seen = log.length;
   session.cbs[0](now, { session: new FakeSession(), getViewerPose: () => ({ views: EYES }) });
   check('a frame of some other session is not ours to draw', log.length === seen);
 
-  session.dispatchEvent(new Event('visibilitychange'));
+  const turn = (state) => { session.visibilityState = state; session.dispatchEvent(new Event('visibilitychange')); };
+  turn('visible-blurred');
+  check('behind the headset\'s own fade while it opens is not leaving', !log.includes('blur'));
+  turn('visible');
+  now += 5000;
+  session.frame(EYES);
+  turn('visible');
   check('a change that leaves it visible says nothing', !log.includes('blur'));
-  session.visibilityState = 'visible-blurred';
-  session.dispatchEvent(new Event('visibilitychange'));
-  check('the headset\'s menu over it is said', log.at(-1) === 'blur');
+  turn('visible-blurred');
+  check('the headset\'s menu over it is said at once', log.at(-1) === 'blur');
 
   g.stop();
   check('stopped, it says so once and is down', log.filter((x) => x === 'end').length === 1 && !g.presenting());
@@ -582,7 +587,8 @@ console.log('and a second one');
   const second = new FakeSession();
   const queue = [];
   let held = null;
-  const r = rig({ xr: { requestSession: async () => queue.shift() }, deps: { onStart: (s) => { held = s; } } });
+  let blurs = 0;
+  const r = rig({ xr: { requestSession: async () => queue.shift() }, deps: { onStart: (s) => { held = s; }, onBlur: () => { blurs += 1; } } });
   queue.push(r.session, second);
   await r.g.start();
   const p = pair();
@@ -596,6 +602,15 @@ console.log('and a second one');
   r.take();
   second.frame(EYES);
   check('the words are drawn afresh for it, though none has changed', named(r.take(), 'texImage2D').length === 1);
+  second.visibilityState = 'hidden';
+  second.dispatchEvent(new Event('visibilitychange'));
+  now += 1000;
+  second.frame(EYES);
+  check('covered while it opens, nothing is said yet', blurs === 0);
+  now += 4000;
+  second.frame(EYES);
+  second.frame(EYES);
+  check('still covered when that is over, it is, once', blurs === 1);
 }
 
 console.log('the ways it goes wrong');
@@ -644,13 +659,13 @@ console.log('the ways it goes wrong');
   check('a browser with no foveation to turn off starts all the same', r.g.presenting()
     && !('fixedFoveation' in r.session.state.baseLayer));
 
-  for (const [kept, want] of [['75', 75], ['40', 40], ['110', 110], ['7', 80], ['900', 80], ['wide', 80], [null, 80]]) {
+  for (const [kept, want] of [['75', 75], ['40', 40], ['100', 100], ['7', 65], ['900', 65], ['wide', 65], [null, 65]]) {
     store.clear();
-    if (kept !== null) { store.set('webfpv.goggles.width.16:9', kept); }
+    if (kept !== null) { store.set('webfpv.goggles.across.16:9', kept); }
     check(`a kept size of ${kept} is ${want}`, rig().g.fov() === want);
   }
   storeThrows = true;
-  check('and none to be read is the usual one', rig().g.fov() === 80);
+  check('and none to be read is the usual one', rig().g.fov() === 65);
   storeThrows = false;
 }
 

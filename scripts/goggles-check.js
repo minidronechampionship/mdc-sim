@@ -99,6 +99,7 @@ try {
     return r.width > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.goggles-chip') === ${CHIP}; })()`);
   await until(`!${CHIP}.hidden`, 5000).catch(() => {});
   await sleep(300);
+  for (let k = 0; k < 40 && !(await seen()); k += 1) { await sleep(250); }
   check('the title says there is a headset', await seen());
   await pressed(`${CHIP}.click()`);
   const rows = () => evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
@@ -144,8 +145,8 @@ try {
   const ratio = w(a.left) / 2.1 / ((a.left.t - a.left.b) / 2.1);
   /* The window here is a low strip, as a headset's browser is. */
   check('16:9 whatever the window is', Math.abs(ratio - 16 / 9) < 0.05, ratio);
-  const wide = 2 * Math.tan((80 * Math.PI) / 360) / 2.1 * a.eye;
-  check('80 degrees across', Math.abs(w(a.left) - wide) < 5, { got: w(a.left), want: Math.round(wide) });
+  const wide = 2 * Math.tan((65 * Math.PI) / 360) / 2.1 * a.eye;
+  check('65 degrees across', Math.abs(w(a.left) - wide) < 5, { got: w(a.left), want: Math.round(wide) });
   /* 0.032 m to the side of a screen 2.5 m off, plus the lopsided frustum. */
   check('the eyes converge on it', a.left.l > a.right.l, { left: a.left.l, right: a.right.l });
   const like = await evaluate('window.__xr.compare()');
@@ -251,7 +252,7 @@ try {
   const large = await glass();
   await option('vrScreen', '16:9');
   const again = await glass();
-  check('the three screens, changed while they are looked at', Math.abs(box.ratio - 4 / 3) < 0.05 && large.h > std.h * 1.3
+  check('the three screens, changed while they are looked at', Math.abs(box.ratio - 4 / 3) < 0.05 && large.h > std.h * 1.25
     && box.w < std.w && Math.abs(again.w - std.w) < 3, { std, box, large, again });
   await option('vrSticks', false);
   await stick('right', 0.9, 0);
@@ -376,7 +377,8 @@ try {
   await evaluate("void (window.__ui.settings.vrMode = 'fpv')");
   await pressed("void window.__ui.act('launch-go')");
   await until('window.__xr.session', 10000).then(() => check('Fly goes straight into the headset', true), () => check('Fly goes straight into the headset', false));
-  await sleep(300);
+  await sleep(900);
+  check('and flies, with no pause on the way in', (await screen()) === 'flight');
   await option('vrMode', 'web');
   await until('!window.__xr.session', 8000).then(() => check('Web takes the pilot out of it', true), () => check('Web takes the pilot out of it', false));
   await evaluate("void (window.__ui.settings.vrMode = 'fpv')");

@@ -145,8 +145,18 @@ export function pretendHeadset() {
         if (xr.refuse) {
           throw new DOMException('no headset', 'NotSupportedError');
         }
-        xr.session = new Session();
-        return xr.session;
+        /* As a real one comes up: the page is covered first, and the session
+         * is behind the headset's own fade for a moment. */
+        Object.defineProperty(document, 'hidden', { value: true, configurable: true });
+        document.dispatchEvent(new Event('visibilitychange'));
+        await new Promise((done) => { setTimeout(done, 50); });
+        delete document.hidden;
+        document.dispatchEvent(new Event('visibilitychange'));
+        const s = new Session();
+        xr.session = s;
+        setTimeout(() => { s.visibilityState = 'visible-blurred'; s.dispatchEvent(new Event('visibilitychange')); }, 100);
+        setTimeout(() => { s.visibilityState = 'visible'; s.dispatchEvent(new Event('visibilitychange')); }, 400);
+        return s;
       },
     },
   });
