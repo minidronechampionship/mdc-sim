@@ -29,8 +29,9 @@ del zip de la primera entrega y quedan como histórico.
 | Rama | Para qué |
 |---|---|
 | `staging` | Por defecto. Aquí se trabaja y se prueba. |
-| `production` | Lo publicado. Se pasa desde staging al sacar versión. |
+| `production` | La versión cerrada. Se pasa desde staging al sacar versión. |
 | `main` | Espejo de Mathew (`upstream/main`). No se trabaja aquí. |
+| `staging_deploy`, `production_deploy` | Lo publicado en sim-staging y en sim. Un push aquí despliega (ver «Despliegue»). |
 
 - **Traer cambios de Mathew:**
   1. `git fetch upstream`;
@@ -85,15 +86,22 @@ del zip de la primera entrega y quedan como histórico.
 
 ## Despliegue
 
-Cloudflare, solo archivos estáticos (gratis). Hay un dominio por rama:
+Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una rama de despliegue**; en `staging` y
+`production` se trabaja y se comparte sin publicar nada.
 
-| Rama | Dominio | Cómo se despliega |
+| Rama de despliegue | Dominio | Se publica con |
 |---|---|---|
-| `staging` | https://sim-staging.minidronechampionship.com | `bash mdc/deploy/deploy.sh staging` |
-| `production` | https://sim.minidronechampionship.com | `bash mdc/deploy/deploy.sh production` |
+| `staging_deploy` | https://sim-staging.minidronechampionship.com | `git push origin staging:staging_deploy` |
+| `production_deploy` | https://sim.minidronechampionship.com | `git push origin production:production_deploy` |
 
-- El script sube lo commiteado en `origin/<rama>` (con `git archive`), no la carpeta de trabajo.
-- La configuración está en `mdc/deploy/wrangler.jsonc`. Hace falta `wrangler login` con la cuenta de Cloudflare de la MDC.
+- El push lo despliega GitHub Actions (`.github/workflows/deploy.yml`, pestaña Actions del repositorio), que al acabar
+  comprueba que la web responde. No hace falta cuenta de Cloudflare: basta con poder hacer push. Usa los secretos
+  `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` del repositorio.
+- Siempre en avance rápido, nunca forzado. `production_deploy` solo cuando lo diga quien lleva la MDC, con la versión
+  cerrada antes (ver «Versión»).
+- A mano (necesita `wrangler login` con la cuenta de Cloudflare de la MDC): `bash mdc/deploy/deploy.sh staging|production`
+  sube lo commiteado en `origin/<entorno>_deploy` (con `git archive`), no la carpeta de trabajo.
+- La configuración está en `mdc/deploy/wrangler.jsonc`.
 - La web tiene su propio staging en https://staging.minidronechampionship.com: fuera de buscadores, sin avisos y
   volando sim-staging. La web de producción vuela `sim.`.
 

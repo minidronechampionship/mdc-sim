@@ -1,0 +1,39 @@
+# Edición MDC: publicar es hacer push a una rama de despliegue. staging_deploy publica sim-staging.minidronechampionship.com
+# y production_deploy publica sim.minidronechampionship.com, con mdc/deploy/deploy.sh (sin la cuenta de Cloudflare de
+# nadie). En staging y production se trabaja y se comparte sin publicar nada.
+# Secretos del repositorio: CLOUDFLARE_API_TOKEN (plantilla «Edit Cloudflare Workers») y CLOUDFLARE_ACCOUNT_ID.
+# Solo corre en minidronechampionship/mdc-sim: en un fork o en el repositorio de Mathew no hace nada.
+name: Desplegar
+on:
+  push:
+    branches: [staging_deploy, production_deploy]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.ref_name }}
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.repository == 'minidronechampionship/mdc-sim' && (github.ref_name == 'staging_deploy' || github.ref_name == 'production_deploy')
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref_name == 'production_deploy' && 'production' || 'staging' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Desplegar en Cloudflare
+        env:
+          DEPLOY_REF: HEAD
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: bash mdc/deploy/deploy.sh "${{ github.ref_name == 'production_deploy' && 'production' || 'staging' }}"
+      - name: Comprobar la web publicada
+        run: |
+          host=$([ "${{ github.ref_name }}" = production_deploy ] && echo sim || echo sim-staging).minidronechampionship.com
+          sleep 10
+          for u in mdc/load.html dist/sim.wasm mdc/mdc-2026-final-manresa.json; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "https://$host/$u")
+            echo "$code $u"; [ "$code" = 200 ]
+          done
