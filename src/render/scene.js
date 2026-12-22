@@ -40,6 +40,7 @@
  */
 
 import * as THREE from 'three';
+import { MDC_EDITION } from '../steam/edition.js';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import {
   celMaterial, outlineHull, updateCelTime, setCelCloudShadows, CLOUD_SHADOW_GLSL,
@@ -6480,7 +6481,9 @@ function attractOrbit(course, gates, tops, heightFn) {
    * low, so the craft is seen where the run will begin. Without the
    * parameter nothing changes. Added 2026-12-21.
    */
-  if (typeof location !== 'undefined' && new URLSearchParams(location.search).get('title') === 'start') {
+  /* Edición MDC: es también la cámara por defecto de la edición, venga como venga el piloto. La vuelta alrededor del
+   * circuito salía de la sala en la nave de Manresa (radio de 10 m entre paredes de celosía a 5 m del centro). */
+  if (MDC_EDITION || (typeof location !== 'undefined' && new URLSearchParams(location.search).get('title') === 'start')) {
     const K = course && course.trackClass === 'micro' ? MICRO_SCALE : 1;
     /* The spawn's own height when it has one: on a course with floors the
      * pads can be upstairs, and the height function answers the ground
