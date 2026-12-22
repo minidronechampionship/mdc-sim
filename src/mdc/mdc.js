@@ -121,6 +121,17 @@ const MDC_BACK_LABEL = {
   en: '‹ Exit to the MDC website',
 };
 
+/* La nota de la fila de salida en el idioma del simulador (en WebFPV va
+ * siempre en inglés). Null fuera de la edición o en otro idioma. */
+const MDC_BACK_NOTE = {
+  ca: 'Surt del simulador i torna a la web d\'on venies.',
+  es: 'Sale del simulador y vuelve a la web de la que venías.',
+};
+
+export function mdcHostBackNote() {
+  return MDC_EDITION ? MDC_BACK_NOTE[currentLanguage()] || null : null;
+}
+
 export function mdcHostBack() {
   if (!MDC_EDITION) {
     return null;

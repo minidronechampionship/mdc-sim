@@ -301,7 +301,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcItems } from '../mdc/mdc.js';
+import { mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -350,7 +350,7 @@ const HOST_BACK = (() => {
   }
 })() || mdcHostBack();
 function hostBackRows() {
-  return HOST_BACK ? [{ label: HOST_BACK.label, action: 'host-back', note: 'Leaves the simulator and goes back to the site you came from.' }] : [];
+  return HOST_BACK ? [{ label: HOST_BACK.label, action: 'host-back', note: mdcHostBackNote() || 'Leaves the simulator and goes back to the site you came from.' }] : [];
 }
 
 const LINK_ACTIONS = new Set(['leaderboard', 'seat-board', 'wiki', 'support', 'partners', 'card-board']);
