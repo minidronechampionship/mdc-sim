@@ -457,6 +457,7 @@ try {
   await until(`window.__xr.frames > ${f0} + 10`, 15000);
   const t0 = await drawn();
   await sleep(600);
+  await until('window.__gogglesState().rate > 0', 5000).catch(() => {});
   check('the timer loop hands over to the headset', (await drawn()) > t0);
   await evaluate('window.__xr.session.end()');
   await sleep(300);
@@ -502,6 +503,30 @@ try {
   await sleep(500);
   check('a flight that began with no press waits on the pause menu for one', (await screen()) === 'paused' && !(await evaluate('Boolean(window.__xr.session)')));
   await evaluate('void delete navigator.userActivation');
+  /* Flown on a Quest 3 that stopped asking for frames as a flight began. */
+  await option('vrSharp', 'normal');
+  await evaluate('void (window.__steps = [], window.__gogglesNote = (s) => window.__steps.push(s))');
+  await pressed("void (window.__ui.settings.vrMode = 'vr', window.__ui.act('resume'))");
+  await until('window.__xr.session', 15000);
+  check('the page is at the size of VR before the headset is asked', same(await evaluate('window.__xr.askedAt'), [1200, 1200]), await evaluate('window.__xr.askedAt'));
+  await frames(3);
+  check('the world waits for the headset to settle', (await evaluate("window.__steps.includes('shown') && !window.__steps.includes('settled')")));
+  await until("window.__steps.includes('settled')", 15000);
+  check('and it is flying then', (await screen()) === 'flight');
+  await evaluate('void (window.__xr.quietAt = 1)');
+  await sleep(1000);
+  const quiet = await evaluate('window.__xr.frames');
+  await until(`window.__xr.frames > ${quiet} + 20`, 9000).then(
+    () => check('a headset that goes quiet is woken', true),
+    () => check('a headset that goes quiet is woken', false),
+  );
+  await evaluate("void (window.__xr.quietFor = 'good', window.__xr.quietAt = 1)");
+  await until("!window.__xr.session && window.__ui.screen === 'paused'", 14000).then(
+    () => check('and one that will not wake is left, on the pause menu', true),
+    () => check('and one that will not wake is left, on the pause menu', false),
+  );
+  await sleep(300);
+  check('with the page its own size again', (await canvasIs()).w !== 1200, await canvasIs());
   const errs = page.errors.filter((e) => !/favicon|ERR_|Failed to load resource/.test(e));
   check('no page error', errs.length === 0, errs.slice(0, 5));
 } catch (e) {

@@ -849,6 +849,8 @@ export async function boot({ loading, bootStart, mapId }) {
   /* A headset session is up: see THE GOGGLES VIEW. Here because the first world
    * is sized by it: see renderScaleOf. */
   let gogglesUp = false;
+  /* Or about to be, and the page is already drawn at its size. */
+  let gogglesNext = false;
   const autoScale = createAutoScale();
   /* Whether Auto has already moved the preset this session, each way. */
   let autoDemoted = false;
@@ -9382,7 +9384,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * world. Flown on a Quest 3: it froze again and again as a flight began.
    */
   function inVr() {
-    return gogglesUp && ui.settings.vrMode === 'vr';
+    return (gogglesUp || gogglesNext) && ui.settings.vrMode === 'vr';
   }
   function renderScaleOf(s) {
     const user = (Number(s.renderScale) || 100) / 100;
@@ -12708,6 +12710,48 @@ export async function boot({ loading, bootStart, mapId }) {
       ui.show('paused');
     }
   }
+  function pageSize() {
+    holdViewport(null);
+    freePixels(false);
+    resizeDirty = true;
+    applyResizeIfDirty();
+  }
+  function gogglesSize() {
+    const c = goggles.canvas();
+    holdViewport(c);
+    freePixels(Boolean(c.exact));
+    resizeDirty = true;
+  }
+  /*
+   * THE TARGETS ARE BUILT BEFORE THE HEADSET IS ASKED FOR. In there the first
+   * frame built all of them at the headset's size, and on a Quest 3 the GPU
+   * was gone for 3.5 s while the headset was still opening. So the page draws
+   * a few frames at that size first and waits for the GPU to be done with
+   * them. Not for longer than a press lasts, which is 5 s in Chrome.
+   */
+  const WARM_MS = 2500;
+  function warmForGoggles() {
+    const until = performance.now() + WARM_MS;
+    const gl = shell.renderer.getContext();
+    const from = gpuGate.state.drawn;
+    let fence = null;
+    gogglesNext = true;
+    gogglesSize();
+    return new Promise((done) => {
+      const look = setInterval(() => {
+        if (!fence && gpuGate.state.drawn >= from + 3) {
+          fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+          gl.flush();
+        }
+        if ((fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED) || performance.now() >= until) {
+          clearInterval(look);
+          gl.deleteSync(fence);
+          done();
+        }
+      }, 30);
+    });
+  }
+  let minder = 0;
   const goggles = createGoggles({
     renderer: shell.renderer,
     onFrame: () => {
@@ -12724,6 +12768,7 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     onStart: (sticks) => {
       gogglesUp = true;
+      minder = setInterval(() => goggles.mind(performance.now()), 500);
       xrSticks = sticks;
       if (timerId !== 0) {
         clearTimeout(timerId);
@@ -12737,11 +12782,9 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     onEnd: () => {
       gogglesUp = false;
+      clearInterval(minder);
       /* Now and not next frame: a rebuild below would find no pipeline to size. */
-      holdViewport(null);
-      freePixels(false);
-      resizeDirty = true;
-      applyResizeIfDirty();
+      pageSize();
       input.attachTouch(sticksBefore);
       sticksBefore = null;
       gpuGate.reset();
@@ -12757,6 +12800,9 @@ export async function boot({ loading, bootStart, mapId }) {
       }
     },
     onBlur: pauseFlight,
+    settle: 30,
+    warm: warmForGoggles,
+    onLost: () => mpSay('The headset could not start.'),
     note: (step) => {
       if (window.__gogglesNote) {
         window.__gogglesNote(step);
@@ -12798,9 +12844,7 @@ export async function boot({ loading, bootStart, mapId }) {
       goggles.stop();
       return;
     }
-    holdViewport(goggles.canvas());
-    freePixels(Boolean(goggles.canvas().exact));
-    resizeDirty = true;
+    gogglesSize();
     /* Off, the controllers still walk the menus: xrsticks.js calls those out
      * for itself. */
     if (ui.settings.vrSticks) {
@@ -12820,12 +12864,20 @@ export async function boot({ loading, bootStart, mapId }) {
     if (ui.settings.vrMode === 'web' || !ui.gogglesOffered || gogglesUp || swapInFlight) {
       return '';
     }
+    if (goggles.starting()) {
+      return 'in';
+    }
     if (navigator.userActivation && !navigator.userActivation.isActive) {
       return 'press';
     }
     goggles.start().catch((e) => {
       console.warn('goggles', e);
       mpSay('The headset could not start.');
+    }).finally(() => {
+      gogglesNext = false;
+      if (!gogglesUp) {
+        pageSize();
+      }
     });
     return 'in';
   }

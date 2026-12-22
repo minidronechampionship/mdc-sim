@@ -62,6 +62,12 @@ const FOV_KEY = 'webfpv.goggles.across';
 /* A session comes up behind the headset's own fade or question, and says it
  * is not visible while it does. That is not the pilot leaving. */
 const OPENING_MS = 3000;
+/* The longest the world waits for the headset to settle. */
+const SETTLE_MS = 3000;
+/* How long with no frame asked for is too long, and how often to try again.
+ * One GPU stall of 3.5 s was seen to pass by itself. */
+const QUIET_MS = 2000;
+const WAKES = 3;
 
 /*
  * The screens there are: the picture's own shape in CSS pixels, and how wide
@@ -167,6 +173,12 @@ function buildProgram(gl) {
  *   onStart(sticks), onEnd()
  *   onBlur()   the pilot opened the headset's own menu or took it off
  *   onButton(name, repeat)   see xrsticks.js for the names
+ *   warm()       optional: a promise for when the page has drawn at the size
+ *                it will be drawn at in there, waited for before asking
+ *   settle       optional: how many frames in a row the headset has to be
+ *                visible for before the first onFrame(). None if left out
+ *   onLost()     optional: the headset stopped asking for frames and would not
+ *                be woken, so the session is being ended
  *   note(step)   optional: each step of the way in, for whoever is looking
  *                for the one it stopped at
  */
@@ -175,6 +187,12 @@ export function createGoggles(deps) {
   const note = deps.note || (() => {});
   /* Frames the headset asked for, those it gave no pose with, those shown. */
   const counted = { asked: 0, blind: 0, shown: 0 };
+  /* Frames still to be seen before the world runs, and until when at most. */
+  let settling = 0;
+  let settleBy = 0;
+  /* The callback the headset owes, and what mind() last saw. */
+  let owed = 0;
+  const minded = { asked: -1, state: '', at: 0, woken: 0 };
   const xr = typeof navigator !== 'undefined' ? navigator.xr : null;
 
   let session = null;
@@ -474,11 +492,11 @@ export function createGoggles(deps) {
       return;
     }
     /* First, as the shell's own loops do, so a thrown body stops nothing. */
-    session.requestAnimationFrame(xrFrame);
+    owed = session.requestAnimationFrame(xrFrame);
     counted.asked += 1;
     if (openUntil === 0) {
       openUntil = now + OPENING_MS;
-    } else if (!opened && now >= openUntil) {
+    } else if (!opened && settling === 0 && now >= openUntil) {
       opened = true;
       if (session.visibilityState !== 'visible') {
         deps.onBlur();
@@ -504,10 +522,87 @@ export function createGoggles(deps) {
         deps.onButton(name, repeat);
       }
     });
+    /*
+     * THE WORLD WAITS FOR THE HEADSET. A Quest 3 fades the page out and the
+     * session in over its first seconds, visible, then hidden, then visible.
+     * With a heavy frame in the middle of that it stopped asking for frames,
+     * for good, in most of the flights flown. So the first frames are only the
+     * glass, and the world starts once it has stayed visible.
+     */
+    if (settling > 0) {
+      if (session.visibilityState === 'visible') {
+        settleBy = settleBy || now + SETTLE_MS;
+        settling = now >= settleBy ? 0 : settling - 1;
+      } else {
+        settleBy = 0;
+        settling = deps.settle;
+      }
+      if (settling > 0) {
+        present();
+        return;
+      }
+      note('settled');
+    }
     deps.onFrame();
     /* A button in that frame may have ended the session. */
     if (session) {
       present();
+    }
+  }
+
+  function glass(s) {
+    /* The glass is less than the headset's own pixels unless it is asked
+     * for, which only the sharpest picture has anything to put in. */
+    const own = mode === 'vr' && sharp === 'max' && XRWebGLLayer.getNativeFramebufferScaleFactor
+      ? { framebufferScaleFactor: XRWebGLLayer.getNativeFramebufferScaleFactor(s) } : {};
+    const l = new XRWebGLLayer(s, renderer.getContext(), {
+      antialias: false, alpha: false, depth: false, stencil: false, ...own,
+    });
+    /* The screen is the middle and the edge both, so no blurring of the
+     * edges to save the GPU: what is drawn here is two triangles. */
+    if (l.fixedFoveation != null) {
+      l.fixedFoveation = 0;
+    }
+    s.updateRenderState({ baseLayer: l });
+    return l;
+  }
+
+  /*
+   * Called on a timer while a session is up, because a headset that stops
+   * asking for frames stops everything that runs in them. Hidden is its own
+   * business. Otherwise it is asked again, on new glass, and a session that
+   * will not start is ended: a paused page beats a world that stands still.
+   */
+  function mind(now) {
+    if (!session) {
+      return;
+    }
+    const state = session.visibilityState;
+    if (counted.asked !== minded.asked || state !== minded.state || state === 'hidden') {
+      if (counted.asked > minded.asked + 5) {
+        minded.woken = 0;
+      }
+      Object.assign(minded, { asked: counted.asked, state, at: now });
+      return;
+    }
+    if (now - minded.at < QUIET_MS) {
+      return;
+    }
+    minded.at = now;
+    if (minded.woken < WAKES) {
+      minded.woken += 1;
+      note(`wake ${minded.woken}`);
+      if (session.cancelAnimationFrame) {
+        session.cancelAnimationFrame(owed);
+      }
+      layer = glass(session);
+      owed = session.requestAnimationFrame(xrFrame);
+    } else if (state === 'visible' || counted.asked < 60) {
+      note('lost');
+      if (deps.onLost) {
+        deps.onLost();
+      }
+      stop();
     }
   }
 
@@ -534,6 +629,10 @@ export function createGoggles(deps) {
     let s = null;
     let over = false;
     try {
+      if (deps.warm) {
+        note('warm');
+        await deps.warm();
+      }
       note('ask');
       s = await xr.requestSession('immersive-vr');
       note('session');
@@ -549,19 +648,7 @@ export function createGoggles(deps) {
       const gl = renderer.getContext();
       await gl.makeXRCompatible();
       note('compatible');
-      /* The glass is less than the headset's own pixels unless it is asked
-       * for, which only the sharpest picture has anything to put in. */
-      const own = mode === 'vr' && sharp === 'max' && XRWebGLLayer.getNativeFramebufferScaleFactor
-        ? { framebufferScaleFactor: XRWebGLLayer.getNativeFramebufferScaleFactor(s) } : {};
-      const l = new XRWebGLLayer(s, gl, {
-        antialias: false, alpha: false, depth: false, stencil: false, ...own,
-      });
-      /* The screen is the middle and the edge both, so no blurring of the
-       * edges to save the GPU: what is drawn here is two triangles. */
-      if (l.fixedFoveation != null) {
-        l.fixedFoveation = 0;
-      }
-      s.updateRenderState({ baseLayer: l });
+      const l = glass(s);
       note('layer');
       viewer = await s.requestReferenceSpace('viewer');
       if (over) {
@@ -584,6 +671,9 @@ export function createGoggles(deps) {
       layer = l;
       openUntil = 0;
       opened = false;
+      settling = deps.settle || 0;
+      settleBy = 0;
+      Object.assign(minded, { asked: -1, state: '', woken: 0 });
       panel.reset();
       s.addEventListener('visibilitychange', () => {
         note(`visibility ${s.visibilityState}`);
@@ -595,7 +685,7 @@ export function createGoggles(deps) {
       session = s;
       note('start');
       deps.onStart(sticks);
-      s.requestAnimationFrame(xrFrame);
+      owed = s.requestAnimationFrame(xrFrame);
       note('started');
     } catch (e) {
       note(`failed ${e && e.message}`);
@@ -622,6 +712,7 @@ export function createGoggles(deps) {
     supported,
     start,
     stop,
+    mind,
     grab,
     presenting: () => session !== null,
     look,

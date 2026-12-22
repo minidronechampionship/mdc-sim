@@ -394,7 +394,9 @@ class FakeSession extends EventTarget {
     return k;
   }
 
-  requestAnimationFrame(cb) { this.cbs.push(cb); }
+  requestAnimationFrame(cb) { this.cbs.push(cb); return this.cbs.length; }
+
+  cancelAnimationFrame() { this.cbs = []; }
 
   async end() {
     this.ends += 1;
@@ -704,6 +706,70 @@ console.log('the way in, step by step');
   const f = rig({ deps: { note: (s) => bad.push(s) }, xr: { requestSession: async () => { throw new Error('busy'); } } });
   await f.g.start().catch(() => {});
   check('or what went wrong', same(bad, ['ask', 'failed busy']), bad);
+}
+
+console.log('a headset that has to settle, or goes quiet');
+{
+  const steps = [];
+  let warmed = 0;
+  const r = rig({ deps: { settle: 3, warm: async () => { warmed = r.log.length; r.log.push('warm'); }, note: (s) => steps.push(s), onLost: () => r.log.push('lost') } });
+  await r.g.start();
+  check('the page warms up before the headset is asked', same(r.log, ['warm', 'request', 'start']) && warmed === 0, r.log);
+  const frames = () => r.log.filter((x) => x === 'frame').length;
+  r.session.frame(EYES);
+  r.session.frame(EYES);
+  check('the first frames are only the glass', frames() === 0 && r.g.counted.shown === 2);
+  r.session.visibilityState = 'hidden';
+  r.session.frame(EYES);
+  r.session.visibilityState = 'visible';
+  r.session.frame(EYES);
+  r.session.frame(EYES);
+  check('hidden in between starts the wait again', frames() === 0);
+  r.session.frame(EYES);
+  check('and then the world runs', frames() === 1 && steps.includes('settled'), steps);
+
+  const wakes = () => steps.filter((x) => x.startsWith('wake')).length;
+  r.g.mind(1000);
+  r.g.mind(2900);
+  check('a second or two of quiet is let be', wakes() === 0);
+  const before = r.session.state.baseLayer;
+  r.g.mind(3000);
+  check('longer is asked again, once, on new glass', wakes() === 1 && r.session.state.baseLayer !== before && r.session.cbs.length === 1);
+  for (let i = 0; i < 7; i += 1) { r.session.frame(EYES); }
+  check('and it flies on, one loop', frames() === 8 && r.session.cbs.length === 1, frames());
+  r.session.visibilityState = 'hidden';
+  r.g.mind(4000);
+  r.g.mind(90000);
+  check('hidden is not quiet', wakes() === 1);
+  r.session.visibilityState = 'visible';
+  for (let t = 91000; t < 97000; t += 500) { r.g.mind(t); }
+  check('nor is it given up at once', r.g.presenting() && wakes() === 3, wakes());
+  for (let t = 97000; t < 101000; t += 500) { r.g.mind(t); }
+  check('three tries and it is ended, and said', !r.g.presenting() && r.log.includes('lost') && r.log.at(-1) === 'end', r.log.slice(-3));
+  r.g.mind(200000);
+  check('and nothing is minded after', wakes() === 4, wakes());
+
+  const slow = rig({ deps: { settle: 3 } });
+  await slow.g.start();
+  slow.session.visibilityState = 'hidden';
+  slow.session.frame(EYES);
+  now += 9000;
+  slow.session.visibilityState = 'visible-blurred';
+  slow.session.frame(EYES);
+  slow.session.visibilityState = 'visible';
+  for (let i = 0; i < 4; i += 1) { slow.session.frame(EYES); }
+  check('however long it took to open, that is not a pause', !slow.log.includes('blur') && slow.log.includes('frame'), slow.log);
+  slow.session.visibilityState = 'visible-blurred';
+  slow.session.dispatchEvent(new Event('visibilitychange'));
+  slow.session.frame(EYES);
+  check('and from then on it is one', slow.log.includes('blur'), slow.log);
+  slow.g.stop();
+
+  const s = rig({ deps: { settle: 1000 } });
+  await s.g.start();
+  for (let i = 0; i < 260; i += 1) { s.session.frame(EYES); }
+  check('a slow headset is not waited for longer than three seconds', s.log.includes('frame'));
+  s.g.stop();
 }
 
 console.log('and a second one');

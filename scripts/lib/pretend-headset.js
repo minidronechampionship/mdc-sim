@@ -112,13 +112,31 @@ export function pretendHeadset() {
       this.timer = setInterval(() => this.tick(), 14);
     }
 
-    updateRenderState() {}
+    /* New glass is what wakes one that went quiet, unless it is gone for good. */
+    updateRenderState() {
+      this.quiet = xr.quietFor === 'good' && this.quiet;
+    }
 
     async requestReferenceSpace(kind) { xr.space = xr.space || kind; return { kind }; }
 
-    requestAnimationFrame(cb) { return this.cbs.push(cb); }
+    requestAnimationFrame(cb) {
+      this.cbs.push(cb);
+      this.ids = (this.ids || 0) + 1;
+      cb.id = this.ids;
+      return this.ids;
+    }
+
+    cancelAnimationFrame(id) { this.cbs = this.cbs.filter((cb) => cb.id !== id); }
 
     tick() {
+      /* As a Quest 3 did: visible, and no more frames asked for. */
+      if (xr.quietAt && xr.frames >= xr.quietAt) {
+        xr.quietAt = 0;
+        this.quiet = true;
+      }
+      if (this.quiet) {
+        return;
+      }
       const cbs = this.cbs;
       this.cbs = [];
       for (const cb of cbs) {
@@ -154,6 +172,8 @@ export function pretendHeadset() {
         await new Promise((done) => { setTimeout(done, 50); });
         delete document.hidden;
         document.dispatchEvent(new Event('visibilitychange'));
+        const page = document.getElementById('view');
+        xr.askedAt = [page.width, page.height];
         const s = new Session();
         xr.session = s;
         setTimeout(() => { s.visibilityState = 'visible-blurred'; s.dispatchEvent(new Event('visibilitychange')); }, 100);
