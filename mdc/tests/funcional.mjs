@@ -557,14 +557,23 @@ async function diario() {
     await p.evaluate('void setTimeout(() => { const t = performance.now(); while (performance.now() - t < 4000) {} }, 100)');
     await p.sleep(3500);
     const todo = () => lineas.flatMap((l) => l.lote);
+    /* Hasta que llegue, y no un rato fijo: el ordenador de GitHub va mucho más lento. */
+    const llega = async (que) => {
+      for (let i = 0; i < 100 && !que(); i += 1) {
+        await p.sleep(200);
+      }
+    };
+    await llega(() => todo().some((x) => x.que === 'callada'));
     const callada = todo().find((x) => x.que === 'callada');
     comprobar('diario: avisa mientras la página está colgada', Boolean(callada && callada.dato.ultimo), callada);
-    await p.sleep(2500);
+    const hay = (que, si) => todo().some((x) => x.que === que && si(x.dato));
+    await llega(() => hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 1500) && hay('paso', (d) => d === 'shown'));
     const pasos = todo().filter((x) => x.que === 'paso').map((x) => x.dato);
     comprobar('diario: los pasos de la entrada', ['ask', 'session', 'compatible', 'layer', 'spaces', 'start', 'started', 'shown'].every((x) => pasos.includes(x)), pasos);
     const e = todo().filter((x) => x.que === 'estado').at(-1);
     comprobar('diario: y el estado del dibujo', e && e.dato.up && e.dato.asked > 0 && e.dato.drawn > 0 && e.dato.canvas[0] === 1200, e);
-    comprobar('diario: los errores y la vuelta', todo().some((x) => x.que === 'error' && /prueba del diario/.test(x.dato)) && todo().some((x) => x.que === 'vuelve' && x.dato > 1500));
+    comprobar('diario: los errores y la vuelta', hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 1500),
+      todo().filter((x) => x.que === 'error' || x.que === 'vuelve' || x.que === 'callada'));
     comprobar('diario: nada del piloto', !/pilotName|callsign|"name"|email|lap/i.test(JSON.stringify(lineas)));
     const pide = (cabeza, body) => receptor.fetch(new Request(`${aqui}/mdc/diario`, { method: 'POST', headers: cabeza, body })).then((s) => s.status);
     comprobar('diario: el receptor rechaza lo de fuera, lo enorme y lo roto', same([await pide({ origin: 'https://otra.web' }, '{}'), await pide({ origin: aqui }, 'x'.repeat(40000)), await pide({ origin: aqui }, '{')], [403, 413, 400]));
