@@ -161,10 +161,13 @@ async function lints() {
 /* Con navegador                                                       */
 /* ------------------------------------------------------------------ */
 
+/* El juego enseña otras filas en una pantalla táctil: aquí ninguna lo es, la tenga o no el ordenador. */
+const SIN_TACTIL = "Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 0 })";
+
 async function navegador({ ancho = 960, alto = 540, semilla = [] } = {}) {
   /* Se abre en un fichero de texto, para oír la red desde la primera petición del simulador. */
   const p = await openPage({
-    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: semilla,
+    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, ...semilla],
   });
   const red = [];
   p.cdp.onEvent((m) => {

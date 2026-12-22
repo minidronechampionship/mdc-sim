@@ -18,6 +18,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   `node mdc/tests/funcional.mjs` comprueba que la edición funciona (`mdc/GUIA.md`, «Tests»).
 - `mdc/PROCEDIMIENTOS.md`: cómo traer versiones de Mathew, publicar a producción y filtrar pull requests de fuera, con
   `publicar.mjs`, `pr.mjs` y una plantilla de pull request.
+- Los tests funcionales corren en GitHub en cada push a `staging` y en los pull requests (`.github/workflows/tests.yml`).
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 
 ## 1.0.3 — 2026-12-22

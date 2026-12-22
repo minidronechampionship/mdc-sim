@@ -151,6 +151,10 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
 - **`publicar.mjs`** y **`pr.mjs`**, en la misma carpeta, comprueban una publicación y un pull request de fuera: ver
   `mdc/PROCEDIMIENTOS.md`.
 
+- **En GitHub:** `funcional.mjs` corre solo en cada push a `staging` y a las ramas `prueba/…`, y en los pull requests de
+  fuera cuando alguien los aprueba (`.github/workflows/tests.yml`). Se ve en la pestaña Actions, en «Tests»: el resumen
+  dice lo que falla, y las fotos de lo que se ve distinto se descargan abajo. No publica nada.
+
 ### Leer el resultado
 
 Sale en la misma consola, sin informe aparte. Solo se escribe lo que falla, y la última línea lo resume. Si todo va bien:

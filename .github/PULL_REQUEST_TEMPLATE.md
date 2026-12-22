@@ -19,7 +19,7 @@ Before sending, run this from the root and paste its last line here. It has to s
 
     node mdc/tests/funcional.mjs
 
-Cuenta también qué has mirado volando. Say as well what you checked by flying.
+Después los pasaremos también en GitHub. Cuenta también qué has mirado volando. Say as well what you checked by flying.
 -->
 
 ## De dónde sale lo que trae (origin: your own work, or whose, with its licence and link)
