@@ -511,6 +511,11 @@ if (translating()) {
   }
 }
 
+/* The screens the headset's panel can draw: a plain list of rows, reached
+ * from the pause menu or the end of a run. The rest are pages of cards,
+ * plots and typed boxes, which want the browser. */
+const GOGGLES_MENUS = new Set(['paused', 'results', 'rates', 'pilot', 'advanced', 'pids']);
+
 const SCREEN_TITLES = {
   title: 'WebFPV',
   courses: 'Tracks',
@@ -8411,6 +8416,18 @@ export class Ui {
       this.show('paused');
     });
 
+    /* Into a headset, on a browser that has one: see src/xr/goggles.js and
+     * offerGoggles. */
+    this.gogglesOffered = false;
+    this.gogglesChip = btn('bug-chip goggles-chip', 'Goggles');
+    this.gogglesChip.title = 'Fly on a screen inside your VR headset.';
+    this.gogglesChip.hidden = true;
+    this.gogglesChip.addEventListener('click', () => {
+      if (this.onGoggles) {
+        this.onGoggles();
+      }
+    });
+
     this.musicDock = el('div', 'music-dock');
     this.musicDock.setAttribute('role', 'group');
     this.musicDock.setAttribute('aria-label', 'Music');
@@ -8468,7 +8485,7 @@ export class Ui {
       s.style.display = 'none';
       r.append(s);
     }
-    r.append(this.announcer, this.banner, this.menuNotice, this.bugChip, this.pauseChip, this.musicDock, this.nameDialog);
+    r.append(this.announcer, this.banner, this.menuNotice, this.bugChip, this.pauseChip, this.gogglesChip, this.musicDock, this.nameDialog);
     this.syncChips();
   }
 
@@ -9536,6 +9553,10 @@ export class Ui {
     if (this.pauseChip) {
       this.pauseChip.hidden = dialog || this.screen !== 'flight';
       this.pauseChip.classList.toggle('on-flight', this.screen === 'flight');
+    }
+    if (this.gogglesChip) {
+      this.gogglesChip.hidden = dialog || !this.gogglesOffered || !this.flying();
+      this.gogglesChip.classList.toggle('on-flight', this.screen === 'flight');
     }
     /* The dock takes the second slot when there is a chip in the first and
      * the corner when there is not, which is the title. Written as a class
@@ -21067,6 +21088,57 @@ export class Ui {
     this.announcer.__wfSaid = want;
     /* Past the guard, so this is once per change of words. */
     this.announcer.textContent = tr(want);
+  }
+
+  /* Whether this browser can open a headset, once it has answered. */
+  offerGoggles(on) {
+    this.gogglesOffered = Boolean(on);
+    this.syncChips();
+  }
+
+  /* Whether the screen that is up is one gogglesRead has the words of. */
+  gogglesCanShow() {
+    return (this.screen === 'flight' || GOGGLES_MENUS.has(this.screen))
+      && !(this.nameDialog && !this.nameDialog.hidden);
+  }
+
+  /*
+   * What the headset's panel says (src/xr/panel.js), read back off the page:
+   * the words are already in the pilot's language there, and Ui.text and the
+   * menu rows are where they were decided. Fills `out`; `rows` is null in
+   * flight. Text nodes only, never a measure, so it lays nothing out.
+   */
+  gogglesRead(out) {
+    out.screen = this.screen;
+    if (this.screen !== 'flight') {
+      out.title = tr(SCREEN_TITLES[this.screen] || '');
+      out.rows = [];
+      (this.menuRows || []).forEach((row, k) => {
+        const label = row.querySelector('.row-label');
+        const value = row.querySelector('.row-value, .sw-seg.on, .drop-btn, input');
+        out.rows.push({
+          label: (label || row).textContent,
+          value: value ? (value.value || value.textContent) : '',
+          section: !label,
+          on: Boolean(label) && k + this.rowOffset === this.cursor,
+        });
+      });
+      return;
+    }
+    const said = (node) => (node && !/\bis-off\b/.test(node.className) ? node.textContent : '');
+    out.rows = null;
+    out.clockLabel = said(this.osdClockLabel);
+    out.clock = said(this.osdTimer);
+    out.gate = said(this.osdGate);
+    out.last = said(this.osdLast);
+    out.ghost = said(this.osdGhost);
+    out.ghostAhead = Boolean(this.osdGhost) && this.osdGhost.className.includes('ahead');
+    out.pack = said(this.osdPack);
+    out.flightMode = said(this.osdFlight);
+    out.speed = said(this.osdSpeed);
+    out.altitude = said(this.osdAltNum);
+    out.launch = said(this.osdLaunch);
+    out.banner = this.banner.__wfOpacity === '0' ? '' : this.banner.textContent;
   }
 
   /*

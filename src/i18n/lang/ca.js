@@ -5250,5 +5250,7 @@ export default {
 "17yqo6m": "Accelerador, en mode 3D: es queda on el deixes, el centre és empenta zero i la part baixa és revers total. Perquè mantingui l'altura en deixar-lo anar, desactiva'l a Configuració, Pilot, Mode 3D.",
 "xkhy8u": "Clava un Powerloop i un Split-S",
 "un999q": "En qualsevol ordre. Powerloop: primer per sota, després amunt i per sobre. Split-S: per sobre, mig roll, estira fins a completar.",
-"8qnaq8": "Un Split-S sobre la tanca o la passarel·la. Els dos trucs poden anar en qualsevol ordre."
+"8qnaq8": "Un Split-S sobre la tanca o la passarel·la. Els dos trucs poden anar en qualsevol ordre.",
+"1gue5qz": "Vola en una pantalla dins de les teves ulleres VR.",
+"14z9gec": "No s'han pogut engegar les ulleres."
 };

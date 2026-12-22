@@ -5249,5 +5249,7 @@ export default {
 "17yqo6m": "Acelerador, no modo 3D: fica onde você deixa, o meio é empuxo zero e a parte de baixo é reverso total. Para manter a altura ao soltar, desligue em Configurações, Piloto, Modo 3D.",
 "xkhy8u": "Acerte um Powerloop e um Split-S",
 "un999q": "Em qualquer ordem. Powerloop: por baixo primeiro, depois para cima e por cima. Split-S: por cima, meio roll, puxe até o fim.",
-"8qnaq8": "Um Split-S sobre o outdoor ou a passarela. As duas manobras podem vir em qualquer ordem."
+"8qnaq8": "Um Split-S sobre o outdoor ou a passarela. As duas manobras podem vir em qualquer ordem.",
+"1gue5qz": "Voe em uma tela dentro do seu headset VR.",
+"14z9gec": "Não foi possível iniciar o headset."
 };

@@ -795,6 +795,9 @@
     'src/ui/ui.js',
     'src/ui/yardhud.js',
     'src/units.js',
+    'src/xr/goggles.js',
+    'src/xr/panel.js',
+    'src/xr/xrsticks.js',
     'tests/lib/simmod.js',
   ];
   const PRELOAD = {
@@ -848,6 +851,9 @@
       'src/fc/ratescurve.js',
       'src/input/padgate.js',
       'src/input/touchsticks.js',
+      'src/xr/goggles.js',
+      'src/xr/panel.js',
+      'src/xr/xrsticks.js',
       'src/input/link.js',
       'src/share/bugs.js',
       'src/share/board.js',

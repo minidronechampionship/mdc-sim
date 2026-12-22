@@ -19,6 +19,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - `mdc/PROCEDIMIENTOS.md`: cómo traer versiones de Mathew, publicar a producción y filtrar pull requests de fuera, con
   `publicar.mjs`, `pr.mjs` y una plantilla de pull request.
 - Los tests funcionales corren en GitHub en cada push a `staging` y en los pull requests (`.github/workflows/tests.yml`).
+- Prototipo: volar en una pantalla dentro de unas gafas VR (Quest y otras, desde su navegador). Volando o en la pausa sale
+  el botón «Gafas». Sin probar todavía en unas de verdad.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 
 ## 1.0.3 — 2026-12-22

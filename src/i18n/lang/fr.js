@@ -5249,5 +5249,7 @@ export default {
 "17yqo6m": "Gaz, en mode 3D : ils restent là où tu les laisses, le milieu ne donne aucune poussée et le bas est la poussée inversée à fond. Pour garder la hauteur en relâchant, désactive-le dans Paramètres, Pilote, Mode 3D.",
 "xkhy8u": "Pose un Powerloop et un Split-S",
 "un999q": "Dans n'importe quel ordre. Powerloop : dessous d'abord, puis monte et passe par-dessus. Split-S : au-dessus, demi-roll, tire jusqu'au bout.",
-"8qnaq8": "Un Split-S au-dessus du panneau ou de la passerelle. Les deux figures peuvent venir dans n'importe quel ordre."
+"8qnaq8": "Un Split-S au-dessus du panneau ou de la passerelle. Les deux figures peuvent venir dans n'importe quel ordre.",
+"1gue5qz": "Vole sur un écran dans ton casque VR.",
+"14z9gec": "Le casque n'a pas pu démarrer."
 };

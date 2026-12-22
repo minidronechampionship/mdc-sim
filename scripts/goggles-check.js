@@ -1,0 +1,295 @@
+/*
+ * goggles-check.js: the flight on a flat screen in a headset (src/xr),
+ * flown through a headset made of JavaScript.
+ *
+ * The pretend headset is as unhelpful as a real one is allowed to be: while
+ * its session is up the page's own requestAnimationFrame does not fire, its
+ * eyes sit apart and look through lopsided frusta, and it keeps what was
+ * drawn into its framebuffer, so the check looks at what a pilot would see
+ * and not at whether a function was called. What it cannot say is how a real
+ * one feels, how fast it runs there, or what a radio does on it.
+ *
+ *   node scripts/goggles-check.js [--shots=<folder>]
+ *   npm run test:goggles    this, goggles-selftest.js and the coverage
+ *
+ * This file is part of WebFPVSimulator.
+ *
+ * WebFPVSimulator is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or (at
+ * your option) any later version.
+ *
+ * WebFPVSimulator is distributed in the hope that it will be useful, but
+ * WITHOUT ANY WARRANTY, without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU
+ * General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
+ */
+
+import { dirname, join } from 'node:path';
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { openPage } from '../tests/lib/page.js';
+import { pretendHeadset } from './lib/pretend-headset.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const shotsArg = process.argv.find((a) => a.startsWith('--shots='));
+const SHOTS = shotsArg ? shotsArg.slice('--shots='.length) : null;
+
+let failed = 0;
+function check(name, ok, detail) {
+  console.log(`  ${ok ? 'pass' : 'FAIL'}  ${name}${detail !== undefined ? `: ${JSON.stringify(detail)}` : ''}`);
+  if (!ok) {
+    failed += 1;
+  }
+}
+
+const page = await openPage({
+  /* The web edition in English: this reads words off the panel. */
+  root: ROOT, url: '/index.html?edition=web&lang=en', width: 960, height: 540, seed: [`(${pretendHeadset})()`],
+});
+const { evaluate, until, sleep } = page;
+const CHIP = "document.querySelector('.goggles-chip')";
+async function shot(name) {
+  if (!SHOTS) {
+    return;
+  }
+  mkdirSync(SHOTS, { recursive: true });
+  const { picture } = await evaluate('window.__xr.look(true)');
+  writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(picture.split(',')[1], 'base64'));
+}
+/* Waits are in headset frames and not in milliseconds: a busy machine draws
+ * fewer of them, and a button let go before one was drawn was never pressed. */
+const frames = async (n = 3) => {
+  const at = await evaluate('window.__xr.frames');
+  await until(`!window.__xr.session || window.__xr.frames >= ${at + n}`, 20000);
+};
+const press = async (side, index) => {
+  await evaluate(`void (window.__xr.${side}.buttons[${index}].pressed = true)`);
+  await frames();
+  await evaluate(`void (window.__xr.${side}.buttons[${index}].pressed = false)`);
+  await frames();
+};
+/* One step in a menu: over and back inside one task of the page, so it cannot
+ * be held long enough to repeat. */
+const nudge = async (side, x, y) => {
+  await evaluate(`new Promise((done) => {
+    const p = window.__xr.${side};
+    const at = window.__xr.frames;
+    p.axes[2] = ${x};
+    p.axes[3] = ${y};
+    const wait = setInterval(() => {
+      if (window.__xr.frames > at) { clearInterval(wait); p.axes[2] = 0; p.axes[3] = 0; done(); }
+    }, 0);
+  })`);
+  await frames();
+};
+const stick = (side, x, y) => evaluate(`void (window.__xr.${side}.axes[2] = ${x}, window.__xr.${side}.axes[3] = ${y})`);
+const screen = () => evaluate('window.__ui.screen');
+const channels = () => evaluate('({ ...window.__ui.input.channels, source: window.__ui.input.source })');
+
+try {
+  await until('!!window.__shellReady', 180000);
+  check('the title offers no goggles', await evaluate(`${CHIP}.hidden`));
+  await evaluate("void (window.__ui.settings.graphics = 'low', window.__ui.onAction('fly', window.__ui.settings))");
+  await until("window.__map && window.__map().ready && window.__mode === 'flight' && window.__ui.screen === 'flight'", 240000);
+  await sleep(1500);
+  check('flying, a browser with a headset does', !(await evaluate(`${CHIP}.hidden`)));
+
+  if (SHOTS) {
+    mkdirSync(SHOTS, { recursive: true });
+    const r = await page.cdp.send('Page.captureScreenshot', { format: 'png' }, page.sessionId);
+    writeFileSync(join(SHOTS, '0-page.png'), Buffer.from(r.data, 'base64'));
+  }
+  await evaluate('void (window.__xr.refuse = true)');
+  await evaluate(`${CHIP}.click()`);
+  await until("/headset could not start/.test(window.__ui.banner.textContent)", 8000).then(
+    () => check('a headset that refuses is said on screen', true),
+    () => check('a headset that refuses is said on screen', false),
+  );
+  await evaluate('void (window.__xr.refuse = false)');
+
+  await evaluate('void (window.__before = window.__ui.input.touchSource)');
+  await evaluate(`${CHIP}.click()`);
+  await until('window.__xr.frames > 5', 30000);
+  check('the session is up and the flight goes on', (await screen()) === 'flight');
+  check('head locked: the screen hangs from the viewer', (await evaluate('window.__xr.space')) === 'viewer');
+  await sleep(1500);
+  const a = await evaluate('window.__xr.look()');
+  const w = (b) => b.r - b.l;
+  check('both eyes have the screen', w(a.left) > 100 && w(a.right) > 100, a);
+  check('the same size in each', Math.abs(w(a.left) - w(a.right)) <= 2);
+  const ratio = w(a.left) / 2.1 / ((a.left.t - a.left.b) / 2.1);
+  check('in the window\'s own shape', Math.abs(ratio - 960 / 540) < 0.05, ratio);
+  const wide = 2 * Math.tan((55 * Math.PI) / 360) / 2.1 * a.eye;
+  check('55 degrees across', Math.abs(w(a.left) - wide) < 5, { got: w(a.left), want: Math.round(wide) });
+  /* 0.032 m to the side of a screen 2.5 m off, plus the lopsided frustum. */
+  check('the eyes converge on it', a.left.l > a.right.l, { left: a.left.l, right: a.right.l });
+  const like = await evaluate('window.__xr.compare()');
+  check('the picture is the page\'s own, the right way up and round', like.asIs < 10
+    && like.upsideDown > like.asIs * 3 && like.mirrored > like.asIs * 1.5, like);
+  check('and round it is black', like.corner.slice(0, 3).every((v) => v === 0), like.corner);
+  await shot('1-flight');
+
+  await stick('left', 0, -0.9);
+  await stick('right', 0.5, -0.5);
+  await frames(4);
+  let ch = await channels();
+  check('the thumbsticks fly, mode 2', ch.throttle > 0.8 && ch.roll > 0.4 && ch.pitch < -0.4 && ch.yaw === 0, ch);
+  await sleep(700);
+  const b = await evaluate('window.__xr.look()');
+  check('and the picture moves', b.sum !== a.sum);
+  await shot('2-climbing');
+  await stick('left', 0, 0);
+  await stick('right', 0, 0);
+  await frames(4);
+  ch = await channels();
+  check('let go, everything is zero', ch.throttle === 0 && ch.roll === 0 && ch.pitch === 0, ch);
+
+  /* Whatever that climb ended in, upright on the pad again. */
+  await press('right', 4);
+  const read = () => evaluate('(() => { const o = {}; window.__ui.gogglesRead(o); return o; })()');
+  const osd = await read();
+  check('the panel says what the page says', osd.rows === null && /\d/.test(osd.clock) && /18/.test(osd.gate)
+    && /volts/.test(osd.pack) && /km/.test(osd.speed) && /m$/.test(osd.altitude) && osd.flightMode === 'Acro'
+    && osd.launch === '' && osd.ghost === '', osd);
+  await press('right', 0);
+  check('the trigger does nothing in flight', (await screen()) === 'flight');
+  await evaluate("void (Object.defineProperty(document, 'hidden', { value: true, configurable: true }), document.dispatchEvent(new Event('visibilitychange')))");
+  await sleep(200);
+  check('a page the browser calls hidden behind the headset flies on', (await screen()) === 'flight');
+  await evaluate("void (delete document.hidden, document.dispatchEvent(new Event('visibilitychange')))");
+  /* Put back up there until the readout has said so once: it falls. */
+  const high = await evaluate(`new Promise((done) => {
+    const t0 = performance.now();
+    const wait = setInterval(() => {
+      window.__placeCraft(0, 9, 0);
+      const m = parseFloat(window.__ui.osdAltNum.textContent);
+      if (m > 3 || performance.now() - t0 > 10000) { clearInterval(wait); done(m); }
+    }, 50);
+  })`);
+  await press('right', 4);
+  await until('parseFloat(window.__ui.osdAltNum.textContent) < 1', 5000).catch(() => {});
+  const low = parseFloat((await read()).altitude);
+  check('A starts the run again', high > 3 && low < 1, { high, low });
+
+  const before = w((await evaluate('window.__xr.look()')).left);
+  await press('right', 1);
+  const after = w((await evaluate('window.__xr.look()')).left);
+  check('the right grip makes it larger', after > before + 10, { before, after });
+  await press('left', 1);
+
+  await press('right', 5);
+  check('B pauses', (await screen()) === 'paused');
+  const cur = await evaluate('window.__ui.cursor');
+  const push = async (y) => {
+    await nudge('left', 0, y);
+    return evaluate('window.__ui.cursor');
+  };
+  const down = await push(0.9);
+  check('a stick walks the menu, one row a push', down === cur + 1, { cur, down });
+  const menu = await read();
+  check('the panel has the menu, one row chosen', menu.title === 'Paused' && menu.rows.length > 6
+    && menu.rows.filter((x) => x.on).length === 1 && menu.rows.some((x) => x.section), menu.rows.map((x) => x.label));
+  const bar = await evaluate('window.__xr.bar()');
+  check('the menu is the right way up, its bar on the second row', bar.n > 200 && Math.abs(bar.x - 0.5) < 0.05
+    && bar.y > 0.62 && bar.y < 0.82, bar);
+  await shot('3-paused');
+  const modeRow = menu.rows.findIndex((x) => x.label === 'Flight mode');
+  await evaluate(`void (window.__ui.cursor = ${modeRow}, window.__ui.syncCursor(false))`);
+  const mode = async () => (await read()).rows[modeRow].value;
+  const mode0 = await mode();
+  await nudge('right', 0.9, 0);
+  const mode1 = await mode();
+  await nudge('right', -0.9, 0);
+  check('sideways changes a value, and the panel shows it', mode0 === 'Acro' && mode1 === 'Angle' && (await mode()) === 'Acro', { mode0, mode1 });
+  await evaluate('void (window.__ui.cursor = 1, window.__ui.syncCursor(false))');
+  await push(-0.9);
+  await press('right', 0);
+  check('the trigger resumes', (await screen()) === 'flight');
+
+  await evaluate("void (window.__xr.session.visibilityState = 'visible-blurred', window.__xr.session.dispatchEvent(new Event('visibilitychange')))");
+  await sleep(300);
+  check('the headset\'s own menu pauses the flight', (await screen()) === 'paused');
+  await evaluate("void (window.__xr.session.visibilityState = 'visible')");
+  await press('left', 0);
+
+  const err = await evaluate('window.__xr.error');
+  check('no GL error', err === 0, err);
+  await evaluate('window.__xr.session.end()');
+  await until(`!${CHIP}.hidden && window.__ui.screen === 'paused' && ${CHIP}.getBoundingClientRect().width > 0`, 10000).catch(() => {});
+  await sleep(300);
+  check('taken off, the flight waits on the pause menu', (await screen()) === 'paused');
+  /* On a touch screen, which a headset's browser is, this is the only place
+   * the chip shows: the thumb sticks have the flight screen. */
+  check('where the chip can be pressed', await evaluate(`(() => { const r = ${CHIP}.getBoundingClientRect();
+    return r.width > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === ${CHIP}; })()`));
+  check('and it covers no other chip', await evaluate(`(() => { const g = ${CHIP}.getBoundingClientRect();
+    return [...document.querySelectorAll('.bug-chip:not(.goggles-chip), .music-dock')].every((n) => { const r = n.getBoundingClientRect();
+      return r.width === 0 || r.right <= g.left || r.left >= g.right || r.bottom <= g.top || r.top >= g.bottom; }); })()`));
+  if (SHOTS) {
+    const r = await page.cdp.send('Page.captureScreenshot', { format: 'png' }, page.sessionId);
+    writeFileSync(join(SHOTS, '4-page-paused.png'), Buffer.from(r.data, 'base64'));
+  }
+  const drawn = () => evaluate('window.__auto().gate.drawn');
+  const d0 = await drawn();
+  await sleep(1500);
+  const d1 = await drawn();
+  check('and the page draws again', d1 > d0, { d0, d1 });
+  check('the sticks are given back', await evaluate('window.__ui.input.touchSource === window.__before'));
+
+  check('one loop runs, not two', (await evaluate('window.__xr.loops')) === 1);
+
+  /* Again under the loop with no vsync, which stops and starts by a door of
+   * its own. */
+  const settle = "void (window.__ui.onSettings(window.__ui.settings), window.__ui.act('resume'))";
+  await evaluate(`window.__ui.settings.pacing = 'timer'; ${settle}`);
+  await until("window.__loopNow() === 'timer' && window.__ui.screen === 'flight'", 10000);
+  await sleep(300);
+  const f0 = await evaluate('window.__xr.frames');
+  await evaluate(`${CHIP}.click()`);
+  await until(`window.__xr.frames > ${f0} + 10`, 15000);
+  const t0 = await drawn();
+  await sleep(600);
+  check('the timer loop hands over to the headset', (await drawn()) > t0);
+  await evaluate('window.__xr.session.end()');
+  await sleep(300);
+  await evaluate("void window.__ui.act('resume')");
+  await sleep(300);
+  const t1 = await drawn();
+  await sleep(700);
+  check('and takes it back', (await drawn()) > t1 && (await evaluate('window.__loopNow()')) === 'timer');
+  check('still one loop', (await evaluate('window.__xr.loops')) === 1);
+  await evaluate(`window.__ui.settings.pacing = 'auto'; ${settle}`);
+
+  await evaluate(`${CHIP}.click()`);
+  await until('window.__xr.session', 10000);
+  await sleep(300);
+  await evaluate('void window.__ui.openBugReport()');
+  await until('!window.__xr.session', 8000).then(
+    () => check('a box to type in ends the session', true),
+    () => check('a box to type in ends the session', false),
+  );
+  check('and the chip is not over it', await evaluate(`${CHIP}.hidden`));
+  await page.tap('Escape');
+  await until("window.__ui.nameDialog.hidden && window.__ui.screen === 'paused'", 8000);
+
+  await evaluate(`${CHIP}.click()`);
+  await until('window.__xr.session', 10000);
+  await sleep(300);
+  await evaluate("void window.__ui.act('title')");
+  await until('!window.__xr.session', 15000).then(
+    () => check('so does the title', true),
+    () => check('so does the title', false),
+  );
+  const errs = page.errors.filter((e) => !/favicon|ERR_|Failed to load resource/.test(e));
+  check('no page error', errs.length === 0, errs.slice(0, 5));
+} catch (e) {
+  check(`ran to the end: ${e.message}`, false, page.errors.slice(0, 5));
+} finally {
+  await page.close();
+}
+console.log(failed ? `\ngoggles-check: ${failed} FAILED` : '\ngoggles-check: ok');
+process.exit(failed ? 1 : 0);

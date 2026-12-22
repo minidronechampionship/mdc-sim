@@ -69,6 +69,7 @@ import { ClipVoice } from './render/clips.js';
 import { InputManager, NAV_DEFLECT } from './input/input.js';
 import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
+import { createGoggles } from './xr/goggles.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -9695,7 +9696,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * loop is the rAF loop. Checked at every tick, so entering a replay or
    * the film hands the loop over and leaving hands it back. */
   function timerPacesNow() {
-    return timerLoop && !replayMode && !replayStepMode && !filmNow;
+    return timerLoop && !replayMode && !replayStepMode && !filmNow && !goggles.presenting();
   }
 
   function applySettings(s) {
@@ -12542,7 +12543,89 @@ export async function boot({ loading, bootStart, mapId }) {
     }
   }
 
+  /*
+   * THE GOGGLES VIEW (src/xr/goggles.js): the flight on a screen inside a VR
+   * headset. While it is up the headset paces the loop, because a browser may
+   * stop the page's own rAF for as long as it lasts: frame() and frameTimer()
+   * park instead of arming themselves, and the session's callback runs the
+   * same runFrame they do. loopParked says which of them has to be started
+   * again at the end: a page rAF that never fired is still pending, and
+   * arming a second one would leave two loops running.
+   */
+  let loopParked = false;
+  const GOGGLE_KEYS = {
+    up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', back: 'Escape',
+  };
+  let sticksBefore = null;
+  function pauseFlight() {
+    if (mode === 'flight' && ui.screen === 'flight') {
+      ui.act('pause');
+      ui.show('paused');
+    }
+  }
+  const goggles = createGoggles({
+    renderer: shell.renderer,
+    onFrame: () => {
+      runFrame(performance.now());
+      /* A page the panel cannot draw (the title, a picker, a name to type)
+       * is one to take the headset off for. */
+      if (!ui.gogglesCanShow()) {
+        goggles.stop();
+      }
+    },
+    read: (out) => ui.gogglesRead(out),
+    onStart: (sticks) => {
+      if (timerId !== 0) {
+        clearTimeout(timerId);
+        timerId = 0;
+        loopParked = true;
+      }
+      timerYield.pause();
+      gpuGate.reset();
+      sticksBefore = input.touchSource;
+      input.attachTouch(sticks);
+      input.takeThumbs();
+    },
+    onEnd: () => {
+      input.attachTouch(sticksBefore);
+      sticksBefore = null;
+      gpuGate.reset();
+      pauseFlight();
+      if (loopParked) {
+        loopParked = false;
+        requestAnimationFrame(frame);
+      }
+    },
+    onBlur: pauseFlight,
+    onButton: (name, repeat) => {
+      const flying = ui.screen === 'flight';
+      if (GOGGLE_KEYS[name]) {
+        /* The sticks fly in flight, and walk the menus everywhere else. */
+        if (!flying || name === 'back') {
+          input.onKey(GOGGLE_KEYS[name], repeat);
+        }
+      } else if (!flying) {
+        input.onKey('Enter', false);
+      } else if (name === 'lower') {
+        input.onKey('KeyR', false);
+      }
+    },
+  });
+  ui.onGoggles = () => {
+    goggles.start().catch((e) => {
+      console.warn('goggles', e);
+      mpSay('The headset could not start.');
+    });
+  };
+  if (!replayMode) {
+    goggles.supported().then((yes) => ui.offerGoggles(yes));
+  }
+
   function frame(nowWall) {
+    if (goggles.presenting()) {
+      loopParked = true;
+      return;
+    }
     /* The timer takes over here the moment the mode says so: see THE LOOP
      * SWAPS LIVE below. */
     if (timerPacesNow()) {
@@ -12653,6 +12736,11 @@ export async function boot({ loading, bootStart, mapId }) {
   };
 
   function frameTimer() {
+    if (goggles.presenting()) {
+      timerId = 0;
+      loopParked = true;
+      return;
+    }
     /* Scheduled first, exactly as frame() does, so a thrown body does not
      * stop the loop; the display's loop takes over here the moment the
      * mode says so. */
@@ -14710,6 +14798,7 @@ export async function boot({ loading, bootStart, mapId }) {
         window.__onFrameDrawn(shell.renderer.domElement);
       }
       gpuGate.submitted(performance.now());
+      goggles.grab();
       timerDraws += 1;
       if (timerJudging) {
         timerYield.noteDraw(renderStart);
@@ -15637,6 +15726,11 @@ export async function boot({ loading, bootStart, mapId }) {
   window.addEventListener('pointerdown', keepAwake, { once: true });
   window.addEventListener('keydown', keepAwake, { once: true });
   document.addEventListener('visibilitychange', () => {
+    /* The page may count as hidden while its headset session is what the
+     * pilot is looking at. The session says for itself when it is not. */
+    if (goggles.presenting()) {
+      return;
+    }
     if (!document.hidden) {
       keepAwake();
       /* A browser may have suspended the sound while the tab was away. See

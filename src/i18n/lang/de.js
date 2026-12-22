@@ -5249,5 +5249,7 @@ export default {
 "17yqo6m": "Gas, im 3D-Modus: Es bleibt, wo du es lässt, die Mitte ist kein Schub und ganz unten ist voller Rückwärtsschub. Damit er beim Loslassen die Höhe hält, schalte ihn unter Einstellungen, Pilot, 3D-Modus aus.",
 "xkhy8u": "Lande einen Powerloop und einen Split-S",
 "un999q": "Reihenfolge egal. Powerloop: erst darunter, dann hoch und darüber. Split-S: darüber, halbe Rolle, durchziehen.",
-"8qnaq8": "Ein Split-S über der Plakatwand oder der Fußgängerbrücke. Die beiden Tricks dürfen in beliebiger Reihenfolge kommen."
+"8qnaq8": "Ein Split-S über der Plakatwand oder der Fußgängerbrücke. Die beiden Tricks dürfen in beliebiger Reihenfolge kommen.",
+"1gue5qz": "Auf einem Bildschirm in deinem VR-Headset fliegen.",
+"14z9gec": "Das Headset konnte nicht gestartet werden."
 };

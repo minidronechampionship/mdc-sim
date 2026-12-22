@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada, gafas
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -17,6 +17,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, correr, libreta } from './comun.mjs';
 import { openPage } from '../../tests/lib/page.js';
+import { pretendHeadset } from '../../scripts/lib/pretend-headset.js';
 
 const ruta = (p) => path.join(RAIZ, p);
 const leer = (p) => fs.readFileSync(ruta(p), 'utf8');
@@ -384,6 +385,52 @@ async function entrada() {
   }
 }
 
+/* Las gafas VR dentro de nuestra edición, con un visor simulado. El modo en sí lo prueba npm run test:goggles. */
+async function gafas() {
+  const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
+  const boton = () => p.evaluate("(() => { const b = document.querySelector('.goggles-chip'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b, texto: b.textContent }; })()");
+  const foto = async (nombre) => {
+    if (process.env.MDC_FOTOS) {
+      fs.mkdirSync(process.env.MDC_FOTOS, { recursive: true });
+      const { picture } = await p.evaluate('window.__xr.look(true)');
+      fs.writeFileSync(path.join(process.env.MDC_FOTOS, `gafas-${nombre}.png`), Buffer.from(picture.split(',')[1], 'base64'));
+    }
+  };
+  try {
+    await p.titulo('/mdc/load.html?lang=ca');
+    comprobar('gafas: en el título no hay botón', !(await boton()).se_ve);
+    await p.accion('fly');
+    await p.until("window.__ui.screen === 'launch'", 10000);
+    await p.accion('launch-go');
+    await p.until("window.__map().ready && window.__ui.screen === 'flight'", 60000);
+    await p.until("!document.querySelector('.goggles-chip').hidden", 5000).catch(() => {});
+    await p.sleep(500);
+    const b = await boton();
+    comprobar('gafas: volando, el botón se ve y dice «Ulleres»', b.se_ve && b.texto === 'Ulleres', b);
+    await p.evaluate("document.querySelector('.goggles-chip').click()");
+    await p.until('window.__xr.frames > 10', 30000);
+    await p.sleep(800);
+    const v = await p.evaluate('window.__xr.look()');
+    comprobar('gafas: la biblioteca se ve en los dos ojos', v.left.r - v.left.l > 100 && v.right.r - v.right.l > 100 && v.sum > 0, v);
+    await foto('volando');
+    await p.evaluate("void window.__ui.act('back')");
+    await p.tap('Escape');
+    await p.until("window.__ui.screen === 'paused'", 10000);
+    await p.sleep(600);
+    const m = await p.evaluate('(() => { const o = {}; window.__ui.gogglesRead(o); return o; })()');
+    const filas = m.rows.map((r) => r.label);
+    comprobar('gafas: la pausa, en catalán y con las filas de la edición', filas.some((x) => /Sortir i tornar a la web/.test(x))
+      && filas.includes('WebFPV, la versió completa') && !filas.some((x) => /^(Resume|Settings|Restart run)$/.test(x)), filas);
+    await foto('pausa');
+    await p.evaluate('void window.__xr.session.end()');
+    await p.until("!window.__xr.session && window.__ui.screen === 'paused'", 10000);
+    comprobar('gafas: al quitárselas, el botón sigue ahí', (await boton()).se_ve);
+    comprobar('gafas: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 5));
+  } finally {
+    await p.close();
+  }
+}
+
 /* La vuelta de carrera grabada, pasada por el contador de puertas de verdad, y el aspecto en unos cuantos sitios. */
 async function vuelta() {
   const p = await navegador({ ancho: 640, alto: 480, semilla: [BAJA] });
@@ -442,7 +489,7 @@ async function vuelta() {
 
 /* ------------------------------------------------------------------ */
 
-const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta };
+const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta, gafas };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
@@ -456,7 +503,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta'];
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'gafas'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {

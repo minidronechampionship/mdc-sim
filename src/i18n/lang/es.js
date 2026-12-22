@@ -5249,5 +5249,7 @@ export default {
 "17yqo6m": "Acelerador, en modo 3D: se queda donde lo dejas, el centro es empuje cero y la parte baja es reversa total. Para que mantenga la altura al soltar, desactívalo en Configuración, Piloto, Modo 3D.",
 "xkhy8u": "Clava un Powerloop y un Split-S",
 "un999q": "En cualquier orden. Powerloop: primero por debajo, luego arriba y por encima. Split-S: por encima, medio roll, tira hasta completar.",
-"8qnaq8": "Un Split-S sobre la valla o la pasarela. Los dos trucos pueden ir en cualquier orden."
+"8qnaq8": "Un Split-S sobre la valla o la pasarela. Los dos trucos pueden ir en cualquier orden.",
+"1gue5qz": "Vuela en una pantalla dentro de tus gafas VR.",
+"14z9gec": "No se pudieron iniciar las gafas."
 };

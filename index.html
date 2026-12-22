@@ -7735,6 +7735,11 @@
       .pause-chip { top: 52px; }
       .pause-chip[hidden] { display: none; }
       .touch-fly-on .pause-chip { display: none; }
+      /* Into the headset, the third slot down in the same family, and only
+       * on a browser that has one. */
+      .goggles-chip { top: 88px; }
+      .bar-shown .goggles-chip { top: calc(var(--bar-top) + 44px); }
+      .touch-fly-on .goggles-chip { display: none; }
 
       .music-dock.on-flight {
         right: auto; left: 16px; top: 16px;

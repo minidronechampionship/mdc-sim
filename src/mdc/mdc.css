@@ -10,9 +10,9 @@
 /* Patreon en la cabecera del título. */
 html.mdc .brand-patreon { display: none !important; }
 
-/* «Informar de un fallo, dar tu opinión»: va al board de WebFPV. Los tres
- * botones flotantes llevan bug-chip; el de pausa además pause-chip. */
-html.mdc .bug-chip:not(.pause-chip) { display: none !important; }
+/* «Informar de un fallo, dar tu opinión»: va al board de WebFPV. Todos los
+ * botones flotantes llevan bug-chip: el de pausa y el de las gafas VR (goggles-chip) se quedan. */
+html.mdc .bug-chip:not(.pause-chip, .goggles-chip) { display: none !important; }
 
 /* El reproductor de música: las canciones grabadas no se distribuyen (licencia
  * sin registrar, NOTICE) y no están en este repositorio. */

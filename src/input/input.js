@@ -5450,8 +5450,10 @@ export class InputManager {
     if (source && typeof source.setStickMode === 'function') {
       source.setStickMode(this.stickMode);
     }
-    if (this.mode3d && source && typeof source.setRestThrottle === 'function') {
-      source.setRestThrottle(0.5);
+    /* Said either way: a source can come back (the headset's controllers,
+     * src/xr) after 3D mode was turned off without it. */
+    if (source && typeof source.setRestThrottle === 'function') {
+      source.setRestThrottle(this.mode3d ? 0.5 : 0);
     }
   }
 

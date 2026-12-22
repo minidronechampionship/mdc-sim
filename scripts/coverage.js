@@ -107,7 +107,8 @@ function pathOf(url) {
   return m ? join(root, decodeURIComponent(m[1])) : null;
 }
 
-export function mergeCoverage(rawDir, keep = (rel) => rel.startsWith('src/')) {
+/* Which characters of each file ran, over every raw file in the folder. */
+export function executedChars(rawDir, keep = (rel) => rel.startsWith('src/')) {
   const ran = new Map();
   for (const f of existsSync(rawDir) ? readdirSync(rawDir) : []) {
     if (!f.endsWith('.json')) {
@@ -124,7 +125,7 @@ export function mergeCoverage(rawDir, keep = (rel) => rel.startsWith('src/')) {
       if (!p || !p.startsWith(root)) {
         continue;
       }
-      const rel = relative(root, p);
+      const rel = relative(root, p).replaceAll('\\', '/');
       if (!keep(rel) || !existsSync(p)) {
         continue;
       }
@@ -149,6 +150,11 @@ export function mergeCoverage(rawDir, keep = (rel) => rel.startsWith('src/')) {
       }
     }
   }
+  return ran;
+}
+
+export function mergeCoverage(rawDir, keep) {
+  const ran = executedChars(rawDir, keep);
   const rows = [];
   for (const [rel, acc] of ran) {
     const src = readFileSync(join(root, rel), 'utf8');
@@ -190,7 +196,7 @@ function allSourceFiles(dir = join(root, 'src'), out = []) {
     if (e.isDirectory()) {
       allSourceFiles(p, out);
     } else if (e.name.endsWith('.js')) {
-      out.push(relative(root, p));
+      out.push(relative(root, p).replaceAll('\\', '/'));
     }
   }
   return out;
@@ -288,7 +294,9 @@ async function main() {
   report(out, runs);
 }
 
-main().catch((e) => {
-  console.error(e);
-  process.exit(1);
-});
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  main().catch((e) => {
+    console.error(e);
+    process.exit(1);
+  });
+}
