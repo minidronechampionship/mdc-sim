@@ -7103,7 +7103,11 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
      * than a stock room, by the lamps' share, and `ambient` is what a document raises if it wants more.
      */
     const lampY = hall.height - 0.9 * MICRO_SCALE;
-    for (const lx of [-hall.width * ROOM_LAMP_X, hall.width * ROOM_LAMP_X]) {
+    /* Edición MDC: una nave vestida por el documento (bare) no lleva estas cuatro lámparas. En la de Manresa, de 12 m,
+     * quedaban a 0,9 m de la cubierta blanca y en calidad Alta la quemaban en cuatro manchas que el resplandor
+     * extendía por todo el techo («radiactivo»). La luz general pasa a la hemisférica de abajo y a las luces del
+     * propio documento. */
+    for (const lx of (bare ? [] : [-hall.width * ROOM_LAMP_X, hall.width * ROOM_LAMP_X])) {
       for (const lz of [-hall.depth * 0.25, hall.depth * 0.25]) {
         /* MDC fork, round 3: a bare hall is lit white, not sakura cream (the library is white plaster). */
         const lamp = new THREE.PointLight(bare ? 0xffffff : ROOM.light, 10 * MICRO_SCALE ** 1.7 * ambient, hall.depth * 2.5, 1.7);
@@ -7115,7 +7119,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
     /* MDC fork, round 3: in a bare hall the light off the floor is a pale neutral, so the underside of an upper
      * floor reads as a light ceiling and not as a dark pink-grey one. Stock rooms keep their own two colours. */
     scene.add(bare
-      ? new THREE.HemisphereLight(0xffffff, 0xe9e9e6, 0.72 * ambient)
+      ? new THREE.HemisphereLight(0xffffff, 0xe9e9e6, 1.05 * ambient)   // Edición MDC: 0.72 con las lámparas
       : new THREE.HemisphereLight(0xfbf6f4, 0xc8b5b8, 0.6 * ambient));
   }
 
