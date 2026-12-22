@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.0 — en preparación (staging)
+## 1.0 — 2026-12-22
 
 Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 

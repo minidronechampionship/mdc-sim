@@ -40,7 +40,7 @@ del zip de la primera entrega y quedan como histórico.
   
   Para ver qué falta: `git log webfpv-AAAA-MM-DD..upstream/main`.
 - **Versión:** `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED`) y `mdc/CHANGELOG.md`. Las 1.x son de contenido y
-  las 1.x.y, arreglos. La 1.0 aún no está publicada.
+  las 1.x.y, arreglos. La 1.0 se publicó el 2026-12-22.
 
 ## Dónde está cada cosa
 
@@ -90,7 +90,7 @@ Cloudflare, solo archivos estáticos (gratis). Hay un dominio por rama:
 | Rama | Dominio | Cómo se despliega |
 |---|---|---|
 | `staging` | https://sim-staging.minidronechampionship.com | `bash mdc/deploy/deploy.sh staging` |
-| `production` | https://sim.minidronechampionship.com (aún sin desplegar) | `bash mdc/deploy/deploy.sh production` |
+| `production` | https://sim.minidronechampionship.com | `bash mdc/deploy/deploy.sh production` |
 
 - El script sube lo commiteado en `origin/<rama>` (con `git archive`), no la carpeta de trabajo.
 - La configuración está en `mdc/deploy/wrangler.jsonc`. Hace falta `wrangler login` con la cuenta de Cloudflare de la MDC.
