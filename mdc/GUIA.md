@@ -96,6 +96,7 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   | `?back=<url>&backLabel=<texto>` | Fila lila «Salir y volver a la web» en el título y la pausa. Sin él, va a minidronechampionship.com. |
   | `?title=start` | El título enseña la vista FPV desde los pads. |
   | `?piel=off` | Quita la piel MDC. |
+- **Idiomas:** ver «Idiomas: el catalán».
 - **Música** (`src/render/tracks.js`):
   - 5 pistas para volar (Camilla North x Jens East y Sascha Ende/ende.app) y «Chill House Vol. 3» (Sascha Ende) en los menús.
     Todas CC BY 4.0, con créditos en `NOTICE` y en «Acerca de».
@@ -105,6 +106,38 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - La música de Mathew no está: su licencia no consta. Nada de Suno (plan gratuito, no comercial).
 - **Créditos y licencias:** `NOTICE`, `LICENSE` y «Acerca de» (Mathew/WebFPV, Betaflight solo con el nombre, sin
   logo, y la música).
+
+## Idiomas: el catalán
+
+Desde la 1.0.3 el simulador va en catalán, además de los idiomas de Mathew (castellano, inglés…).
+
+- **Dónde está:**
+  - `src/i18n/lang/ca.js`: las 5224 frases de WebFPV en catalán. Cada línea es `"id": "traducción"`; el id es el
+    hash de la frase inglesa, y el inglés de cada id está en `scripts/i18n/source.json`.
+  - `src/i18n/i18n.js`: el catalán está dado de alta en `LANGUAGES` y `SHIPPED` (lo único que tocamos ahí).
+  - Los textos propios de la edición (que no pasan por el catálogo) están en `src/mdc/mdc.js`, en catalán y
+    castellano: «basat en WebFPV» bajo el logo, la fila «WebFPV, la versió completa», «‹ Sortir i tornar a la web de
+    la MDC» y su nota. Se eligen con `currentLanguage()`.
+- **Qué idioma sale:**
+  - `?lang=ca` (o `es`, `en`) lo fuerza; la web en catalán ya abre el simulador con `lang=ca` (web 1.4.1).
+  - Si nadie lo ha elegido, `mdc/load.html` abre en catalán un navegador en catalán, y en castellano uno en euskera
+    o gallego.
+  - Lo que el piloto elige en Configuración se guarda en `localStorage` (`webfpv.lang.v1`) y manda las veces
+    siguientes.
+- **Corregir una traducción:**
+  1. busca el texto en `ca.js` (o el id en el listado) y cambia solo la traducción, nunca el id;
+  2. respeta los huecos (`{0}`, `{1}`, `{throttle}`…) y las etiquetas, tantas veces como en inglés, y no uses guiones
+     largos (— ni –): el lint los rechaza;
+  3. `npm run lint:i18n` tiene que decir `ok`;
+  4. mírala en local con `http://127.0.0.1:8766/mdc/load.html?lang=ca`.
+- **Repasar todas:** `node mdc/traduccio/llistat.mjs` saca `mdc/traduccio/traduccio-ca.csv` (inglés, castellano y
+  catalán, separados por `;`, se abre en Excel). El CSV no va a git.
+- **Al traer cambios de Mathew:** si añade frases, `npm run lint:i18n` dice qué ids faltan en `ca.js`. Tradúcelas
+  ahí (el castellano de `es.js` ayuda) antes de publicar; si no, esas frases salen en inglés.
+- **Vocabulario usado** (para que todo suene igual): emissora, comandament, accelerador, guinyada, alabeig,
+  capcineig, estacionari, enlairar-se, topada, porta, volta, forat, tauler (el board de Mathew), sala, amfitrió,
+  graella de sortida, de cantell, cap per avall, «Manga i puntuació». Las personas con artículo: «en Mathew»,
+  «en Joshua Bardwell», «en Heads».
 
 ## Probar en local
 
@@ -142,7 +175,6 @@ Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una ra
 
 ## Pendiente
 
-- Catalán en el simulador.
 - Prueba en móvil.
 - Exigir verificación en dos pasos en la organización cuando Miquel haya aceptado (quien no la tenga, sale).
 - Avisar a Mathew de tres errores suyos: el scroll de «Atrás», el temblor de la ayuda del menú y el hueco XHR.
