@@ -419,7 +419,8 @@ async function vuelta() {
       const lejos = Object.keys(dif).filter((t) => !(dif[t] < 6));
       let donde = '';
       if (lejos.length) {
-        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mdc-aspecto-'));
+        const dir = process.env.MDC_FOTOS || fs.mkdtempSync(path.join(os.tmpdir(), 'mdc-aspecto-'));
+        fs.mkdirSync(dir, { recursive: true });
         for (const t of lejos) {
           fs.writeFileSync(path.join(dir, `segundo-${t}.jpg`), Buffer.from(fotos[t].split(',')[1], 'base64'));
         }
