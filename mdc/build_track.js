@@ -246,28 +246,60 @@ function buildMdc() {
   bridgeBoards('Bridge 1', B1[0], B1[1]); bridgeBoards('Bridge 2', B2[0], B2[1]);
 
   // ---- the two lattice lines ---------------------------------------------------------------
-  // Upper storey: 'lattice' screens from the floor to 8.6 m with a 1.0 x 2.1 m doorway under the middle panel of
-  // bays 1, 2, 3, 4, 6, 7 (white door surround 0.3 m wide). Ground storey: solid wall with only the stair doorway.
+  // Edición MDC, 22-12-2026, con las fotos de la biblioteca (images.jpg, default.jpg): la pared del piso de arriba es
+  // blanca y lisa, y en cada tramo entre columnas lleva tres columnas de celosía: una a cada lado y la del medio
+  // encima de la puerta (1.0 x 2.1 m, en las de DOORS; el tramo 5 no tiene puerta y la del medio baja como las otras).
+  // Las de los lados empiezan por encima de las mesas y todas acaban en un remate escalonado bajo la banda de las
+  // ventanas. Todo sólido, como antes: solo se pasa por las puertas.
+  var PW = 1.0, PG = 0.4, P0 = UF + 1.3, P1 = UF + 4.3, DH = UF + 2.1;
   function latticeLine(x, nm) {
-    var at = 0;
-    for (var d = 0; d < DOORS.length; d++) {
-      var y = DOORS[d];
-      box(nm + ' lattice wall', x - 0.06, x + 0.06, at, y - 0.8, UF, LAT, { look: 'lattice' });
-      box(nm + ' lattice above door', x - 0.06, x + 0.06, y - 0.8, y + 0.8, UF + 2.4, LAT, { look: 'lattice' });
-      box('Door surround', x - 0.22, x + 0.22, y - 0.8, y - 0.5, UF, UF + 2.4);
-      box('Door surround', x - 0.22, x + 0.22, y + 0.5, y + 0.8, UF, UF + 2.4);
-      box('Door surround (head)', x - 0.22, x + 0.22, y - 0.5, y + 0.5, UF + 2.1, UF + 2.4);
-      at = y + 0.8;
+    var T = { look: 'lattice' };
+    function wall(y0, y1, z0, z1) { if (y1 - y0 > 0.005 && z1 - z0 > 0.005) box(nm + ' upper wall', x - 0.06, x + 0.06, y0, y1, z0, z1); }
+    function lat(y0, y1, z0, z1) {   // celosía con su remate escalonado (dos peldaños) hasta P1 + 0.4
+      box(nm + ' lattice', x - 0.05, x + 0.05, y0, y1, z0, P1, T);
+      var m = (y0 + y1) / 2, a = (y1 - y0) * 0.36, q = (y1 - y0) * 0.16;
+      box(nm + ' lattice crown', x - 0.05, x + 0.05, m - a, m + a, P1, P1 + 0.22, T);
+      box(nm + ' lattice crown', x - 0.05, x + 0.05, m - q, m + q, P1 + 0.22, P1 + 0.4, T);
+      // pared alrededor del remate
+      wall(y0, m - a, P1, P1 + 0.4); wall(m + a, y1, P1, P1 + 0.22); wall(m - a, m - q, P1 + 0.22, P1 + 0.4);
+      wall(m + q, m + a, P1 + 0.22, P1 + 0.4); wall(m + a, y1, P1 + 0.22, P1 + 0.4);
     }
-    box(nm + ' lattice wall', x - 0.06, x + 0.06, at, FD, UF, LAT, { look: 'lattice' });
+    for (var b = 0; b < 7; b++) {
+      var y0 = b * BAY, y1 = (b + 1) * BAY, ym = (y0 + y1) / 2;
+      var door = DOORS.filter(function (d) { return Math.abs(d - ym) < 0.3; })[0];
+      var mid = door == null ? ym : door;
+      var spans = [[mid - PW / 2 - PG - PW, mid - PW / 2 - PG], [mid - PW / 2, mid + PW / 2], [mid + PW / 2 + PG, mid + PW / 2 + PG + PW]];
+      // pared lisa entre celosías, a toda altura del piso, y por encima de los remates hasta la banda de ventanas
+      wall(y0, spans[0][0], UF, LAT); wall(spans[0][1], spans[1][0], UF, LAT); wall(spans[1][1], spans[2][0], UF, LAT); wall(spans[2][1], y1, UF, LAT);
+      for (var s2 = 0; s2 < 3; s2++) {
+        var a0 = spans[s2][0], a1 = spans[s2][1];
+        if (s2 === 1 && door != null) {
+          box('Door head', x - 0.06, x + 0.06, a0, a1, DH, DH + 0.15);
+          lat(a0, a1, DH + 0.15);
+        } else {
+          wall(a0, a1, UF, P0);           // bajo la celosía: pared (las mesas están delante)
+          lat(a0, a1, P0);
+        }
+        wall(a0, a1, P1 + 0.4, LAT);
+      }
+    }
     // ground storey: solid nave wall, stair doorway y 21.3..22.5 (2.8 m high opening)
     box(nm + ' ground-floor nave wall', x - 0.1, x + 0.1, 0, 21.3, 0, SOF);
     box(nm + ' ground-floor nave wall', x - 0.1, x + 0.1, 22.5, FD, 0, SOF);
     box(nm + ' wall over the stair doorway', x - 0.1, x + 0.1, 21.3, 22.5, 2.8, SOF);
-    // columns: white pier below, round column (drawn square) above, on the six column lines
+    // columnas: pilar blanco abajo; arriba, columna redonda (look 'column') con basa, un anillo a media altura y
+    // otro bajo el remate de la celosía, que sube por delante de la banda de ventanas hasta un capitel bajo el tirante
+    // de la cercha (default.jpg). Por encima de la celosía solo se dibuja.
     for (var c = 0; c < COLS.length; c++) {
-      box('Pier', x - 0.25, x + 0.25, COLS[c] - 0.25, COLS[c] + 0.25, 0, SOF);
-      box('Column', x - 0.2, x + 0.2, COLS[c] - 0.2, COLS[c] + 0.2, UF, LAT);
+      var cy = COLS[c], CL = { look: 'column' }, CD = { look: 'column', solid: false };
+      box('Pier', x - 0.25, x + 0.25, cy - 0.25, cy + 0.25, 0, SOF);
+      box('Column base', x - 0.25, x + 0.25, cy - 0.25, cy + 0.25, UF, UF + 0.25, CL);
+      box('Column', x - 0.2, x + 0.2, cy - 0.2, cy + 0.2, UF + 0.25, LAT, CL);
+      box('Column ring', x - 0.25, x + 0.25, cy - 0.25, cy + 0.25, UF + 2.7, UF + 2.85, CD);
+      box('Column ring', x - 0.25, x + 0.25, cy - 0.25, cy + 0.25, P1 - 0.15, P1, CD);
+      box('Column (upper)', x - 0.18, x + 0.18, cy - 0.18, cy + 0.18, LAT, EAVE - 0.75, CD);
+      box('Column capital', x - 0.24, x + 0.24, cy - 0.24, cy + 0.24, EAVE - 0.75, EAVE - 0.45, CD);
+      box('Column capital', x - 0.32, x + 0.32, cy - 0.32, cy + 0.32, EAVE - 0.45, EAVE - 0.14, CD);
     }
     // clerestory: solid band above the lattice with one wide window per bay
     box(nm + ' clerestory wall', x - 0.1, x + 0.1, 0, FD, LAT, EAVE);

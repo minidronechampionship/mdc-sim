@@ -1155,6 +1155,11 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
         add(f.geo, wood);
       }
     }
+  } else if (look === 'column') {
+    /* Edición MDC: una columna redonda, el cilindro que cabe en la caja (diámetro, el lado menor de la planta). Choca
+     * como la caja: la diferencia en las esquinas es de centímetros. */
+    const col = add(new THREE.CylinderGeometry(Math.min(w, d) / 2, Math.min(w, d) / 2, h, 24), plainMat());
+    outlineHull(col, 1.03);
   } else if (look === 'clock' || look === 'foliage') {
     /* MDC fork, round 3: a cut-out on the two large faces and nothing on the other four (a disc, a spray of leaves). */
     const tex = look === 'clock' ? clockTexture() : foliageTexture(s.color ?? 0x2f8a3e);
