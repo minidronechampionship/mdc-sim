@@ -402,8 +402,8 @@ function buildMdc() {
   // (`rise`) y tres luces, con el marco blanco y pared blanca en arco por encima (no llegan al techo). entre dos montantes. En el tramo 5 del este está la ventana del rellano.
   for (k = 0; k < 7; k++) {
     var wy = (k + 0.5) * BAY;
-    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#c3c8cc' }));
-    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#c3c8cc' }));
+    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
+    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
   }
   paneAlongY('Arched window at the east stair landing', FW - 0.05, 21.3, 22.5, UF + 0.2, UF + 2.0);
   // entrance vestibule: white box 4.8 x 1.4 x 3 m with two arched glazed doors (their place on the box: a guess)
