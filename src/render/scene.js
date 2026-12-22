@@ -990,6 +990,32 @@ function featherFace(plane, flip) {
   geo.computeVertexNormals();
   return geo;
 }
+/* Edición MDC: una pancarta con una imagen del propio sitio (un logo) impresa entera y centrada sobre la tela. */
+function bannerImageTexture(url, clothHex, aspect) {
+  const a = Math.max(0.2, Math.min(16, aspect));
+  const key = `banner-image|${url}|${clothHex}|${a.toFixed(2)}`;
+  if (BLOCK_TEXTURES.has(key)) {
+    return BLOCK_TEXTURES.get(key);
+  }
+  const H = a >= 1 ? Math.max(256, Math.min(1024, Math.round(4096 / a))) : 2048;
+  const W = Math.max(256, Math.round(H * a));
+  const tex = blockTexture(key, W, H, (ctx) => {
+    ctx.fillStyle = cssHex(clothHex);
+    ctx.fillRect(0, 0, W, H);
+  }, false);
+  const img = new Image();
+  img.onload = () => {
+    const ctx = tex.image.getContext('2d');
+    const m = Math.min(W, H) * 0.08;
+    const k = Math.min((W - m * 2) / img.width, (H - m * 2) / img.height);
+    const w = img.width * k;
+    const h = img.height * k;
+    ctx.drawImage(img, (W - w) / 2, (H - h) / 2, w, h);
+    tex.needsUpdate = true;
+  };
+  img.src = url;
+  return tex;
+}
 function bannerTexture(text, clothHex, inkHex, aspect, vertical = false, fill = false, down = false) {
   const a = Math.max(0.2, Math.min(16, aspect));
   const key = `banner|${text}|${clothHex}|${inkHex}|${a.toFixed(2)}|${vertical ? (down ? 'd' : 'v') : 'h'}${fill ? 'f' : ''}`;
@@ -1320,8 +1346,9 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     const cloth = s.color ?? BANNER_CLOTH;
     const ink = s.textColor ?? 0xffffff;
     const face = faces.find((f) => f.axis === lookAxis);
-    const tex0 = bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
-    const bkey = `mdc-banner|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`;
+    const tex0 = s.image ? bannerImageTexture(s.image, cloth, face.a / face.b)
+      : bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
+    const bkey = `mdc-banner|${s.image ?? ''}|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`;
     const tex = s.feather === true ? featherTexture(tex0, bkey) : tex0;
     const printed = celMaterial({
       color: 0xffffff, rim: 0.1, map: tex, key: s.feather === true ? `${bkey}|feather` : bkey,

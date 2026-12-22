@@ -609,7 +609,9 @@ function buildMdc() {
   //    34.3-34.9 from the entrance side: yellow on the left, i.e. east; cinematic 151.1-153.5). Below the letters the
   //    cloth is plain black down to 0.6 m. Flown OVER, under the bridge (pilot statement 6).
   var BDY = 27.1, BDT = 2.5;
-  banner("Board 'mini DRONE CHAMPIONSHIP' (black cloth)", 11.0, BDY, 0.6, 2.4, BDT - 0.6, 0, '#141518', '', '#ffffff');
+  // Edición MDC: el logo entero de la MDC (el de la web, public/logo-h.svg) impreso en las dos caras, en lugar de los
+  // trozos de letras que se veían en la carrera.
+  banner("Board 'mini DRONE CHAMPIONSHIP' (black cloth)", 11.0, BDY, 0.6, 2.4, BDT - 0.6, 0, '#141518', '', '#ffffff').image = 'mdc/img/logo-mdc-h.png';
   // Fix round 2, cinematic 151.5-154.0 and race DVR 34.5-34.8: the logo is printed far larger than the frame and turned
   // a quarter, so only its head shows across the top metre of the cloth: a huge yellow 'm', a huge orange-red 'D' and
   // the pale-blue letters 'CHAM', all lying on their side. The rest of the cloth is plain black.
@@ -623,12 +625,6 @@ function buildMdc() {
     add('block', name, (x0 + x1) / 2, BDY + (south ? -0.03 : 0.03), z0, 0, { width: r(x1 - x0), depth: 0.02, height: r(BDT - 0.04 - z0) },
       ext({ look: 'banner', color: '#141518', text: text, textColor: ink, vertical: true, fill: true, solid: false }, south ? { down: true } : {}));
   };
-  BL("Board, north face: 'm' of mini (yellow)", 11.2, 12.15, 1.55, 'm', '#f6dc2a');
-  BL("Board, north face: 'D' of DRONE (orange-red)", 10.42, 11.17, 1.6, 'D', '#f0452a');
-  BL("Board, north face: 'CHAM' of CHAMPIONSHIP (pale blue)", 10.0, 10.36, 1.62, 'CHAM', '#9fc4f0');
-  BL("Board, south face: 'ini' of mini (yellow)", 11.2, 12.15, 1.25, 'ini', '#f6dc2a', true);
-  BL("Board, south face: 'RONE' of DRONE (orange-red)", 10.42, 11.17, 1.25, 'RONE', '#f0452a', true);
-  BL("Board, south face: 'PIONSHIP' (pale blue)", 10.0, 10.36, 1.25, 'PIONSHIP', '#9fc4f0', true);
   box('Board LED bar', 9.8, 12.2, BDY - 0.03, BDY + 0.03, BDT, BDT + 0.06, { color: '#ff6a5a', emissive: '#ff5a4a', glow: 3, solid: false });
   box('Board tripod', 9.74, 9.78, BDY - 0.02, BDY + 0.02, 0, BDT, { color: '#2a2d33' });
   box('Board tripod', 12.22, 12.26, BDY - 0.02, BDY + 0.02, 0, BDT, { color: '#2a2d33' });

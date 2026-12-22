@@ -36,6 +36,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Circuito: las dos pancartas de las barandillas que se leían como Team BlackSheep son de iFlight (rojas, letras blancas y bandas de cuadros), y la VCI de la barandilla oeste es roja, como en los vídeos de día de la R4.
 - Circuito: en la ventana de la cabeza de la escalera este, la tela de BETAFPV (blanca con cuadros azules) en lugar de las banderas de RushFPV, que en la carrera quedaban detrás mirando a la calle.
 - Circuito: la bandera de la Federació Aèria Catalana es una banderola de publicidad, con la punta curva por arriba y legible por los dos lados (campo nuevo `feather` de las pancartas).
+- Circuito: el cartel negro de detrás del árbol lleva el logo entero de la MDC en las dos caras (las pancartas aceptan también `image`).
 - Circuito: las dos ventanas altas de los extremos, con la ventana antigua de arenisca rojiza (montantes gruesos y cabeza lobulada en cada luz, aspecto de bloque nuevo «tracery») y la carpintería moderna oscura por dentro.
 - Circuito: las mesas de los pasillos de arriba, pegadas a la pared de celosía y perpendiculares a ella, con sillas a los dos lados; el paso queda junto a la barandilla (antes estaban junto a la barandilla).
 - Circuito: las ventanas de arriba de la nave, tres luces altas con dos montantes (antes, cuadrícula). Las ventanas aceptan `panes` [columnas, filas] para fijar sus cristales.
