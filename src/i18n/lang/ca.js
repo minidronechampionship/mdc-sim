@@ -5252,5 +5252,6 @@ export default {
 "un999q": "En qualsevol ordre. Powerloop: primer per sota, després amunt i per sobre. Split-S: per sobre, mig roll, estira fins a completar.",
 "8qnaq8": "Un Split-S sobre la tanca o la passarel·la. Els dos trucs poden anar en qualsevol ordre.",
 "1gue5qz": "Vola en una pantalla dins de les teves ulleres VR.",
-"14z9gec": "No s'han pogut engegar les ulleres."
+"14z9gec": "No s'han pogut engegar les ulleres.",
+"wal9v1": "Els gràfics nous s'apliquen quan et treguis les ulleres."
 };

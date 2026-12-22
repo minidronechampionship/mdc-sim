@@ -5251,5 +5251,6 @@ export default {
 "un999q": "Em qualquer ordem. Powerloop: por baixo primeiro, depois para cima e por cima. Split-S: por cima, meio roll, puxe até o fim.",
 "8qnaq8": "Um Split-S sobre o outdoor ou a passarela. As duas manobras podem vir em qualquer ordem.",
 "1gue5qz": "Voe em uma tela dentro do seu headset VR.",
-"14z9gec": "Não foi possível iniciar o headset."
+"14z9gec": "Não foi possível iniciar o headset.",
+"wal9v1": "Os novos gráficos entram em vigor quando você tirar o headset."
 };

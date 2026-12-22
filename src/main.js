@@ -8710,6 +8710,8 @@ export async function boot({ loading, bootStart, mapId }) {
    */
   let mapReady = true;
   let swapInFlight = false;
+  /* A headset session is up: see THE GOGGLES VIEW. */
+  let gogglesUp = false;
   let finishLoadingOnFrame = true;
 
   /*
@@ -8914,6 +8916,12 @@ export async function boot({ loading, bootStart, mapId }) {
       return;
     }
     if (mapReady && worldMatchesSettings()) {
+      return;
+    }
+    /* Not under a headset. A rebuild waits on the page's own frames, which
+     * stop for as long as the session lasts, so it never came back. The
+     * goggles' onEnd asks again. */
+    if (gogglesUp) {
       return;
     }
     const keepPlace = mapReady && wantId === view.id && wantedCourseKey(wantId) === loadedCourseKey(view);
@@ -12575,6 +12583,7 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     read: (out) => ui.gogglesRead(out),
     onStart: (sticks) => {
+      gogglesUp = true;
       if (timerId !== 0) {
         clearTimeout(timerId);
         timerId = 0;
@@ -12587,6 +12596,7 @@ export async function boot({ loading, bootStart, mapId }) {
       input.takeThumbs();
     },
     onEnd: () => {
+      gogglesUp = false;
       input.attachTouch(sticksBefore);
       sticksBefore = null;
       gpuGate.reset();
@@ -12594,6 +12604,11 @@ export async function boot({ loading, bootStart, mapId }) {
       if (loopParked) {
         loopParked = false;
         requestAnimationFrame(frame);
+      }
+      /* What was changed in there and needs the world built again. Not over
+       * a result, which the rebuild would take away: Fly does it then. */
+      if (ui.screen !== 'results' || ui.flyOnLoad) {
+        syncWorld();
       }
     },
     onBlur: pauseFlight,
@@ -12611,7 +12626,16 @@ export async function boot({ loading, bootStart, mapId }) {
       }
     },
   });
+  /* Asked every frame, so not worldMatchesSettings, which reads the course
+   * back out of storage. These are what a row in there can change. */
+  ui.gogglesWaiting = () => gogglesUp && Boolean(view)
+    && (normalizeGraphics(ui.settings.graphics) !== view.graphics
+      || Boolean(ui.settings.shadowsOff) !== Boolean(view.shadowsOff)
+      || (view.id === 'custom' && view.raceTime !== 'n/a' && raceTimeOf(ui.settings) !== view.raceTime));
   ui.onGoggles = () => {
+    if (swapInFlight) {
+      return;
+    }
     goggles.start().catch((e) => {
       console.warn('goggles', e);
       mpSay('The headset could not start.');
@@ -15671,6 +15695,12 @@ export async function boot({ loading, bootStart, mapId }) {
     }
     ui.flyOnLoad = id;
     flyOnLoadCourse = wantedCourseKey(id);
+    /* A world put off by the goggles is built now, out of them. */
+    if (gogglesUp) {
+      goggles.stop();
+    } else {
+      syncWorld();
+    }
   };
   let worstBlockMs = 0;
   let worstShellMs = 0;

@@ -21112,6 +21112,8 @@ export class Ui {
     out.screen = this.screen;
     if (this.screen !== 'flight') {
       out.title = tr(SCREEN_TITLES[this.screen] || '');
+      out.note = this.gogglesWaiting && this.gogglesWaiting()
+        ? tr('The new graphics start when you take the headset off.') : '';
       out.rows = [];
       (this.menuRows || []).forEach((row, k) => {
         const label = row.querySelector('.row-label');
@@ -27205,7 +27207,6 @@ export class Ui {
       this.padPrev = now;
       return;
     }
-    const it = this.items()[this.cursor];
     /*
      * THE KEYBOARD'S RULE, WHICH THE STICKS DID NOT HAVE.
      *
@@ -27267,6 +27268,10 @@ export class Ui {
       this.padPrev = now;
       return;
     }
+    /* Asked on a roll and not every frame: building the rows reads the seated
+     * course back out of storage, which a headset feels on the pause menu. */
+    const rolled = (now.right && !this.padPrev.right) || (now.left && !this.padPrev.left);
+    const it = rolled ? this.items()[this.cursor] : null;
     const rollAdjusts = Boolean(it && it.adjust) && !this.cardScreen();
     if (now.up && !this.padPrev.up) {
       this.move(-1);

@@ -42,14 +42,17 @@ import { executedChars } from './coverage.js';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const TIMEOUT_MS = 180000;
 
-const RUNS = [
+/* The two that open a browser take turns: side by side, two software
+ * rasterisers starve each other into the timeout. */
+const RUNS = [[
   ['goggles-selftest.js', true],
   ['goggles-check.js', true],
   ['input-selftest.js', false],
-  ['i18n-check.js', false],
   ['gen-preload.js', false, '--check'],
+], [
+  ['i18n-check.js', false],
   ['fresh-check.js', false],
-];
+]];
 
 /* What is measured: a file, or the part of one between two pieces of it. */
 const WANT = [
@@ -126,7 +129,10 @@ function measure(want, ran) {
 const raw = mkdtempSync(join(tmpdir(), 'goggles-cover-'));
 let ok = true;
 try {
-  ok = (await Promise.all(RUNS.map((r) => run(r, raw)))).every(Boolean);
+  for (const together of RUNS) {
+    const all = await Promise.all(together.map((r) => run(r, raw)));
+    ok = ok && all.every(Boolean);
+  }
   const files = new Set(WANT.map((w) => w.file));
   const ran = executedChars(raw, (rel) => files.has(rel));
   console.log('\nlines wholly run:');

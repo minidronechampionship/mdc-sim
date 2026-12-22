@@ -5251,5 +5251,6 @@ export default {
 "un999q": "En cualquier orden. Powerloop: primero por debajo, luego arriba y por encima. Split-S: por encima, medio roll, tira hasta completar.",
 "8qnaq8": "Un Split-S sobre la valla o la pasarela. Los dos trucos pueden ir en cualquier orden.",
 "1gue5qz": "Vuela en una pantalla dentro de tus gafas VR.",
-"14z9gec": "No se pudieron iniciar las gafas."
+"14z9gec": "No se pudieron iniciar las gafas.",
+"wal9v1": "Los gráficos nuevos se aplican al quitarte las gafas."
 };

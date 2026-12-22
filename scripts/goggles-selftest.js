@@ -280,7 +280,7 @@ console.log('the words on the glass');
     .every((s) => at(s).x === p.canvas.width / 2 && at(s).align === 'center')
     && at('24.1 volts').align === 'left' && at('80 km/h').align === 'right');
   const long = {
-    screen: 'paused', title: 'Paused', rows: Array.from({ length: 12 }, (_, i) => ({
+    screen: 'paused', title: 'Paused', note: 'The new graphics start when you take the headset off.', rows: Array.from({ length: 12 }, (_, i) => ({
       label: `A row with rather a long name to it, number ${i}`, value: 'and a value as long again', section: i === 5, on: i === 4,
     })),
   };

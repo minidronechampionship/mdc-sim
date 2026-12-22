@@ -101,6 +101,7 @@ export function createPanel() {
     c.fillStyle = 'rgba(11, 17, 22, 0.78)';
     c.fillRect(0, 0, W, h);
     text(s.title, W / 2, 84, 44, CREAM, 'center', 700);
+    text(s.note, W / 2, 116, 24, AMBER, 'center');
     const rows = s.rows;
     const at = Math.max(0, rows.findIndex((r) => r.on));
     const from = Math.max(0, Math.min(at - Math.floor(ROWS / 2), rows.length - ROWS));

@@ -214,6 +214,36 @@ try {
   await sleep(300);
   check('the headset\'s own menu pauses the flight', (await screen()) === 'paused');
   await evaluate("void (window.__xr.session.visibilityState = 'visible')");
+
+  /* Flown on a Quest: the menu dragged behind the head, because every frame
+   * on it read the seated course back out of storage and parsed it. */
+  const reads = await evaluate(`new Promise((done) => {
+    const real = Storage.prototype.getItem;
+    const at = window.__xr.frames;
+    let n = 0;
+    Storage.prototype.getItem = function counted(...a) { n += 1; return real.apply(this, a); };
+    const wait = setInterval(() => {
+      const seen = window.__xr.frames - at;
+      if (seen >= 12) { clearInterval(wait); Storage.prototype.getItem = real; done({ n, seen }); }
+    }, 5);
+  })`);
+  check('a menu left alone reads nothing back from storage', reads.n < reads.seen / 2, reads);
+
+  /* And a change of graphics rebuilt the world, which waits on page frames
+   * that never come under a session: the picture froze for good. */
+  /* Shadows and not the preset: the same road to the same rebuild, and Medium
+   * on a software rasteriser starves every check running beside this one. */
+  const worldNow = () => evaluate('window.__map().shadowsOff');
+  const g0 = await worldNow();
+  const ask = (off) => evaluate(`void (window.__ui.settings.shadowsOff = ${off}, window.__ui.onSettings(window.__ui.settings))`);
+  check('nothing is waiting yet', (await read()).note === '');
+  await ask(true);
+  await sleep(500);
+  const during = await evaluate('window.__auto().gate.drawn');
+  await sleep(1200);
+  check('new graphics leave the picture running', (await evaluate('window.__auto().gate.drawn')) > during
+    && (await worldNow()) === g0 && await evaluate('window.__map().ready'));
+  check('and the panel says when they start', /headset off/.test((await read()).note));
   await press('left', 0);
 
   const err = await evaluate('window.__xr.error');
@@ -222,6 +252,15 @@ try {
   await until(`!${CHIP}.hidden && window.__ui.screen === 'paused' && ${CHIP}.getBoundingClientRect().width > 0`, 10000).catch(() => {});
   await sleep(300);
   check('taken off, the flight waits on the pause menu', (await screen()) === 'paused');
+  await until("window.__map().ready && window.__map().shadowsOff", 60000).then(
+    () => check('and the new graphics are built then', true),
+    () => check('and the new graphics are built then', false),
+  );
+  await ask(false);
+  await sleep(200);
+  await until("window.__map().ready && !window.__map().shadowsOff", 60000);
+  await until(`document.elementFromPoint(${CHIP}.getBoundingClientRect().x + 5, ${CHIP}.getBoundingClientRect().y + 5) === ${CHIP}`, 10000).catch(() => {});
+  check('still on the pause menu', (await screen()) === 'paused');
   /* On a touch screen, which a headset's browser is, this is the only place
    * the chip shows: the thumb sticks have the flight screen. */
   check('where the chip can be pressed', await evaluate(`(() => { const r = ${CHIP}.getBoundingClientRect();

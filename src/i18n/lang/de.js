@@ -5251,5 +5251,6 @@ export default {
 "un999q": "Reihenfolge egal. Powerloop: erst darunter, dann hoch und darüber. Split-S: darüber, halbe Rolle, durchziehen.",
 "8qnaq8": "Ein Split-S über der Plakatwand oder der Fußgängerbrücke. Die beiden Tricks dürfen in beliebiger Reihenfolge kommen.",
 "1gue5qz": "Auf einem Bildschirm in deinem VR-Headset fliegen.",
-"14z9gec": "Das Headset konnte nicht gestartet werden."
+"14z9gec": "Das Headset konnte nicht gestartet werden.",
+"wal9v1": "Die neue Grafik gilt, sobald du das Headset abnimmst."
 };
