@@ -398,12 +398,13 @@ function buildMdc() {
   add('block', 'Round clock above the exit door', 11.0, 0.07, 2.32, 0, { width: 0.56, depth: 0.03, height: 0.56 }, { look: 'clock', solid: false });
   paneAlongX('Window in the south gable, upper east room', 17.6, 20.4, 0.05, UF + 0.7, UF + 2.3);
   // Edición MDC, 22-12-2026 (foto del exterior y de la reforma): las paredes exteriores de las salas de arriba tienen
-  // una ventana por tramo, alineada con las de la banda alta, desde el suelo: un arco muy ancho de medio punto
-  // (`rise`) y tres luces, con el marco blanco y pared blanca en arco por encima (no llegan al techo). entre dos montantes. En el tramo 5 del este está la ventana del rellano.
+  // una ventana por tramo, alineada con las de la banda alta, desde el suelo, 2.6 m de ancho (algo más de media
+  // crujía) y un arco rebajado muy ancho que arranca a dos tercios de la altura (`rise`), con tres luces. Medido en la foto
+  // de la fachada lateral de la ficha del Ayuntamiento (web.manresa.cat/filmoffice, BCUM, bc4.jpg), con el marco blanco y pared blanca en arco por encima (no llegan al techo). entre dos montantes. En el tramo 5 del este está la ventana del rellano.
   for (k = 0; k < 7; k++) {
     var wy = (k + 0.5) * BAY;
-    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
-    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.25 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.58, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
+    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
+    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
   }
   paneAlongY('Arched window at the east stair landing', FW - 0.05, 21.3, 22.5, UF + 0.2, UF + 2.0);
   // entrance vestibule: white box 4.8 x 1.4 x 3 m with two arched glazed doors (their place on the box: a guess)

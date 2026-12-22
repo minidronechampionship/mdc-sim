@@ -31,7 +31,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
 - Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
   (`mdc/tools/pilotos_sentados.py`).
-- Circuito: las ventanas exteriores de las salas laterales de arriba, como se ven desde fuera: una por tramo, desde el suelo, arco muy ancho de medio punto, tres luces y marco claro, con pared blanca en arco por encima (antes, dos por tramo, bajas y en cuadrícula). Las ventanas aceptan `rise` (cuánto sube el arco) y `frame` (color del marco).
+- Circuito: las ventanas exteriores de las salas laterales de arriba, como se ven desde fuera: una por tramo, desde el suelo, arco rebajado muy ancho que arranca a dos tercios de la altura, tres luces y marco claro (medido en la foto de la fachada lateral de la ficha del Ayuntamiento de Manresa), con pared blanca en arco por encima (antes, dos por tramo, bajas y en cuadrícula). Las ventanas aceptan `rise` (cuánto sube el arco) y `frame` (color del marco).
 - Circuito: las dos ventanas altas de los extremos, con la ventana antigua de arenisca rojiza (montantes gruesos y cabeza lobulada en cada luz, aspecto de bloque nuevo «tracery») y la carpintería moderna oscura por dentro.
 - Circuito: las mesas de los pasillos de arriba, pegadas a la pared de celosía y perpendiculares a ella, con sillas a los dos lados; el paso queda junto a la barandilla (antes estaban junto a la barandilla).
 - Circuito: las ventanas de arriba de la nave, tres luces altas con dos montantes (antes, cuadrícula). Las ventanas aceptan `panes` [columnas, filas] para fijar sus cristales.
