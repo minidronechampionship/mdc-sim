@@ -89,7 +89,12 @@ function buildMdc() {
     add('block', 'Seated pilot (body)', x, y, z + 0.5, yaw, { width: 0.24, depth: 0.42, height: 0.58 }, { color: shirt || '#8b8f84', solid: false });
     add('block', 'Seated pilot (head)', x, y, z + 1.1, yaw, { width: 0.2, depth: 0.2, height: 0.22 }, { color: '#c9a184', solid: false });
   }
-  var PANE = { look: 'window', color: '#dfeaf2', emissive: '#d8ecff', glow: 1.3, solid: false };
+  // Edición MDC: TARDE = true da la luz de última hora de la tarde (menos luz general, ventanas de atardecer, luces de día
+  // en ámbar, y los LED y las luces de color destacan); false, el día blanco del DVR de la carrera.
+  var TARDE = true;
+  var PANE = TARDE ? { look: 'window', color: '#f3d9bf', emissive: '#ffb878', glow: 1.15, solid: false }
+    : { look: 'window', color: '#dfeaf2', emissive: '#d8ecff', glow: 1.3, solid: false };
+  var SIDEWIN = TARDE ? { color: '#f6dcc0', emissive: '#ffc48a', glow: 1.0 } : { color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 };
   function paneAlongX(name, x0, x1, y, z0, z1) { return add('block', name, (x0 + x1) / 2, y, z0, 0, { width: r(x1 - x0), depth: 0.04, height: r(z1 - z0) }, PANE); }
   function paneAlongY(name, x, y0, y1, z0, z1, look) { return add('block', name, x, (y0 + y1) / 2, z0, N_, { width: r(y1 - y0), depth: 0.04, height: r(z1 - z0) }, look ? ext(PANE, { look: look }) : PANE); }
   var SHELF = { look: 'shelf', color: '#e4e4df', muted: true }, SHELF_DARK = { look: 'shelf', color: '#34363b', muted: true };   // fix round 4: muted books everywhere (race DVR 55-56, 62.9)
@@ -303,6 +308,11 @@ function buildMdc() {
     }
     // clerestory: solid band above the lattice with one wide window per bay
     box(nm + ' clerestory wall', x - 0.1, x + 0.1, 0, FD, LAT, EAVE);
+    // Edición MDC: la regleta de luz que cruza la celosía de punta a punta por delante de las columnas, a unos 3,5 m del
+    // piso de arriba, bajo las coronas (images.jpg, DJI 0018 22 s): un perfil claro con la luz por debajo.
+    var sx = x < 11 ? 1 : -1;
+    box(nm + ' lattice light rail', Math.min(x + sx * 0.22, x + sx * 0.3), Math.max(x + sx * 0.22, x + sx * 0.3), 0.1, FD - 0.1, UF + 3.47, UF + 3.53, { color: '#ecebe6', solid: false });
+    box(nm + ' lattice LED strip', Math.min(x + sx * 0.23, x + sx * 0.29), Math.max(x + sx * 0.23, x + sx * 0.29), 0.1, FD - 0.1, UF + 3.44, UF + 3.47, { color: '#fff4e0', emissive: '#fff1d6', glow: 1.8, solid: false });
     // cada ventana, tres luces altas entre dos montantes y sin travesaños (images.jpg), no la cuadrícula de serie
     for (var b = 0; b < 7; b++) paneAlongY('Clerestory window', x + (x < 11 ? 0.12 : -0.12), (b + 0.5) * BAY - 1.7, (b + 0.5) * BAY + 1.7, LAT + 0.25, EAVE - 0.35, 'archWindow').panes = [3, 1];
   }
@@ -403,8 +413,8 @@ function buildMdc() {
   // de la fachada lateral de la ficha del Ayuntamiento (web.manresa.cat/filmoffice, BCUM, bc4.jpg), con el marco blanco y pared blanca en arco por encima (no llegan al techo). entre dos montantes. En el tramo 5 del este está la ventana del rellano.
   for (k = 0; k < 7; k++) {
     var wy = (k + 0.5) * BAY;
-    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
-    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc', color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 }));
+    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc' }), SIDEWIN));
+    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.3 }, ext(ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.36, frame: '#d9d6cc' }), SIDEWIN));
   }
   paneAlongY('Arched window at the east stair landing', FW - 0.05, 21.3, 22.5, UF + 0.2, UF + 2.0);
   // entrance vestibule: white box 4.8 x 1.4 x 3 m with two arched glazed doors (their place on the box: a guess)
@@ -1169,11 +1179,11 @@ function buildMdc() {
     settings: { tangentScale: 1.1, minCurveRadius: 0.45, samplesPerSegment: 48 },
     branding: { logos: [] },
     // DAYTIME look, as in the race DVR: a bright white hall; the coloured lights are local accents only.
-    ambient: 1.0,
+    ambient: TARDE ? 0.4 : 1.0,
     lights: [
-      { x: 11, y: 31.5, z: 7.5, color: '#ffffff', intensity: 0.4, range: 14 },   // daylight from the tall entrance window
-      { x: 11, y: 3, z: 7.5, color: '#ffffff', intensity: 0.35, range: 14 },      // screen end
-      { x: 11, y: 17, z: 9, color: '#ffffff', intensity: 0.35, range: 16 },       // middle of the nave
+      { x: 11, y: 31.5, z: 7.5, color: TARDE ? '#ffb070' : '#ffffff', intensity: TARDE ? 0.45 : 0.4, range: 14 },   // daylight from the tall entrance window
+      { x: 11, y: 3, z: 7.5, color: TARDE ? '#ffb070' : '#ffffff', intensity: TARDE ? 0.4 : 0.35, range: 14 },      // screen end
+      { x: 11, y: 17, z: 9, color: TARDE ? '#ffd2a0' : '#ffffff', intensity: TARDE ? 0.3 : 0.35, range: 16 },       // middle of the nave
       // Doc lights shine through walls and floors (no occlusion in the engine), so every coloured one is kept short
       // and away from the wall or floor it must not tint (fix round 2: violet on the west gallery lattice, pink on
       // bridge 1 and its door, tints on bridge 2 are gone; the green-ring and pink-hexagon lights are removed).
