@@ -48,7 +48,7 @@ function check(name, ok, detail) {
 
 const page = await openPage({
   /* The web edition in English: this reads words off the panel. */
-  root: ROOT, url: '/index.html?edition=web&lang=en', width: 960, height: 540, seed: [`(${pretendHeadset})()`],
+  root: ROOT, url: '/index.html?edition=web&lang=en', width: 1260, height: 540, seed: [`(${pretendHeadset})()`],
 });
 const { evaluate, until, sleep } = page;
 const CHIP = "document.querySelector('.goggles-chip')";
@@ -122,9 +122,10 @@ try {
   check('both eyes have the screen', w(a.left) > 100 && w(a.right) > 100, a);
   check('the same size in each', Math.abs(w(a.left) - w(a.right)) <= 2);
   const ratio = w(a.left) / 2.1 / ((a.left.t - a.left.b) / 2.1);
-  check('in the window\'s own shape', Math.abs(ratio - 960 / 540) < 0.05, ratio);
-  const wide = 2 * Math.tan((55 * Math.PI) / 360) / 2.1 * a.eye;
-  check('55 degrees across', Math.abs(w(a.left) - wide) < 5, { got: w(a.left), want: Math.round(wide) });
+  /* The window here is a low strip, as a headset's browser is. */
+  check('16:9 whatever the window is', Math.abs(ratio - 16 / 9) < 0.05, ratio);
+  const wide = 2 * Math.tan((80 * Math.PI) / 360) / 2.1 * a.eye;
+  check('80 degrees across', Math.abs(w(a.left) - wide) < 5, { got: w(a.left), want: Math.round(wide) });
   /* 0.032 m to the side of a screen 2.5 m off, plus the lopsided frustum. */
   check('the eyes converge on it', a.left.l > a.right.l, { left: a.left.l, right: a.right.l });
   const like = await evaluate('window.__xr.compare()');
@@ -277,6 +278,7 @@ try {
   await sleep(1500);
   const d1 = await drawn();
   check('and the page draws again', d1 > d0, { d0, d1 });
+  check('in the shape of the window', await evaluate("(() => { const c = document.getElementById('view'); return Math.abs(c.width / c.height - innerWidth / innerHeight) < 0.02; })()"));
   check('the sticks are given back', await evaluate('window.__ui.input.touchSource === window.__before'));
 
   check('one loop runs, not two', (await evaluate('window.__xr.loops')) === 1);

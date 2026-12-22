@@ -46,13 +46,18 @@ import { createXrSticks } from './xrsticks.js';
  * SCREEN_FOV and does not depend on it. */
 const DISTANCE = 2.5;
 
-/* How wide the screen looks, in degrees across. Box goggles sit near 45 and
- * the biggest analogue pairs near 55. The grips change it: see onSize. */
-const FOV_DEFAULT = 55;
-const FOV_MIN = 30;
-const FOV_MAX = 90;
+/* How wide the screen looks, in degrees across. Real goggles sit near 50,
+ * which in a headset that sees twice that looks small: flown on a Quest 3.
+ * The grips change it: see onSize. */
+const FOV_DEFAULT = 80;
+const FOV_MIN = 40;
+const FOV_MAX = 110;
 const FOV_STEP = 5;
-const FOV_KEY = 'webfpv.goggles.fov';
+const FOV_KEY = 'webfpv.goggles.width';
+
+/* The picture's own shape, in CSS pixels. Not the window's: a headset's
+ * browser is a wide low strip, and a screen that shape is a letterbox. */
+export const GOGGLES_PICTURE = { w: 1280, h: 720 };
 
 const VERT = `#version 300 es
 in vec2 p;

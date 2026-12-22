@@ -26,7 +26,10 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
-const W = 1280;
+/* The panel is laid out W wide and drawn PX wide: a bigger canvas is slower
+ * to upload, and the clock changes ten times a second. */
+const W = 1920;
+const PX = 1536;
 const REDRAW_MS = 100;
 const INK = '#0b1116';
 const CREAM = '#f7f0dc';
@@ -34,12 +37,12 @@ const SLATE = '#c6d4e1';
 const AMBER = '#ffb454';
 const MINT = '#7fe0b0';
 const FONT = 'system-ui, sans-serif';
-const ROWS = 9;
+const ROWS = 13;
 
 export function createPanel() {
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = 720;
+  canvas.width = PX;
+  canvas.height = Math.round((PX * 9) / 16);
   const c = canvas.getContext('2d');
   let last = null;
   let lastAt = 0;
@@ -104,21 +107,22 @@ export function createPanel() {
     text(s.note, W / 2, 116, 24, AMBER, 'center');
     const rows = s.rows;
     const at = Math.max(0, rows.findIndex((r) => r.on));
-    const from = Math.max(0, Math.min(at - Math.floor(ROWS / 2), rows.length - ROWS));
-    const step = Math.min(58, (h - 160) / ROWS);
-    let y = 150;
-    for (const r of rows.slice(from, from + ROWS)) {
+    const step = 58;
+    const fit = Math.min(ROWS, Math.floor((h - 200) / step));
+    const from = Math.max(0, Math.min(at - Math.floor(fit / 2), rows.length - fit));
+    let y = 170;
+    for (const r of rows.slice(from, from + fit)) {
       if (r.on) {
         c.fillStyle = AMBER;
-        c.fillRect(W * 0.18, y - step * 0.66, W * 0.64, step * 0.92);
+        c.fillRect(W * 0.24, y - step * 0.66, W * 0.52, step * 0.92);
       }
       c.font = `600 ${r.section ? 24 : 32}px ${FONT}`;
       c.fillStyle = r.on ? INK : (r.section ? SLATE : CREAM);
       c.textAlign = 'left';
-      c.fillText(r.label, W * 0.2, y, W * (r.value ? 0.34 : 0.6));
+      c.fillText(r.label, W * 0.26, y, W * (r.value ? 0.27 : 0.48));
       if (r.value) {
         c.textAlign = 'right';
-        c.fillText(r.value, W * 0.8, y, W * 0.24);
+        c.fillText(r.value, W * 0.74, y, W * 0.2);
       }
       y += step;
     }
@@ -143,9 +147,11 @@ export function createPanel() {
         return false;
       }
       last = key;
-      if (canvas.height !== h) {
-        canvas.height = h;
+      const high = Math.round((h * PX) / W);
+      if (canvas.height !== high) {
+        canvas.height = high;
       }
+      c.setTransform(PX / W, 0, 0, PX / W, 0, 0);
       c.clearRect(0, 0, W, h);
       if (said.rows) {
         menu(said, h);

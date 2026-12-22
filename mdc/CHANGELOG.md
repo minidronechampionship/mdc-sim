@@ -23,6 +23,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   el botón «Gafas». Probado en unas de verdad el 2026-12-22:
   volando va fino. Corregido lo que salió: el menú de pausa iba a tirones y cambiar los gráficos lo dejaba colgado (ahora
   se aplican al quitárselas).
+  La pantalla tiene forma propia, 16:9 y más grande (antes copiaba la ventana del navegador, muy ancha y baja), y el OSD es
+  más pequeño.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 
 ## 1.0.3 — 2026-12-22

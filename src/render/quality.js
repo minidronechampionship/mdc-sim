@@ -471,10 +471,20 @@ export function pixelRatioFor(id, scale = 1, viewport = null) {
   return Math.max(0.5, pr);
 }
 
+/* A size the picture is held at whatever the window is, or null. The
+ * goggles view has a shape of its own: see src/xr/goggles.js. */
+let held = null;
+export function holdViewport(size) {
+  held = size;
+}
+
 /* The window, in CSS pixels, or null off a browser. Kept beside
  * pixelRatioFor because it is the only reason that function needs a window
  * at all beyond devicePixelRatio. */
-function defaultViewport() {
+export function defaultViewport() {
+  if (held) {
+    return held;
+  }
   if (typeof window === 'undefined') {
     return null;
   }

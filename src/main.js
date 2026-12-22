@@ -47,7 +47,7 @@
 import * as THREE from 'three';
 import { buildShell } from './render/shell.js';
 import { applyLook } from './render/look.js';
-import { applyPixelRatio, autoMinPixels, bootGuessGraphics, detectDefaultGraphics, graphicsLabel, inkLinesOn, internalScale, normalizeGraphics, pixelRatioFor, qualityFor, qualityOf, setInkLines } from './render/quality.js';
+import { applyPixelRatio, autoMinPixels, bootGuessGraphics, detectDefaultGraphics, graphicsLabel, holdViewport, inkLinesOn, internalScale, normalizeGraphics, pixelRatioFor, qualityFor, qualityOf, setInkLines } from './render/quality.js';
 import { readGpuInfo } from './render/gpuinfo.js';
 import { makeAttractCamera } from './render/attract.js';
 import { MangaLayer } from './render/manga.js';
@@ -69,7 +69,7 @@ import { ClipVoice } from './render/clips.js';
 import { InputManager, NAV_DEFLECT } from './input/input.js';
 import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
-import { createGoggles } from './xr/goggles.js';
+import { createGoggles, GOGGLES_PICTURE } from './xr/goggles.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -12584,6 +12584,8 @@ export async function boot({ loading, bootStart, mapId }) {
     read: (out) => ui.gogglesRead(out),
     onStart: (sticks) => {
       gogglesUp = true;
+      holdViewport(GOGGLES_PICTURE);
+      resizeDirty = true;
       if (timerId !== 0) {
         clearTimeout(timerId);
         timerId = 0;
@@ -12597,6 +12599,10 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     onEnd: () => {
       gogglesUp = false;
+      /* Now and not next frame: a rebuild below would find no pipeline to size. */
+      holdViewport(null);
+      resizeDirty = true;
+      applyResizeIfDirty();
       input.attachTouch(sticksBefore);
       sticksBefore = null;
       gpuGate.reset();

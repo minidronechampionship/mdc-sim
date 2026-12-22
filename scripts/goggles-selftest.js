@@ -41,13 +41,15 @@ setGlobal('document', {
     width: 0,
     height: 0,
     getContext: () => ({
+      setTransform(k) { this.k = k; },
       strokeText() {},
       measureText(s) { return { width: s.length * Number(/(\d+)px/.exec(this.font)[1]) * 0.6 }; },
       fillText(s, x, y, most = Infinity) {
         const px = Number(/(\d+)px/.exec(this.font)[1]);
-        words.push({ s, x, y, px, w: Math.min(most, s.length * px * 0.6), align: this.textAlign, colour: this.fillStyle });
+        const k = this.k || 1;
+        words.push({ s, x: x * k, y: y * k, px: px * k, w: Math.min(most, s.length * px * 0.6) * k, align: this.textAlign, colour: this.fillStyle });
       },
-      fillRect(x, y, w, h) { boxes.push({ x, y, w, h, colour: this.fillStyle }); },
+      fillRect(x, y, w, h) { const k = this.k || 1; boxes.push({ x: x * k, y: y * k, w: w * k, h: h * k, colour: this.fillStyle }); },
       clearRect() { clears += 1; words.length = 0; boxes.length = 0; },
     }),
   }),
@@ -262,15 +264,15 @@ console.log('the words on the glass');
     launch: 'GO', banner: 'One\nTwo',
   };
   const at = (s) => words.find((w) => w.s === s);
-  check('the first look is drawn', p.draw(osd, 16 / 9) === true && p.canvas.height === 720, p.canvas.height);
+  check('the first look is drawn', p.draw(osd, 16 / 9) === true && p.canvas.height === 864, p.canvas.height);
   check('every readout is on it', ['Lap', '12.34', 'Gate 2 of 5', 'Last lap 30.00', '-0.20', '24.1 volts', 'Acro', '80 km/h', '3.0 m', 'GO', 'One', 'Two']
     .every(at), words.map((w) => w.s));
   check('a banner of two lines is two lines', at('Two').y > at('One').y);
   /* A tip in Catalan, longer than the screen is wide: it ran off both sides. */
-  const tip = 'Empeny la placa cap amunt per enlairar-te. La porta verda comença la teva volta';
+  const tip = 'Empeny la placa de l\'esquerra cap amunt per enlairar-te. La porta verda comença la teva volta, i la bateria també';
   p.reset();
   p.draw({ ...osd, banner: tip }, 16 / 9);
-  const parts = words.filter((w) => w.px === 36);
+  const parts = words.filter((w) => Math.abs(w.px - 28.8) < 0.01);
   check('a banner wider than the screen is broken at its spaces', parts.length > 1 && parts.map((w) => w.s).join(' ') === tip
     && parts.every((w) => w.w < p.canvas.width - 100), parts);
   p.reset();
@@ -291,7 +293,8 @@ console.log('the words on the glass');
     now += 200;
     p.draw(long, shape);
     check(`nor in a menu of long ones in ${name}`, crowded(p.canvas.width, p.canvas.height).length === 0, crowded(p.canvas.width, p.canvas.height));
-    check(`which dims the whole of ${name} behind it`, same([boxes[0].x, boxes[0].y, boxes[0].w, boxes[0].h], [0, 0, p.canvas.width, p.canvas.height]));
+    check(`which dims the whole of ${name} behind it`, boxes[0].x === 0 && boxes[0].y === 0
+      && Math.abs(boxes[0].w - p.canvas.width) < 1 && Math.abs(boxes[0].h - p.canvas.height) < 1);
   }
   now += 200;
   p.draw(osd, 16 / 9);
@@ -315,7 +318,7 @@ console.log('the words on the glass');
   const rows = Array.from({ length: 20 }, (_, i) => ({ label: `Row ${i}`, value: i === 3 ? 'On' : '', section: i === 2, on: i === 0 }));
   check('a new screen does not wait its turn', p.draw({ screen: 'paused', title: 'Paused', rows }, 16 / 9) === true);
   check('the menu has its title, rows and values', Boolean(at('Paused') && at('Row 0') && at('Row 3') && at('On')) && !at('12.36'));
-  check('nine rows at a time', words.filter((w) => w.s.startsWith('Row')).length === 9);
+  check('thirteen rows at a time', words.filter((w) => w.s.startsWith('Row')).length === 13);
   const bar = () => boxes.find((b) => b.x > 0);
   const under = (s) => bar() && at(s) && at(s).y > bar().y && at(s).y < bar().y + bar().h;
   check('the bar is under the row chosen', under('Row 0'), bar());
@@ -329,10 +332,10 @@ console.log('the words on the glass');
   p.draw({ screen: 'paused', title: 'Paused', rows: [] }, 16 / 9);
   check('a menu of no rows has no bar', !bar());
   now += 200;
-  check('a window of another shape is drawn in it', p.draw(osd, 4 / 3) === true && p.canvas.height === 960);
+  check('a window of another shape is drawn in it', p.draw(osd, 4 / 3) === true && p.canvas.height === 1152);
   now += 200;
   p.draw(osd, 10);
-  check('and never thinner than its lines need', p.canvas.height === 320);
+  check('and never thinner than its lines need', p.canvas.height === 256);
   p.reset();
   check('a new session draws at once', p.draw(osd, 10) === true);
 }
@@ -508,7 +511,7 @@ console.log('a session');
       && c.some((x) => x[0] === 'disable' && x[1] === k)));
   const size = () => named(c, 'uniform3f')[0].slice(2);
   const across = (s) => (2 * Math.atan(s[0] / s[2]) * 180) / Math.PI;
-  check('55 degrees across and the page\'s shape', near(across(size()), 55) && near(size()[0] / size()[1], 1280 / 720), size());
+  check('80 degrees across and the page\'s shape', near(across(size()), 80) && near(size()[0] / size()[1], 1280 / 720), size());
 
   check('the words are laid over the picture, not in place of it', c.findIndex((x) => x[0] === 'enable' && x[1] === 'BLEND')
     > c.findIndex((x) => x[0] === 'drawArrays') && same(named(c, 'blendFunc')[0].slice(1), ['ONE', 'ONE_MINUS_SRC_ALPHA']));
@@ -536,17 +539,17 @@ console.log('a session');
     session.frame(EYES);
   };
   squeeze('right', 1);
-  check('the right grip is five degrees more, kept', g.fov() === 60 && store.get('webfpv.goggles.fov') === '60');
+  check('the right grip is five degrees more, kept', g.fov() === 85 && store.get('webfpv.goggles.width') === '85');
   c = r.take();
-  check('and is what is drawn', near(across(named(c, 'uniform3f').at(-1).slice(2)), 60));
+  check('and is what is drawn', near(across(named(c, 'uniform3f').at(-1).slice(2)), 85));
   squeeze('left', 1);
-  check('and the left five less', g.fov() === 55);
+  check('and the left five less', g.fov() === 80);
   for (let i = 0; i < 12; i += 1) { squeeze('right', 1); }
-  check('up to 90', g.fov() === 90);
+  check('up to 110', g.fov() === 110);
   storeThrows = true;
   for (let i = 0; i < 20; i += 1) { squeeze('left', 1); }
   storeThrows = false;
-  check('down to 30, and with nowhere to keep it all the same', g.fov() === 30 && store.get('webfpv.goggles.fov') === '90');
+  check('down to 40, and with nowhere to keep it all the same', g.fov() === 40 && store.get('webfpv.goggles.width') === '110');
   squeeze('right', 5);
   check('any other button is the shell\'s, the size never is', log.includes('back') && !log.includes('larger') && !log.includes('smaller'));
 
@@ -637,13 +640,13 @@ console.log('the ways it goes wrong');
   check('a browser with no foveation to turn off starts all the same', r.g.presenting()
     && !('fixedFoveation' in r.session.state.baseLayer));
 
-  for (const [kept, want] of [['75', 75], ['30', 30], ['90', 90], ['7', 55], ['900', 55], ['wide', 55], [null, 55]]) {
+  for (const [kept, want] of [['75', 75], ['40', 40], ['110', 110], ['7', 80], ['900', 80], ['wide', 80], [null, 80]]) {
     store.clear();
-    if (kept !== null) { store.set('webfpv.goggles.fov', kept); }
+    if (kept !== null) { store.set('webfpv.goggles.width', kept); }
     check(`a kept size of ${kept} is ${want}`, rig().g.fov() === want);
   }
   storeThrows = true;
-  check('and none to be read is the usual one', rig().g.fov() === 55);
+  check('and none to be read is the usual one', rig().g.fov() === 80);
   storeThrows = false;
 }
 

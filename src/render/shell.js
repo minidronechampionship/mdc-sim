@@ -39,6 +39,7 @@
 import * as THREE from 'three';
 import { buildCraft } from './craft.js';
 import { CAMERA_FOV_DEFAULT } from './lens.js';
+import { defaultViewport } from './quality.js';
 import { savedLivery } from './livery.js';
 
 /*
@@ -304,8 +305,9 @@ export function buildShell(canvas, opts) {
      */
     canvas.style.width = '';
     canvas.style.height = '';
-    const w = Math.max(1, window.innerWidth);
-    const h = Math.max(1, window.innerHeight);
+    const vp = defaultViewport() || { w: 1, h: 1 };
+    const w = Math.max(1, vp.w);
+    const h = Math.max(1, vp.h);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
