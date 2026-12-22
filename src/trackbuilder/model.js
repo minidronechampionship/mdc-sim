@@ -1268,6 +1268,14 @@ function elementExtras(type, raw) {
       && el.panes.every((n) => Number.isInteger(n))) {
       out.panes = [Math.max(1, Math.min(8, el.panes[0])), Math.max(1, Math.min(12, el.panes[1]))];
     }
+    /* Edición MDC: una pantalla puede llevar una imagen del propio sitio (ruta relativa, sin salir de él). */
+    if (out.look === 'screen' && typeof el.image === 'string' && /^[\w-]+(\/[\w.-]+)*\.(jpg|png|webp)$/.test(el.image)
+      && !el.image.includes('..')) {
+      out.image = el.image;
+      if (el.imageFace === -1) {
+        out.imageFace = -1;
+      }
+    }
     /* Edición MDC: el color del marco de una ventana. */
     if ((out.look === 'window' || out.look === 'archWindow') && hexOf(el.frame)) {
       out.frame = hexOf(el.frame);

@@ -289,6 +289,21 @@ function ledPaint(geo, hex) {
  */
 let ledBuild = null;
 let glowMat = null;
+/* Edición MDC: una imagen del propio sitio en el panel de una pantalla (look 'screen' con `image`), con su propia luz. */
+const SCREEN_IMAGES = new Map();
+function screenImageMaterial(url) {
+  if (!SCREEN_IMAGES.has(url)) {
+    const tex = new THREE.TextureLoader().load(url);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 8;
+    const mat = new THREE.MeshBasicMaterial({ map: tex, fog: false });
+    mat.userData.noInk = true;
+    mat.userData.nightKeep = true;
+    mat.userData.noTone = true;
+    SCREEN_IMAGES.set(url, mat);
+  }
+  return SCREEN_IMAGES.get(url);
+}
 function glowMaterial() {
   if (!glowMat) {
     glowMat = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false });
@@ -1265,9 +1280,17 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
       add(glowPaint(f.geo, edge, gain), glowMaterial());
     }
     /* The panel, inside the bezel and a hair proud of its plane so the two never share a depth. */
+    /* Edición MDC: `image` va en el panel de una cara (la de delante, o la de detrás con imageFace -1). */
+    let side = 0;
     for (const f of boxFaces(w, h, d, bezel, 0.004 * K)) {
       if (f.axis === lookAxis && f.a > bezel * 3 && f.b > bezel * 3) {
-        add(glowPaint(f.geo, dark, 1), glowMaterial());
+        const front = side === 0 ? 1 : -1;
+        side += 1;
+        if (s.image && front === (s.imageFace ?? 1)) {
+          add(f.geo, screenImageMaterial(s.image));
+        } else {
+          add(glowPaint(f.geo, dark, 1), glowMaterial());
+        }
       }
     }
   } else {

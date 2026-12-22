@@ -469,10 +469,12 @@ function buildMdc() {
   // (the four ground-floor aisle blocks behind the nave walls are UNKNOWN in the plan: they are simply closed)
   box('Service counter (orange front, wood ends)', 6.6, 8.2, 14.0, 19.8, 0, 1.1, { color: '#e2852e' });
   box('Service counter end (wood)', 6.6, 8.2, 13.9, 14.0, 0, 1.1, { color: WOOD });
-  box('Counter monitor', 7.1, 7.5, 15.4, 15.45, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
-  box('Counter monitor', 7.1, 7.5, 17.9, 17.95, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
+  // Edición MDC: las pantallas del mostrador miran a quien se sienta (de través), no a lo largo del mostrador.
+  box('Counter monitor', 7.27, 7.32, 15.2, 15.65, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
+  box('Counter monitor', 7.27, 7.32, 17.7, 18.15, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
   // timing screen on a stand, west of centre, facing the screen end
-  box('Timing screen', 7.7, 9.7, 12.27, 12.33, 0.9, 2.0, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9 });
+  // Edición MDC: con la emisión de OBS de la final (los tres pilotos en carrera, final E; chat difuminado).
+  box('Timing screen', 7.7, 9.7, 12.27, 12.33, 0.9, 2.0, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/obs-final-manresa.jpg' });
   box('Timing screen stand', 8.66, 8.74, 12.26, 12.34, 0, 0.9, { color: '#3a3d42' });
   // red-lit east wall with pilasters, red poster, tables with red chairs
   // fix round 4: by day the wall is a pale red (race DVR 69.3, 38.8); the strong colour is the light on the gallery
@@ -703,8 +705,8 @@ function buildMdc() {
     }
   }
   // TVs on bridge 1 (one on each outer face)
-  box('TV on bridge 1, south face', 10.3, 11.7, B1[0] - 0.06, B1[0] - 0.02, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false });
-  box('TV on bridge 1, north face', 10.3, 11.7, B1[1] + 0.02, B1[1] + 0.06, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false });
+  box('TV on bridge 1, south face', 10.3, 11.7, B1[0] - 0.06, B1[0] - 0.02, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/obs-final-manresa.jpg' });
+  box('TV on bridge 1, north face', 10.3, 11.7, B1[1] + 0.02, B1[1] + 0.06, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/obs-final-manresa.jpg', imageFace: -1 });
 
   // =====================================================================================
   // SET PIECES NOT IN THE FLYING ORDER

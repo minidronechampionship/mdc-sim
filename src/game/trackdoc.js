@@ -595,6 +595,10 @@ function buildCourse(raw) {
       if (typeof el.frame === 'string') {
         s.frame = el.frame;
       }
+      if (typeof el.image === 'string') {
+        s.image = el.image;
+        s.imageFace = el.imageFace === -1 ? -1 : 1;
+      }
       if (el.down === true) {
         s.down = true;
       }

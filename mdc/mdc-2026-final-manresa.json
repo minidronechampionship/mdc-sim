@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T00:49:09Z",
+ "modifiedUtc": "2026-12-22T00:55:09Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -19149,7 +19149,7 @@
    "type": "block",
    "name": "Counter monitor",
    "position": {
-    "x": 7.3,
+    "x": 7.295,
     "y": 15.425,
     "z": 1.1
    },
@@ -19157,8 +19157,8 @@
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.4,
-    "depth": 0.05,
+    "width": 0.05,
+    "depth": 0.45,
     "height": 0.35
    },
    "color": "#23262c",
@@ -19170,7 +19170,7 @@
    "type": "block",
    "name": "Counter monitor",
    "position": {
-    "x": 7.3,
+    "x": 7.295,
     "y": 17.925,
     "z": 1.1
    },
@@ -19178,8 +19178,8 @@
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.4,
-    "depth": 0.05,
+    "width": 0.05,
+    "depth": 0.45,
     "height": 0.35
    },
    "color": "#23262c",
@@ -19206,7 +19206,8 @@
    "color": "#0c1a2a",
    "look": "screen",
    "emissive": "#1b9be0",
-   "glow": 0.9
+   "glow": 0.9,
+   "image": "mdc/img/obs-final-manresa.jpg"
   },
   {
    "id": "el-956",
@@ -29030,7 +29031,8 @@
    "look": "screen",
    "emissive": "#30343c",
    "glow": 0.4,
-   "solid": false
+   "solid": false,
+   "image": "mdc/img/obs-final-manresa.jpg"
   },
   {
    "id": "el-1430",
@@ -29053,7 +29055,9 @@
    "look": "screen",
    "emissive": "#30343c",
    "glow": 0.4,
-   "solid": false
+   "solid": false,
+   "image": "mdc/img/obs-final-manresa.jpg",
+   "imageFace": -1
   },
   {
    "id": "el-1431",
