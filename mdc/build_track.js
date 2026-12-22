@@ -667,8 +667,16 @@ function buildMdc() {
   banner("Banner 'iFLIGHT' (lettering)", 11.0, B2[1] + 0.04, UF + 0.42, 1.7, 0.45, 0, '#ee4a1c', 'iFLIGHT', '#ffffff');
   // 10. two flags side by side in the east stair landing window, dark blue-grey, each lettered 'RUSHFPV' in red-orange
   //     running up the cloth (race DVR 75.60-76.0, seen mirrored through the cloth; read by the first builder, medium).
-  bannerUp("Flag 'RUSHFPV' (east stair window)", FW - 0.1, 21.6, UF + 0.45, 0.56, 1.5, N_, '#c6d0dc', 'RUSHFPV', '#e8502a').mirror = true;
-  bannerUp("Flag 'RUSHFPV' (east stair window)", FW - 0.1, 22.2, UF + 0.45, 0.56, 1.5, N_, '#c6d0dc', 'RUSHFPV', '#e8502a').mirror = true;
+  // Edición MDC: en el vídeo de día de la R4 (DJI 0017, 14-17 s) lo que cuelga delante de esta ventana es una tela grande de
+  // BETAFPV, blanca con una banda de cuadros azules abajo; las banderas de RushFPV quedan detrás, en el cristal, mirando a
+  // la calle, y RushFPV no es patrocinador de la MDC: fuera.
+  banner("Cloth 'BETAFPV' (east stair window)", FW - 0.1, 21.9, UF + 0.3, 1.15, 1.55, N_, '#f4f6f8', 'BETAFPV', '#1b3f8f');
+  for (var bq = 0; bq < 8; bq++) {
+    for (var br = 0; br < 2; br++) {
+      if ((bq + br) % 2) continue;
+      add('block', 'BETAFPV cloth check', r(FW - 0.115), r(21.9 - 0.575 + 0.072 * (bq + 0.5)), r(UF + 0.3 + 0.072 * br), N_, { width: 0.072, depth: 0.01, height: 0.072 }, { look: 'banner', color: '#1f6fd6', solid: false });
+    }
+  }
   // 11-12. at the aisle-end window, upper west room: 'KONEX DRONE' above 'mini DRONE CHAMPIONSHIP'
   // Race DVR 63.3-63.42 (through the hexagon: 'mini' low under a bright window) and 64.8 ('KONEX' above a bright strip,
   // the big orange 'DRONE' below it): the lower banner hangs from the sill to the floor, the window shows between.
