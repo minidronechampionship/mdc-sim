@@ -580,6 +580,9 @@ function buildCourse(raw) {
       if (el.mirror === true) {
         s.mirror = true;
       }
+      if (el.feather === true) {
+        s.feather = true;
+      }
       if (el.fill === true) {
         s.fill = true;
       }

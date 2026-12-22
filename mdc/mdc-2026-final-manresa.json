@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T01:10:24Z",
+ "modifiedUtc": "2026-12-22T01:12:24Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -24023,7 +24023,8 @@
    "solid": false,
    "text": "Federació Aèria Catalana",
    "textColor": "#2a3038",
-   "vertical": true
+   "vertical": true,
+   "feather": true
   },
   {
    "id": "el-1204",

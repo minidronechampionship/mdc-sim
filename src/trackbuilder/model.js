@@ -1251,6 +1251,10 @@ function elementExtras(type, raw) {
       if (el.mirror === true) {
         out.mirror = true;
       }
+      /* Edición MDC: `feather` es una banderola de publicidad, recortada con la punta curva por arriba. */
+      if (el.feather === true) {
+        out.feather = true;
+      }
       if (el.fill === true) {
         out.fill = true;
       }

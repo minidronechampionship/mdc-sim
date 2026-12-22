@@ -919,6 +919,29 @@ function indexBlockDecks(decks) {
  * The canvas has the panel's own proportions, so a letter is as wide as it is drawn.
  */
 const BANNER_FACE = '900 100px "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif';
+/*
+ * Edición MDC: la banderola de publicidad («feather flag»). La tela impresa, recortada: recta por el lado del mástil
+ * (u = 0), la punta curva por arriba que cae hacia el lado libre y el lado libre algo cerrado hacia abajo.
+ */
+function featherTexture(base, key, flip = false) {
+  const img = base.image;
+  return blockTexture(`feather|${key}|${flip ? 'b' : 'f'}`, img.width, img.height, (ctx, W, H) => {
+    ctx.drawImage(img, 0, 0);
+    ctx.globalCompositeOperation = 'destination-in';
+    if (flip) {
+      /* La cara de detrás: el texto se lee igual, el mástil queda al otro lado de la textura. */
+      ctx.translate(W, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.beginPath();
+    ctx.moveTo(0, H);
+    ctx.lineTo(0, 0);
+    ctx.bezierCurveTo(W * 0.62, 0, W, H * 0.07, W, H * 0.3);
+    ctx.lineTo(W * 0.9, H);
+    ctx.closePath();
+    ctx.fill();
+  }, false);
+}
 function bannerTexture(text, clothHex, inkHex, aspect, vertical = false, fill = false, down = false) {
   const a = Math.max(0.2, Math.min(16, aspect));
   const key = `banner|${text}|${clothHex}|${inkHex}|${a.toFixed(2)}|${vertical ? (down ? 'd' : 'v') : 'h'}${fill ? 'f' : ''}`;
@@ -1249,14 +1272,21 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     const cloth = s.color ?? BANNER_CLOTH;
     const ink = s.textColor ?? 0xffffff;
     const face = faces.find((f) => f.axis === lookAxis);
-    const tex = bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
+    const tex0 = bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
+    const bkey = `mdc-banner|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`;
+    const tex = s.feather === true ? featherTexture(tex0, bkey) : tex0;
     const printed = celMaterial({
-      color: 0xffffff, rim: 0.1, map: tex, key: `mdc-banner|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`,
+      color: 0xffffff, rim: 0.1, map: tex, key: s.feather === true ? `${bkey}|feather` : bkey,
+      ...(s.feather === true ? { alphaTest: 0.5 } : {}),
     });
     const edge = celMaterial({ color: cloth, rim: 0.2 });
     /* MDC fork, fix round 2: `mirror` is thin cloth seen from behind: the far face shows the near face's print
      * the wrong way round (race DVR 52.4, 54.2) instead of a second readable print. */
     const farFace = s.mirror === true ? faces.filter((f) => f.axis === lookAxis)[1] : null;
+    const backFace = s.feather === true ? faces.filter((f) => f.axis === lookAxis)[1] : null;
+    const backPrint = backFace ? celMaterial({
+      color: 0xffffff, rim: 0.1, map: featherTexture(tex0, bkey, true), alphaTest: 0.5, key: `${bkey}|feather-back`,
+    }) : null;
     if (farFace) {
       const uv = farFace.geo.attributes.uv;
       for (let i = 0; i < uv.count; i += 1) {
@@ -1264,7 +1294,10 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
       }
     }
     for (const f of faces) {
-      add(f.geo, f.axis === lookAxis ? printed : edge);
+      if (s.feather === true && f.axis !== lookAxis) {
+        continue;    // la banderola es solo tela: sin cantos rectos que delaten el rectángulo
+      }
+      add(f.geo, f === backFace ? backPrint : f.axis === lookAxis ? printed : edge);
     }
   } else if (look === 'screen') {
     /* A wall television: a dark panel, a thin bright bezel round it. Both its own light. */

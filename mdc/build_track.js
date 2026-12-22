@@ -600,7 +600,8 @@ function buildMdc() {
   //    the flag in two lines (race DVR 49.2-49.9). It stands on the quad's right, turned 45 degrees so that its face
   //    is toward the line coming along the screen wall (it is read broadside from 49.3 to 49.9, never edge-on).
   var FLX = 11.3, FLY = 2.35, FLA = PI / 4;
-  bannerUp('Feather flag: Federació Aèria Catalana', FLX, FLY, 0.3, 0.75, 2.9, FLA, '#fbfbf8', 'Federació Aèria Catalana', '#2a3038');
+  // Edición MDC: banderola de publicidad, con la punta curva por arriba (`feather`).
+  bannerUp('Feather flag: Federació Aèria Catalana', FLX, FLY, 0.3, 0.75, 2.9, FLA, '#fbfbf8', 'Federació Aèria Catalana', '#2a3038').feather = true;
   box('Feather flag pole', FLX - 0.29, FLX - 0.26, FLY - 0.29, FLY - 0.26, 0, 3.25, { color: '#2a2d33', solid: false });
   // 2. the 'mini DRONE CHAMPIONSHIP' board under bridge 2 (pilot statement 5): black cloth 2.4 m wide on two tripods,
   //    bright red LED bar along its top at 2.5 m. The logo is printed turned a quarter, in three columns of letters
