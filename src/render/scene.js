@@ -942,6 +942,54 @@ function featherTexture(base, key, flip = false) {
     ctx.fill();
   }, false);
 }
+/*
+ * Edición MDC: la cara de la banderola recortada en la propia geometría (no solo en la textura), para que la pasada de
+ * contorno y la de profundidad vean la silueta curva y no el rectángulo. `plane` es la cara plana ya colocada
+ * (PlaneGeometry de cuatro vértices); `flip` pone el mástil en u = 1 (la cara de detrás).
+ */
+function featherFace(plane, flip) {
+  const P = plane.attributes.position;
+  const U = plane.attributes.uv;
+  const at = (i) => new THREE.Vector3(P.getX(i), P.getY(i), P.getZ(i));
+  const iu0v1 = [0, 1, 2, 3].find((i) => U.getX(i) < 0.5 && U.getY(i) > 0.5);
+  const iu1v1 = [0, 1, 2, 3].find((i) => U.getX(i) > 0.5 && U.getY(i) > 0.5);
+  const iu0v0 = [0, 1, 2, 3].find((i) => U.getX(i) < 0.5 && U.getY(i) < 0.5);
+  const o = at(iu0v0);
+  const eu = at(iu1v1).sub(at(iu0v1));
+  const ev = at(iu0v1).sub(o);
+  const shape = new THREE.Shape();
+  const X = (u) => (flip ? 1 - u : u);
+  shape.moveTo(X(0), 0);
+  shape.lineTo(X(0), 1);
+  shape.bezierCurveTo(X(0.62), 1, X(1), 0.93, X(1), 0.7);
+  shape.lineTo(X(0.9), 0);
+  shape.closePath();
+  const geo = new THREE.ShapeGeometry(shape, 16);
+  const pos = geo.attributes.position;
+  const uv = new Float32Array(pos.count * 2);
+  for (let i = 0; i < pos.count; i += 1) {
+    const u = pos.getX(i);
+    const v = pos.getY(i);
+    uv[i * 2] = u;
+    uv[i * 2 + 1] = v;
+    const q = o.clone().addScaledVector(eu, u).addScaledVector(ev, v);
+    pos.setXYZ(i, q.x, q.y, q.z);
+  }
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  /* Que mire hacia el mismo lado que la cara plana: si la forma salió al revés, se le da la vuelta. */
+  const n0 = new THREE.Vector3().crossVectors(eu, ev);
+  const pn = new THREE.Vector3(plane.attributes.normal.getX(0), plane.attributes.normal.getY(0), plane.attributes.normal.getZ(0));
+  if (n0.dot(pn) < 0) {
+    const idx = geo.index;
+    for (let i = 0; i < idx.count; i += 3) {
+      const t = idx.getX(i + 1);
+      idx.setX(i + 1, idx.getX(i + 2));
+      idx.setX(i + 2, t);
+    }
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
 function bannerTexture(text, clothHex, inkHex, aspect, vertical = false, fill = false, down = false) {
   const a = Math.max(0.2, Math.min(16, aspect));
   const key = `banner|${text}|${clothHex}|${inkHex}|${a.toFixed(2)}|${vertical ? (down ? 'd' : 'v') : 'h'}${fill ? 'f' : ''}`;
@@ -1297,7 +1345,8 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
       if (s.feather === true && f.axis !== lookAxis) {
         continue;    // la banderola es solo tela: sin cantos rectos que delaten el rectángulo
       }
-      add(f.geo, f === backFace ? backPrint : f.axis === lookAxis ? printed : edge);
+      const geo = s.feather === true ? featherFace(f.geo, f === backFace) : f.geo;
+      add(geo, f === backFace ? backPrint : f.axis === lookAxis ? printed : edge);
     }
   } else if (look === 'screen') {
     /* A wall television: a dark panel, a thin bright bezel round it. Both its own light. */
