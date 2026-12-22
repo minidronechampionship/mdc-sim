@@ -403,3 +403,11 @@ function menuBedOnGesture() {
   }
 }
 menuBedOnGesture();
+
+/* El diario de las gafas VR, solo en la web de pruebas, o en local con
+ * ?diario: ver diario.js. */
+if (MDC_EDITION && typeof window !== 'undefined'
+  && (window.location.hostname.startsWith('sim-staging.')
+    || (/^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) && new URLSearchParams(window.location.search).has('diario')))) {
+  import('./diario.js').then((m) => m.abrirDiario()).catch(() => {});
+}

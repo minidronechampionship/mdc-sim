@@ -12757,6 +12757,11 @@ export async function boot({ loading, bootStart, mapId }) {
       }
     },
     onBlur: pauseFlight,
+    note: (step) => {
+      if (window.__gogglesNote) {
+        window.__gogglesNote(step);
+      }
+    },
     onButton: (name, repeat) => {
       const flying = ui.screen === 'flight';
       if (GOGGLE_KEYS[name]) {
@@ -17663,6 +17668,27 @@ export async function boot({ loading, bootStart, mapId }) {
     speedMs: stateCurr ? Math.hypot(stateCurr[4], stateCurr[5], stateCurr[6]) : 0,
   });
   /* Auto graphics and the GPU guard as they stand. Harness only. */
+  /* What the headset's view is doing, for whoever is looking for a picture
+   * that stopped. Harness, and a test site that asks. */
+  window.__gogglesState = () => ({
+    up: gogglesUp,
+    starting: goggles.starting(),
+    visibility: goggles.visibility(),
+    ...goggles.counted,
+    rate: goggles.rate(),
+    drawn: gpuGate.state.drawn,
+    mode,
+    screen: ui.screen,
+    introMs: Math.round(introMs),
+    mapReady,
+    swapInFlight,
+    frozen: Boolean(ui.reelFreezeWorld),
+    canvas: [shell.canvas.width, shell.canvas.height],
+    programs: shell.renderer.info.programs ? shell.renderer.info.programs.length : 0,
+    textures: shell.renderer.info.memory.textures,
+    glLost: shell.renderer.getContext().isContextLost(),
+    lostEver: glLoss.lost,
+  });
   window.__auto = () => ({
     auto: ui.settings.graphicsAuto,
     graphics: ui.settings.graphics,

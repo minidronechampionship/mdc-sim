@@ -167,9 +167,14 @@ function buildProgram(gl) {
  *   onStart(sticks), onEnd()
  *   onBlur()   the pilot opened the headset's own menu or took it off
  *   onButton(name, repeat)   see xrsticks.js for the names
+ *   note(step)   optional: each step of the way in, for whoever is looking
+ *                for the one it stopped at
  */
 export function createGoggles(deps) {
   const { renderer } = deps;
+  const note = deps.note || (() => {});
+  /* Frames the headset asked for, those it gave no pose with, those shown. */
+  const counted = { asked: 0, blind: 0, shown: 0 };
   const xr = typeof navigator !== 'undefined' ? navigator.xr : null;
 
   let session = null;
@@ -391,6 +396,10 @@ export function createGoggles(deps) {
     gl.useProgram(res.program);
     gl.bindVertexArray(res.vao);
     const halfW = DISTANCE * Math.tan((fov * Math.PI) / 360);
+    counted.shown += 1;
+    if (counted.shown === 1) {
+      note('shown');
+    }
     let k = -1;
     for (const view of pose.views) {
       k += 1;
@@ -466,6 +475,7 @@ export function createGoggles(deps) {
     }
     /* First, as the shell's own loops do, so a thrown body stops nothing. */
     session.requestAnimationFrame(xrFrame);
+    counted.asked += 1;
     if (openUntil === 0) {
       openUntil = now + OPENING_MS;
     } else if (!opened && now >= openUntil) {
@@ -476,6 +486,9 @@ export function createGoggles(deps) {
     }
     readHead(frame);
     pose = frame.getViewerPose(viewer);
+    if (!pose) {
+      counted.blind += 1;
+    }
     if (pose && mode !== 'fpv') {
       seen = Array.from(pose.views, (v) => ({ matrix: v.transform.matrix, projection: v.projectionMatrix }));
     }
@@ -499,6 +512,7 @@ export function createGoggles(deps) {
   }
 
   function ended() {
+    note('end');
     session = null;
     layer = null;
     viewer = null;
@@ -520,7 +534,9 @@ export function createGoggles(deps) {
     let s = null;
     let over = false;
     try {
+      note('ask');
       s = await xr.requestSession('immersive-vr');
+      note('session');
       /* From here and not from the end of this: the pilot can leave while the
        * rest is still being set up, and a session nobody hears the end of
        * holds the page's own loop parked for good. */
@@ -532,6 +548,7 @@ export function createGoggles(deps) {
       }, { once: true });
       const gl = renderer.getContext();
       await gl.makeXRCompatible();
+      note('compatible');
       /* The glass is less than the headset's own pixels unless it is asked
        * for, which only the sharpest picture has anything to put in. */
       const own = mode === 'vr' && sharp === 'max' && XRWebGLLayer.getNativeFramebufferScaleFactor
@@ -545,6 +562,7 @@ export function createGoggles(deps) {
         l.fixedFoveation = 0;
       }
       s.updateRenderState({ baseLayer: l });
+      note('layer');
       viewer = await s.requestReferenceSpace('viewer');
       if (over) {
         return;
@@ -554,6 +572,8 @@ export function createGoggles(deps) {
       if (over) {
         return;
       }
+      note('spaces');
+      Object.assign(counted, { asked: 0, blind: 0, shown: 0 });
       head = null;
       ahead = null;
       turned = null;
@@ -566,15 +586,19 @@ export function createGoggles(deps) {
       opened = false;
       panel.reset();
       s.addEventListener('visibilitychange', () => {
+        note(`visibility ${s.visibilityState}`);
         /* At once, because a headset taken off gives no more frames. */
         if (s === session && opened && s.visibilityState !== 'visible') {
           deps.onBlur();
         }
       });
       session = s;
+      note('start');
       deps.onStart(sticks);
       s.requestAnimationFrame(xrFrame);
+      note('started');
     } catch (e) {
+      note(`failed ${e && e.message}`);
       if (over) {
         /* Left while it was starting, which is an answer and not a fault. */
         return;
@@ -629,6 +653,8 @@ export function createGoggles(deps) {
       return mode === 'fpv' ? screen : { w: Math.round(screen.w * HALF), h: Math.round(screen.h * HALF) };
     },
     eyes,
+    counted,
+    visibility: () => (session ? session.visibilityState : ''),
     /* Frames of the world drawn in the last second. */
     rate: () => rateSaid,
     fov: () => fov,

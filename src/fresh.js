@@ -571,6 +571,8 @@
     'src/maps/yume/signs.js',
     'src/maps/yume/track.js',
     'src/maps/yume/yard.js',
+    'src/mdc/diario-hilo.js',
+    'src/mdc/diario.js',
     'src/mdc/mdc-content.js',
     'src/mdc/mdc.js',
     'src/mdc/version.js',

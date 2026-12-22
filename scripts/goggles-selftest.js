@@ -689,6 +689,23 @@ console.log('how sharp it is around the pilot');
   check('and no other', (await layerFor('vr', 'high', true)).factor === undefined && (await layerFor('fpv', 'max', true)).factor === undefined);
 }
 
+console.log('the way in, step by step');
+{
+  const steps = [];
+  const r = rig({ deps: { note: (s) => steps.push(s) } });
+  await r.g.start();
+  r.session.frame(null);
+  r.session.frame(EYES);
+  check('each step is said, in order', same(steps, ['ask', 'session', 'compatible', 'layer', 'spaces', 'start', 'started', 'shown']), steps);
+  check('and its frames are counted', same(r.g.counted, { asked: 2, blind: 1, shown: 1 }) && r.g.visibility() === 'visible', r.g.counted);
+  r.g.stop();
+  check('and the end', steps.at(-1) === 'end' && r.g.visibility() === '');
+  const bad = [];
+  const f = rig({ deps: { note: (s) => bad.push(s) }, xr: { requestSession: async () => { throw new Error('busy'); } } });
+  await f.g.start().catch(() => {});
+  check('or what went wrong', same(bad, ['ask', 'failed busy']), bad);
+}
+
 console.log('and a second one');
 {
   const second = new FakeSession();

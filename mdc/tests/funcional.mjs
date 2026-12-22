@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada, gafas
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -11,6 +11,7 @@
 // Lo que no puede decir: si se vuela bien, si suena bien, ni cómo va en un móvil o con una emisora de verdad.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
+import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -512,7 +513,70 @@ async function vuelta() {
 
 /* ------------------------------------------------------------------ */
 
-const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta, gafas };
+/* El diario de las gafas (src/mdc/diario.js), con el receptor de verdad detrás: que cuente los pasos, que avise si la
+ * página se queda colgada y que no lleve nada del piloto. */
+async function diario() {
+  const receptor = (await modulo('mdc/deploy/receptor.js')).default;
+  const lineas = [];
+  const TIPOS = { js: 'text/javascript', mjs: 'text/javascript', html: 'text/html', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', wasm: 'application/wasm' };
+  const casa = http.createServer((q, r) => {
+    const url = new URL(q.url, `http://${q.headers.host}`);
+    if (url.pathname === '/mdc/diario') {
+      const trozos = [];
+      q.on('data', (d) => trozos.push(d));
+      q.on('end', async () => {
+        const de = console.log;
+        console.log = (x) => lineas.push(JSON.parse(x));
+        const s = await receptor.fetch(new Request(url, { method: q.method, headers: { origin: q.headers.origin || '' }, body: q.method === 'POST' ? Buffer.concat(trozos) : undefined }));
+        console.log = de;
+        r.writeHead(s.status).end();
+      });
+      return;
+    }
+    const f = path.join(RAIZ, decodeURIComponent(url.pathname));
+    fs.readFile(f, (e, d) => (e ? r.writeHead(404).end() : r.writeHead(200, { 'content-type': TIPOS[f.split('.').pop()] || 'application/octet-stream', 'cache-control': 'no-store' }).end(d)));
+  });
+  await new Promise((listo) => { casa.listen(0, '127.0.0.1', listo); });
+  const aqui = `http://127.0.0.1:${casa.address().port}`;
+  const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
+  try {
+    await p.cdp.send('Page.navigate', { url: `${aqui}/mdc/load.html?lang=es` }, p.sessionId);
+    await p.until("window.__shellReady && window.__ui && window.__ui.screen === 'title'", 60000);
+    comprobar('diario: fuera de la web de pruebas no se carga', await p.evaluate('window.__gogglesNote === undefined'));
+    await p.cdp.send('Page.navigate', { url: `${aqui}/index.html?map=custom&craft=whoop65&lang=es&diario` }, p.sessionId);
+    await p.sleep(500);
+    await p.until("window.__shellReady && window.__ui && window.__ui.screen === 'title' && !!window.__gogglesNote", 60000);
+    await p.sleep(1200);
+    await p.accion('fly');
+    await p.until("window.__ui.screen === 'launch'", 10000);
+    comprobar('diario: sin gafas no manda nada', lineas.length === 0, lineas);
+    await p.cdp.send('Runtime.evaluate', { expression: "void (window.__ui.settings.vrMode = 'vr', window.__ui.settings.vrSharp = 'normal', window.__ui.act('launch-go'))", userGesture: true }, p.sessionId);
+    await p.until('window.__xr.frames > 5', 30000);
+    await p.sleep(1500);
+    await p.evaluate("void setTimeout(() => { throw new Error('prueba del diario'); }, 0)");
+    await p.evaluate('void setTimeout(() => { const t = performance.now(); while (performance.now() - t < 4000) {} }, 100)');
+    await p.sleep(3500);
+    const todo = () => lineas.flatMap((l) => l.lote);
+    const callada = todo().find((x) => x.que === 'callada');
+    comprobar('diario: avisa mientras la página está colgada', Boolean(callada && callada.dato.ultimo), callada);
+    await p.sleep(2500);
+    const pasos = todo().filter((x) => x.que === 'paso').map((x) => x.dato);
+    comprobar('diario: los pasos de la entrada', ['ask', 'session', 'compatible', 'layer', 'spaces', 'start', 'started', 'shown'].every((x) => pasos.includes(x)), pasos);
+    const e = todo().filter((x) => x.que === 'estado').at(-1);
+    comprobar('diario: y el estado del dibujo', e && e.dato.up && e.dato.asked > 0 && e.dato.drawn > 0 && e.dato.canvas[0] === 1200, e);
+    comprobar('diario: los errores y la vuelta', todo().some((x) => x.que === 'error' && /prueba del diario/.test(x.dato)) && todo().some((x) => x.que === 'vuelve' && x.dato > 1500));
+    comprobar('diario: nada del piloto', !/pilotName|callsign|"name"|email|lap/i.test(JSON.stringify(lineas)));
+    const pide = (cabeza, body) => receptor.fetch(new Request(`${aqui}/mdc/diario`, { method: 'POST', headers: cabeza, body })).then((s) => s.status);
+    comprobar('diario: el receptor rechaza lo de fuera, lo enorme y lo roto', same([await pide({ origin: 'https://otra.web' }, '{}'), await pide({ origin: aqui }, 'x'.repeat(40000)), await pide({ origin: aqui }, '{')], [403, 413, 400]));
+  } finally {
+    await p.close();
+    casa.closeAllConnections();
+    casa.close();
+  }
+}
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta, gafas, diario };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
@@ -526,7 +590,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'gafas'];
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'gafas', 'diario'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {

@@ -222,6 +222,10 @@ Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una ra
 - A mano (necesita `wrangler login` con la cuenta de Cloudflare de la MDC): `bash mdc/deploy/deploy.sh staging|production`
   sube lo commiteado en `origin/<entorno>_deploy` (con `git archive`), no la carpeta de trabajo.
 - La configuración está en `mdc/deploy/wrangler.jsonc`.
+- **Diario de las gafas VR (solo en la web de pruebas):** al entrar en las gafas, el simulador manda los pasos de la
+  entrada, el estado del dibujo dos veces por segundo, los errores, los ajustes de imagen y qué navegador y gráfica son.
+  Nada del piloto, y no se guarda: solo se ve en vivo, con `node mdc/tools/diario.mjs` abierto (necesita `wrangler
+  login`). Está en `src/mdc/diario.js`, `src/mdc/diario-hilo.js` y `mdc/deploy/receptor.js`. En producción no se carga.
 - La web tiene su propio staging en https://staging.minidronechampionship.com: fuera de buscadores, sin avisos y
   volando sim-staging. La web de producción vuela `sim.`.
 

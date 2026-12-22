@@ -1,4 +1,5 @@
-// Despliegue de mdc-sim en Cloudflare: solo archivos estáticos (sin Worker), gratis y sin límite de visitas.
+// Despliegue de mdc-sim en Cloudflare: solo archivos estáticos, gratis y sin límite de visitas. La web de pruebas lleva
+// además un Worker mínimo, receptor.js, que solo atiende a /mdc/diario (el diario de las gafas VR).
 // No se usa a mano: mdc/deploy/deploy.sh exporta la rama a .deploy/site (lo commiteado, nada local) y despliega.
 //   staging    → sim-staging.minidronechampionship.com  (rama staging)
 //   production → sim.minidronechampionship.com          (rama production)
@@ -15,6 +16,7 @@
   "env": {
     "staging": {
       "name": "mdc-sim-staging",
+      "main": "receptor.js",
       "routes": [{ "pattern": "sim-staging.minidronechampionship.com", "custom_domain": true }]
     },
     "production": {
