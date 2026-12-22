@@ -642,11 +642,26 @@ function buildMdc() {
   // to its right), and from the gallery it is a large mirrored cloth left of the box gate. It was a 2 x 1 m cloth
   // turned 40 degrees on the corner itself, which read as a small tag from the gallery.
   banner("Banner 'GEMFAN'", VW + 0.07, 2.55, UF - 0.2, 2.4, 1.35, N_, '#f8f8f6', 'GEMFAN', '#1d2a5a').mirror = true;
+  // Edición MDC: las bandas de cuadros rojos y blancos a cada lado de las pancartas de iFlight (dos columnas de cuadros).
+  function iflightChecks(x, y, side) {
+    var Q = 0.15, ends = [-1, 1], e, col, row;
+    for (e = 0; e < 2; e++) for (col = 0; col < 2; col++) for (row = 0; row < 6; row++) {
+      if ((col + row) % 2) continue;
+      var yy = y + ends[e] * (0.9 - Q * (col + 0.5));
+      add('block', 'iFlight banner check', r(x), r(yy), UF + 0.15 + Q * row, N_, { width: Q, depth: 0.01, height: Q }, { look: 'banner', color: '#ffffff', solid: false });
+    }
+  }
   // 5-8. the two pairs on the gallery glass over the south void
-  banner("Banner 'VCI' (west glass, south pair)", VW + 0.06, 7.3, UF + 0.15, 1.8, 0.9, N_, '#f08a1a', 'VCI', '#4a4038');
-  banner("Banner 'Team BlackSheep' (east glass, south pair)", VE - 0.06, 7.3, UF + 0.15, 1.8, 0.9, N_, '#ea5a2a', 'TEAM BLACKSHEEP', '#ffffff');
+  // Edición MDC: según los vídeos de día de la R4 (DJI 0017, 42 s; DJI 0002, 0-10 s), las dos que se leían como Team
+  // BlackSheep son de iFlight (rojas, letras blancas, bandas de cuadros a los lados) y la VCI de esta barandilla es roja.
+  banner("Banner 'VCI' (west glass, south pair)", VW + 0.06, 7.3, UF + 0.15, 1.8, 0.9, N_, '#de3b33', 'VCI', '#1c1c1e');
+  banner("Banner 'iFLIGHT' (east glass, south pair)", VE - 0.06, 7.3, UF + 0.15, 1.8, 0.9, N_, '#e01e2b', '', '#ffffff');
+  banner("Banner 'iFLIGHT' (east glass, south pair): lettering", VE - 0.07, 7.3, UF + 0.42, 1.1, 0.36, N_, '#e01e2b', 'iFLIGHT', '#ffffff');
+  iflightChecks(VE - 0.075, 7.3, -1);
   banner("Banner 'VCI' (east glass, north pair)", VE - 0.06, 12.1, UF + 0.15, 1.8, 0.9, N_, '#3c4046', 'VCI', '#f08a2a');
-  banner("Banner 'Team BlackSheep' (west glass, north pair)", VW + 0.06, 12.2, UF + 0.15, 1.8, 0.9, N_, '#ea5a2a', 'TEAM BLACKSHEEP', '#ffffff');
+  banner("Banner 'iFLIGHT' (west glass, north pair)", VW + 0.06, 12.2, UF + 0.15, 1.8, 0.9, N_, '#e01e2b', '', '#ffffff');
+  banner("Banner 'iFLIGHT' (west glass, north pair): lettering", VW + 0.07, 12.2, UF + 0.42, 1.1, 0.36, N_, '#e01e2b', 'iFLIGHT', '#ffffff');
+  iflightChecks(VW + 0.075, 12.2, 1);
   // 9. 'iFLIGHT' on the outside of bridge 2's north parapet, facing the entrance: flown UNDER
   banner("Banner 'iFLIGHT' (cloth)", 11.0, B2[1] + 0.03, UF + 0.12, 2.9, 1.05, 0, '#ee4a1c', '', '#ffffff');
   banner("Banner 'iFLIGHT' (lettering)", 11.0, B2[1] + 0.04, UF + 0.42, 1.7, 0.45, 0, '#ee4a1c', 'iFLIGHT', '#ffffff');
