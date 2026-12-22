@@ -5266,5 +5266,7 @@ export default {
 "ml965w": "Apagado: vuelas con una emisora o un mando, y los mandos VR solo mueven los menús.",
 "5g4k48": "Seguimiento de la cabeza",
 "6nbt5k": "Encendido: gira la cabeza y la cámara gira contigo. El gatillo fija como «al frente» hacia donde estés mirando.",
-"4fkrxy": "Apagado: la cámara mira hacia donde mira el quad, como en uno de verdad."
+"4fkrxy": "Apagado: la cámara mira hacia donde mira el quad, como en uno de verdad.",
+"3k11j2": "FPV 3D: la misma pantalla con profundidad, una imagen para cada ojo. Exige más a las gafas.",
+"8hzrk": "VR: vas dentro del quad, con el mundo a tu alrededor. Es lo que más exige a las gafas, y todo gira con el quad: si te mareas, para."
 };

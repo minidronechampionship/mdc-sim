@@ -18,9 +18,17 @@
  * and the OSD and the menus are HTML. panel.js draws the few lines a pilot
  * needs onto a canvas of its own, laid over the picture.
  *
- * SAME FRAME FOR BOTH EYES. The rectangle stands DISTANCE metres away with
- * the headset's own eye offsets, so the eyes converge on it comfortably, but
- * the picture on it is flat.
+ * THREE WAYS TO SHOW IT (VR_MODES):
+ *   fpv     the same frame for both eyes, on a rectangle that stands DISTANCE
+ *           metres away with the headset's own eye offsets, so the eyes
+ *           converge on it comfortably, but the picture on it is flat.
+ *   fpv3d   a frame for each eye, taken from where that eye is. The rectangle
+ *           stands infinitely far, as in real 3D goggles, so what is far in
+ *           the picture is far to the eyes and all the rest comes nearer.
+ *   vr      a frame for each eye through that eye's own lens, all around the
+ *           pilot. Each is laid where the head pointed when it was drawn, so
+ *           a frame the shell skipped, or a menu it draws slowly, stays put
+ *           in the room while the head turns.
  *
  * This file is part of WebFPVSimulator.
  *
@@ -68,17 +76,24 @@ export const GOGGLES_SCREENS = {
   large: { id: 'large', w: 1280, h: 720, fov: 80 },
 };
 /* The view modes, the page itself first. */
-export const VR_MODES = ['web', 'fpv'];
+export const VR_MODES = ['web', 'fpv', 'fpv3d', 'vr'];
+
+/* Two frames cost twice, so in 3D each has half of the pixels: the budget of
+ * one. Around the pilot half would be a blur, so each eye has nearly all of
+ * them, and render scale is there for a headset that cannot. */
+const HALF = Math.SQRT1_2;
+const AROUND = { w: 900, h: 900 };
 
 const VERT = `#version 300 es
 in vec2 p;
 uniform mat4 proj;
 uniform mat4 eye;
 uniform vec3 size;
+uniform vec2 off;
 out vec2 uv;
 void main() {
   uv = p * 0.5 + 0.5;
-  gl_Position = proj * eye * vec4(p.x * size.x, p.y * size.y, -size.z, 1.0);
+  gl_Position = proj * eye * vec4(p * size.xy + off, -size.z, 1.0);
 }`;
 
 /* The canvas holds sRGB bytes and so does an XRWebGLLayer, so the picture is
@@ -89,6 +104,19 @@ in vec2 uv;
 uniform sampler2D tex;
 out vec4 c;
 void main() { c = texture(tex, uv); }`;
+
+/* The turn of a column major 4 by 4, as 3 rows of 3, and what is done to it. */
+const turnOf = (m) => [[m[0], m[4], m[8]], [m[1], m[5], m[9]], [m[2], m[6], m[10]]];
+const turnFrom = ({ x, y, z, w }) => [
+  [1 - 2 * (y * y + z * z), 2 * (x * y - w * z), 2 * (x * z + w * y)],
+  [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
+  [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
+];
+const back = (a) => a[0].map((_, i) => a.map((row) => row[i]));
+const times = (a, b) => a.map((row) => b[0].map((_, j) => row.reduce((s, v, k) => s + v * b[k][j], 0)));
+const toGl = (a) => new Float32Array([
+  a[0][0], a[1][0], a[2][0], 0, a[0][1], a[1][1], a[2][1], 0, a[0][2], a[1][2], a[2][2], 0, 0, 0, 0, 1,
+]);
 
 function readFov(screen) {
   try {
@@ -143,6 +171,17 @@ export function createGoggles(deps) {
   /* The head as it was read last and where straight ahead is, radians. */
   let head = null;
   let ahead = null;
+  /* The same as the headset gave it, and as it was for the frame on show. */
+  let turned = null;
+  let drawn = null;
+  let mode = 'fpv';
+  /* This frame's pose and what the shell draws from: see eyes(). */
+  let pose = null;
+  let seen = null;
+  /* Frames drawn, for the pilot who wants to know: see rate(). */
+  let rateAt = 0;
+  let rateN = 0;
+  let rateSaid = 0;
   /* Until when it is opening, by the first frame's clock, and whether that
    * is over. */
   let openUntil = 0;
@@ -185,7 +224,8 @@ export function createGoggles(deps) {
       proj: gl.getUniformLocation(program, 'proj'),
       eye: gl.getUniformLocation(program, 'eye'),
       size: gl.getUniformLocation(program, 'size'),
-      picture: null,
+      off: gl.getUniformLocation(program, 'off'),
+      pictures: [null, null],
       w: 0,
       h: 0,
       panelTex: null,
@@ -194,7 +234,7 @@ export function createGoggles(deps) {
 
   function freeResources() {
     const { gl } = res;
-    gl.deleteTexture(res.picture);
+    res.pictures.filter(Boolean).forEach((t) => gl.deleteTexture(t));
     gl.deleteTexture(res.panelTex);
     gl.deleteBuffer(res.vbo);
     gl.deleteVertexArray(res.vao);
@@ -227,9 +267,10 @@ export function createGoggles(deps) {
   /*
    * The frame the shell just drew, kept. Called in the same task as the draw,
    * because the canvas has no preserved buffer. A frame the shell skipped (a
-   * cap, the GPU guard) leaves the last one up.
+   * cap, the GPU guard) leaves the last one up. Once for each eye where the
+   * shell drew two.
    */
-  function grab() {
+  function grab(k = 0) {
     if (!session) {
       return;
     }
@@ -238,27 +279,71 @@ export function createGoggles(deps) {
     const h = gl.drawingBufferHeight;
     gl.activeTexture(gl.TEXTURE0);
     if (w !== res.w || h !== res.h) {
-      gl.deleteTexture(res.picture);
-      /* Mipmaps because the screen usually covers fewer of the headset's
-       * pixels than the picture has, and a shimmer there is a gate's edge. */
-      res.picture = makeTexture(gl, gl.RGB8, w, h, Math.floor(Math.log2(Math.max(w, h))) + 1);
+      res.pictures.filter(Boolean).forEach((t) => gl.deleteTexture(t));
+      res.pictures = [null, null];
       res.w = w;
       res.h = h;
     }
+    if (!res.pictures[k]) {
+      /* Mipmaps because the screen usually covers fewer of the headset's
+       * pixels than the picture has, and a shimmer there is a gate's edge. */
+      res.pictures[k] = makeTexture(gl, gl.RGB8, w, h, Math.floor(Math.log2(Math.max(w, h))) + 1);
+    }
+    if (k === 0) {
+      drawn = turned;
+      rateN += 1;
+    }
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    gl.bindTexture(gl.TEXTURE_2D, res.picture);
+    gl.bindTexture(gl.TEXTURE_2D, res.pictures[k]);
     gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
     gl.generateMipmap(gl.TEXTURE_2D);
     giveBack();
   }
 
-  function present(xrFrame) {
-    const pose = xrFrame.getViewerPose(viewer);
+  /* Where each eye stands from the head and how it looks out, for the shell
+   * to draw a frame from each, or null where one frame does for both. No
+   * lens of its own in 3D: the picture there is the FPV camera's. */
+  function eyes() {
+    if (!session || mode === 'fpv' || !seen) {
+      return null;
+    }
+    return seen.map((view) => (mode === 'vr'
+      ? view
+      : { matrix: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, view.matrix[12], 0, 0, 1], projection: null }));
+  }
+
+  /* The picture on its rectangle, for one eye. */
+  function place(gl, view, halfW, aspect) {
+    const p = view.projectionMatrix;
+    if (mode === 'fpv') {
+      gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
+      gl.uniform2f(res.off, 0, 0);
+      gl.uniformMatrix4fv(res.eye, false, view.transform.inverse.matrix);
+      return;
+    }
+    const eye = turnOf(view.transform.matrix);
+    if (mode === 'fpv3d') {
+      /* Turned as the eye is and not moved: infinitely far. */
+      gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
+      gl.uniform2f(res.off, 0, 0);
+      gl.uniformMatrix4fv(res.eye, false, toGl(back(eye)));
+      return;
+    }
+    /* All that this eye's lens takes in, turned back by what the head has
+     * turned since it was drawn. */
+    gl.uniform3f(res.size, DISTANCE / p[0], DISTANCE / p[5], DISTANCE);
+    gl.uniform2f(res.off, (DISTANCE * p[8]) / p[0], (DISTANCE * p[9]) / p[5]);
+    const since = drawn && turned ? times(back(turnFrom(turned)), turnFrom(drawn)) : null;
+    gl.uniformMatrix4fv(res.eye, false, toGl(since
+      ? times(back(eye), times(since, eye)) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]));
+  }
+
+  function present() {
     if (!pose) {
       return;
     }
     const { gl } = res;
-    const aspect = res.w > 0 ? res.w / res.h : 16 / 9;
+    const aspect = mode !== 'vr' && res.w > 0 ? res.w / res.h : screen.w / screen.h;
     deps.read(said);
     gl.activeTexture(gl.TEXTURE0);
     if (panel.draw(said, aspect)) {
@@ -288,20 +373,26 @@ export function createGoggles(deps) {
     gl.useProgram(res.program);
     gl.bindVertexArray(res.vao);
     const halfW = DISTANCE * Math.tan((fov * Math.PI) / 360);
-    gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
+    let k = -1;
     for (const view of pose.views) {
+      k += 1;
       const vp = layer.getViewport(view);
       if (!vp) {
         continue;
       }
       gl.viewport(vp.x, vp.y, vp.width, vp.height);
       gl.uniformMatrix4fv(res.proj, false, view.projectionMatrix);
-      gl.uniformMatrix4fv(res.eye, false, view.transform.inverse.matrix);
-      if (res.picture) {
-        gl.bindTexture(gl.TEXTURE_2D, res.picture);
+      const picture = (mode !== 'fpv' && res.pictures[k]) || res.pictures[0];
+      if (picture) {
+        place(gl, view, halfW, aspect);
+        gl.bindTexture(gl.TEXTURE_2D, picture);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
       if (res.panelTex) {
+        /* The words stand at DISTANCE in every mode. */
+        gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
+        gl.uniform2f(res.off, 0, 0);
+        gl.uniformMatrix4fv(res.eye, false, view.transform.inverse.matrix);
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -316,11 +407,12 @@ export function createGoggles(deps) {
   /* Pan, tilt and roll out of the pose, as a head tracker's three channels.
    * A frame with no pose (the headset lost the room) keeps the last one. */
   function readHead(xrFrame) {
-    const pose = room && xrFrame.getPose(viewer, room);
-    if (!pose) {
+    const at = room && xrFrame.getPose(viewer, room);
+    if (!at) {
       return;
     }
-    const { x, y, z, w } = pose.transform.orientation;
+    const { x, y, z, w } = at.transform.orientation;
+    turned = { x, y, z, w };
     head = {
       yaw: Math.atan2(2 * (x * z + w * y), 1 - 2 * (x * x + y * y)),
       pitch: Math.asin(Math.max(-1, Math.min(1, 2 * (w * x - y * z)))),
@@ -330,11 +422,12 @@ export function createGoggles(deps) {
   }
 
   /* Where the head points from straight ahead, or null when it is not known.
-   * Roll is from level and not from how the head was held. */
+   * Roll is from level and not from how the head was held, and around the
+   * pilot so is tilt: there the head has to turn the world by what it turned. */
   function look() {
     return head && {
       yaw: head.yaw - ahead.yaw,
-      pitch: head.pitch - ahead.pitch,
+      pitch: head.pitch - (mode === 'vr' ? 0 : ahead.pitch),
       roll: head.roll,
     };
   }
@@ -364,6 +457,15 @@ export function createGoggles(deps) {
       }
     }
     readHead(frame);
+    pose = frame.getViewerPose(viewer);
+    if (pose && mode !== 'fpv') {
+      seen = Array.from(pose.views, (v) => ({ matrix: v.transform.matrix, projection: v.projectionMatrix }));
+    }
+    if (now - rateAt >= 1000) {
+      rateSaid = Math.round((rateN * 1000) / (now - rateAt));
+      rateAt = now;
+      rateN = 0;
+    }
     sticks.update(session.inputSources, now, (name, repeat) => {
       if (name === 'smaller' || name === 'larger') {
         onSize(name === 'larger' ? 1 : -1);
@@ -374,7 +476,7 @@ export function createGoggles(deps) {
     deps.onFrame();
     /* A button in that frame may have ended the session. */
     if (session) {
-      present(frame);
+      present();
     }
   }
 
@@ -430,6 +532,9 @@ export function createGoggles(deps) {
       }
       head = null;
       ahead = null;
+      turned = null;
+      drawn = null;
+      seen = null;
       res = buildResources(gl);
       giveBack();
       layer = l;
@@ -484,6 +589,20 @@ export function createGoggles(deps) {
       }
     },
     screen: () => screen,
+    /* One of VR_MODES. The page itself has nothing to show in here. */
+    setMode(next) {
+      mode = next === 'web' ? 'fpv' : next;
+    },
+    /* The size the shell draws at, one eye at a time. */
+    canvas() {
+      if (mode === 'vr') {
+        return AROUND;
+      }
+      return mode === 'fpv' ? screen : { w: Math.round(screen.w * HALF), h: Math.round(screen.h * HALF) };
+    },
+    eyes,
+    /* Frames of the world drawn in the last second. */
+    rate: () => rateSaid,
     fov: () => fov,
   };
 }

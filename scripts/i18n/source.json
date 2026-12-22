@@ -5239,5 +5239,7 @@
 "ml965w": "Off: you fly with a radio or a gamepad, and the controllers only move the menus.",
 "5g4k48": "Head tracking",
 "6nbt5k": "On: turn your head and the camera turns with it. The trigger makes where you are looking straight ahead.",
-"4fkrxy": "Off: the camera looks where the quad does, as on a real one."
+"4fkrxy": "Off: the camera looks where the quad does, as on a real one.",
+"3k11j2": "FPV 3D: the same screen with depth, a picture for each eye. It asks more of the headset.",
+"8hzrk": "VR: you ride in the quad with the world all around you. It asks the most of the headset, and it turns with the quad: if it makes you dizzy, stop."
 }

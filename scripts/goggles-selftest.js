@@ -504,7 +504,7 @@ console.log('a session');
   check('picture and words, in both eyes', named(c, 'drawArrays').length === 4);
   check('into the headset, never the page', named(c, 'bindFramebuffer').map((x) => x[2]).join() === 'glass,', named(c, 'bindFramebuffer'));
   check('each eye by its own projection, place and half of the glass',
-    same(named(c, 'uniformMatrix4fv').map((x) => x[3]), ['proj left', 'eye left', 'proj right', 'eye right'])
+    same(named(c, 'uniformMatrix4fv').map((x) => x[3]), ['proj left', 'eye left', 'eye left', 'proj right', 'eye right', 'eye right'])
     && same(named(c, 'viewport').map((x) => x[1]), [0, 100]));
   check('nothing the map left on hides it', ['DEPTH_TEST', 'STENCIL_TEST', 'CULL_FACE', 'SCISSOR_TEST', 'BLEND']
     .every((k) => c.findIndex((x) => x[0] === 'disable' && x[1] === k) < c.findIndex((x) => x[0] === 'drawArrays')
@@ -615,6 +615,60 @@ console.log('the head');
   await blind.g.start();
   blind.session.frame(EYES);
   check('a headset with no room to say it in still shows the screen', blind.g.presenting() && blind.g.look() === null);
+}
+
+console.log('a picture for each eye');
+{
+  const at = (x) => [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, 0, 0, 1];
+  const lens = (off) => [1.25, 0, 0, 0, 0, 1, 0, 0, off, 0.1, -1, -1, 0, 0, -0.2, 0];
+  const real = [-1, 1].map((s) => ({
+    name: s < 0 ? 'left' : 'right', projectionMatrix: lens(s * 0.2), transform: { matrix: at(s * 0.032), inverse: { matrix: at(-s * 0.032) } },
+  }));
+  let eyes = null;
+  let draw = true;
+  const r = rig({ deps: { onFrame: () => { eyes = r.g.eyes(); if (draw) { (eyes || [0]).forEach((e, k) => r.g.grab(k)); } } } });
+  const { g, session } = r;
+  const spin = (deg) => { const h = (deg * Math.PI) / 360; session.pose = { transform: { orientation: { x: 0, y: Math.sin(h), z: 0, w: Math.cos(h) } } }; };
+  const frame = () => { r.take(); session.frame(real); return r.take(); };
+  const eyeMats = (c) => named(c, 'uniformMatrix4fv').filter((x) => x[1] === 'eye').map((x) => Array.from(x[3]));
+  const like = (a, b) => a.every((v, i) => Math.abs(v - b[i]) < 1e-6);
+  await g.start();
+  frame();
+  check('the flat screen asks for one', eyes === null && g.canvas() === g.screen());
+
+  g.setMode('fpv3d');
+  let c = frame();
+  check('in 3D one from where each eye is, by the FPV camera\'s lens', same(eyes.map((e) => [e.matrix[12], e.projection]), [[-0.032, null], [0.032, null]]), eyes);
+  check('kept apart, and each eye shown its own', named(c, 'texStorage2D').length === 1 && named(c, 'copyTexSubImage2D').length === 2);
+  check('two of them cost the pixels of one', near(g.canvas().w * g.canvas().h * 2, 1280 * 720, 3000), g.canvas());
+  check('on a screen infinitely far, the words at arm\'s length', like(eyeMats(c)[0], at(0)) && like(eyeMats(c)[1], at(0.032))
+    && like(eyeMats(c)[2], at(0)) && like(eyeMats(c)[3], at(-0.032)));
+
+  g.setMode('vr');
+  spin(20);
+  c = frame();
+  check('around the pilot each eye has the headset\'s own lens', same(eyes.map((e) => e.projection), real.map((v) => v.projectionMatrix)));
+  const [, , sx, sy, sz] = named(c, 'uniform3f')[0];
+  const [, , ox, oy] = named(c, 'uniform2f')[0];
+  const corner = (x, y) => [(1.25 * (x * sx + ox) + 0.2 * sz) / sz, ((y * sy + oy) - 0.1 * sz) / sz];
+  check('and fills all it takes in', like([...corner(-1, -1), ...corner(1, 1)], [-1, -1, 1, 1]), [corner(-1, -1), corner(1, 1)]);
+  check('laid straight ahead when it is fresh', like(eyeMats(c)[0], at(0)));
+  check('the tilt is the head\'s own, the pan from where it began', near(g.look().yaw, 0, 1e-9) && g.look().pitch === 0);
+  draw = false;
+  spin(30);
+  c = frame();
+  const m = eyeMats(c)[0];
+  /* The head went 10 degrees left, so what was ahead is 10 to the right. */
+  check('a frame not drawn stays in the room while the head turns', near(m[8] * -1, Math.sin((10 * Math.PI) / 180), 1e-6) && near(m[0], Math.cos((10 * Math.PI) / 180), 1e-6), m);
+  now += 1000;
+  draw = true;
+  frame();
+  check('the frames drawn are counted', Number.isInteger(g.rate()) && g.rate() >= 0);
+  g.setMode('fpv');
+  frame();
+  check('and back to one', eyes === null);
+  g.stop();
+  check('both given back', r.gl.live() === 0, r.gl.live());
 }
 
 console.log('and a second one');

@@ -69,6 +69,7 @@ export function createPanel() {
     text(s.gate, W / 2, 142, 32, AMBER, 'center');
     text(s.last, W / 2, 178, 28, SLATE, 'center');
     text(s.ghost, W / 2, 214, 30, s.ghostAhead ? MINT : AMBER, 'center');
+    text(s.fps, m, 44, 24, SLATE);
     text(s.pack, m, h - 84, 40, CREAM);
     text(s.flightMode, m, h - 44, 30, AMBER);
     text(s.speed, W - m, h - 84, 40, CREAM, 'right');
@@ -104,6 +105,7 @@ export function createPanel() {
     c.fillStyle = 'rgba(11, 17, 22, 0.78)';
     c.fillRect(0, 0, W, h);
     text(s.title, W / 2, 84, 44, CREAM, 'center', 700);
+    text(s.fps, 56, 44, 24, SLATE);
     text(s.note, W / 2, 116, 24, AMBER, 'center');
     const rows = s.rows;
     const at = Math.max(0, rows.findIndex((r) => r.on));

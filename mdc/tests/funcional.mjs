@@ -419,6 +419,19 @@ async function gafas() {
     const v = await p.evaluate('window.__xr.look()');
     comprobar('gafas: la biblioteca se ve en los dos ojos', v.left.r - v.left.l > 100 && v.right.r - v.right.l > 100 && v.sum > 0, v);
     await foto('volando');
+    /* Los modos con profundidad: una imagen por ojo. En VR llena los dos ojos de lado a lado. */
+    const modo = async (m, dibujados) => {
+      await p.evaluate(`void (window.__ui.settings.vrMode = '${m}', window.__ui.onSettings(window.__ui.settings))`);
+      await p.sleep(dibujados);
+      await foto(m);
+      return p.evaluate("(() => { const o = window.__xr.look(); return { l: o.left, r: o.right, eye: o.eye, error: window.__xr.error, ojos: window.__renderStats().calls }; })()");
+    };
+    const plano = await p.evaluate('window.__renderStats().calls');
+    const tresD = await modo('fpv3d', 1500);
+    const vr = await modo('vr', 1500);
+    comprobar('gafas: FPV 3D, la biblioteca una vez para cada ojo', tresD.l.r - tresD.l.l > 100 && tresD.r.r - tresD.r.l > 100 && tresD.ojos > plano * 1.4 && tresD.error === 0, { plano, tresD });
+    comprobar('gafas: VR, la biblioteca llena los dos ojos', [vr.l, vr.r].every((b) => b.r - b.l > vr.eye * 0.97 && b.t - b.b > vr.eye * 0.97) && vr.error === 0, vr);
+    await modo('fpv', 900);
     await p.evaluate("void window.__ui.act('back')");
     await p.tap('Escape');
     await p.until("window.__ui.screen === 'paused'", 10000);

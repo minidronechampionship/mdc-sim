@@ -5267,5 +5267,7 @@ export default {
 "ml965w": "Apagat: voles amb una emissora o un comandament, i els comandaments VR només mouen els menús.",
 "5g4k48": "Seguiment del cap",
 "6nbt5k": "Engegat: gira el cap i la càmera gira amb tu. El gallet fixa com a «al davant» cap on estiguis mirant.",
-"4fkrxy": "Apagat: la càmera mira cap on mira el quad, com en un de veritat."
+"4fkrxy": "Apagat: la càmera mira cap on mira el quad, com en un de veritat.",
+"3k11j2": "FPV 3D: la mateixa pantalla amb profunditat, una imatge per a cada ull. Exigeix més a les ulleres.",
+"8hzrk": "VR: vas dins del quad, amb el món al teu voltant. És el que més exigeix a les ulleres, i tot gira amb el quad: si et mareges, para."
 };

@@ -12520,20 +12520,23 @@ export class Ui {
 
     /* ADVANCED: the rows Settings sends here. See the room's comment. */
     if (this.screen === 'vr') {
-      const fpv = s.vrMode === 'fpv';
+      const flat = s.vrMode === 'fpv' || s.vrMode === 'fpv3d';
       const out = this.returnTo === 'paused';
       return [
         choice(
           'View mode',
-          fpv
-            ? 'FPV: a flat screen in front of your eyes, like FPV goggles. Fly takes you into the headset.'
-            : 'Web: the browser window, as always.',
+          {
+            web: 'Web: the browser window, as always.',
+            fpv: 'FPV: a flat screen in front of your eyes, like FPV goggles. Fly takes you into the headset.',
+            fpv3d: 'FPV 3D: the same screen with depth, a picture for each eye. It asks more of the headset.',
+            vr: 'VR: you ride in the quad with the world all around you. It asks the most of the headset, and it turns with the quad: if it makes you dizzy, stop.',
+          }[s.vrMode],
           VR_MODES,
           s.vrMode,
-          (v) => ({ web: 'Web', fpv: 'FPV' }[v]),
+          (v) => ({ web: 'Web', fpv: 'FPV', fpv3d: 'FPV 3D', vr: 'VR' }[v]),
           (v) => { s.vrMode = v; },
         ),
-        ...(fpv ? [
+        ...(flat ? [
           choice(
             'Screen shape',
             'While you wear the headset, the right grip makes the screen larger and the left one smaller.',
@@ -12542,6 +12545,8 @@ export class Ui {
             (v) => (v === 'large' ? 'Large 16:9' : v),
             (v) => { s.vrScreen = v; },
           ),
+        ] : []),
+        ...(s.vrMode !== 'web' ? [
           toggle(
             'Fly with the VR controllers',
             s.vrSticks
@@ -12550,6 +12555,8 @@ export class Ui {
             s.vrSticks,
             (v) => { s.vrSticks = v; },
           ),
+        ] : []),
+        ...(flat ? [
           toggle(
             'Head tracking',
             s.vrHead

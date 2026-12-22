@@ -4250,7 +4250,8 @@ export async function boot({ loading, bootStart, mapId }) {
   function placePropView() {
     const s = ui.settings;
     const o = propViewOpts;
-    o.props = fpvLens && (s.inView === 'both' || s.inView === 'props');
+    /* Not with depth: blades a few centimetres off cannot be looked past. */
+    o.props = fpvLens && !goggles.eyes() && (s.inView === 'both' || s.inView === 'props');
     o.shadow = fpvLens && (s.inView === 'both' || s.inView === 'shadow');
     if (!o.props && !o.shadow) {
       propView.props.visible = false;
@@ -12590,24 +12591,86 @@ export async function boot({ loading, bootStart, mapId }) {
   const headQuat = new THREE.Quaternion();
   let headLive = false;
   function turnHead() {
-    if (!gogglesUp || !ui.settings.vrHead) {
+    const around = ui.settings.vrMode === 'vr';
+    if (!gogglesUp || (!ui.settings.vrHead && !around)) {
       headLive = false;
       headQuat.identity();
       return;
     }
     const live = mode === 'flight' && ui.screen === 'flight';
-    if (live && !headLive) {
+    if (live && !headLive && !around) {
       goggles.recentre();
     }
     headLive = live;
-    const at = live ? goggles.look() : null;
+    const at = live || around ? goggles.look() : null;
     if (at) {
       headQuat.setFromEuler(headEuler.set(at.pitch, at.yaw, at.roll));
     }
-    if (fpvLens && !camOverride) {
+    if ((fpvLens || around) && !camOverride) {
       shell.camera.quaternion.multiply(headQuat);
       shell.camera.updateMatrixWorld();
     }
+  }
+  /*
+   * THE WORLD, FROM ONE CAMERA OR FROM TWO. The headset's modes with depth
+   * draw it once for each eye, through the one camera every pipeline holds,
+   * moved and put back: what reads it after the draw reads the pilot's own.
+   * An eye stands from the camera in the craft's metres, so a tiny quad sees
+   * the depth a tiny pilot would. The second draw keeps the first one's
+   * shadow map, which does not depend on the eye.
+   */
+  const eyeMat = new THREE.Matrix4();
+  const eyeAt = new THREE.Vector3();
+  const eyeTurn = new THREE.Quaternion();
+  const eyeSize = new THREE.Vector3();
+  const headAt = new THREE.Vector3();
+  const headTurn = new THREE.Quaternion();
+  const headLens = new THREE.Matrix4();
+  const headLensBack = new THREE.Matrix4();
+  function drawWorld() {
+    const eyes = goggles.eyes();
+    if (!eyes) {
+      view.post.render();
+      goggles.grab();
+      return;
+    }
+    const cam = shell.camera;
+    const { shadowMap } = shell.renderer;
+    const { autoUpdate } = shadowMap;
+    const { fov, aspect } = cam;
+    headAt.copy(cam.position);
+    headTurn.copy(cam.quaternion);
+    headLens.copy(cam.projectionMatrix);
+    headLensBack.copy(cam.projectionMatrixInverse);
+    eyes.forEach((eye, k) => {
+      eyeMat.fromArray(eye.matrix).decompose(eyeAt, eyeTurn, eyeSize);
+      cam.position.copy(eyeAt).multiplyScalar(simLenToWorld(1)).applyQuaternion(headTurn).add(headAt);
+      cam.quaternion.copy(headTurn).multiply(eyeTurn);
+      if (eye.projection) {
+        /* The headset's lens, with the near and far this frame was given. */
+        const p = cam.projectionMatrix.fromArray(eye.projection).elements;
+        p[10] = headLens.elements[10];
+        p[14] = headLens.elements[14];
+        cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+        cam.fov = (Math.atan(1 / p[5]) * 360) / Math.PI;
+        cam.aspect = p[5] / p[0];
+      }
+      cam.updateMatrixWorld();
+      if (k > 0) {
+        shadowMap.autoUpdate = false;
+        shadowMap.needsUpdate = false;
+      }
+      view.post.render();
+      goggles.grab(k);
+    });
+    shadowMap.autoUpdate = autoUpdate;
+    cam.position.copy(headAt);
+    cam.quaternion.copy(headTurn);
+    cam.projectionMatrix.copy(headLens);
+    cam.projectionMatrixInverse.copy(headLensBack);
+    cam.fov = fov;
+    cam.aspect = aspect;
+    cam.updateMatrixWorld();
   }
   function pauseFlight() {
     if (mode === 'flight' && ui.screen === 'flight') {
@@ -12625,7 +12688,10 @@ export async function boot({ loading, bootStart, mapId }) {
         goggles.stop();
       }
     },
-    read: (out) => ui.gogglesRead(out),
+    read: (out) => {
+      ui.gogglesRead(out);
+      out.fps = ui.settings.showFps ? `${goggles.rate()} FPS` : '';
+    },
     onStart: (sticks) => {
       gogglesUp = true;
       xrSticks = sticks;
@@ -12687,6 +12753,7 @@ export async function boot({ loading, bootStart, mapId }) {
   /* The VR options, taken at once when they are changed inside. */
   syncGoggles = () => {
     goggles.setScreen(GOGGLES_SCREENS[ui.settings.vrScreen]);
+    goggles.setMode(ui.settings.vrMode);
     if (!gogglesUp) {
       return;
     }
@@ -12694,7 +12761,7 @@ export async function boot({ loading, bootStart, mapId }) {
       goggles.stop();
       return;
     }
-    holdViewport(goggles.screen());
+    holdViewport(goggles.canvas());
     resizeDirty = true;
     /* Off, the controllers still walk the menus: xrsticks.js calls those out
      * for itself. */
@@ -14901,16 +14968,15 @@ export async function boot({ loading, bootStart, mapId }) {
        * finish camera or a chase camera. A uniform, set only when one of
        * its inputs moved: see src/render/fisheye.js. */
       setFisheye(view.post, camOverride && camOverride[8] != null ? camOverride[8]
-        : (fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0),
+        : (gogglesUp && ui.settings.vrMode === 'vr' ? 0 : fpvLens || (replayMode && replayCamera === 'fpv') ? ui.settings.fisheye : 0),
         shell.camera.fov, shell.camera.aspect);
-      view.post.render();
+      drawWorld();
       /* Local fork (src/flythrough.js): the one moment the drawing buffer
        * can be read back. Nothing sets this without ?fly=1. */
       if (window.__onFrameDrawn) {
         window.__onFrameDrawn(shell.renderer.domElement);
       }
       gpuGate.submitted(performance.now());
-      goggles.grab();
       timerDraws += 1;
       if (timerJudging) {
         timerYield.noteDraw(renderStart);

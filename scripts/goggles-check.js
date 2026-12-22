@@ -296,6 +296,72 @@ try {
   check('a menu holds the last look', apart(heldAt, await ahead()) < 1.5);
   await option('vrHead', false);
 
+  /* A picture for each eye. How far the left eye's is to the right of the
+   * right eye's, in pixels of the glass, by the row across its middle and the
+   * ones under it: what is near stands further over in the left. */
+  const apartEyes = () => evaluate(`(() => {
+    const { left: a, right: b, eye } = window.__xr.look();
+    const { gl } = window.__xr.layer;
+    const px = new Uint8Array(eye * 2 * eye * 4);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, window.__xr.layer.framebuffer);
+    gl.readPixels(0, 0, eye * 2, eye, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    const wide = Math.min(a.r - a.l, b.r - b.l);
+    const high = a.t - a.b;
+    const off = (s) => {
+      let d = 0;
+      let n = 0;
+      for (let y = Math.round(high * 0.1); y < high * 0.35; y += 2) {
+        for (let x = 40; x < wide - 40; x += 1) {
+          const i = ((a.b + y) * eye * 2 + a.l + x + s) * 4;
+          const j = ((b.b + y) * eye * 2 + eye + b.l + x) * 4;
+          d += Math.abs(px[i] - px[j]) + Math.abs(px[i + 1] - px[j + 1]) + Math.abs(px[i + 2] - px[j + 2]);
+          n += 3;
+        }
+      }
+      return d / n;
+    };
+    const all = [];
+    for (let s = -30; s <= 30; s += 1) { all.push([s, off(s)]); }
+    all.sort((p, q) => p[1] - q[1]);
+    return { shift: all[0][0], best: all[0][1], none: off(0) };
+  })()`);
+  const canvasIs = () => evaluate('({ w: document.querySelector("canvas").width, h: document.querySelector("canvas").height })');
+  const flat = await apartEyes();
+  const one = await canvasIs();
+  await evaluate("window.__ui.act('resume')");
+  await frames(4);
+  const camBefore = await evaluate('window.__watch().cam');
+  await option('vrMode', 'fpv3d');
+  await sleep(1200);
+  const deep = await apartEyes();
+  const two = await canvasIs();
+  await shot('fpv3d');
+  check('flat, both eyes see the same', Math.abs(flat.shift) <= 1, flat);
+  check('in 3D the near ground is further over in the left eye', deep.shift >= 1 && deep.best < deep.none, deep);
+  check('and the two cost the pixels of one', Math.abs((two.w * two.h * 2) / (one.w * one.h) - 1) < 0.03, { one, two });
+  const camAfter = await evaluate('window.__watch().cam');
+  check('the pilot\'s own camera is where it was', Math.hypot(...camBefore.map((v, i) => v - camAfter[i])) < 0.01, { camBefore, camAfter });
+  await option('vrMode', 'vr');
+  await turnedBy(0, 1200);
+  await press('right', 0);
+  const round = (await evaluate('window.__xr.look()'));
+  check('in VR the world fills both eyes', [round.left, round.right].every((b) => b.l <= 1 && b.b <= 1 && b.r >= round.eye - 2 && b.t >= round.eye - 2), round);
+  await shot('vr');
+  const vr0 = await ahead();
+  await turnedBy(-40, 900);
+  check('and turns with the head without being asked', Math.abs(apart(vr0, await ahead()) - 40) < 1.5, { by: apart(vr0, await ahead()) });
+  await shot('vr-turned');
+  await evaluate("window.__ui.act('pause'), window.__ui.show('paused')");
+  await sleep(600);
+  const vrMenu = await ahead();
+  await turnedBy(0, 900);
+  check('behind a menu too', Math.abs(apart(vrMenu, await ahead()) - 40) < 1.5);
+  await shot('vr-menu');
+  await option('vrMode', 'fpv');
+  await sleep(600);
+  check('back on the flat screen', Math.abs((await apartEyes()).shift) <= 1 && (await canvasIs()).w === one.w);
+
   /* Flown on a Quest: the menu dragged behind the head, because every frame
    * on it read the seated course back out of storage and parsed it. */
   const reads = await evaluate(`new Promise((done) => {

@@ -5266,5 +5266,7 @@ export default {
 "ml965w": "Desligado: você voa com um rádio ou controle, e os controles VR só movem os menus.",
 "5g4k48": "Rastreamento da cabeça",
 "6nbt5k": "Ligado: vire a cabeça e a câmera vira junto. O gatilho faz da direção em que você olha o seu “em frente”.",
-"4fkrxy": "Desligado: a câmera olha para onde o quad olha, como em um de verdade."
+"4fkrxy": "Desligado: a câmera olha para onde o quad olha, como em um de verdade.",
+"3k11j2": "FPV 3D: a mesma tela com profundidade, uma imagem para cada olho. Exige mais do headset.",
+"8hzrk": "VR: você vai dentro do quad, com o mundo todo ao seu redor. É o que mais exige do headset, e tudo gira com o quad: se ficar tonto, pare."
 };

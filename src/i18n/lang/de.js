@@ -5266,5 +5266,7 @@ export default {
 "ml965w": "Aus: du fliegst mit Fernsteuerung oder Gamepad, die Controller bedienen nur die Menüs.",
 "5g4k48": "Kopfverfolgung",
 "6nbt5k": "An: Dreh den Kopf, und die Kamera dreht sich mit. Der Trigger macht deine Blickrichtung zu geradeaus.",
-"4fkrxy": "Aus: Die Kamera schaut dorthin, wo der Quad hinschaut, wie bei einem echten."
+"4fkrxy": "Aus: Die Kamera schaut dorthin, wo der Quad hinschaut, wie bei einem echten.",
+"3k11j2": "FPV 3D: derselbe Bildschirm mit Tiefe, ein Bild für jedes Auge. Fordert das Headset stärker.",
+"8hzrk": "VR: Du sitzt im Quad, die Welt rund um dich. Fordert das Headset am stärksten und dreht sich mit dem Quad: Wird dir schwindlig, hör auf."
 };
