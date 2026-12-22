@@ -239,6 +239,7 @@ export function createGoggles(deps) {
       pictures: [null, null],
       w: 0,
       h: 0,
+      mips: true,
       panelTex: null,
     };
   }
@@ -257,7 +258,7 @@ export function createGoggles(deps) {
     const t = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, t);
     gl.texStorage2D(gl.TEXTURE_2D, levels, format, w, h);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels > 1 ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -289,16 +290,20 @@ export function createGoggles(deps) {
     const w = gl.drawingBufferWidth;
     const h = gl.drawingBufferHeight;
     gl.activeTexture(gl.TEXTURE0);
-    if (w !== res.w || h !== res.h) {
+    /* Around the pilot the picture is as fine as the glass, near enough: the
+     * smaller copies would be work for nothing, and softer. */
+    const mips = mode !== 'vr';
+    if (w !== res.w || h !== res.h || mips !== res.mips) {
       res.pictures.filter(Boolean).forEach((t) => gl.deleteTexture(t));
       res.pictures = [null, null];
       res.w = w;
       res.h = h;
+      res.mips = mips;
     }
     if (!res.pictures[k]) {
       /* Mipmaps because the screen usually covers fewer of the headset's
        * pixels than the picture has, and a shimmer there is a gate's edge. */
-      res.pictures[k] = makeTexture(gl, gl.RGB8, w, h, Math.floor(Math.log2(Math.max(w, h))) + 1);
+      res.pictures[k] = makeTexture(gl, gl.RGB8, w, h, mips ? Math.floor(Math.log2(Math.max(w, h))) + 1 : 1);
     }
     if (k === 0) {
       drawn = turned;
@@ -307,7 +312,9 @@ export function createGoggles(deps) {
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.bindTexture(gl.TEXTURE_2D, res.pictures[k]);
     gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 0, 0, w, h);
-    gl.generateMipmap(gl.TEXTURE_2D);
+    if (mips) {
+      gl.generateMipmap(gl.TEXTURE_2D);
+    }
     giveBack();
   }
 

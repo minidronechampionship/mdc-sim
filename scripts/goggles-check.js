@@ -351,6 +351,21 @@ try {
   check('in VR the world fills both eyes', [round.left, round.right].every((b) => b.l <= 1 && b.b <= 1 && b.r >= round.eye - 2 && b.t >= round.eye - 2), round);
   await shot('vr');
   check('each eye at the size asked for, whatever the preset allows a screen', same(await canvasIs(), { w: 1200, h: 1200 }), await canvasIs());
+  /* Flown on a Quest: the world froze again and again as a flight began.
+   * Auto rebuilt every target at each step down, and the guard for a page's
+   * own loop held draws back. This rasteriser is late enough for both. */
+  await option('graphicsAuto', true);
+  await option('pacing', 'display');
+  await sleep(500);
+  const heldAt0 = await evaluate('window.__auto().gate.skipped');
+  await sleep(3500);
+  check('Auto leaves the size alone in there', same(await canvasIs(), { w: 1200, h: 1200 }), await canvasIs());
+  await option('pacing', 'timer');
+  await sleep(1500);
+  const held = (await evaluate('window.__auto().gate.skipped')) - heldAt0;
+  check('and no draw is held back', held === 0, held);
+  await option('graphicsAuto', false);
+  await option('pacing', 'display');
   const vr0 = await ahead();
   await turnedBy(-40, 900);
   check('and turns with the head without being asked', Math.abs(apart(vr0, await ahead()) - 40) < 1.5, { by: apart(vr0, await ahead()) });

@@ -652,6 +652,8 @@ console.log('a picture for each eye');
   const [, , ox, oy] = named(c, 'uniform2f')[0];
   const corner = (x, y) => [(1.25 * (x * sx + ox) + 0.2 * sz) / sz, ((y * sy + oy) - 0.1 * sz) / sz];
   check('and fills all it takes in', like([...corner(-1, -1), ...corner(1, 1)], [-1, -1, 1, 1]), [corner(-1, -1), corner(1, 1)]);
+  check('kept without the smaller copies, which are for a screen', named(c, 'texStorage2D').length === 2
+    && named(c, 'texStorage2D').every((x) => x[2] === 1) && named(c, 'generateMipmap').length <= 1, named(c, 'texStorage2D'));
   check('laid straight ahead when it is fresh', like(eyeMats(c)[0], at(0)));
   check('the tilt is the head\'s own, the pan from where it began', near(g.look().yaw, 0, 1e-9) && g.look().pitch === 0);
   draw = false;

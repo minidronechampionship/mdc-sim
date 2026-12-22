@@ -846,6 +846,9 @@ export async function boot({ loading, bootStart, mapId }) {
    * settles on is remembered, the factor is re-earned each session.
    */
   let autoFactor = 1;
+  /* A headset session is up: see THE GOGGLES VIEW. Here because the first world
+   * is sized by it: see renderScaleOf. */
+  let gogglesUp = false;
   const autoScale = createAutoScale();
   /* Whether Auto has already moved the preset this session, each way. */
   let autoDemoted = false;
@@ -8711,8 +8714,6 @@ export async function boot({ loading, bootStart, mapId }) {
    */
   let mapReady = true;
   let swapInFlight = false;
-  /* A headset session is up: see THE GOGGLES VIEW. */
-  let gogglesUp = false;
   /* Set where the goggles are made, because applySettings runs before that. */
   let syncGoggles = null;
   let finishLoadingOnFrame = true;
@@ -9374,9 +9375,18 @@ export async function boot({ loading, bootStart, mapId }) {
    * built map's internal scale alike, and each of those still clamps to its
    * own floor. A preset the pilot picked by hand gets exactly the slider.
    */
+  /*
+   * In the headset with the world all around, Auto stands down: the pilot
+   * has said the resolution there (VR_SHARP in src/xr/goggles.js), and each
+   * of Auto's steps builds every target again, which in there is a frozen
+   * world. Flown on a Quest 3: it froze again and again as a flight began.
+   */
+  function inVr() {
+    return gogglesUp && ui.settings.vrMode === 'vr';
+  }
   function renderScaleOf(s) {
     const user = (Number(s.renderScale) || 100) / 100;
-    return s.graphicsAuto ? user * autoFactor : user;
+    return s.graphicsAuto && !inVr() ? user * autoFactor : user;
   }
 
   /*
@@ -12599,6 +12609,10 @@ export async function boot({ loading, bootStart, mapId }) {
       Object.assign(post, { pixelBudget, forceScale });
       budgetHeld = null;
     }
+    /* With or without Auto's factor: see renderScaleOf. */
+    if (view && view.post && view.post.userScale != null) {
+      view.post.userScale = renderScaleOf(ui.settings);
+    }
     const post = on && view ? view.post : null;
     if (post && post.pixelBudget > 0) {
       budgetHeld = { post, pixelBudget: post.pixelBudget, forceScale: post.forceScale };
@@ -14867,7 +14881,9 @@ export async function boot({ loading, bootStart, mapId }) {
      * that grows without limit (the day Frame pacing shipped, that hung a
      * whole browser on the battery's software rasteriser).
      */
-    if (worldLive && drawThis && !film && !replayStepMode && !capturing
+    /* Nor in the headset: its compositor holds the loop back by itself, and a
+     * draw skipped there is a world that stands still. */
+    if (worldLive && drawThis && !film && !replayStepMode && !capturing && !gogglesUp
       && gpuGate.shouldSkip(renderStart, true, latency.targetMs(), timerLoop)) {
       drawThis = false;
     }
@@ -15729,7 +15745,7 @@ export async function boot({ loading, bootStart, mapId }) {
      * down for every frame the timer paced, so a machine on Auto's Low was
      * never measured again and stayed on Low whatever its GPU.
      */
-    if (ui.settings.graphicsAuto && !capturing && mapReady && !swapInFlight && !replayMode && !film && worldLive
+    if (ui.settings.graphicsAuto && !inVr() && !capturing && mapReady && !swapInFlight && !replayMode && !film && worldLive
       && ((mode === 'flight' && ui.screen === 'flight') || (mode === 'title' && ui.screen === 'title'))) {
       /* One object, written not allocated: the frame loop allocates
        * nothing (P8). */
