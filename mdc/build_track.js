@@ -91,7 +91,7 @@ function buildMdc() {
   }
   // Edición MDC: TARDE = true da la luz de última hora de la tarde (menos luz general, ventanas de atardecer, luces de día
   // en ámbar, y los LED y las luces de color destacan); false, el día blanco del DVR de la carrera.
-  var TARDE = true;
+  var TARDE = false;
   var PANE = TARDE ? { look: 'window', color: '#f3d9bf', emissive: '#ffb878', glow: 1.15, solid: false }
     : { look: 'window', color: '#dfeaf2', emissive: '#d8ecff', glow: 1.3, solid: false };
   var SIDEWIN = TARDE ? { color: '#f6dcc0', emissive: '#ffc48a', glow: 1.0 } : { color: '#f6f5f0', emissive: '#fbf8ef', glow: 1.1 };

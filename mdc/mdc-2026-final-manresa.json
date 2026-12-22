@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T01:25:01Z",
+ "modifiedUtc": "2026-12-22T01:29:31Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -26,30 +26,30 @@
  "branding": {
   "logos": []
  },
- "ambient": 0.4,
+ "ambient": 1,
  "lights": [
   {
    "x": 11,
    "y": 31.5,
    "z": 7.5,
-   "color": "#ffb070",
-   "intensity": 0.45,
+   "color": "#ffffff",
+   "intensity": 0.4,
    "range": 14
   },
   {
    "x": 11,
    "y": 3,
    "z": 7.5,
-   "color": "#ffb070",
-   "intensity": 0.4,
+   "color": "#ffffff",
+   "intensity": 0.35,
    "range": 14
   },
   {
    "x": 11,
    "y": 17,
    "z": 9,
-   "color": "#ffd2a0",
-   "intensity": 0.3,
+   "color": "#ffffff",
+   "intensity": 0.35,
    "range": 16
   },
   {
@@ -7185,9 +7185,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7212,9 +7212,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7239,9 +7239,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7266,9 +7266,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7293,9 +7293,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7320,9 +7320,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -7347,9 +7347,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13061,9 +13061,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13088,9 +13088,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13115,9 +13115,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13142,9 +13142,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13169,9 +13169,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13196,9 +13196,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -13223,9 +13223,9 @@
     "height": 1.6
    },
    "look": "archWindow",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false,
    "panes": [
     3,
@@ -15288,9 +15288,9 @@
     "height": 2.2
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -15311,9 +15311,9 @@
     "height": 2.2
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -15394,9 +15394,9 @@
     "height": 1.6
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -15417,9 +15417,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15446,9 +15446,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15475,9 +15475,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15504,9 +15504,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15533,9 +15533,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15562,9 +15562,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15591,9 +15591,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15620,9 +15620,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15649,9 +15649,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15678,9 +15678,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15707,9 +15707,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15736,9 +15736,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15765,9 +15765,9 @@
     "height": 2.3
    },
    "look": "archWindow",
-   "color": "#f6dcc0",
-   "emissive": "#ffc48a",
-   "glow": 1,
+   "color": "#f6f5f0",
+   "emissive": "#fbf8ef",
+   "glow": 1.1,
    "solid": false,
    "panes": [
     3,
@@ -15794,9 +15794,9 @@
     "height": 1.8
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -15836,9 +15836,9 @@
     "height": 2.2
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -15859,9 +15859,9 @@
     "height": 2.2
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
@@ -25196,9 +25196,9 @@
     "height": 0.9
    },
    "look": "window",
-   "color": "#f3d9bf",
-   "emissive": "#ffb878",
-   "glow": 1.15,
+   "color": "#dfeaf2",
+   "emissive": "#d8ecff",
+   "glow": 1.3,
    "solid": false
   },
   {
