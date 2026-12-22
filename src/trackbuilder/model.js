@@ -1268,6 +1268,10 @@ function elementExtras(type, raw) {
       && el.panes.every((n) => Number.isInteger(n))) {
       out.panes = [Math.max(1, Math.min(8, el.panes[0])), Math.max(1, Math.min(12, el.panes[1]))];
     }
+    /* Edición MDC: el color del marco de una ventana. */
+    if ((out.look === 'window' || out.look === 'archWindow') && hexOf(el.frame)) {
+      out.frame = hexOf(el.frame);
+    }
     /* Edición MDC: cuánto sube el arco de una 'archWindow', en fracción de su altura (de serie, un cuarto). */
     if (out.look === 'archWindow' && typeof el.rise === 'number' && Number.isFinite(el.rise)) {
       out.rise = Math.max(0.05, Math.min(1, el.rise));

@@ -673,8 +673,8 @@ function shelfTexture(boardHex, muted = false) {
 }
 /* A window: panes of pale sky between dark mullions, the top an arch when it is asked for (alpha 0 outside it).
  * White panes with a little sky in them: the material's colour is the light. */
-function windowTexture(cols, rows, arched, aspect, segment = false, riseOf = 0.25) {
-  const key = `window|${cols}|${rows}|${arched ? Math.round(aspect * 20) : 0}|${segment ? 's' : ''}|${riseOf}`;
+function windowTexture(cols, rows, arched, aspect, segment = false, riseOf = 0.25, frame = '#1d222b') {
+  const key = `window|${cols}|${rows}|${arched ? Math.round(aspect * 20) : 0}|${segment ? 's' : ''}|${riseOf}|${frame}`;
   const W = 256;
   const H = Math.max(64, Math.min(1024, Math.round(256 * aspect)));
   return blockTexture(key, W, H, (ctx) => {
@@ -711,7 +711,7 @@ function windowTexture(cols, rows, arched, aspect, segment = false, riseOf = 0.2
     sky.addColorStop(1, '#e4eefb');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#1d222b';
+    ctx.fillStyle = frame;
     for (let i = 0; i <= cols; i += 1) {
       const x = Math.round((i / cols) * (W - m));
       ctx.fillRect(x, 0, m, H);
@@ -722,13 +722,13 @@ function windowTexture(cols, rows, arched, aspect, segment = false, riseOf = 0.2
     }
     ctx.restore();
     if (segment) {
-      ctx.strokeStyle = '#1d222b';
+      ctx.strokeStyle = frame;
       ctx.lineWidth = m * 2;
       ctx.beginPath();
       ctx.arc(W / 2, segY + m, segR, -Math.PI / 2 - segA, -Math.PI / 2 + segA);
       ctx.stroke();
     } else if (arched) {
-      ctx.strokeStyle = '#1d222b';
+      ctx.strokeStyle = frame;
       ctx.lineWidth = m * 2;
       ctx.beginPath();
       ctx.arc(W / 2, W / 2, W / 2 - m, Math.PI, 0);
@@ -1217,7 +1217,8 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     /* Edición MDC: `panes` [columnas, filas] fija los cristales (las ventanas altas de la biblioteca: tres luces). */
     const cols = s.panes ? s.panes[0] : Math.max(1, Math.min(8, Math.round(fa / (0.55 * K))));
     const rows = s.panes ? s.panes[1] : Math.max(1, Math.min(12, Math.round(fb / (0.6 * K))));
-    const tex = windowTexture(cols, rows, arched, fb / fa, segment, s.rise ?? 0.25);
+    /* Edición MDC: `frame`, el color del marco (de serie, casi negro; las ventanas de las salas laterales, blanco). */
+    const tex = windowTexture(cols, rows, arched, fb / fa, segment, s.rise ?? 0.25, s.frame ?? '#1d222b');
     const mat = windowMaterial(tex, s.emissive ?? WINDOW_LIGHT, s.emissive != null ? s.glow : 1);
     for (const f of faces) {
       if (f.axis === lookAxis) {

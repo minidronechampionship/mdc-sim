@@ -592,6 +592,9 @@ function buildCourse(raw) {
       if (typeof el.rise === 'number') {
         s.rise = el.rise;
       }
+      if (typeof el.frame === 'string') {
+        s.frame = el.frame;
+      }
       if (el.down === true) {
         s.down = true;
       }
