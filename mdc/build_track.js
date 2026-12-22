@@ -214,12 +214,18 @@ function buildMdc() {
     return box(name, x0, x1, y0, y1, SOF, UF - 0.05, { color: '#f1f1ee' });
   }
   // west: upper west room + west gallery in one piece, with the west stair hole x 0.7..5.4, y 21.2..22.6
-  slab('Upper floor west (room + gallery), south part', 0, VW, 0, ST0);
+  // Edición MDC: las galerías acaban a 1.9 m de la pared de la pantalla, con el final recto y barandilla de cara a la
+  // pared; el hueco que queda es por donde sube la vuelta (DVR de la carrera, DJI_20261212145906_0018_D 18-21 s, y el
+  // piloto). La sala de detrás de la celosía sí llega a la pared.
+  var GE = 1.9;
+  slab('Upper floor west room, south part', 0, LW + 0.06, 0, ST0);
+  slab('West gallery, south part', LW + 0.06, VW, GE, ST0);
   slab('Upper floor west (room + gallery), north part', 0, VW, ST1, FD);
   slab('West stair top landing', 0, 0.7, ST0, ST1);
   slab('Upper floor west, between stair hole and void', 5.4, VW, ST0, ST1);
   // east: mirror, stair hole x 16.6..21.3
-  slab('Upper floor east (gallery + room), south part', VE, FW, 0, ST0);
+  slab('East gallery, south part', VE, LE - 0.06, GE, ST0);
+  slab('Upper floor east room, south part', LE - 0.06, FW, 0, ST0);
   slab('Upper floor east (gallery + room), north part', VE, FW, ST1, FD);
   slab('East stair top landing', 21.3, FW, ST0, ST1);
   slab('Upper floor east, between void and stair hole', VE, 16.6, ST0, ST1);
@@ -227,26 +233,6 @@ function buildMdc() {
   slab('Bridge 1 (TV bridge), glass floor', VW, VE, B1[0], B1[1], { color: '#b9d3d6' });
   slab('Bridge 2, glass floor', VW, VE, B2[0], B2[1], { color: '#b9d3d6' });
   // rounded gallery corners at the end walls (plan gallery_corners)
-  // Edición MDC: en la pared de la pantalla la esquina es una curva de verdad, y el canto blanco y el cristal de la
-  // galería la siguen hasta la pared (DVR de la carrera, DJI_20261212145906_0018_D 19-21 s). Antes eran dos escalones
-  // de suelo sin canto ni cristal, y la galería parecía no llegar a la pared. Cuarto de elipse de (VW, 0.75) a
-  // (9.4, 0) en tramos cortos.
-  function curvedCorner(nm, side) {   // side: +1 = west gallery (x crece hacia el vacío), -1 = este, en espejo
-    var N = 8, X = function (x) { return side > 0 ? x : FW - x; };
-    var px = function (i) { return 9.4 - 0.6 * Math.cos(PI / 2 * i / N); };
-    var py = function (i) { return 0.75 - 0.75 * Math.sin(PI / 2 * i / N); };
-    for (var i = 0; i < N; i++) {
-      var xa = px(i), xb = px(i + 1), ya = py(i + 1), yb = py(i);
-      var x0 = Math.min(X(VW), X(xb)), x1 = Math.max(X(VW), X(xb));
-      slab(nm, x0, x1, ya, yb);
-      var e0 = Math.min(X(xa - 0.04), X(xb + 0.04)), e1 = Math.max(X(xa - 0.04), X(xb + 0.04));
-      box('Gallery fascia', e0, e1, ya, yb, 3.0, SOF);
-      box('Glass balustrade (low kerb)', e0, e1, ya, yb, UF, UF + 0.3, { color: GLASS });
-      box('Balustrade handrail', e0, e1, ya, yb, UF + 1.06, UF + 1.1, { color: '#9aa3a8', solid: false });
-    }
-  }
-  curvedCorner('West gallery rounded corner (screen end)', 1);
-  curvedCorner('East gallery rounded corner (screen end)', -1);
   slab('West gallery rounded corner (entrance end)', VW, 9.1, 33.25, FD); slab('West gallery rounded corner (entrance end)', 9.1, 9.4, 33.7, FD);
 
   // ---- gallery edges: white fascia below the floor edge, low glass kerb + handrail above ------
@@ -259,8 +245,16 @@ function buildMdc() {
     for (var yy = y0; yy <= y1 + 1e-6; yy += (y1 - y0) / Math.max(1, Math.round((y1 - y0) / 4.8)))
       box('Balustrade post', x - 0.02, x + 0.02, yy - 0.02, yy + 0.02, UF + 0.3, UF + 1.06, { color: '#9aa3a8', solid: false });
   }
-  balustrade(VW, 0.75, B1[0], 1); balustrade(VW, B1[1], B2[0], 1); balustrade(VW, B2[1], 33.25, 1);
-  balustrade(VE, 0.75, B1[0], -1); balustrade(VE, B1[1], B2[0], -1); balustrade(VE, B2[1], FD, -1);
+  balustrade(VW, GE, B1[0], 1); balustrade(VW, B1[1], B2[0], 1); balustrade(VW, B2[1], 33.25, 1);
+  balustrade(VE, GE, B1[0], -1); balustrade(VE, B1[1], B2[0], -1); balustrade(VE, B2[1], FD, -1);
+  // final recto de cada galería, de cara a la pared de la pantalla
+  function galleryEnd(x0, x1) {
+    box('Gallery fascia', x0, x1, GE, GE + 0.1, 3.0, SOF);
+    box('Glass balustrade (low kerb)', x0, x1, GE - 0.03, GE + 0.03, UF, UF + 0.3, { color: GLASS });
+    box('Balustrade handrail', x0, x1, GE - 0.025, GE + 0.025, UF + 1.06, UF + 1.1, { color: '#9aa3a8', solid: false });
+    box('Balustrade post', x0 + 0.02, x0 + 0.06, GE - 0.02, GE + 0.02, UF + 0.3, UF + 1.06, { color: '#9aa3a8', solid: false });
+  }
+  galleryEnd(LW + 0.06, VW); galleryEnd(VE, LE - 0.06);
   // bridges: solid white parapet boards 1.2 m high (the two 'funnels' of the lap)
   function bridgeBoards(nm, ya, yb) {
     box(nm + ' parapet board', VW, VE, ya, ya + 0.1, UF, UF + 1.2);
@@ -589,8 +583,8 @@ function buildMdc() {
       }
     }
   }
-  galleryTables(-1, [[0.3, 1.6], [5.3, 6.5], [8.75, 11.3], [12.9, 14.3], [18.6, 21.5], [22.5, 26.0], [27.6, 30.8], [32.4, 33.7]]);
-  galleryTables(1, [[0.3, 1.6], [3.2, 6.5], [8.1, 11.3], [12.9, 16.2], [19.1, 26.0], [27.6, 30.8], [32.4, 33.7]]);
+  galleryTables(-1, [[5.3, 6.5], [8.75, 11.3], [12.9, 14.3], [18.6, 21.5], [22.5, 26.0], [27.6, 30.8], [32.4, 33.7]]);
+  galleryTables(1, [[3.2, 6.5], [8.1, 11.3], [12.9, 16.2], [19.1, 26.0], [27.6, 30.8], [32.4, 33.7]]);
   box('Wooden book trolley', 15.0, 15.6, 18.1, 19.1, UF, UF + 1.0, { color: WOOD });
   box('Wooden cart with a monitor', 8.0, 8.6, 18.25, 19.15, UF, UF + 1.0, { color: WOOD });
   box('Wooden shelf cart', 6.9, 7.5, 21.55, 22.45, UF, UF + 1.0, { color: WOOD });
@@ -677,7 +671,8 @@ function buildMdc() {
   // above the handrail; it faces east into the void (read from the nave on the climb, the glass balustrade going on
   // to its right), and from the gallery it is a large mirrored cloth left of the box gate. It was a 2 x 1 m cloth
   // turned 40 degrees on the corner itself, which read as a small tag from the gallery.
-  banner("Banner 'GEMFAN'", VW + 0.07, 2.55, UF - 0.2, 2.4, 1.35, N_, '#f8f8f6', 'GEMFAN', '#1d2a5a').mirror = true;
+  // Edición MDC: en la barandilla del final de la galería, de cara a la pared de la pantalla (el piloto).
+  banner("Banner 'GEMFAN'", (LW + 0.06 + VW) / 2, GE - 0.07, UF - 0.2, 2.4, 1.35, E_, '#f8f8f6', 'GEMFAN', '#1d2a5a').mirror = true;
   // Edición MDC: las bandas de cuadros rojos y blancos a cada lado de las pancartas de iFlight (dos columnas de cuadros).
   function iflightChecks(x, y, side) {
     var Q = 0.15, ends = [-1, 1], e, col, row;

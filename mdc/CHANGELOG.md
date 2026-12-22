@@ -16,8 +16,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 - Despliegue con GitHub Actions: un push a `staging_deploy` publica sim-staging y uno a `production_deploy` publica
   sim, sin cuenta de Cloudflare (`mdc/GUIA.md`, «Despliegue» y «Flujo de trabajo»).
-- Circuito: las dos esquinas de las galerías junto a la pared de la pantalla son curvas y el canto y el cristal llegan
-  hasta la pared (antes eran dos escalones y parecía que la galería no llegaba).
+- Circuito: las dos galerías acaban a 1,9 m de la pared de la pantalla, con el final recto y barandilla, y queda el
+  hueco por donde sube la vuelta (antes llegaban a la pared). El cartel de GEMFAN va en la barandilla de ese final,
+  de cara a la pared.
 - `node mdc/tools/regenerar.cjs` regenera el circuito en cualquier sistema (antes solo había los scripts de macOS).
 
 ## 1.0.1 — 2026-12-22
