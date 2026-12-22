@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T00:41:09Z",
+ "modifiedUtc": "2026-12-22T00:42:34Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -15322,7 +15322,7 @@
    "position": {
     "x": 0.05,
     "y": 2.4286,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15330,7 +15330,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15341,7 +15341,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-769",
@@ -15350,7 +15350,7 @@
    "position": {
     "x": 21.95,
     "y": 2.4286,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15358,7 +15358,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15369,7 +15369,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-770",
@@ -15378,7 +15378,7 @@
    "position": {
     "x": 0.05,
     "y": 7.2857,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15386,7 +15386,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15397,7 +15397,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-771",
@@ -15406,7 +15406,7 @@
    "position": {
     "x": 21.95,
     "y": 7.2857,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15414,7 +15414,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15425,7 +15425,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-772",
@@ -15434,7 +15434,7 @@
    "position": {
     "x": 0.05,
     "y": 12.1429,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15442,7 +15442,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15453,7 +15453,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-773",
@@ -15462,7 +15462,7 @@
    "position": {
     "x": 21.95,
     "y": 12.1429,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15470,7 +15470,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15481,7 +15481,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-774",
@@ -15490,7 +15490,7 @@
    "position": {
     "x": 0.05,
     "y": 17,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15498,7 +15498,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15509,7 +15509,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-775",
@@ -15518,7 +15518,7 @@
    "position": {
     "x": 21.95,
     "y": 17,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15526,7 +15526,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15537,7 +15537,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-776",
@@ -15546,7 +15546,7 @@
    "position": {
     "x": 0.05,
     "y": 21.8571,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15554,7 +15554,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15565,7 +15565,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-777",
@@ -15574,7 +15574,7 @@
    "position": {
     "x": 0.05,
     "y": 26.7143,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15582,7 +15582,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15593,7 +15593,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-778",
@@ -15602,7 +15602,7 @@
    "position": {
     "x": 21.95,
     "y": 26.7143,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15610,7 +15610,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15621,7 +15621,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-779",
@@ -15630,7 +15630,7 @@
    "position": {
     "x": 0.05,
     "y": 31.5714,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15638,7 +15638,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15649,7 +15649,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-780",
@@ -15658,7 +15658,7 @@
    "position": {
     "x": 21.95,
     "y": 31.5714,
-    "z": 4.35
+    "z": 3.85
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -15666,7 +15666,7 @@
    "dims": {
     "width": 2.6,
     "depth": 0.04,
-    "height": 2.05
+    "height": 2.65
    },
    "look": "archWindow",
    "color": "#dfeaf2",
@@ -15677,7 +15677,7 @@
     3,
     1
    ],
-   "rise": 0.6
+   "rise": 0.5
   },
   {
    "id": "el-781",

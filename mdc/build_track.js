@@ -398,12 +398,12 @@ function buildMdc() {
   add('block', 'Round clock above the exit door', 11.0, 0.07, 2.32, 0, { width: 0.56, depth: 0.03, height: 0.56 }, { look: 'clock', solid: false });
   paneAlongX('Window in the south gable, upper east room', 17.6, 20.4, 0.05, UF + 0.7, UF + 2.3);
   // Edición MDC, 22-12-2026 (foto del exterior y de la reforma): las paredes exteriores de las salas de arriba tienen
-  // una ventana por tramo, alineada con las de la banda alta: un arco muy ancho que arranca casi desde abajo (casi
-  // medio punto, `rise`) y tres luces entre dos montantes. En el tramo 5 del este está la ventana del rellano.
+  // una ventana por tramo, alineada con las de la banda alta, desde el suelo: un arco muy ancho de medio punto
+  // (`rise`) y tres luces entre dos montantes. En el tramo 5 del este está la ventana del rellano.
   for (k = 0; k < 7; k++) {
     var wy = (k + 0.5) * BAY;
-    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.55, N_, { width: 2.6, depth: 0.04, height: 2.05 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.6 }));
-    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.55, N_, { width: 2.6, depth: 0.04, height: 2.05 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.6 }));
+    add('block', 'Upper west outer window (wide arch, three lights)', 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.65 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.5 }));
+    if (k !== 4) add('block', 'Upper east outer window (wide arch, three lights)', FW - 0.05, r(wy), UF + 0.05, N_, { width: 2.6, depth: 0.04, height: 2.65 }, ext(PANE, { look: 'archWindow', panes: [3, 1], rise: 0.5 }));
   }
   paneAlongY('Arched window at the east stair landing', FW - 0.05, 21.3, 22.5, UF + 0.2, UF + 2.0);
   // entrance vestibule: white box 4.8 x 1.4 x 3 m with two arched glazed doors (their place on the box: a guess)
