@@ -14,6 +14,7 @@ on:
     branches: [staging]
   push:
     branches: [staging, 'prueba/**']
+  workflow_dispatch:   # a mano: Actions, «Tests», «Run workflow» (solo quien puede escribir en el repositorio)
 permissions:
   contents: read
 concurrency:
