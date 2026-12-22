@@ -12,6 +12,15 @@ in Mathew's repository. Target the staging branch, 40 files and 1500 lines at mo
 
 ## Cómo lo has probado (how you tested it)
 
+<!--
+Antes de mandarlo, pasa los tests desde la raíz (Node 22 y Chrome o Edge, medio minuto) y pega aquí la última línea, la
+que empieza por «funcional:». Tiene que decir 0 rotas. Si sale algo por revisar, explica por qué está bien.
+Before sending, run this from the root and paste its last line here. It has to say "0 rotas" (0 broken):
+
+    node mdc/tests/funcional.mjs
+
+Cuenta también qué has mirado volando. Say as well what you checked by flying.
+-->
 
 ## De dónde sale lo que trae (origin: your own work, or whose, with its licence and link)
 

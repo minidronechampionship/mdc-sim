@@ -135,6 +135,7 @@ comentarios. Hasta que pase el filtro:
    |---|---|
    | es un borrador, tiene conflictos o no va a `staging` | que lo arregle quien lo manda |
    | falta qué cambia, cómo se ha probado, de dónde sale o la licencia GPLv3 | que rellene la plantilla |
+   | no trae el resultado de los tests, o trae algo roto | que pase `node mdc/tests/funcional.mjs` entero y pegue la última línea (si solo cambia documentos `.md`, no hace falta) |
    | más de 40 ficheros o 1.500 líneas | que lo parta |
    | toca automatismos, despliegue, licencias, instrucciones de agentes, configuración de git, o el núcleo (`dist`, `vendor`, `patches`, `src/fc`, `src/native`) | que lo quite: eso no se cambia desde fuera |
    | binarios, código comprimido, letras invisibles, enlaces o submódulos | que lo quite. Si parece a propósito, no se sigue |
@@ -142,6 +143,9 @@ comentarios. Hasta que pase el filtro:
 
    Y señala, sin parar: llamadas a la red, `eval`, HTML metido a mano, cookies, dependencias, cambios en los tests,
    imágenes o sonidos sin autor, y ficheros de Mathew.
+   Los tests los pasa **quien lo manda, en su ordenador**, antes de abrirlo. Sirve para que llegue funcionando y no perder
+   tiempo, pero es su palabra: la línea se puede escribir a mano. Al evaluarlo se repiten aquí, después de leer el código
+   y nunca antes, porque los tests ejecutan lo que trae el pull request.
 2. **¿Es de aquí?** Si sirve a cualquier WebFPV (física, mapas, menús generales), su sitio es el repositorio de Mathew: se le
    sugiere mandarlo allí y nos llega con el procedimiento 1. Aquí entra lo de la MDC: circuito, piel, catalán, música con
    licencia, ganchos y tests.

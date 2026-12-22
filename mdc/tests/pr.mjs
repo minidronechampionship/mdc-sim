@@ -15,6 +15,8 @@ import { pathToFileURL } from 'node:url';
 const REPO = 'minidronechampionship/mdc-sim';
 const MAX_FICHEROS = 40;
 const MAX_LINEAS = 1500;
+/* Las partes de funcional.mjs. */
+const PARTES = ['ficheros', 'circuito', 'lints', 'menus', 'web', 'entrada', 'vuelta'];
 
 export const SECRETOS = [
   ['clave privada', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
@@ -81,6 +83,21 @@ export function filtrar(pr, ficheros) {
   }
   if (!/- \[x\][^\n]*GPL/i.test(cuerpo)) { para.push('falta aceptar la licencia GPLv3 (casilla de la plantilla)'); }
 
+  /* Los tests, pasados por quien lo manda. Es su palabra: se repiten al evaluarlo. */
+  const soloDocs = ficheros.length > 0 && ficheros.every((f) => /\.md$/i.test(f.filename));
+  const resumen = /funcional: (\d+) de (\d+) bien, (\d+) rotas, (\d+) por revisar \(([^)]*)\)/.exec(cuerpo);
+  if (!soloDocs) {
+    if (!resumen) {
+      para.push('falta el resultado de los tests: que pase node mdc/tests/funcional.mjs y pegue la última línea');
+    } else if (Number(resumen[3]) > 0) {
+      para.push(`sus tests dicen que hay ${resumen[3]} cosas rotas`);
+    } else if (!PARTES.every((x) => resumen[5].includes(x))) {
+      para.push('solo ha pasado una parte de los tests: que los pase enteros, sin --solo');
+    } else if (Number(resumen[4]) > 0) {
+      mira.push(`sus tests dejan ${resumen[4]} cosas por revisar: que explique por qué están bien`);
+    }
+  }
+
   const lineas = ficheros.reduce((n, f) => n + (f.additions || 0) + (f.deletions || 0), 0);
   if (!ficheros.length) { para.push('no cambia ningún fichero'); }
   if (pr.changed_files !== undefined && pr.changed_files !== ficheros.length) {
@@ -137,7 +154,7 @@ export function filtrar(pr, ficheros) {
 /* ------------------------------------------------------------------ */
 
 function autotest() {
-  const cuerpo = '## Qué cambia y por qué\nCorrige el texto de la salida a la web.\n## Cómo lo has probado\nCon los tests funcionales, en Chrome.\n## De dónde sale\nLo he escrito yo, sin nada de otros.\n- [x] Acepto que se publique con licencia GPLv3';
+  const cuerpo = '## Qué cambia y por qué\nCorrige el texto de la salida a la web.\n## Cómo lo has probado\nCon los tests, en Chrome.\nfuncional: 86 de 86 bien, 0 rotas, 0 por revisar (30 s: ficheros 0, circuito 0, menus 11, lints 14, web 10, entrada 2, vuelta 6)\n## De dónde sale\nLo he escrito yo, sin nada de otros.\n- [x] Acepto que se publique con licencia GPLv3';
   const pr = { state: 'open', draft: false, base: { ref: 'staging' }, mergeable: true, body: cuerpo, author_association: 'NONE' };
   const f = (filename, patch = '@@ -1 +1 @@\n+const a = 1;', mas = {}) => ({ filename, patch, status: 'modified', additions: 1, deletions: 0, changes: 1, ...mas });
   const bueno = f('src/mdc/mdc.js');
@@ -149,6 +166,11 @@ function autotest() {
     ['sin explicar', { ...pr, body: '' }, [bueno], 1, /falta explicar/],
     ['plantilla sin rellenar', { ...pr, body: '## Qué cambia y por qué\n<!-- cuéntalo aquí, con detalle -->\n## Cómo lo has probado\n\n## De dónde sale\n\n- [ ] GPLv3' }, [bueno], 1, /falta explicar cómo/],
     ['licencia sin marcar', { ...pr, body: cuerpo.replace('[x]', '[ ]') }, [bueno], 1, /GPLv3/],
+    ['sin pasar los tests', { ...pr, body: cuerpo.replace(/funcional:.*\n/, '') }, [bueno], 1, /falta el resultado de los tests/],
+    ['con los tests rotos', { ...pr, body: cuerpo.replace('0 rotas', '2 rotas') }, [bueno], 1, /2 cosas rotas/],
+    ['con media prueba', { ...pr, body: cuerpo.replace(/\(30 s.*\)/, '(1 s: entrada 1)') }, [bueno], 1, /una parte/],
+    ['con cosas por revisar', { ...pr, body: cuerpo.replace('0 por revisar', '1 por revisar') }, [bueno], 3, /por revisar/],
+    ['solo documentos, sin tests', { ...pr, body: cuerpo.replace(/funcional:.*\n/, '') }, [f('mdc/README.md')], 0, null],
     ['un workflow', pr, [f('.github/workflows/x.yml')], 1, /automatismos/],
     ['un workflow renombrado', pr, [f('mdc/x.yml', undefined, { previous_filename: '.github/workflows/deploy.yml', status: 'renamed' })], 1, /automatismos/],
     ['instrucciones para agentes', pr, [f('mdc/CLAUDE.md')], 1, /agentes/],

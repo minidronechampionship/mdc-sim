@@ -148,13 +148,41 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
   cerrada, volar, pausa y salida), `web` (`?back=`, `?title=`, `?piel=off`), `entrada` (con qué idioma abre `load.html`)
   y `vuelta` (la vuelta de carrera grabada por el contador de puertas de verdad, y el aspecto en siete sitios).
   `--todo` enseña también lo que va bien.
-- **Cómo leerlo:** `ROTURA` es algo nuestro que ha dejado de funcionar. `REVISAR` es algo que ha cambiado y decide una
-  persona: una fila de menú nueva, otra luz, una frase sin traducir.
+- **`publicar.mjs`** y **`pr.mjs`**, en la misma carpeta, comprueban una publicación y un pull request de fuera: ver
+  `mdc/PROCEDIMIENTOS.md`.
+
+### Leer el resultado
+
+Sale en la misma consola, sin informe aparte. Solo se escribe lo que falla, y la última línea lo resume. Si todo va bien:
+
+```
+funcional: 86 de 86 bien, 0 rotas, 0 por revisar (30 s: ficheros 0, circuito 0, menus 11, lints 14, web 10, entrada 2, vuelta 6)
+```
+
+(los números de detrás son los segundos de cada parte). Si algo falla, una línea dice qué se esperaba, y debajo va lo que
+se ha encontrado:
+
+```
+  ROTURA   solo se vuela el whoop
+  REVISAR  pilot: las mismas filas que se dieron por buenas
+         {"nuevas":["pilot:new-art-style (New art style)"],"ya no están":[]}
+```
+
+| Sale | Qué es | Qué se hace |
+|---|---|---|
+| `ROTURA` | algo nuestro ha dejado de funcionar | arreglarlo; no se publica así |
+| `REVISAR` … filas | hay una fila de menú nueva, o falta una | decidir si se queda (`--actualizar`) o se quita |
+| `REVISAR` … se ve | la biblioteca se ve distinta | abrir las fotos de la carpeta que indica y comparar volando en local |
+| `REVISAR` … catalán | frases sin traducir | traducirlas en `src/i18n/lang/ca.js` |
+| `… ha llegado al final` | esa parte se ha parado a medias | casi siempre por lo que ya ha fallado antes; si no, repetirla sola con `--solo=` y `--todo` |
+
+Para un programa, el código de salida: 0 bien, 1 roto, 3 solo por revisar (`compat.mjs`, además, 2 si hay conflictos).
+Si algo falla una vez y a la siguiente no, repetirlo sin nada pesado abierto: el navegador de las pruebas dibuja sin
+tarjeta gráfica.
+
 - **Si el cambio es bueno** (una fila que se queda, un circuito con otro aspecto): mirarlo antes en local y luego
   `node mdc/tests/funcional.mjs --actualizar`, que reescribe `mdc/tests/pantallas.json` y `aspecto.json`. Para quitar una
   fila: `MDC_HIDDEN_ACTIONS` en `src/mdc/mdc.js` y `PROHIBIDAS` en `funcional.mjs`.
-- **`publicar.mjs`** y **`pr.mjs`**, en la misma carpeta, comprueban una publicación y un pull request de fuera: ver
-  `mdc/PROCEDIMIENTOS.md`.
 - **Lo que no dicen:** si se vuela bien, si suena bien, ni cómo va en un móvil o con una emisora de verdad.
 
 ## Probar en local
