@@ -12,6 +12,12 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.0.2 — en preparación (staging)
+
+- Despliegue con GitHub Actions: un push a `staging_deploy` publica sim-staging y uno a `production_deploy` publica
+  sim, sin cuenta de Cloudflare (`mdc/GUIA.md`, «Despliegue» y «Flujo de trabajo»).
+- `node mdc/tools/regenerar.cjs` regenera el circuito en cualquier sistema (antes solo había los scripts de macOS).
+
 ## 1.0.1 — 2026-12-22
 
 - Nave de Manresa en calidad Alta: sin las cuatro lámparas generales del motor colgadas bajo la cubierta, que con el

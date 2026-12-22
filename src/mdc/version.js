@@ -9,10 +9,10 @@
  */
 
 /* Versión de la edición: 1.x contenido, 1.x.y mejoras y arreglos. */
-export const MDC_VERSION = '1.0.1';
+export const MDC_VERSION = '1.0.2';
 
 /* false mientras la versión está en staging y aún no se ha publicado. */
-export const MDC_RELEASED = true;
+export const MDC_RELEASED = false;
 
 /* El commit de WebFPV (Mathew Harvey) del que parte esta versión. */
 export const WEBFPV_BASE = Object.freeze({

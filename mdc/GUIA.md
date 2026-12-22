@@ -1,6 +1,6 @@
 # Guía de la edición MDC (mdc-sim): léela antes de tocar nada
 
-Para personas y para agentes de IA. Es el estado actual (2026-12-21). `mdc/README.md` y `mdc/HANDOVER.md` son
+Para personas y para agentes de IA. Es el estado actual (2026-12-22). `mdc/README.md` y `mdc/HANDOVER.md` son
 del zip de la primera entrega y quedan como histórico.
 
 ## Qué es
@@ -43,6 +43,35 @@ del zip de la primera entrega y quedan como histórico.
 - **Versión:** `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED`) y `mdc/CHANGELOG.md`. Las 1.x son de contenido y
   las 1.x.y, arreglos. La 1.0 se publicó el 2026-12-22.
 
+## Flujo de trabajo
+
+Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelferrarons) y quien colabore trabajan en
+`staging` y pueden publicar en sim-staging. Nadie necesita la cuenta de Cloudflare.
+
+1. **Trabajar:** en `staging` (o en una rama tuya que sale de `staging`). Commit y push cuando quieras: no publica
+   nada, solo comparte.
+2. **Probar en local** (ver «Probar en local»). Si cambia el circuito, se edita `mdc/build_track.js` (nunca el JSON
+   a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
+   comprueba la vuelta; si no sale `bad: 0`, no escribe nada. Luego, mirarlo volando en local.
+3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
+   https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Si el push se
+   rechaza porque `staging_deploy` va por delante, alguien publicó otra cosa: trae `staging` al día y vuelve a
+   empujar, nunca con `--force`.
+4. **Sacar versión** (solo con el visto bueno de la MDC):
+   1. en `staging`: `MDC_VERSION` y `MDC_RELEASED = true` en `src/mdc/version.js`, la fecha en `mdc/CHANGELOG.md`,
+      commit `X.Y: Publicación`;
+   2. `git push origin staging:production` (avance rápido);
+   3. etiqueta: `git tag -a vX.Y -m "MDC X.Y · base WebFPV <commit> (<fecha>, webfpv-AAAA-MM-DD)"` y
+      `git push origin vX.Y`;
+   4. publicar: `git push origin production:production_deploy`;
+   5. abrir https://sim.minidronechampionship.com/mdc/load.html y mirar que arranca sin errores;
+   6. en `staging`, empezar la siguiente: `MDC_VERSION` nueva y `MDC_RELEASED = false`, con su entrada
+      «en preparación» en el CHANGELOG.
+5. **Si cambió el circuito**, la maqueta de la web (repo privado `minidronechampionship-web`,
+   `public/menu/sim/manresa-2026.json`) se actualiza con el mismo JSON. La web la publica la MDC.
+
+Commits en castellano y empezando por la versión que está en preparación (`1.0.2: …`).
+
 ## Dónde está cada cosa
 
 - **`src/mdc/`:**
@@ -55,7 +84,8 @@ del zip de la primera entrega y quedan como histórico.
   board, Patreon y música sin licencia.
 - **Ganchos en `src/ui/ui.js`:** líneas que llaman a `mdc*`. Al fusionar con Mathew, conservarlas.
 - **Circuito:**
-  - `mdc/mdc-2026-final-manresa.json`, generado por `mdc/build_track.js`;
+  - `mdc/mdc-2026-final-manresa.json`, generado por `mdc/build_track.js` con `node mdc/tools/regenerar.cjs`
+    (`tools/make_json.sh` y `tools/check_route.sh` son los de la primera entrega y piden macOS);
   - el formato está en `mdc/notes/CONTRACT.md`; el porqué de cada pieza, en `mdc/notes/BUILD.md`;
   - entrada: **`mdc/load.html`**, que carga el circuito y abre el simulador;
   - si cambia el mapa, hay que copiar el JSON a la web (`public/menu/sim/`, la maqueta de la transición).
@@ -107,8 +137,9 @@ Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una ra
 
 ## Pendiente
 
-- Despliegue de staging y producción.
 - Catalán en el simulador.
 - Prueba en móvil.
+- Protección de `production_deploy` en GitHub, si entra más gente con permiso de escritura (el token de
+  Cloudflare lo puede usar cualquiera que pueda cambiar la acción).
 - Avisar a Mathew de tres errores suyos: el scroll de «Atrás», el temblor de la ayuda del menú y el hueco XHR.
   Hay una propuesta de PR en `mdc/pr-volver-a-la-web/`.
