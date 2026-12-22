@@ -512,15 +512,29 @@ function buildMdc() {
 
   // ---- upper floor furniture ---------------------------------------------------------------
   var BT = '#2a2d33';   // black-top gallery tables
-  // west gallery (tables kept off the door axes y 2.4, 7.3, 12.1, 17.0, 26.8 and off the box-gate loop)
-  // a long row of black-top tables with yellow chairs on both sides (race DVR 51.05-51.65, 53.15-53.45), broken at
-  // the door axes, the start area and the bridge landings
-  var wg = [3.35, 4.8, 8.55, 10.0, 13.45, 20.0, 21.45, 22.9, 24.35, 29.3, 30.75];
-  for (k = 0; k < wg.length; k++) { tbl(8.02, wg[k], UF, N_, BT); if (k > 1) chair(7.42, wg[k], UF, 0); if (k % 2 === 0) chair(8.5, wg[k] + 0.2, UF, W_); }
-  // east gallery
-  var eg = [4.6, 9.7, 14.6, 19.9, 23.6];
-  for (k = 0; k < eg.length; k++) { tbl(13.95, eg[k], UF, N_, BT); chair(14.5, eg[k], UF, W_); }
-  tbl(15.3, 28.9, UF, N_, BT); chair(14.8, 28.9, UF, 0); tbl(15.3, 30.3, UF, N_, BT); chair(14.8, 30.3, UF, 0);   // clear of door D-E6 (y 31.1-32.1)
+  // Edición MDC, 22-12-2026 (fotos de la biblioteca): las mesas de los pasillos de arriba están pegadas a la pared de
+  // celosía, perpendiculares a ella, con sillas a los dos lados; el paso queda junto a la barandilla. Se dejan libres
+  // las puertas (eje +-0.8 m), la salida, la mesa de la puerta doble de cajas y los carritos.
+  function galleryTables(side, free) {
+    var tx = side < 0 ? LW + 0.08 + 0.7 : LE - 0.08 - 0.7, cx = [tx - 0.33, tx + 0.33], UNIT = 1.6;
+    for (var f = 0; f < free.length; f++) {
+      var L = free[f][1] - free[f][0], nU = Math.floor(L / UNIT);
+      if (nU === 0 && L >= 1.2) {   // cabe una mesa con sillas en un solo lado
+        var y1 = free[f][0] + 0.35 + 0.05;
+        tbl(tx, y1, UF, 0, BT);
+        for (var q = 0; q < 2; q++) chair(cx[q], y1 + 0.57, UF, S_);
+        continue;
+      }
+      var y0 = (free[f][0] + free[f][1]) / 2 - (nU - 1) * UNIT / 2;
+      for (var u = 0; u < nU; u++) {
+        var y = y0 + u * UNIT;
+        tbl(tx, y, UF, 0, BT);
+        for (q = 0; q < 2; q++) { chair(cx[q], y - 0.57, UF, N_); chair(cx[q], y + 0.57, UF, S_); }
+      }
+    }
+  }
+  galleryTables(-1, [[0.3, 1.6], [5.3, 6.5], [8.75, 11.3], [12.9, 14.3], [18.6, 21.5], [22.5, 26.0], [27.6, 30.8], [32.4, 33.7]]);
+  galleryTables(1, [[0.3, 1.6], [3.2, 6.5], [8.1, 11.3], [12.9, 16.2], [19.1, 26.0], [27.6, 30.8], [32.4, 33.7]]);
   box('Wooden book trolley', 15.0, 15.6, 18.1, 19.1, UF, UF + 1.0, { color: WOOD });
   box('Wooden cart with a monitor', 8.0, 8.6, 18.25, 19.15, UF, UF + 1.0, { color: WOOD });
   box('Wooden shelf cart', 6.9, 7.5, 21.55, 22.45, UF, UF + 1.0, { color: WOOD });

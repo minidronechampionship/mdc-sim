@@ -31,6 +31,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Barlow Condensed servida desde el propio sim (`src/mdc/fonts`, licencia OFL): ya no se pide nada a Google.
 - Final de Manresa: los tres pilotos sentados pasan de 3 cajas a 23, con gafas FPV y emisora
   (`mdc/tools/pilotos_sentados.py`).
+- Circuito: las mesas de los pasillos de arriba, pegadas a la pared de celosía y perpendiculares a ella, con sillas a los dos lados; el paso queda junto a la barandilla (antes estaban junto a la barandilla).
 - Circuito: las ventanas de arriba de la nave, tres luces altas con dos montantes (antes, cuadrícula). Las ventanas aceptan `panes` [columnas, filas] para fijar sus cristales.
 - Circuito: la pared del piso de arriba, como en las fotos de la biblioteca: lisa, con tres columnas de celosía por tramo (una a cada lado de la puerta, que empiezan por encima de las mesas, y otra encima de la puerta) y remate escalonado. Las columnas son redondas (aspecto de bloque nuevo, «column»), con basa, dos anillos y un capitel bajo el tirante de la cercha.
 - Circuito: techo de la nave como en la foto de la biblioteca: faldones lisos (antes, a escalones) y cerchas con tirante, pendolón y dos jabalcones en diagonal.
