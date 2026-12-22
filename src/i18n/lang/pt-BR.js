@@ -5252,5 +5252,16 @@ export default {
 "8qnaq8": "Um Split-S sobre o outdoor ou a passarela. As duas manobras podem vir em qualquer ordem.",
 "1gue5qz": "Voe em uma tela dentro do seu headset VR.",
 "14z9gec": "Não foi possível iniciar o headset.",
-"wal9v1": "Os novos gráficos entram em vigor quando você tirar o headset."
+"wal9v1": "Os novos gráficos entram em vigor quando você tirar o headset.",
+"1jxkj34": "Modos VR detectados!",
+"dak42v": "Opções de VR",
+"1osn1yz": "Modo de visão",
+"13p74sr": "FPV: uma tela plana diante dos olhos, como óculos de FPV. Ao voar você entra no headset.",
+"1jx17u3": "Web: a janela do navegador, como sempre.",
+"gndv70": "Formato da tela",
+"id3duy": "Com o headset, o botão de aperto direito aumenta a tela e o esquerdo diminui.",
+"1rrbkye": "16:9 grande",
+"n83mju": "Voar com os controles VR",
+"1drcbld": "Ligado: os analógicos deles são seus sticks. Um rádio ou controle conectado continua tendo prioridade.",
+"ml965w": "Desligado: você voa com um rádio ou controle, e os controles VR só movem os menus."
 };

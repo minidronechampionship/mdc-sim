@@ -46,18 +46,25 @@ import { createXrSticks } from './xrsticks.js';
  * SCREEN_FOV and does not depend on it. */
 const DISTANCE = 2.5;
 
-/* How wide the screen looks, in degrees across. Real goggles sit near 50,
- * which in a headset that sees twice that looks small: flown on a Quest 3.
- * The grips change it: see onSize. */
-const FOV_DEFAULT = 80;
 const FOV_MIN = 40;
 const FOV_MAX = 110;
 const FOV_STEP = 5;
 const FOV_KEY = 'webfpv.goggles.width';
 
-/* The picture's own shape, in CSS pixels. Not the window's: a headset's
- * browser is a wide low strip, and a screen that shape is a letterbox. */
-export const GOGGLES_PICTURE = { w: 1280, h: 720 };
+/*
+ * The screens there are: the picture's own shape in CSS pixels, and how wide
+ * it looks in degrees across. Not the window's shape: a headset's browser is
+ * a wide low strip. Real goggles sit near 50 degrees, which in a headset that
+ * sees twice that looks small: flown on a Quest 3. The grips change the
+ * width, and each screen keeps its own: see onSize.
+ */
+export const GOGGLES_SCREENS = {
+  '16:9': { id: '16:9', w: 1280, h: 720, fov: 80 },
+  '4:3': { id: '4:3', w: 1200, h: 900, fov: 70 },
+  large: { id: 'large', w: 1280, h: 720, fov: 100 },
+};
+/* The view modes, the page itself first. */
+export const VR_MODES = ['web', 'fpv'];
 
 const VERT = `#version 300 es
 in vec2 p;
@@ -79,12 +86,12 @@ uniform sampler2D tex;
 out vec4 c;
 void main() { c = texture(tex, uv); }`;
 
-function readFov() {
+function readFov(screen) {
   try {
-    const v = Number(localStorage.getItem(FOV_KEY));
-    return v >= FOV_MIN && v <= FOV_MAX ? v : FOV_DEFAULT;
+    const v = Number(localStorage.getItem(`${FOV_KEY}.${screen.id}`));
+    return v >= FOV_MIN && v <= FOV_MAX ? v : screen.fov;
   } catch (e) {
-    return FOV_DEFAULT;
+    return screen.fov;
   }
 }
 
@@ -128,7 +135,8 @@ export function createGoggles(deps) {
   let layer = null;
   let viewer = null;
   let res = null;
-  let fov = readFov();
+  let screen = GOGGLES_SCREENS['16:9'];
+  let fov = readFov(screen);
   const sticks = createXrSticks();
   const panel = createPanel();
   const said = {};
@@ -296,7 +304,7 @@ export function createGoggles(deps) {
   function onSize(dir) {
     fov = Math.max(FOV_MIN, Math.min(FOV_MAX, fov + dir * FOV_STEP));
     try {
-      localStorage.setItem(FOV_KEY, String(fov));
+      localStorage.setItem(`${FOV_KEY}.${screen.id}`, String(fov));
     } catch (e) {
       /* Private browsing: the size lasts as long as the page. */
     }
@@ -405,6 +413,14 @@ export function createGoggles(deps) {
     stop,
     grab,
     presenting: () => session !== null,
+    /* One of GOGGLES_SCREENS. The shell draws the picture in its shape. */
+    setScreen(next) {
+      if (next !== screen) {
+        screen = next;
+        fov = readFov(next);
+      }
+    },
+    screen: () => screen,
     fov: () => fov,
   };
 }

@@ -52,6 +52,9 @@ const page = await openPage({
 });
 const { evaluate, until, sleep } = page;
 const CHIP = "document.querySelector('.goggles-chip')";
+/* As a press does it: the browser gives a headset to nothing else. */
+const pressed = (expression) => page.cdp.send('Runtime.evaluate', { expression, userGesture: true, awaitPromise: true }, page.sessionId);
+const wear = () => pressed("void (window.__ui.settings.vrMode = 'fpv', window.__ui.act('resume'))");
 async function shot(name) {
   if (!SHOTS) {
     return;
@@ -92,11 +95,28 @@ const channels = () => evaluate('({ ...window.__ui.input.channels, source: windo
 
 try {
   await until('!!window.__shellReady', 180000);
-  check('the title offers no goggles', await evaluate(`${CHIP}.hidden`));
+  const seen = () => evaluate(`(() => { const r = ${CHIP}.getBoundingClientRect();
+    return r.width > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2).closest('.goggles-chip') === ${CHIP}; })()`);
+  await until(`!${CHIP}.hidden`, 5000).catch(() => {});
+  await sleep(300);
+  check('the title says there is a headset', await seen());
+  await pressed(`${CHIP}.click()`);
+  const rows = () => evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
+  check('and its button opens the options', (await screen()) === 'vr');
+  const few = await rows();
+  await evaluate("void (window.__ui.settings.vrMode = 'fpv', window.__ui.renderMenu())");
+  const all = await rows();
+  check('Web has nothing to set, FPV has', !few.includes('Screen shape') && all.includes('Screen shape')
+    && all.includes('Fly with the VR controllers'), { few, all });
+  await evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.renderMenu(), window.__ui.act('back'))");
+  check('and Back is the title again', (await screen()) === 'title');
   await evaluate("void (window.__ui.settings.graphics = 'low', window.__ui.onAction('fly', window.__ui.settings))");
   await until("window.__map && window.__map().ready && window.__mode === 'flight' && window.__ui.screen === 'flight'", 240000);
   await sleep(1500);
-  check('flying, a browser with a headset does', !(await evaluate(`${CHIP}.hidden`)));
+  check('flying, nothing is over the picture', await evaluate(`${CHIP}.hidden`));
+  await pressed("void window.__ui.act('resume')");
+  await sleep(400);
+  check('and in Web, Fly stays on the page', !(await evaluate('Boolean(window.__xr.session)')));
 
   if (SHOTS) {
     mkdirSync(SHOTS, { recursive: true });
@@ -104,7 +124,7 @@ try {
     writeFileSync(join(SHOTS, '0-page.png'), Buffer.from(r.data, 'base64'));
   }
   await evaluate('void (window.__xr.refuse = true)');
-  await evaluate(`${CHIP}.click()`);
+  await wear();
   await until("/headset could not start/.test(window.__ui.banner.textContent)", 8000).then(
     () => check('a headset that refuses is said on screen', true),
     () => check('a headset that refuses is said on screen', false),
@@ -112,7 +132,7 @@ try {
   await evaluate('void (window.__xr.refuse = false)');
 
   await evaluate('void (window.__before = window.__ui.input.touchSource)');
-  await evaluate(`${CHIP}.click()`);
+  await wear();
   await until('window.__xr.frames > 5', 30000);
   check('the session is up and the flight goes on', (await screen()) === 'flight');
   check('head locked: the screen hangs from the viewer', (await evaluate('window.__xr.space')) === 'viewer');
@@ -216,6 +236,34 @@ try {
   check('the headset\'s own menu pauses the flight', (await screen()) === 'paused');
   await evaluate("void (window.__xr.session.visibilityState = 'visible')");
 
+  const option = (key, v) => evaluate(`void (window.__ui.settings.${key} = ${JSON.stringify(v)}, window.__ui.onSettings(window.__ui.settings))`);
+  const glass = async () => {
+    await sleep(700);
+    const g = (await evaluate('window.__xr.look()')).left;
+    return { w: w(g), h: g.t - g.b, ratio: w(g) / (g.t - g.b) };
+  };
+  /* The large one runs off the side of this headset's eye, so it is its
+   * height that says so. */
+  const std = await glass();
+  await option('vrScreen', '4:3');
+  const box = await glass();
+  await option('vrScreen', 'large');
+  const large = await glass();
+  await option('vrScreen', '16:9');
+  const again = await glass();
+  check('the three screens, changed while they are looked at', Math.abs(box.ratio - 4 / 3) < 0.05 && large.h > std.h * 1.3
+    && box.w < std.w && Math.abs(again.w - std.w) < 3, { std, box, large, again });
+  await option('vrSticks', false);
+  await stick('right', 0.9, 0);
+  await frames(4);
+  check('without the VR controllers the thumbsticks do not fly', (await channels()).roll === 0);
+  await stick('right', 0, 0);
+  await frames(4);
+  const row = await evaluate('window.__ui.cursor');
+  await nudge('left', 0, 0.9);
+  check('and still walk the menu', (await evaluate('window.__ui.cursor')) === row + 1);
+  await option('vrSticks', true);
+
   /* Flown on a Quest: the menu dragged behind the head, because every frame
    * on it read the seated course back out of storage and parsed it. */
   const reads = await evaluate(`new Promise((done) => {
@@ -260,12 +308,11 @@ try {
   await ask(false);
   await sleep(200);
   await until("window.__map().ready && !window.__map().shadowsOff", 60000);
-  await until(`document.elementFromPoint(${CHIP}.getBoundingClientRect().x + 5, ${CHIP}.getBoundingClientRect().y + 5) === ${CHIP}`, 10000).catch(() => {});
+  for (let k = 0; k < 40 && !(await seen()); k += 1) { await sleep(250); }
   check('still on the pause menu', (await screen()) === 'paused');
   /* On a touch screen, which a headset's browser is, this is the only place
    * the chip shows: the thumb sticks have the flight screen. */
-  check('where the chip can be pressed', await evaluate(`(() => { const r = ${CHIP}.getBoundingClientRect();
-    return r.width > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === ${CHIP}; })()`));
+  check('where the chip can be pressed', await seen());
   check('and it covers no other chip', await evaluate(`(() => { const g = ${CHIP}.getBoundingClientRect();
     return [...document.querySelectorAll('.bug-chip:not(.goggles-chip), .music-dock')].every((n) => { const r = n.getBoundingClientRect();
       return r.width === 0 || r.right <= g.left || r.left >= g.right || r.bottom <= g.top || r.top >= g.bottom; }); })()`));
@@ -290,14 +337,14 @@ try {
   await until("window.__loopNow() === 'timer' && window.__ui.screen === 'flight'", 10000);
   await sleep(300);
   const f0 = await evaluate('window.__xr.frames');
-  await evaluate(`${CHIP}.click()`);
+  await wear();
   await until(`window.__xr.frames > ${f0} + 10`, 15000);
   const t0 = await drawn();
   await sleep(600);
   check('the timer loop hands over to the headset', (await drawn()) > t0);
   await evaluate('window.__xr.session.end()');
   await sleep(300);
-  await evaluate("void window.__ui.act('resume')");
+  await evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('resume'))");
   await sleep(300);
   const t1 = await drawn();
   await sleep(700);
@@ -305,7 +352,7 @@ try {
   check('still one loop', (await evaluate('window.__xr.loops')) === 1);
   await evaluate(`window.__ui.settings.pacing = 'auto'; ${settle}`);
 
-  await evaluate(`${CHIP}.click()`);
+  await wear();
   await until('window.__xr.session', 10000);
   await sleep(300);
   await evaluate('void window.__ui.openBugReport()');
@@ -317,7 +364,7 @@ try {
   await page.tap('Escape');
   await until("window.__ui.nameDialog.hidden && window.__ui.screen === 'paused'", 8000);
 
-  await evaluate(`${CHIP}.click()`);
+  await wear();
   await until('window.__xr.session', 10000);
   await sleep(300);
   await evaluate("void window.__ui.act('title')");
@@ -325,6 +372,19 @@ try {
     () => check('so does the title', true),
     () => check('so does the title', false),
   );
+  /* Fly by itself, and then without a press behind it. */
+  await evaluate("void (window.__ui.settings.vrMode = 'fpv')");
+  await pressed("void window.__ui.act('launch-go')");
+  await until('window.__xr.session', 10000).then(() => check('Fly goes straight into the headset', true), () => check('Fly goes straight into the headset', false));
+  await sleep(300);
+  await option('vrMode', 'web');
+  await until('!window.__xr.session', 8000).then(() => check('Web takes the pilot out of it', true), () => check('Web takes the pilot out of it', false));
+  await evaluate("void (window.__ui.settings.vrMode = 'fpv')");
+  await evaluate('void Object.defineProperty(navigator, "userActivation", { value: { isActive: false }, configurable: true })');
+  await evaluate("void window.__ui.act('launch-go')");
+  await sleep(500);
+  check('a flight that began with no press waits on the pause menu for one', (await screen()) === 'paused' && !(await evaluate('Boolean(window.__xr.session)')));
+  await evaluate('void delete navigator.userActivation');
   const errs = page.errors.filter((e) => !/favicon|ERR_|Failed to load resource/.test(e));
   check('no page error', errs.length === 0, errs.slice(0, 5));
 } catch (e) {

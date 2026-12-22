@@ -69,7 +69,7 @@ import { ClipVoice } from './render/clips.js';
 import { InputManager, NAV_DEFLECT } from './input/input.js';
 import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
-import { createGoggles, GOGGLES_PICTURE } from './xr/goggles.js';
+import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -8712,6 +8712,8 @@ export async function boot({ loading, bootStart, mapId }) {
   let swapInFlight = false;
   /* A headset session is up: see THE GOGGLES VIEW. */
   let gogglesUp = false;
+  /* Set where the goggles are made, because applySettings runs before that. */
+  let syncGoggles = null;
   let finishLoadingOnFrame = true;
 
   /*
@@ -9708,6 +9710,9 @@ export async function boot({ loading, bootStart, mapId }) {
   }
 
   function applySettings(s) {
+    if (syncGoggles) {
+      syncGoggles();
+    }
     /* Which clock draws the frames, from the Frame pacing row and the
      * graphics preset together (pacingTimerOn in ui.js), unless the ?loop=
      * URL is forcing one for the session. Every route a preset changes by
@@ -11558,9 +11563,14 @@ export async function boot({ loading, bootStart, mapId }) {
     if (s) {
       applySettings(s);
     }
-    /* Before anything waits: the press is the gesture fullscreen needs. */
+    /* Before anything waits: the press is the gesture fullscreen needs, and
+     * a headset. */
+    let worn = '';
     if (action === 'fly' || action === 'restart' || action === 'resume') {
-      enterFlightFullscreen();
+      worn = wearGoggles();
+      if (worn !== 'in' && !gogglesUp) {
+        enterFlightFullscreen();
+      }
     } else if (action === 'title') {
       leaveFlightFullscreen();
     }
@@ -11586,6 +11596,10 @@ export async function boot({ loading, bootStart, mapId }) {
          * where the pilot sees the aircraft they are about to be inside of.
          */
         introMs = action === 'restart' ? -1 : 0;
+        /* Resume is the press the headset wants. */
+        if (worn === 'press') {
+          pauseFlight();
+        }
       });
       return;
     }
@@ -12565,6 +12579,7 @@ export async function boot({ loading, bootStart, mapId }) {
     up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', back: 'Escape',
   };
   let sticksBefore = null;
+  let xrSticks = null;
   function pauseFlight() {
     if (mode === 'flight' && ui.screen === 'flight') {
       ui.act('pause');
@@ -12584,8 +12599,7 @@ export async function boot({ loading, bootStart, mapId }) {
     read: (out) => ui.gogglesRead(out),
     onStart: (sticks) => {
       gogglesUp = true;
-      holdViewport(GOGGLES_PICTURE);
-      resizeDirty = true;
+      xrSticks = sticks;
       if (timerId !== 0) {
         clearTimeout(timerId);
         timerId = 0;
@@ -12594,8 +12608,7 @@ export async function boot({ loading, bootStart, mapId }) {
       timerYield.pause();
       gpuGate.reset();
       sticksBefore = input.touchSource;
-      input.attachTouch(sticks);
-      input.takeThumbs();
+      syncGoggles();
     },
     onEnd: () => {
       gogglesUp = false;
@@ -12638,15 +12651,46 @@ export async function boot({ loading, bootStart, mapId }) {
     && (normalizeGraphics(ui.settings.graphics) !== view.graphics
       || Boolean(ui.settings.shadowsOff) !== Boolean(view.shadowsOff)
       || (view.id === 'custom' && view.raceTime !== 'n/a' && raceTimeOf(ui.settings) !== view.raceTime));
-  ui.onGoggles = () => {
-    if (swapInFlight) {
+  /* The VR options, taken at once when they are changed inside. */
+  syncGoggles = () => {
+    goggles.setScreen(GOGGLES_SCREENS[ui.settings.vrScreen]);
+    if (!gogglesUp) {
       return;
+    }
+    if (ui.settings.vrMode === 'web') {
+      goggles.stop();
+      return;
+    }
+    holdViewport(goggles.screen());
+    resizeDirty = true;
+    /* Off, the controllers still walk the menus: xrsticks.js calls those out
+     * for itself. */
+    if (ui.settings.vrSticks) {
+      input.attachTouch(xrSticks);
+      input.takeThumbs();
+    } else {
+      input.attachTouch(null);
+    }
+  };
+  syncGoggles();
+  /*
+   * On the way into a flight, with a headset mode picked: 'in' when it is
+   * starting, 'press' when the browser would refuse because this did not come
+   * from a press (a map that took its time to build), '' for the page.
+   */
+  function wearGoggles() {
+    if (ui.settings.vrMode === 'web' || !ui.gogglesOffered || gogglesUp || swapInFlight) {
+      return '';
+    }
+    if (navigator.userActivation && !navigator.userActivation.isActive) {
+      return 'press';
     }
     goggles.start().catch((e) => {
       console.warn('goggles', e);
       mpSay('The headset could not start.');
     });
-  };
+    return 'in';
+  }
   if (!replayMode) {
     goggles.supported().then((yes) => ui.offerGoggles(yes));
   }

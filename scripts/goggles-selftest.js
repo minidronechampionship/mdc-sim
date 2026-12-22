@@ -64,7 +64,7 @@ const setXr = (xr) => setGlobal('navigator', { xr });
 
 const { createXrSticks } = await import('../src/xr/xrsticks.js');
 const { createPanel } = await import('../src/xr/panel.js');
-const { createGoggles } = await import('../src/xr/goggles.js');
+const { createGoggles, GOGGLES_SCREENS } = await import('../src/xr/goggles.js');
 const { InputManager } = await import('../src/input/input.js');
 
 let passed = 0;
@@ -539,7 +539,7 @@ console.log('a session');
     session.frame(EYES);
   };
   squeeze('right', 1);
-  check('the right grip is five degrees more, kept', g.fov() === 85 && store.get('webfpv.goggles.width') === '85');
+  check('the right grip is five degrees more, kept', g.fov() === 85 && store.get('webfpv.goggles.width.16:9') === '85');
   c = r.take();
   check('and is what is drawn', near(across(named(c, 'uniform3f').at(-1).slice(2)), 85));
   squeeze('left', 1);
@@ -549,8 +549,12 @@ console.log('a session');
   storeThrows = true;
   for (let i = 0; i < 20; i += 1) { squeeze('left', 1); }
   storeThrows = false;
-  check('down to 40, and with nowhere to keep it all the same', g.fov() === 40 && store.get('webfpv.goggles.width') === '110');
+  check('down to 40, and with nowhere to keep it all the same', g.fov() === 40 && store.get('webfpv.goggles.width.16:9') === '110');
   squeeze('right', 5);
+  g.setScreen(GOGGLES_SCREENS['4:3']);
+  check('another screen has a width of its own', g.fov() === 70 && g.screen().id === '4:3');
+  g.setScreen(GOGGLES_SCREENS['16:9']);
+  check('and the first one keeps what it was given', g.fov() === 110);
   check('any other button is the shell\'s, the size never is', log.includes('back') && !log.includes('larger') && !log.includes('smaller'));
 
   const seen = log.length;
@@ -642,7 +646,7 @@ console.log('the ways it goes wrong');
 
   for (const [kept, want] of [['75', 75], ['40', 40], ['110', 110], ['7', 80], ['900', 80], ['wide', 80], [null, 80]]) {
     store.clear();
-    if (kept !== null) { store.set('webfpv.goggles.width', kept); }
+    if (kept !== null) { store.set('webfpv.goggles.width.16:9', kept); }
     check(`a kept size of ${kept} is ${want}`, rig().g.fov() === want);
   }
   storeThrows = true;

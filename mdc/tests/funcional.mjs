@@ -388,7 +388,7 @@ async function entrada() {
 /* Las gafas VR dentro de nuestra edición, con un visor simulado. El modo en sí lo prueba npm run test:goggles. */
 async function gafas() {
   const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
-  const boton = () => p.evaluate("(() => { const b = document.querySelector('.goggles-chip'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b, texto: b.textContent }; })()");
+  const boton = () => p.evaluate("(() => { const b = document.querySelector('.goggles-chip'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && Boolean(b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))), texto: b.textContent }; })()");
   const foto = async (nombre) => {
     if (process.env.MDC_FOTOS) {
       fs.mkdirSync(process.env.MDC_FOTOS, { recursive: true });
@@ -398,16 +398,22 @@ async function gafas() {
   };
   try {
     await p.titulo('/mdc/load.html?lang=ca');
-    comprobar('gafas: en el título no hay botón', !(await boton()).se_ve);
+    await p.sleep(300);
+    const t = await boton();
+    comprobar('gafas: el título avisa de los modos VR, en catalán', t.se_ve && t.texto === 'Modes VR detectats!Opcions VR', t);
+    await p.evaluate("document.querySelector('.goggles-chip').click()");
+    await p.evaluate("void (window.__ui.settings.vrMode = 'fpv', window.__ui.renderMenu())");
+    const opciones = await p.evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
+    comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Volar', 'Enrere']
+      .every((x) => opciones.includes(x)), opciones);
+    await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('back'))");
     await p.accion('fly');
     await p.until("window.__ui.screen === 'launch'", 10000);
     await p.accion('launch-go');
     await p.until("window.__map().ready && window.__ui.screen === 'flight'", 60000);
-    await p.until("!document.querySelector('.goggles-chip').hidden", 5000).catch(() => {});
-    await p.sleep(500);
-    const b = await boton();
-    comprobar('gafas: volando, el botón se ve y dice «Ulleres»', b.se_ve && b.texto === 'Ulleres', b);
-    await p.evaluate("document.querySelector('.goggles-chip').click()");
+    comprobar('gafas: volando no hay nada encima de la imagen', !(await boton()).se_ve);
+    /* Como una pulsación de verdad: el navegador no da las gafas de otra forma. */
+    await p.cdp.send('Runtime.evaluate', { expression: "void (window.__ui.settings.vrMode = 'fpv', window.__ui.act('resume'))", userGesture: true }, p.sessionId);
     await p.until('window.__xr.frames > 10', 30000);
     await p.sleep(800);
     const v = await p.evaluate('window.__xr.look()');
@@ -424,7 +430,7 @@ async function gafas() {
     await foto('pausa');
     await p.evaluate('void window.__xr.session.end()');
     await p.until("!window.__xr.session && window.__ui.screen === 'paused'", 10000);
-    comprobar('gafas: al quitárselas, el botón sigue ahí', (await boton()).se_ve);
+    comprobar('gafas: al quitárselas, el aviso sigue ahí', (await boton()).se_ve);
     comprobar('gafas: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 5));
   } finally {
     await p.close();

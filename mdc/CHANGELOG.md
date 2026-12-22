@@ -19,12 +19,12 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - `mdc/PROCEDIMIENTOS.md`: cómo traer versiones de Mathew, publicar a producción y filtrar pull requests de fuera, con
   `publicar.mjs`, `pr.mjs` y una plantilla de pull request.
 - Los tests funcionales corren en GitHub en cada push a `staging` y en los pull requests (`.github/workflows/tests.yml`).
-- Prototipo: volar en una pantalla dentro de unas gafas VR (Quest y otras, desde su navegador). Volando o en la pausa sale
-  el botón «Gafas». Probado en unas de verdad el 2026-12-22:
-  volando va fino. Corregido lo que salió: el menú de pausa iba a tirones y cambiar los gráficos lo dejaba colgado (ahora
-  se aplican al quitárselas).
-  La pantalla tiene forma propia, 16:9 y más grande (antes copiaba la ventana del navegador, muy ancha y baja), y el OSD es
-  más pequeño.
+- Gafas VR (Quest y otras, desde su navegador), en pruebas. En el título y en la pausa sale «¡Modos VR detectados!», que lleva
+  a **Opciones VR**: modo de visión (Web o FPV), formato de la pantalla (16:9, 4:3 o 16:9 grande) y volar o no con los
+  mandos VR. En FPV, «Volar» entra directamente en las gafas; los botones de agarre cambian el tamaño de la pantalla.
+  Faltan el headtracking, el FPV 3D y el modo VR.
+  - Probado en una Quest 3 el 2026-12-22. Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
+    colgaba (ahora se aplican al quitárselas) y la pantalla copiaba la forma de la ventana, muy ancha y baja.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 
 ## 1.0.3 — 2026-12-22

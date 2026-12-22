@@ -5252,5 +5252,16 @@ export default {
 "8qnaq8": "Un Split-S sobre la valla o la pasarela. Los dos trucos pueden ir en cualquier orden.",
 "1gue5qz": "Vuela en una pantalla dentro de tus gafas VR.",
 "14z9gec": "No se pudieron iniciar las gafas.",
-"wal9v1": "Los gráficos nuevos se aplican al quitarte las gafas."
+"wal9v1": "Los gráficos nuevos se aplican al quitarte las gafas.",
+"1jxkj34": "¡Modos VR detectados!",
+"dak42v": "Opciones VR",
+"1osn1yz": "Modo de visión",
+"13p74sr": "FPV: una pantalla plana delante de los ojos, como unas gafas de FPV. Al volar entras en las gafas.",
+"1jx17u3": "Web: la ventana del navegador, como siempre.",
+"gndv70": "Formato de la pantalla",
+"id3duy": "Con las gafas puestas, el botón de agarre derecho agranda la pantalla y el izquierdo la encoge.",
+"1rrbkye": "16:9 grande",
+"n83mju": "Volar con los mandos VR",
+"1drcbld": "Encendido: sus palancas son tus sticks. Si hay una emisora o un mando conectado, manda ese.",
+"ml965w": "Apagado: vuelas con una emisora o un mando, y los mandos VR solo mueven los menús."
 };

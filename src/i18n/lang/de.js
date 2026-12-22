@@ -5252,5 +5252,16 @@ export default {
 "8qnaq8": "Ein Split-S über der Plakatwand oder der Fußgängerbrücke. Die beiden Tricks dürfen in beliebiger Reihenfolge kommen.",
 "1gue5qz": "Auf einem Bildschirm in deinem VR-Headset fliegen.",
 "14z9gec": "Das Headset konnte nicht gestartet werden.",
-"wal9v1": "Die neue Grafik gilt, sobald du das Headset abnimmst."
+"wal9v1": "Die neue Grafik gilt, sobald du das Headset abnimmst.",
+"1jxkj34": "VR-Modi erkannt!",
+"dak42v": "VR-Optionen",
+"1osn1yz": "Ansichtsmodus",
+"13p74sr": "FPV: ein flacher Bildschirm vor deinen Augen, wie eine FPV-Brille. Mit Fliegen geht es ins Headset.",
+"1jx17u3": "Web: das Browserfenster, wie immer.",
+"gndv70": "Bildschirmformat",
+"id3duy": "Mit aufgesetztem Headset macht die rechte Grifftaste den Bildschirm größer und die linke kleiner.",
+"1rrbkye": "16:9 groß",
+"n83mju": "Mit den VR-Controllern fliegen",
+"1drcbld": "An: ihre Daumensticks sind deine Sticks. Eine angeschlossene Fernsteuerung oder ein Gamepad hat weiter Vorrang.",
+"ml965w": "Aus: du fliegst mit Fernsteuerung oder Gamepad, die Controller bedienen nur die Menüs."
 };

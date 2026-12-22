@@ -5252,5 +5252,16 @@ export default {
 "8qnaq8": "Un Split-S au-dessus du panneau ou de la passerelle. Les deux figures peuvent venir dans n'importe quel ordre.",
 "1gue5qz": "Vole sur un écran dans ton casque VR.",
 "14z9gec": "Le casque n'a pas pu démarrer.",
-"wal9v1": "Les nouveaux graphismes s'appliquent quand tu retires le casque."
+"wal9v1": "Les nouveaux graphismes s'appliquent quand tu retires le casque.",
+"1jxkj34": "Modes VR détectés !",
+"dak42v": "Options VR",
+"1osn1yz": "Mode de vue",
+"13p74sr": "FPV : un écran plat devant les yeux, comme des lunettes FPV. Voler te fait entrer dans le casque.",
+"1jx17u3": "Web : la fenêtre du navigateur, comme toujours.",
+"gndv70": "Format de l’écran",
+"id3duy": "Avec le casque, la gâchette latérale droite agrandit l’écran et la gauche le réduit.",
+"1rrbkye": "16:9 grand",
+"n83mju": "Voler avec les manettes VR",
+"1drcbld": "Activé : leurs joysticks sont tes manches. Une radio ou une manette branchée reste prioritaire.",
+"ml965w": "Désactivé : tu voles avec une radio ou une manette, et les manettes VR ne servent qu’aux menus."
 };

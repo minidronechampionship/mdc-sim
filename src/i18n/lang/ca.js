@@ -5253,5 +5253,16 @@ export default {
 "8qnaq8": "Un Split-S sobre la tanca o la passarel·la. Els dos trucs poden anar en qualsevol ordre.",
 "1gue5qz": "Vola en una pantalla dins de les teves ulleres VR.",
 "14z9gec": "No s'han pogut engegar les ulleres.",
-"wal9v1": "Els gràfics nous s'apliquen quan et treguis les ulleres."
+"wal9v1": "Els gràfics nous s'apliquen quan et treguis les ulleres.",
+"1jxkj34": "Modes VR detectats!",
+"dak42v": "Opcions VR",
+"1osn1yz": "Mode de visió",
+"13p74sr": "FPV: una pantalla plana davant dels ulls, com unes ulleres de FPV. En volar entres a les ulleres.",
+"1jx17u3": "Web: la finestra del navegador, com sempre.",
+"gndv70": "Format de la pantalla",
+"id3duy": "Amb les ulleres posades, el botó d'agafada dret fa la pantalla més gran i l'esquerre més petita.",
+"1rrbkye": "16:9 gran",
+"n83mju": "Volar amb els comandaments VR",
+"1drcbld": "Encès: les seves palanques són els teus sticks. Si hi ha una emissora o un comandament connectat, mana aquest.",
+"ml965w": "Apagat: voles amb una emissora o un comandament, i els comandaments VR només mouen els menús."
 };

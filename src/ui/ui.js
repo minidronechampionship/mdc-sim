@@ -262,6 +262,7 @@ import {
   FISHEYE_DEFAULT,
   FISHEYE_NAMES,
 } from '../render/lens.js';
+import { GOGGLES_SCREENS, VR_MODES } from '../xr/goggles.js';
 import { ScoreHud } from './scorehud.js';
 import {
   GUIDE_KEY, GUIDE_KINDS, guideKind, guidesGiven, lapKindOfKey,
@@ -362,7 +363,7 @@ const SCREEN_ACTIONS = new Set([
   'courses', 'race', 'freestyle', 'pilot', 'quad', 'launch', 'standings', 'rates', 'pids', 'fc',
   'howto', 'tricks', 'credits', 'trackbuilder', 'trackbuilder-new', 'mapbuilder', 'builder', 'remix', 'editown',
   'choosepad', 'calibrate', 'calibrate-check', 'stickhelp', 'stickhelp-calibrate', 'stickhelp-check',
-  'advanced', 'card-launch', 'mytimes', 'clubs',
+  'advanced', 'vr', 'card-launch', 'mytimes', 'clubs',
 ]);
 
 /*
@@ -488,7 +489,7 @@ function dayWords(utc) {
 
 /* The rooms whose list is their content, sized to the window by
  * fitMenuHeight. */
-const FIT_SCREENS = new Set(['pilot', 'advanced', 'quad', 'rates', 'pids', 'launch', 'stickhelp', 'standings', 'paused', 'mytimes', 'clubs', 'club']);
+const FIT_SCREENS = new Set(['pilot', 'advanced', 'vr', 'quad', 'rates', 'pids', 'launch', 'stickhelp', 'standings', 'paused', 'mytimes', 'clubs', 'club']);
 
 /*
  * ONE NAME PER ROOM, and it is the name of what the room holds
@@ -514,7 +515,7 @@ if (translating()) {
 /* The screens the headset's panel can draw: a plain list of rows, reached
  * from the pause menu or the end of a run. The rest are pages of cards,
  * plots and typed boxes, which want the browser. */
-const GOGGLES_MENUS = new Set(['paused', 'results', 'rates', 'pilot', 'advanced', 'pids']);
+const GOGGLES_MENUS = new Set(['paused', 'results', 'rates', 'pilot', 'advanced', 'vr', 'pids']);
 
 const SCREEN_TITLES = {
   title: 'WebFPV',
@@ -534,6 +535,7 @@ const SCREEN_TITLES = {
   credits: 'About',
   stickhelp: 'Stick help',
   advanced: 'Advanced',
+  vr: 'VR options',
   calibrate: 'Calibrate sticks',
   padpick: 'Choose joystick',
 };
@@ -560,6 +562,7 @@ const CRUMBS = {
   credits: ['About'],
   stickhelp: ['Settings', 'Stick help'],
   advanced: ['Settings', 'Advanced'],
+  vr: ['VR options'],
   calibrate: ['Settings', 'Calibrate sticks'],
   padpick: ['Settings', 'Choose joystick'],
   title: ['WebFPV'],
@@ -2133,6 +2136,12 @@ const DEFAULTS = {
    * a key with a default: the switch went in on 2026-10-05 without one, so
    * Off was dropped by the next page load and the prompts came back. */
   supportPrompts: true,
+  /* What a VR headset shows, on a browser that has one: VR_MODES and
+   * GOGGLES_SCREENS in src/xr/goggles.js, and whether its own controllers
+   * fly. */
+  vrMode: 'web',
+  vrScreen: '16:9',
+  vrSticks: true,
   /* Named preset, not a bag of sliders. 'high' is the authored look and
    * the default on a first run that is not a Steam Deck; see
    * src/render/quality.js. A string so loadSettings' typeof gate accepts
@@ -2537,6 +2546,8 @@ export function loadSettings() {
     ['freestyleScoring', FREESTYLE_SCORING],
     ['crosshair', CROSSHAIRS],
     ['inView', IN_VIEW],
+    ['vrMode', VR_MODES],
+    ['vrScreen', Object.keys(GOGGLES_SCREENS)],
     ['graphicsAutoRaised', ['', ...GRAPHICS_IDS]],
     ['graphicsAutoCeiling', ['', ...GRAPHICS_IDS]],
   ]) {
@@ -7860,6 +7871,17 @@ export class Ui {
     advanced.append(advancedBlock.stage);
     this.screens.advanced = advanced;
 
+    /* VR options, on a browser that has a headset: see offerGoggles. */
+    const vr = el('div', 'screen screen-page screen-pilot screen-vr');
+    vr.append(el('h2', null, 'VR options'));
+    vr.append(el('p', 'rates-lede', 'Fly on a screen inside your VR headset.'));
+    const vrBlock = wrapMenu();
+    this.vrMenu = vrBlock.menu;
+    this.vrMenu.classList.add('menu-scroll');
+    this.vrHelp = vrBlock.help;
+    vr.append(vrBlock.stage);
+    this.screens.vr = vr;
+
     /*
      * STANDINGS: the board, in the game.
      *
@@ -8419,14 +8441,10 @@ export class Ui {
     /* Into a headset, on a browser that has one: see src/xr/goggles.js and
      * offerGoggles. */
     this.gogglesOffered = false;
-    this.gogglesChip = btn('bug-chip goggles-chip', 'Goggles');
-    this.gogglesChip.title = 'Fly on a screen inside your VR headset.';
+    this.gogglesChip = btn('bug-chip goggles-chip');
+    this.gogglesChip.append(el('span', null, 'VR modes detected!'), el('span', 'goggles-go', 'VR options'));
     this.gogglesChip.hidden = true;
-    this.gogglesChip.addEventListener('click', () => {
-      if (this.onGoggles) {
-        this.onGoggles();
-      }
-    });
+    this.gogglesChip.addEventListener('click', () => this.act('vr'));
 
     this.musicDock = el('div', 'music-dock');
     this.musicDock.setAttribute('role', 'group');
@@ -9555,8 +9573,7 @@ export class Ui {
       this.pauseChip.classList.toggle('on-flight', this.screen === 'flight');
     }
     if (this.gogglesChip) {
-      this.gogglesChip.hidden = dialog || !this.gogglesOffered || !this.flying();
-      this.gogglesChip.classList.toggle('on-flight', this.screen === 'flight');
+      this.gogglesChip.hidden = dialog || !this.gogglesOffered || !(this.screen === 'title' || this.screen === 'paused');
     }
     /* The dock takes the second slot when there is a chip in the first and
      * the corner when there is not, which is the title. Written as a class
@@ -12356,6 +12373,7 @@ export class Ui {
          * predicted view, frame pacing, the input to screen meter and the
          * flight log, one door down: see the Advanced room's comment.
          */
+        ...(this.gogglesOffered ? [{ label: 'VR options', action: 'vr', note: 'Fly on a screen inside your VR headset.' }] : []),
         {
           label: 'Advanced',
           action: 'advanced',
@@ -12500,6 +12518,44 @@ export class Ui {
     }
 
     /* ADVANCED: the rows Settings sends here. See the room's comment. */
+    if (this.screen === 'vr') {
+      const fpv = s.vrMode === 'fpv';
+      const out = this.returnTo === 'paused';
+      return [
+        choice(
+          'View mode',
+          fpv
+            ? 'FPV: a flat screen in front of your eyes, like FPV goggles. Fly takes you into the headset.'
+            : 'Web: the browser window, as always.',
+          VR_MODES,
+          s.vrMode,
+          (v) => ({ web: 'Web', fpv: 'FPV' }[v]),
+          (v) => { s.vrMode = v; },
+        ),
+        ...(fpv ? [
+          choice(
+            'Screen shape',
+            'While you wear the headset, the right grip makes the screen larger and the left one smaller.',
+            Object.keys(GOGGLES_SCREENS),
+            s.vrScreen,
+            (v) => (v === 'large' ? 'Large 16:9' : v),
+            (v) => { s.vrScreen = v; },
+          ),
+          toggle(
+            'Fly with the VR controllers',
+            s.vrSticks
+              ? 'On: their thumbsticks are your sticks. A radio or a gamepad that is plugged in still comes first.'
+              : 'Off: you fly with a radio or a gamepad, and the controllers only move the menus.',
+            s.vrSticks,
+            (v) => { s.vrSticks = v; },
+          ),
+        ] : []),
+        out
+          ? { label: 'Resume', action: 'resume', primary: true }
+          : { label: 'Fly', action: 'fly', primary: true },
+        { label: 'Back', action: 'back' },
+      ];
+    }
     if (this.screen === 'advanced') {
       return [
         { label: 'Picture and latency', section: true },
@@ -13630,6 +13686,7 @@ export class Ui {
       freestyle: this.freestyleMenu,
       pilot: this.pilotMenu,
       advanced: this.advancedMenu,
+      vr: this.vrMenu,
       quad: this.quadMenu,
       launch: this.launchMenu,
       standings: this.standingsMenu,
@@ -14053,6 +14110,7 @@ export class Ui {
       freestyle: this.freestyleHelp,
       pilot: this.pilotHelp,
       advanced: this.advancedHelp,
+      vr: this.vrHelp,
       quad: this.quadHelp,
       launch: this.launchHelp,
       standings: this.standingsHelp,
@@ -26190,7 +26248,7 @@ export class Ui {
      */
     if (action === 'howto' || action === 'pilot' || action === 'quad'
       || action === 'courses' || action === 'freestyle' || action === 'credits'
-      || action === 'tricks' || action === 'stickhelp' || action === 'advanced') {
+      || action === 'tricks' || action === 'stickhelp' || action === 'advanced' || action === 'vr') {
       /*
        * A room opened FROM another room remembers which, so Back is the way
        * you came rather than a jump to the title. Only from a real room,
