@@ -226,9 +226,27 @@ function buildMdc() {
   // the two bridges (glass floor: pale)
   slab('Bridge 1 (TV bridge), glass floor', VW, VE, B1[0], B1[1], { color: '#b9d3d6' });
   slab('Bridge 2, glass floor', VW, VE, B2[0], B2[1], { color: '#b9d3d6' });
-  // rounded gallery corners at the end walls (plan gallery_corners), as two small steps each
-  slab('West gallery rounded corner (screen end)', VW, 9.1, 0, 0.75); slab('West gallery rounded corner (screen end)', 9.1, 9.4, 0, 0.3);
-  slab('East gallery rounded corner (screen end)', 12.9, VE, 0, 0.75); slab('East gallery rounded corner (screen end)', 12.6, 12.9, 0, 0.3);
+  // rounded gallery corners at the end walls (plan gallery_corners)
+  // Edición MDC: en la pared de la pantalla la esquina es una curva de verdad, y el canto blanco y el cristal de la
+  // galería la siguen hasta la pared (DVR de la carrera, DJI_20261212145906_0018_D 19-21 s). Antes eran dos escalones
+  // de suelo sin canto ni cristal, y la galería parecía no llegar a la pared. Cuarto de elipse de (VW, 0.75) a
+  // (9.4, 0) en tramos cortos.
+  function curvedCorner(nm, side) {   // side: +1 = west gallery (x crece hacia el vacío), -1 = este, en espejo
+    var N = 8, X = function (x) { return side > 0 ? x : FW - x; };
+    var px = function (i) { return 9.4 - 0.6 * Math.cos(PI / 2 * i / N); };
+    var py = function (i) { return 0.75 - 0.75 * Math.sin(PI / 2 * i / N); };
+    for (var i = 0; i < N; i++) {
+      var xa = px(i), xb = px(i + 1), ya = py(i + 1), yb = py(i);
+      var x0 = Math.min(X(VW), X(xb)), x1 = Math.max(X(VW), X(xb));
+      slab(nm, x0, x1, ya, yb);
+      var e0 = Math.min(X(xa - 0.04), X(xb + 0.04)), e1 = Math.max(X(xa - 0.04), X(xb + 0.04));
+      box('Gallery fascia', e0, e1, ya, yb, 3.0, SOF);
+      box('Glass balustrade (low kerb)', e0, e1, ya, yb, UF, UF + 0.3, { color: GLASS });
+      box('Balustrade handrail', e0, e1, ya, yb, UF + 1.06, UF + 1.1, { color: '#9aa3a8', solid: false });
+    }
+  }
+  curvedCorner('West gallery rounded corner (screen end)', 1);
+  curvedCorner('East gallery rounded corner (screen end)', -1);
   slab('West gallery rounded corner (entrance end)', VW, 9.1, 33.25, FD); slab('West gallery rounded corner (entrance end)', 9.1, 9.4, 33.7, FD);
 
   // ---- gallery edges: white fascia below the floor edge, low glass kerb + handrail above ------
