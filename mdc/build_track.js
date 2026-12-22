@@ -303,7 +303,8 @@ function buildMdc() {
     }
     // clerestory: solid band above the lattice with one wide window per bay
     box(nm + ' clerestory wall', x - 0.1, x + 0.1, 0, FD, LAT, EAVE);
-    for (var b = 0; b < 7; b++) paneAlongY('Clerestory window', x + (x < 11 ? 0.12 : -0.12), (b + 0.5) * BAY - 1.7, (b + 0.5) * BAY + 1.7, LAT + 0.25, EAVE - 0.35, 'archWindow');
+    // cada ventana, tres luces altas entre dos montantes y sin travesaños (images.jpg), no la cuadrícula de serie
+    for (var b = 0; b < 7; b++) paneAlongY('Clerestory window', x + (x < 11 ? 0.12 : -0.12), (b + 0.5) * BAY - 1.7, (b + 0.5) * BAY + 1.7, LAT + 0.25, EAVE - 0.35, 'archWindow').panes = [3, 1];
   }
   latticeLine(LW, 'West'); latticeLine(LE, 'East');
 

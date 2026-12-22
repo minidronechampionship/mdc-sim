@@ -1262,6 +1262,12 @@ function elementExtras(type, raw) {
     if (out.look === 'shelf' && el.muted === true) {
       out.muted = true;
     }
+    /* Edición MDC: una ventana puede decir en cuántos cristales se parte, [columnas, filas] (si no, salen de su
+     * tamaño, cuadrados de medio metro). */
+    if ((out.look === 'window' || out.look === 'archWindow') && Array.isArray(el.panes) && el.panes.length === 2
+      && el.panes.every((n) => Number.isInteger(n))) {
+      out.panes = [Math.max(1, Math.min(8, el.panes[0])), Math.max(1, Math.min(12, el.panes[1]))];
+    }
     /* MDC fork, fix round 2: a drawn-only block may lean about its depth axis (degrees, a sloping boom). */
     if (out.solid === false && typeof el.tilt === 'number' && Number.isFinite(el.tilt) && el.tilt !== 0) {
       out.tilt = Math.max(-80, Math.min(80, el.tilt));

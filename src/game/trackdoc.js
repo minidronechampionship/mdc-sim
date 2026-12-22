@@ -586,6 +586,9 @@ function buildCourse(raw) {
       if (el.muted === true) {
         s.muted = true;
       }
+      if (Array.isArray(el.panes)) {
+        s.panes = el.panes;
+      }
       if (el.down === true) {
         s.down = true;
       }

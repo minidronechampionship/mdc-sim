@@ -1175,8 +1175,9 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     const [fa, fb] = [faces.find((f) => f.axis === lookAxis).a, faces.find((f) => f.axis === lookAxis).b];
     const segment = look === 'archWindow' && lookAxis !== 'y';
     const arched = segment || (lookAxis !== 'y' && fb > fa * 1.02);
-    const cols = Math.max(1, Math.min(8, Math.round(fa / (0.55 * K))));
-    const rows = Math.max(1, Math.min(12, Math.round(fb / (0.6 * K))));
+    /* Edición MDC: `panes` [columnas, filas] fija los cristales (las ventanas altas de la biblioteca: tres luces). */
+    const cols = s.panes ? s.panes[0] : Math.max(1, Math.min(8, Math.round(fa / (0.55 * K))));
+    const rows = s.panes ? s.panes[1] : Math.max(1, Math.min(12, Math.round(fb / (0.6 * K))));
     const tex = windowTexture(cols, rows, arched, fb / fa, segment);
     const mat = windowMaterial(tex, s.emissive ?? WINDOW_LIGHT, s.emissive != null ? s.glow : 1);
     for (const f of faces) {

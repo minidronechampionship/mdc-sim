@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-22T00:10:24Z",
+ "modifiedUtc": "2026-12-22T00:13:35Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -7146,7 +7146,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-362",
@@ -7169,7 +7173,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-363",
@@ -7192,7 +7200,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-364",
@@ -7215,7 +7227,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-365",
@@ -7238,7 +7254,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-366",
@@ -7261,7 +7281,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-367",
@@ -7284,7 +7308,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-368",
@@ -12952,7 +12980,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-659",
@@ -12975,7 +13007,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-660",
@@ -12998,7 +13034,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-661",
@@ -13021,7 +13061,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-662",
@@ -13044,7 +13088,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-663",
@@ -13067,7 +13115,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-664",
@@ -13090,7 +13142,11 @@
    "color": "#dfeaf2",
    "emissive": "#d8ecff",
    "glow": 1.3,
-   "solid": false
+   "solid": false,
+   "panes": [
+    3,
+    1
+   ]
   },
   {
    "id": "el-665",
