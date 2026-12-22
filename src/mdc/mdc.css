@@ -188,3 +188,6 @@ html.mdc-piel .goggles-go {
   background: var(--led); color: var(--deep);
   font-weight: 700; font-style: italic; text-transform: uppercase;
 }
+
+/* Qué versión es, solo en la web de pruebas. */
+html.mdc .mdc-build { color: #fdde34; font: 600 17px/1.2 "Barlow Condensed", system-ui, sans-serif; }

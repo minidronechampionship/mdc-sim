@@ -352,6 +352,22 @@ function addLogo(brand) {
   sub.textContent = currentLanguage() === 'ca' ? 'FPV sim · basat en WebFPV' : 'FPV sim · basado en WebFPV';
   box.append(img, sub);
   brand.prepend(box);
+  /* Solo en la web de pruebas, donde todas las versiones se llaman igual. */
+  if (window.location.hostname.startsWith('sim-staging.')) {
+    fetch(new URL('../../mdc/build.json', import.meta.url), { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((b) => b && showBuild(b))
+      .catch(() => {});
+  }
+}
+
+/* «En pruebas: c8d8467 · 22/12 19:05», bajo el logo: el commit que se está
+ * usando y cuándo se publicó. Lo escribe mdc/deploy/deploy.sh. */
+export function showBuild({ commit, fecha }) {
+  const line = document.createElement('div');
+  line.className = 'mdc-build';
+  line.textContent = `${currentLanguage() === 'ca' ? 'En proves' : 'En pruebas'}: ${commit} · ${fecha}`;
+  document.querySelector('.mdc-brand').append(line);
 }
 
 function whenTitle(fn, tries = 600) {

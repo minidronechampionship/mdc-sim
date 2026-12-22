@@ -19,6 +19,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - `mdc/PROCEDIMIENTOS.md`: cómo traer versiones de Mathew, publicar a producción y filtrar pull requests de fuera, con
   `publicar.mjs`, `pr.mjs` y una plantilla de pull request.
 - Los tests funcionales corren en GitHub en cada push a `staging` y en los pull requests (`.github/workflows/tests.yml`).
+- En la web de pruebas, el título dice qué commit se está usando y cuándo se publicó. En producción no sale.
 - Gafas VR (Quest y otras, desde su navegador), en pruebas. En el título y en la pausa sale «¡Modos VR detectados!», que lleva
   a **Opciones VR**: modo de visión (Web o FPV), formato de la pantalla (16:9, 4:3 o 16:9 grande) y volar o no con los
   mandos VR. En FPV, «Volar» entra directamente en las gafas; los botones de agarre cambian el tamaño de la pantalla.

@@ -14,6 +14,10 @@ if [ -z "${DEPLOY_REF:-}" ]; then git fetch -q origin "${env}_deploy"; fi
 rm -rf .deploy/site && mkdir -p .deploy/site
 git archive "$ref" | tar -x -C .deploy/site
 rm -rf .deploy/site/.loop .deploy/site/.claude .deploy/site/prompts
+# En pruebas, qué commit se sirve y cuándo se publicó: el título lo enseña (src/mdc/mdc.js, showBuild).
+if [ "$env" = staging ]; then
+  printf '{"commit":"%s","fecha":"%s"}\n' "$(git rev-parse --short=7 "$ref")" "$(TZ=Europe/Madrid date '+%d/%m %H:%M')" > .deploy/site/mdc/build.json
+fi
 test -f .deploy/site/dist/sim.wasm && test -f .deploy/site/tests/lib/simmod.js && test -f .deploy/site/mdc/load.html
 echo "$env: $(git rev-parse --short "$ref") · $(find .deploy/site -type f | wc -l) archivos"
 npx --yes wrangler@4.152.0 deploy --config mdc/deploy/wrangler.jsonc --env "$env"

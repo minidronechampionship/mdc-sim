@@ -109,6 +109,10 @@ async function despues(entorno) {
   git('fetch', '--quiet', 'origin');
   const rama = `origin/${entorno}_deploy`;
   const distintos = await servido(entorno, rama);
+  if (entorno === 'staging') {
+    const b = await fetch(`${SITIO[entorno]}/mdc/build.json`, { cache: 'no-store' }).then((r) => r.json()).catch(() => ({}));
+    comprobar('el título de la web de pruebas enseña ese commit', Boolean(b.commit) && git('rev-parse', rama).startsWith(b.commit), b);
+  }
   comprobar(`${SITIO[entorno]} sirve lo de ${entorno}_deploy (${git('rev-parse', '--short', rama)})`, distintos.length === 0, distintos);
   if (entorno === 'production') {
     const version = /MDC_VERSION = '([^']+)'/.exec(git('show', `${rama}:src/mdc/version.js`))[1];

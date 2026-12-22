@@ -53,7 +53,8 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
    comprueba la vuelta; si no sale `bad: 0`, no escribe nada. Luego, mirarlo volando en local.
 3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
-   https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Si el push se
+   https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Bajo el logo sale qué
+   versión es («En pruebas: c8d8467 · 22/12 19:05»); si no es la última, recargar la página. Si el push se
    rechaza porque `staging_deploy` va por delante, alguien publicó otra cosa: trae `staging` al día y vuelve a
    empujar, nunca con `--force`.
 4. **Sacar versión** (solo con el visto bueno de la MDC): `mdc/PROCEDIMIENTOS.md`, 2.
