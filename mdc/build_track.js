@@ -352,23 +352,41 @@ function buildMdc() {
   // (bcum-carrussel-5): es UNA ventana con un solo arco rebajado que cubre las tres luces, montantes finos y una
   // franja oscura de travesaño; antes eran tres ventanas sueltas, cada una con su arco. En la pared del fondo no
   // había pantalla de proyección: el rectángulo blanco del DVR era una cortina (y la ventanita de encima, tampoco).
+  // Edición MDC, 22-12-2026 (foto del pasillo de arriba): dos capas. Por fuera, la ventana antigua de arenisca rojiza,
+  // con montantes gruesos y cada luz rematada por una cabeza lobulada (look 'tracery'); por dentro, la carpintería
+  // moderna, fina y casi negra. Todo solo se dibuja.
   function endWindow(label, y) {
-    var X0 = 9.47, X1 = 12.53, W = X1 - X0, MUL = 0.1, LIGHT = (W - 2 * MUL) / 3;
-    var Z0 = UF + 1.0, ZT = UF + 4.25, ZU = UF + 4.65, ZA = UF + 6.4;
+    var X0 = 9.47, X1 = 12.53, W = X1 - X0, MUL = 0.22, LIGHT = (W - 2 * MUL) / 3;
+    var Z0 = UF + 1.0, ZT = UF + 4.25, ZU = UF + 4.65, ZA = UF + 6.4, HEAD = 0.95;
+    var IN = y < 1 ? 1 : -1;   // hacia dentro de la nave
     var GLASS = ext(PANE, { look: 'window', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 });
-    var STONE = { color: '#9a9c9f', solid: false };
-    // Cada luz, en cuatro paños apilados: el simulador pone cabeza redonda a toda ventana más alta que ancha, y estas
-    // luces van rectas hasta el travesaño; el único arco es el de arriba.
+    var STONE = { color: '#9b6f5f', solid: false }, FRAME = { color: '#2a2b2e', solid: false };
+    // Cada luz, en cuatro paños apilados: el simulador pone cabeza redonda a toda ventana más alta que ancha.
     var ROWS = 4, RH = (ZT - Z0) / ROWS;
     for (var q = 0; q < 3; q++) {
+      var cx = r(X0 + LIGHT / 2 + q * (LIGHT + MUL));
       for (var w = 0; w < ROWS; w++) {
-        add('block', 'Tall end window, lower light ' + (q + 1) + ' pane ' + (w + 1) + ' (' + label + ')', r(X0 + LIGHT / 2 + q * (LIGHT + MUL)), y, r(Z0 + w * RH), 0, { width: r(LIGHT), depth: 0.04, height: r(RH) }, GLASS);
+        add('block', 'Tall end window, lower light ' + (q + 1) + ' pane ' + (w + 1) + ' (' + label + ')', cx, y, r(Z0 + w * RH), 0, { width: r(LIGHT), depth: 0.04, height: r(RH) }, GLASS);
       }
+      add('block', 'Tall end window, cusped stone head ' + (q + 1) + ' (' + label + ')', cx, r(y + IN * 0.04), r(ZT - HEAD), 0, { width: r(LIGHT + 0.02), depth: 0.04, height: HEAD }, ext(STONE, { look: 'tracery' }));
     }
-    add('block', 'Tall end window, transom (' + label + ')', 11, y, ZT, 0, { width: r(W), depth: 0.05, height: r(ZU - ZT) }, STONE);
-    add('block', 'Tall end window, arched head (' + label + ')', 11, y, ZU, 0, { width: r(W), depth: 0.04, height: r(ZA - ZU) }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4 }));
-    for (q = 1; q < 3; q++) {   // montantes finos por delante del cristal, hasta casi el arco
-      add('block', 'Tall end window, mullion ' + q + ' (' + label + ')', r(X0 + q * (LIGHT + MUL) - MUL / 2), y + (y < 1 ? 0.03 : -0.03), Z0, 0, { width: MUL, depth: 0.05, height: r(ZA - 0.08 - Z0) }, STONE);
+    add('block', 'Tall end window, stone transom (' + label + ')', 11, r(y + IN * 0.04), ZT, 0, { width: r(W + 0.24), depth: 0.08, height: r(ZU - ZT) }, STONE);
+    add('block', 'Tall end window, arched head (' + label + ')', 11, y, ZU, 0, { width: r(W), depth: 0.04, height: r(ZA - ZU) }, ext(PANE, { look: 'archWindow', color: '#eef5fb', emissive: '#f4f9ff', glow: 1.4, panes: [3, 2] }));
+    for (q = 1; q < 3; q++) {   // montantes de piedra, gruesos, hasta casi el arco
+      add('block', 'Tall end window, stone mullion ' + q + ' (' + label + ')', r(X0 + q * (LIGHT + MUL) - MUL / 2), r(y + IN * 0.04), Z0, 0, { width: MUL, depth: 0.08, height: r(ZA - 0.08 - Z0) }, STONE);
+    }
+    for (q = 0; q < 2; q++) {   // jambas de piedra
+      add('block', 'Tall end window, stone jamb (' + label + ')', q ? X1 + 0.06 : X0 - 0.06, r(y + IN * 0.04), Z0 - 0.1, 0, { width: 0.12, depth: 0.08, height: r(ZU - Z0 + 0.1) }, STONE);
+    }
+    add('block', 'Tall end window, stone sill (' + label + ')', 11, r(y + IN * 0.04), Z0 - 0.1, 0, { width: r(W + 0.24), depth: 0.08, height: 0.1 }, STONE);
+    // carpintería moderna por dentro: marco, dos montantes delante de los de piedra y un travesaño a la altura de las cabezas
+    var fy = r(y + IN * 0.1), FT = 0.05;
+    add('block', 'Tall end window, modern frame (' + label + ')', 11, fy, Z0, 0, { width: r(W), depth: 0.03, height: FT }, FRAME);
+    add('block', 'Tall end window, modern frame (' + label + ')', 11, fy, r(ZT - HEAD * 0.55), 0, { width: r(W), depth: 0.03, height: FT }, FRAME);
+    add('block', 'Tall end window, modern frame (' + label + ')', 11, fy, r(ZT - FT), 0, { width: r(W), depth: 0.03, height: FT }, FRAME);
+    for (q = 0; q < 4; q++) {
+      var fx = q === 0 ? X0 + FT / 2 : q === 3 ? X1 - FT / 2 : X0 + q * (LIGHT + MUL) - MUL / 2;
+      add('block', 'Tall end window, modern frame (' + label + ')', r(fx), fy, Z0, 0, { width: FT, depth: 0.03, height: r(ZT - Z0) }, FRAME);
     }
   }
   endWindow('entrance end', FD - 0.05);

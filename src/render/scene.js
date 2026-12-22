@@ -739,6 +739,33 @@ function windowTexture(cols, rows, arched, aspect, segment = false) {
  * rim (alpha 0). And A SPRAY OF LEAVES for a potted plant: a few hundred leaf shapes in three greens inside an egg
  * shaped crown, thin at its foot, with gaps between them; two such panels crossed at a right angle read as a bush
  * from any side. Seeded, so the same plant every time. */
+/* Edición MDC (look 'tracery'): la cabeza de piedra de una luz gótica, una placa del color de la piedra con el hueco
+ * recortado: jambas rectas hasta el arranque y encima tres lóbulos (dos a los lados y uno arriba), con los picos de
+ * piedra donde se juntan. Por el hueco se ve el cristal de detrás. */
+function traceryTexture(colour, aspect) {
+  const W = 256;
+  const H = Math.max(64, Math.min(1024, Math.round(256 * aspect)));
+  const hex = `#${colour.toString(16).padStart(6, '0')}`;
+  return blockTexture(`tracery|${hex}|${H}`, W, H, (ctx) => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = hex;
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'destination-out';
+    const spring = H - Math.min(H * 0.45, W * 0.55);   // arranque de los lóbulos, desde arriba
+    const side = W * 0.27;
+    const top = W * 0.2;
+    ctx.fillRect(0, spring, W, H - spring);
+    ctx.beginPath();
+    ctx.arc(side, spring, side, 0, Math.PI * 2);
+    ctx.arc(W - side, spring, side, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(W / 2, spring - side * 1.05, top, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+  }, false);
+}
+
 function clockTexture() {
   return blockTexture('clock', 256, 256, (ctx, N) => {
     const c = N / 2;
@@ -1160,6 +1187,17 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
      * como la caja: la diferencia en las esquinas es de centímetros. */
     const col = add(new THREE.CylinderGeometry(Math.min(w, d) / 2, Math.min(w, d) / 2, h, 24), plainMat());
     outlineHull(col, 1.03);
+  } else if (look === 'tracery') {
+    /* Edición MDC: la cabeza lobulada de piedra, en las dos caras grandes; los cantos, de piedra. */
+    const face = faces.find((f) => f.axis === lookAxis);
+    const stone = s.color ?? 0x9b6f5f;
+    const tex = traceryTexture(stone, face.b / face.a);
+    const mat = celMaterial({ color: 0xffffff, rim: 0.1, map: tex, alphaTest: 0.5, key: `mdc-tracery|${stone}|${Math.round((face.b / face.a) * 20)}` });
+    for (const f of faces) {
+      if (f.axis === lookAxis) {
+        add(f.geo, mat);
+      }
+    }
   } else if (look === 'clock' || look === 'foliage') {
     /* MDC fork, round 3: a cut-out on the two large faces and nothing on the other four (a disc, a spray of leaves). */
     const tex = look === 'clock' ? clockTexture() : foliageTexture(s.color ?? 0x2f8a3e);
