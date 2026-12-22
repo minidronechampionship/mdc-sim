@@ -3,6 +3,9 @@
 Para personas y para agentes de IA. Es el estado actual (2026-12-22). `mdc/README.md` y `mdc/HANDOVER.md` son
 del zip de la primera entrega y quedan como histórico.
 
+Los pasos para traer cambios de Mathew, publicar a producción y recibir pull requests de fuera están en
+**`mdc/PROCEDIMIENTOS.md`**.
+
 ## Qué es
 
 - **mdc-sim** es la edición de la Mini Drone Championship de **WebFPV**, de Mathew Harvey (GPLv3). Es un fork
@@ -33,15 +36,7 @@ del zip de la primera entrega y quedan como histórico.
 | `main` | Espejo de Mathew (`upstream/main`). No se trabaja aquí. |
 | `staging_deploy`, `production_deploy` | Lo publicado en sim-staging y en sim. Un push aquí despliega (ver «Despliegue»). |
 
-- **Traer cambios de Mathew:**
-  1. `node mdc/tests/compat.mjs`: lo prueba todo en una carpeta aparte y dice si es compatible (ver «Tests»);
-  2. fusionar `upstream/main` en `staging`;
-  3. `node scripts/gen-preload.js` (la lista de módulos, con los nuestros), traducir las frases que falten y decidir
-     las filas de menú nuevas;
-  4. ponerle la etiqueta `webfpv-AAAA-MM-DD` al commit fusionado;
-  5. anotarla en `WEBFPV_BASE` de `src/mdc/version.js`;
-  6. `node mdc/tests/funcional.mjs` tiene que acabar sin nada roto ni por revisar.
-  
+- **Traer cambios de Mathew:** `mdc/PROCEDIMIENTOS.md`, 1. Empieza por `node mdc/tests/compat.mjs`.
   Para ver qué falta: `git log webfpv-AAAA-MM-DD..upstream/main`.
 - **Versión:** `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED`) y `mdc/CHANGELOG.md`. Las 1.x son de contenido y
   las 1.x.y, arreglos. La 1.0 se publicó el 2026-12-22.
@@ -53,23 +48,15 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 
 1. **Trabajar:** en `staging` (o en una rama tuya que sale de `staging`). Commit y push cuando quieras: no publica
    nada, solo comparte.
-2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el circuito, se edita `mdc/build_track.js` (nunca el JSON
+2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el
+   circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
    comprueba la vuelta; si no sale `bad: 0`, no escribe nada. Luego, mirarlo volando en local.
 3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
    https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Si el push se
    rechaza porque `staging_deploy` va por delante, alguien publicó otra cosa: trae `staging` al día y vuelve a
    empujar, nunca con `--force`.
-4. **Sacar versión** (solo con el visto bueno de la MDC):
-   1. en `staging`: `MDC_VERSION` y `MDC_RELEASED = true` en `src/mdc/version.js`, la fecha en `mdc/CHANGELOG.md`,
-      commit `X.Y: Publicación`;
-   2. `git push origin staging:production` (avance rápido);
-   3. etiqueta: `git tag -a vX.Y -m "MDC X.Y · base WebFPV <commit> (<fecha>, webfpv-AAAA-MM-DD)"` y
-      `git push origin vX.Y`;
-   4. publicar: `git push origin production:production_deploy`;
-   5. abrir https://sim.minidronechampionship.com/mdc/load.html y mirar que arranca sin errores;
-   6. en `staging`, empezar la siguiente: `MDC_VERSION` nueva y `MDC_RELEASED = false`, con su entrada
-      «en preparación» en el CHANGELOG.
+4. **Sacar versión** (solo con el visto bueno de la MDC): `mdc/PROCEDIMIENTOS.md`, 2.
 5. **Si cambió el circuito**, la maqueta de la web (repo privado `minidronechampionship-web`,
    `public/menu/sim/manresa-2026.json`) se actualiza con el mismo JSON. La web la publica la MDC.
 
@@ -166,6 +153,8 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
 - **Si el cambio es bueno** (una fila que se queda, un circuito con otro aspecto): mirarlo antes en local y luego
   `node mdc/tests/funcional.mjs --actualizar`, que reescribe `mdc/tests/pantallas.json` y `aspecto.json`. Para quitar una
   fila: `MDC_HIDDEN_ACTIONS` en `src/mdc/mdc.js` y `PROHIBIDAS` en `funcional.mjs`.
+- **`publicar.mjs`** y **`pr.mjs`**, en la misma carpeta, comprueban una publicación y un pull request de fuera: ver
+  `mdc/PROCEDIMIENTOS.md`.
 - **Lo que no dicen:** si se vuela bien, si suena bien, ni cómo va en un móvil o con una emisora de verdad.
 
 ## Probar en local
