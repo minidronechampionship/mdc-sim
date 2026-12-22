@@ -4,3 +4,7 @@ patches/*.patch text eol=lf
 
 # Scripts de shell: LF, o bash falla con \r al sacarlos en Windows.
 *.sh text eol=lf
+
+# Listas que escribe scripts/gen-preload.js: su comprobación compara byte a byte.
+src/fresh.js text eol=lf
+src/maps/preload.js text eol=lf
