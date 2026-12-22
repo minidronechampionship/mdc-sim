@@ -28,6 +28,9 @@ const MIME = new Map([
   ['.html', 'text/html; charset=utf-8'],
   ['.js', 'text/javascript; charset=utf-8'],
   ['.json', 'application/json; charset=utf-8'],
+  /* MDC fork: the edition's own sheets and font (src/mdc). */
+  ['.css', 'text/css; charset=utf-8'],
+  ['.woff2', 'font/woff2'],
   ['.wasm', 'application/wasm'],
   ['.rec', 'application/octet-stream'],
   ['.diff', 'text/plain; charset=utf-8'],
