@@ -280,23 +280,36 @@ function buildMdc() {
     box('Nave roof (west slope)', LW + 1.25 * k, LW + 1.25 * (k + 1), 0, FD, EAVE + 0.5 * (k + 1), FH, { color: '#fbfaf6' });
     box('Nave roof (east slope)', LE - 1.25 * (k + 1), LE - 1.25 * k, 0, FD, EAVE + 0.5 * (k + 1), FH, { color: '#fbfaf6' });
   }
-  // exposed white trusses on the column lines (cinematic 98-128; race DVR 34.3, 35.2, 72.5): tie beam, king post, two
-  // queen posts, and a principal rafter under each roof slope (stepped like the roof); purlins along the hall.
-  var TR = { color: '#e9e8e2', solid: false };
+  // Edición MDC, 22-12-2026, con la foto de la biblioteca (default.jpg): por debajo, los faldones son lisos (no a
+  // escalones) y cada cercha es tirante, pendolón y dos jabalcones en diagonal desde el pie del pendolón hasta el par.
+  // Las piezas inclinadas («tilt») solo se dibujan, así que los escalones de arriba siguen siendo el techo sólido y
+  // quedan tapados por estos faldones.
+  var TR = { color: '#e9e8e2', solid: false }, RA = Math.atan2(FH - EAVE, 11 - LW), RS = Math.sin(RA), RC = Math.cos(RA);
+  // Una pieza recta entre dos puntos (x, z) del corte transversal, centrada en y; t de grueso, d de fondo.
+  function lean(nm, xa, za, xb, zb, y, d, t, st) {
+    var L = Math.sqrt((xb - xa) * (xb - xa) + (zb - za) * (zb - za));
+    add('block', nm, r((xa + xb) / 2), r(y), r((za + zb) / 2 - t / 2), 0, { width: r(L), depth: r(d), height: t }, ext(st, { tilt: Math.atan2(zb - za, xb - xa) * 180 / PI }));
+  }
+  // Paralela a la cara de abajo del faldón oeste (de (LW, EAVE) a (11, FH)), off metros por debajo; el este, en espejo.
+  function under(nm, off, y, d, t, st, f0, f1) {
+    var a0 = f0 || 0, a1 = f1 == null ? 1 : f1;
+    var xa = LW + (11 - LW) * a0 + RS * off, za = EAVE + (FH - EAVE) * a0 - RC * off;
+    var xb = LW + (11 - LW) * a1 + RS * off, zb = EAVE + (FH - EAVE) * a1 - RC * off;
+    lean(nm + ' (west)', xa, za, xb, zb, y, d, t, st);
+    lean(nm + ' (east)', FW - xb, zb, FW - xa, za, y, d, t, st);
+  }
+  under('Nave roof soffit', -0.08, FD / 2, FD, 0.16, { color: '#fbfaf6', solid: false }, 0, 1.02);
   for (k = 0; k < COLS.length; k++) {
-    box('Roof truss tie beam', LW, LE, COLS[k] - 0.08, COLS[k] + 0.08, EAVE - 0.12, EAVE + 0.1, TR);
-    box('Roof truss king post', 10.94, 11.06, COLS[k] - 0.06, COLS[k] + 0.06, EAVE + 0.1, FH - 0.5, TR);
-    box('Roof truss queen post', 8.44, 8.56, COLS[k] - 0.06, COLS[k] + 0.06, EAVE + 0.1, EAVE + 0.75, TR);
-    box('Roof truss queen post', 13.44, 13.56, COLS[k] - 0.06, COLS[k] + 0.06, EAVE + 0.1, EAVE + 0.75, TR);
-    for (i = 0; i < 4; i++) {
-      box('Roof truss rafter', LW + 1.25 * i, LW + 1.25 * (i + 1), COLS[k] - 0.07, COLS[k] + 0.07, EAVE + 0.5 * (i + 1) - 0.28, EAVE + 0.5 * (i + 1), TR);
-      box('Roof truss rafter', LE - 1.25 * (i + 1), LE - 1.25 * i, COLS[k] - 0.07, COLS[k] + 0.07, EAVE + 0.5 * (i + 1) - 0.28, EAVE + 0.5 * (i + 1), TR);
-    }
+    box('Roof truss tie beam', LW, LE, COLS[k] - 0.09, COLS[k] + 0.09, EAVE - 0.14, EAVE + 0.12, TR);
+    box('Roof truss king post', 10.92, 11.08, COLS[k] - 0.07, COLS[k] + 0.07, EAVE + 0.12, FH - 0.5, TR);
+    under('Roof truss principal rafter', 0.12, COLS[k], 0.16, 0.24, TR, 0, 0.97);
+    // jabalcones: del pie del pendolón al par, a un poco más de la mitad del faldón
+    var fx = 0.45, sx = LW + (11 - LW) * fx + RS * 0.24, sz = EAVE + (FH - EAVE) * fx - RC * 0.24;
+    lean('Roof truss strut (west)', sx, sz, 10.92, EAVE + 0.2, COLS[k], 0.14, 0.18, TR);
+    lean('Roof truss strut (east)', 11.08, EAVE + 0.2, FW - sx, sz, COLS[k], 0.14, 0.18, TR);
   }
-  for (i = 1; i < 4; i++) {
-    box('Roof purlin', LW + 1.25 * i - 0.05, LW + 1.25 * i + 0.05, 0, FD, EAVE + 0.5 * i - 0.14, EAVE + 0.5 * i, TR);
-    box('Roof purlin', LE - 1.25 * i - 0.05, LE - 1.25 * i + 0.05, 0, FD, EAVE + 0.5 * i - 0.14, EAVE + 0.5 * i, TR);
-  }
+  // correas a lo largo de la nave, pegadas al faldón
+  for (i = 1; i < 4; i++) under('Roof purlin', 0.07, FD / 2, FD, 0.14, TR, i / 4 - 0.02, i / 4 + 0.02);
   box('Roof ridge beam', 10.94, 11.06, 0, FD, FH - 0.64, FH - 0.5, TR);
   var LEAN = [[0, 2, 6.6], [2, 4, 7.3], [4, 5.9, 8.0]];   // x from, x to, ceiling height: low at the outer wall, high at the lattice
   for (k = 0; k < LEAN.length; k++) {

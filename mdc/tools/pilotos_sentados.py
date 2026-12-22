@@ -12,10 +12,10 @@
 import json, math, sys
 
 SEAT = 0.425                                   # el asiento de la silla: a media altura (src/props/room.js)
-SILLAS = {                                     # silla: (camiseta, pelo)
-    'el-609': ('#b9b7a8', '#3b2a20'),
-    'el-610': ('#5f7466', '#1e1a18'),
-    'el-611': ('#3a3d42', '#6b4a2b'),
+SILLAS = {                                     # silla, por su posición (x, y): (camiseta, pelo)
+    (6.7, 18.0): ('#b9b7a8', '#3b2a20'),       # por posición y no por id: los ids cambian al añadir piezas antes
+    (7.3, 18.25): ('#5f7466', '#1e1a18'),
+    (6.7, 15.95): ('#3a3d42', '#6b4a2b'),
 }
 SKIN, JEANS, SHOES, BLACK, RADIO = '#c9a184', '#3a3f4a', '#202226', '#121316', '#1b1d22'
 
@@ -54,10 +54,14 @@ def piezas(shirt, hair):
 def main(path):
     d = json.load(open(path, encoding='utf-8'))
     els = [e for e in d['elements'] if not e['name'].startswith('Seated pilot')]
-    by = {e['id']: e for e in els}
+    def silla(x, y):
+        hay = [e for e in els if e['type'] == 'chair' and abs(e['position']['x'] - x) < 0.01 and abs(e['position']['y'] - y) < 0.01]
+        if len(hay) != 1:
+            sys.exit('pilotos: silla en (%s, %s): %d encontradas' % (x, y, len(hay)))
+        return hay[0]
     nid = max(int(e['id'].split('-')[1]) for e in d['elements'] if e['id'].split('-')[1].isdigit()) + 1
-    for cid, (shirt, hair) in SILLAS.items():
-        c = by[cid]
+    for (sx, sy), (shirt, hair) in SILLAS.items():
+        c = silla(sx, sy)
         fx, fy = round(math.cos(c['yaw'])), round(math.sin(c['yaw']))   # hacia donde mira (cuartos de vuelta)
         lx, ly = -fy, fx                                                  # su izquierda
         x0, y0, z0 = c['position']['x'], c['position']['y'], c['position']['z'] + SEAT
