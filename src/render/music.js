@@ -621,12 +621,22 @@ export class Music {
     this.dropWarm();
   }
 
+  /* Held for a moment, whatever is asked for meanwhile: see MotorAudio.hush. */
+  hush(on) {
+    this.hushed = Boolean(on);
+    if (this.hushed && this.el) {
+      this.el.pause();
+    } else if (!this.hushed && this.wantPlay) {
+      this.resume();
+    }
+  }
+
   resume() {
     if (!this.enabled || (this.context === 'menu' && !this.menuWanted)) {
       return;
     }
     this.wantPlay = true;
-    if (!this.el) {
+    if (!this.el || this.hushed) {
       return;
     }
     this.playPending = true;

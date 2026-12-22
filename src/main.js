@@ -12736,6 +12736,8 @@ export async function boot({ loading, bootStart, mapId }) {
    * them. Not for longer than a press lasts, which is 5 s in Chrome.
    */
   const WARM_MS = 2500;
+  /* And then this long with nothing going on, for what was under way to end. */
+  const HUSH_MS = 500;
   function warmForGoggles() {
     const until = performance.now() + WARM_MS;
     const gl = shell.renderer.getContext();
@@ -12743,6 +12745,7 @@ export async function boot({ loading, bootStart, mapId }) {
     let fence = null;
     gogglesNext = true;
     input.restPads(true);
+    audio.hush(true);
     gogglesSize();
     return new Promise((done) => {
       const look = setInterval(() => {
@@ -12753,15 +12756,35 @@ export async function boot({ loading, bootStart, mapId }) {
         if ((fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.SIGNALED) || performance.now() >= until) {
           clearInterval(look);
           gl.deleteSync(fence);
-          done();
+          hushForGoggles(true);
+          setTimeout(done, HUSH_MS);
         }
       }, 30);
     });
   }
   /*
-   * The pads are left alone while the headset opens and whenever something of
-   * its own is in front (padsAtRest in input.js). Otherwise a radio is read as
-   * ever, and with none there it is only looked for, twice a second.
+   * QUIET WHILE THE HEADSET OPENS. Everything the page asks of the browser on
+   * its own account stops, from just before the session is asked for until
+   * the world runs in it: the pads (padsAtRest in input.js has the flights
+   * that led here), the sound, the lock that keeps the screen on, and the
+   * page's own picture, which is behind the headset by then. Resting the pads
+   * alone was flown and was not enough.
+   */
+  let gogglesHush = false;
+  function hushForGoggles(on) {
+    gogglesHush = on;
+    input.restPads(on);
+    audio.hush(on);
+    if (!on) {
+      keepAwake();
+    } else if (wakeLock) {
+      wakeLock.release().catch(() => {});
+    }
+  }
+  /*
+   * In there the pads are left alone whenever something of the headset's own
+   * is in front. Otherwise a radio is read as ever, and with none there it is
+   * only looked for, twice a second.
    */
   let minder = 0;
   function mindGoggles() {
@@ -12773,6 +12796,9 @@ export async function boot({ loading, bootStart, mapId }) {
     if (!goggles.calm()) {
       input.restPads(true);
       return;
+    }
+    if (gogglesHush) {
+      hushForGoggles(false);
     }
     input.restPads(false);
     if (!input.firstGamepad()) {
@@ -12810,7 +12836,7 @@ export async function boot({ loading, bootStart, mapId }) {
     onEnd: () => {
       gogglesUp = false;
       clearInterval(minder);
-      input.restPads(false);
+      hushForGoggles(false);
       /* Now and not next frame: a rebuild below would find no pipeline to size. */
       pageSize();
       input.attachTouch(sticksBefore);
@@ -12904,7 +12930,7 @@ export async function boot({ loading, bootStart, mapId }) {
     }).finally(() => {
       gogglesNext = false;
       if (!gogglesUp) {
-        input.restPads(false);
+        hushForGoggles(false);
         pageSize();
       }
     });
@@ -12926,7 +12952,9 @@ export async function boot({ loading, bootStart, mapId }) {
     } else {
       requestAnimationFrame(frame);
     }
-    runFrame(nowWall);
+    if (!gogglesHush) {
+      runFrame(nowWall);
+    }
   }
 
   /*
@@ -13050,7 +13078,9 @@ export async function boot({ loading, bootStart, mapId }) {
       timerId = 0;
       requestAnimationFrame(frame);
     }
-    runFrame(performance.now());
+    if (!gogglesHush) {
+      runFrame(performance.now());
+    }
   }
 
   /* Capture mode: where a named subject is, in the Three.js frame, for the

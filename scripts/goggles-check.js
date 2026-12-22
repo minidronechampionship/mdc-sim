@@ -514,7 +514,13 @@ try {
     const note = window.__gogglesNote;
     window.__gogglesNote = (s) => {
       if (s === 'warm') { window.__asks = 0; }
-      if (s === 'settled') { window.__asksOpening = window.__asks; }
+      if (s === 'ask') { window.__drawnAsked = window.__gogglesState().drawn; }
+      if (s === 'started') { window.__drawnStarted = window.__gogglesState().drawn; }
+      if (s === 'settled') {
+        window.__asksOpening = window.__asks;
+        const { ctx, music } = window.__audio;
+        window.__soundOpening = [ctx ? ctx.state : 'none', music.el ? music.el.paused : true];
+      }
       note(s);
     };
   })()`);
@@ -526,6 +532,10 @@ try {
   await until("window.__steps.includes('settled')", 15000);
   check('and it is flying then', (await screen()) === 'flight');
   check('the pads are not asked for while it opens', (await evaluate('window.__asksOpening')) <= 1, await evaluate('window.__asksOpening'));
+  check('nor is anything drawn on the page meanwhile', (await evaluate('window.__drawnStarted - window.__drawnAsked')) === 0, await evaluate('window.__drawnStarted - window.__drawnAsked'));
+  check('there is sound to stop', (await evaluate("window.__audio.ctx ? 'yes' : 'none'")) === 'yes');
+  check('and it is stopped', same(await evaluate('window.__soundOpening'), ['suspended', true]), await evaluate('window.__soundOpening'));
+  await until("window.__audio.ctx.state === 'running'", 5000).then(() => check('until the world runs', true), () => check('until the world runs', false));
   const asks = async () => { const a = await evaluate('window.__asks'); await sleep(1500); return (await evaluate('window.__asks')) - a; };
   const idle = await asks();
   check('nor much with no radio there', idle > 0 && idle <= 12, idle);

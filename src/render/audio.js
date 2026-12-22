@@ -361,6 +361,24 @@ export class MotorAudio {
   }
 
   /*
+   * ALL OF THE SOUND STOPPED FOR A MOMENT, clock and music, and given back as
+   * it was. For a headset session while it opens: see hushForGoggles in
+   * src/main.js. Nothing in between can start it again.
+   */
+  hush(on) {
+    if (Boolean(on) === Boolean(this.hushed)) {
+      return;
+    }
+    this.hushed = Boolean(on);
+    this.music.hush(on);
+    if (!on) {
+      this.wake();
+    } else if (this.ctx && this.ctx.state === 'running') {
+      this.ctx.suspend().catch(() => {});
+    }
+  }
+
+  /*
    * BRING A CONTEXT THE BROWSER TOOK AWAY BACK. bug-453fb074, "SOUND JUST
    * STOPPED WORKING", on a Mac, from a pilot flying a radio. A browser
    * suspends a context for its own reasons (an output device changing, a
@@ -378,7 +396,7 @@ export class MotorAudio {
    */
   wake(automatic = false) {
     const c = this.ctx;
-    if (!c || typeof c.resume !== 'function' || (c.state !== 'suspended' && c.state !== 'interrupted')) {
+    if (this.hushed || !c || typeof c.resume !== 'function' || (c.state !== 'suspended' && c.state !== 'interrupted')) {
       return;
     }
     if (!automatic) {
@@ -399,7 +417,7 @@ export class MotorAudio {
    */
   stateChanged() {
     const c = this.ctx;
-    if (!c) {
+    if (!c || this.hushed) {
       return;
     }
     if (c.state === 'running') {
