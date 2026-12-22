@@ -5268,5 +5268,8 @@ export default {
 "6nbt5k": "Encendido: gira la cabeza y la cámara gira contigo. El gatillo fija como «al frente» hacia donde estés mirando.",
 "4fkrxy": "Apagado: la cámara mira hacia donde mira el quad, como en uno de verdad.",
 "3k11j2": "FPV 3D: la misma pantalla con profundidad, una imagen para cada ojo. Exige más a las gafas.",
-"8hzrk": "VR: vas dentro del quad, con el mundo a tu alrededor. Es lo que más exige a las gafas, y todo gira con el quad: si te mareas, para."
+"8hzrk": "VR: vas dentro del quad, con el mundo a tu alrededor. Es lo que más exige a las gafas, y todo gira con el quad: si te mareas, para.",
+"7q2qxl": "Resolución en VR",
+"1pi8rso": "Con cuánto detalle se dibuja el mundo para cada ojo. Más alta es más nítida y exige más a las gafas: si deja de ir fluido, baja un nivel. Lo verás con los FPS, que se activan en Configuración.",
+"1qva1pd": "Máxima"
 };

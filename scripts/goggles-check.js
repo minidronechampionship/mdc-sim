@@ -38,6 +38,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const shotsArg = process.argv.find((a) => a.startsWith('--shots='));
 const SHOTS = shotsArg ? shotsArg.slice('--shots='.length) : null;
 
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 let failed = 0;
 function check(name, ok, detail) {
   console.log(`  ${ok ? 'pass' : 'FAIL'}  ${name}${detail !== undefined ? `: ${JSON.stringify(detail)}` : ''}`);
@@ -342,12 +343,14 @@ try {
   check('and the two cost the pixels of one', Math.abs((two.w * two.h * 2) / (one.w * one.h) - 1) < 0.03, { one, two });
   const camAfter = await evaluate('window.__watch().cam');
   check('the pilot\'s own camera is where it was', Math.hypot(...camBefore.map((v, i) => v - camAfter[i])) < 0.01, { camBefore, camAfter });
+  await option('vrSharp', 'normal');
   await option('vrMode', 'vr');
   await turnedBy(0, 1200);
   await press('right', 0);
   const round = (await evaluate('window.__xr.look()'));
   check('in VR the world fills both eyes', [round.left, round.right].every((b) => b.l <= 1 && b.b <= 1 && b.r >= round.eye - 2 && b.t >= round.eye - 2), round);
   await shot('vr');
+  check('each eye at the size asked for, whatever the preset allows a screen', same(await canvasIs(), { w: 1200, h: 1200 }), await canvasIs());
   const vr0 = await ahead();
   await turnedBy(-40, 900);
   check('and turns with the head without being asked', Math.abs(apart(vr0, await ahead()) - 40) < 1.5, { by: apart(vr0, await ahead()) });
@@ -360,7 +363,7 @@ try {
   await shot('vr-menu');
   await option('vrMode', 'fpv');
   await sleep(600);
-  check('back on the flat screen', Math.abs((await apartEyes()).shift) <= 1 && (await canvasIs()).w === one.w);
+  check('back on the flat screen', Math.abs((await apartEyes()).shift) <= 1 && (await canvasIs()).w === one.w, { one, now: await canvasIs() });
 
   /* Flown on a Quest: the menu dragged behind the head, because every frame
    * on it read the seated course back out of storage and parsed it. */

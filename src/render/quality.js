@@ -423,6 +423,10 @@ export function bootGuessGraphics(info, s) {
  * world stops being text.
  */
 export function pixelRatioFor(id, scale = 1, viewport = null) {
+  /* A size said in pixels: see VR_SHARP in src/xr/goggles.js. */
+  if (!viewport && held && held.exact) {
+    return Math.max(0.5, scale);
+  }
   const q = qualityFor(id);
   const dpr = (typeof window !== 'undefined' && window.devicePixelRatio) || 1;
   let pr = Math.min(dpr, q.pixelRatioCap) * q.resolutionScale * scale;

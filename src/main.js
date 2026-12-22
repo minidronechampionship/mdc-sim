@@ -12590,6 +12590,22 @@ export async function boot({ loading, bootStart, mapId }) {
   const headEuler = new THREE.Euler(0, 0, 0, 'YXZ');
   const headQuat = new THREE.Quaternion();
   let headLive = false;
+  /* A map's own pipeline has a pixel budget of its own, and its own scale.
+   * Both stand aside for a size said in pixels, and come back after. */
+  let budgetHeld = null;
+  function freePixels(on) {
+    if (budgetHeld) {
+      const { post, pixelBudget, forceScale } = budgetHeld;
+      Object.assign(post, { pixelBudget, forceScale });
+      budgetHeld = null;
+    }
+    const post = on && view ? view.post : null;
+    if (post && post.pixelBudget > 0) {
+      budgetHeld = { post, pixelBudget: post.pixelBudget, forceScale: post.forceScale };
+      post.pixelBudget = Infinity;
+      post.forceScale = 1;
+    }
+  }
   function turnHead() {
     const around = ui.settings.vrMode === 'vr';
     if (!gogglesUp || (!ui.settings.vrHead && !around)) {
@@ -12709,6 +12725,7 @@ export async function boot({ loading, bootStart, mapId }) {
       gogglesUp = false;
       /* Now and not next frame: a rebuild below would find no pipeline to size. */
       holdViewport(null);
+      freePixels(false);
       resizeDirty = true;
       applyResizeIfDirty();
       input.attachTouch(sticksBefore);
@@ -12754,6 +12771,7 @@ export async function boot({ loading, bootStart, mapId }) {
   syncGoggles = () => {
     goggles.setScreen(GOGGLES_SCREENS[ui.settings.vrScreen]);
     goggles.setMode(ui.settings.vrMode);
+    goggles.setSharp(ui.settings.vrSharp);
     if (!gogglesUp) {
       return;
     }
@@ -12762,6 +12780,7 @@ export async function boot({ loading, bootStart, mapId }) {
       return;
     }
     holdViewport(goggles.canvas());
+    freePixels(Boolean(goggles.canvas().exact));
     resizeDirty = true;
     /* Off, the controllers still walk the menus: xrsticks.js calls those out
      * for itself. */

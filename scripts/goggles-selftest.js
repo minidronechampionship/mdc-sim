@@ -671,6 +671,22 @@ console.log('a picture for each eye');
   check('both given back', r.gl.live() === 0, r.gl.live());
 }
 
+console.log('how sharp it is around the pilot');
+{
+  const layerFor = async (mode, sharp, native) => {
+    const r = rig();
+    if (native) { XRWebGLLayer.getNativeFramebufferScaleFactor = () => 1.3; }
+    r.g.setMode(mode);
+    if (sharp) { r.g.setSharp(sharp); }
+    await r.g.start();
+    return { size: r.g.canvas().w, factor: r.session.state.baseLayer.opts.framebufferScaleFactor };
+  };
+  check('as asked, and high unless asked', same([await layerFor('vr'), await layerFor('vr', 'normal')].map((x) => x.size), [1600, 1200]));
+  check('the sharpest on the headset\'s own pixels', same(await layerFor('vr', 'max', true), { size: 2000, factor: 1.3 }));
+  check('where it says how many', (await layerFor('vr', 'max')).factor === undefined);
+  check('and no other', (await layerFor('vr', 'high', true)).factor === undefined && (await layerFor('fpv', 'max', true)).factor === undefined);
+}
+
 console.log('and a second one');
 {
   const second = new FakeSession();

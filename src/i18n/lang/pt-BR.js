@@ -5268,5 +5268,8 @@ export default {
 "6nbt5k": "Ligado: vire a cabeça e a câmera vira junto. O gatilho faz da direção em que você olha o seu “em frente”.",
 "4fkrxy": "Desligado: a câmera olha para onde o quad olha, como em um de verdade.",
 "3k11j2": "FPV 3D: a mesma tela com profundidade, uma imagem para cada olho. Exige mais do headset.",
-"8hzrk": "VR: você vai dentro do quad, com o mundo todo ao seu redor. É o que mais exige do headset, e tudo gira com o quad: se ficar tonto, pare."
+"8hzrk": "VR: você vai dentro do quad, com o mundo todo ao seu redor. É o que mais exige do headset, e tudo gira com o quad: se ficar tonto, pare.",
+"7q2qxl": "Resolução em VR",
+"1pi8rso": "Com quanto detalhe o mundo é desenhado para cada olho. Mais alta é mais nítida e exige mais do headset: se deixar de ficar fluido, desça um nível. O contador de FPS, nas configurações, mostra isso.",
+"1qva1pd": "Máxima"
 };

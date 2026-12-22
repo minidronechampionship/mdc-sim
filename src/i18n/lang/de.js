@@ -5268,5 +5268,8 @@ export default {
 "6nbt5k": "An: Dreh den Kopf, und die Kamera dreht sich mit. Der Trigger macht deine Blickrichtung zu geradeaus.",
 "4fkrxy": "Aus: Die Kamera schaut dorthin, wo der Quad hinschaut, wie bei einem echten.",
 "3k11j2": "FPV 3D: derselbe Bildschirm mit Tiefe, ein Bild für jedes Auge. Fordert das Headset stärker.",
-"8hzrk": "VR: Du sitzt im Quad, die Welt rund um dich. Fordert das Headset am stärksten und dreht sich mit dem Quad: Wird dir schwindlig, hör auf."
+"8hzrk": "VR: Du sitzt im Quad, die Welt rund um dich. Fordert das Headset am stärksten und dreht sich mit dem Quad: Wird dir schwindlig, hör auf.",
+"7q2qxl": "VR-Auflösung",
+"1pi8rso": "Wie fein die Welt für jedes Auge gezeichnet wird. Höher ist schärfer und fordert das Headset mehr: Läuft es nicht mehr flüssig, geh eine Stufe runter. Die FPS-Anzeige in den Einstellungen verrät es dir.",
+"1qva1pd": "Maximal"
 };

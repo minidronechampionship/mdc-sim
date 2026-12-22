@@ -25,7 +25,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   mandos VR. En FPV, «Volar» entra directamente en las gafas; los botones de agarre cambian el tamaño de la pantalla.
   «Seguimiento de la cabeza» (apagado de serie) gira la cámara con la cabeza; el gatillo la vuelve a centrar.
   **FPV 3D**: la misma pantalla con profundidad, una imagen para cada ojo. **VR**: dentro del quad, con el circuito
-  alrededor y siguiendo la cabeza. Con «Mostrar FPS», las gafas enseñan los fotogramas por segundo.
+  alrededor y siguiendo la cabeza, con su propia resolución (normal, alta o máxima). Con «Mostrar FPS», las gafas enseñan los fotogramas por segundo.
   - Probado en una Quest 3 el 2026-12-22. Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
     colgaba (ahora se aplican al quitárselas) y la pantalla copiaba la forma de la ventana, muy ancha y baja.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.

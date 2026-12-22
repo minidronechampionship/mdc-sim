@@ -5241,5 +5241,8 @@
 "6nbt5k": "On: turn your head and the camera turns with it. The trigger makes where you are looking straight ahead.",
 "4fkrxy": "Off: the camera looks where the quad does, as on a real one.",
 "3k11j2": "FPV 3D: the same screen with depth, a picture for each eye. It asks more of the headset.",
-"8hzrk": "VR: you ride in the quad with the world all around you. It asks the most of the headset, and it turns with the quad: if it makes you dizzy, stop."
+"8hzrk": "VR: you ride in the quad with the world all around you. It asks the most of the headset, and it turns with the quad: if it makes you dizzy, stop.",
+"7q2qxl": "VR resolution",
+"1pi8rso": "How fine the world is drawn for each eye. Higher is sharper and asks more of the headset: if it stops being smooth, go down one. Show FPS, in Settings, tells you.",
+"1qva1pd": "Maximum"
 }

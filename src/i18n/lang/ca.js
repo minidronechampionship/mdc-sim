@@ -5269,5 +5269,8 @@ export default {
 "6nbt5k": "Engegat: gira el cap i la càmera gira amb tu. El gallet fixa com a «al davant» cap on estiguis mirant.",
 "4fkrxy": "Apagat: la càmera mira cap on mira el quad, com en un de veritat.",
 "3k11j2": "FPV 3D: la mateixa pantalla amb profunditat, una imatge per a cada ull. Exigeix més a les ulleres.",
-"8hzrk": "VR: vas dins del quad, amb el món al teu voltant. És el que més exigeix a les ulleres, i tot gira amb el quad: si et mareges, para."
+"8hzrk": "VR: vas dins del quad, amb el món al teu voltant. És el que més exigeix a les ulleres, i tot gira amb el quad: si et mareges, para.",
+"7q2qxl": "Resolució en VR",
+"1pi8rso": "Amb quant detall es dibuixa el món per a cada ull. Més alta és més nítida i exigeix més a les ulleres: si deixa d’anar fluid, baixa un nivell. Ho veuràs amb els FPS, que s’activen a Configuració.",
+"1qva1pd": "Màxima"
 };

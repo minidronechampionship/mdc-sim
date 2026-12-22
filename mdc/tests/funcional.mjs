@@ -428,10 +428,14 @@ async function gafas() {
     };
     const plano = await p.evaluate('window.__renderStats().calls');
     const tresD = await modo('fpv3d', 1500);
+    await p.evaluate("void (window.__ui.settings.vrSharp = 'normal')");
     const vr = await modo('vr', 1500);
+    const ancho = () => p.evaluate("document.querySelector('canvas').width");
+    comprobar('gafas: en VR manda su resolución, no el tope de los gráficos', (await ancho()) === 1200, await ancho());
     comprobar('gafas: FPV 3D, la biblioteca una vez para cada ojo', tresD.l.r - tresD.l.l > 100 && tresD.r.r - tresD.r.l > 100 && tresD.ojos > plano * 1.4 && tresD.error === 0, { plano, tresD });
     comprobar('gafas: VR, la biblioteca llena los dos ojos', [vr.l, vr.r].every((b) => b.r - b.l > vr.eye * 0.97 && b.t - b.b > vr.eye * 0.97) && vr.error === 0, vr);
     await modo('fpv', 900);
+    comprobar('gafas: y al dejar el VR vuelve el tope', (await ancho()) !== 1200, await ancho());
     await p.evaluate("void window.__ui.act('back')");
     await p.tap('Escape');
     await p.until("window.__ui.screen === 'paused'", 10000);

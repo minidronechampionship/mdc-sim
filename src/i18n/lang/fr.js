@@ -5268,5 +5268,8 @@ export default {
 "6nbt5k": "Activé : tourne la tête et la caméra tourne avec elle. La gâchette fait de ta direction de regard le tout droit.",
 "4fkrxy": "Désactivé : la caméra regarde là où regarde le quad, comme sur un vrai.",
 "3k11j2": "FPV 3D : le même écran avec du relief, une image pour chaque œil. Demande plus au casque.",
-"8hzrk": "VR : tu es dans le quad, avec le monde tout autour de toi. C’est ce qui demande le plus au casque, et tout tourne avec le quad : si tu as le tournis, arrête."
+"8hzrk": "VR : tu es dans le quad, avec le monde tout autour de toi. C’est ce qui demande le plus au casque, et tout tourne avec le quad : si tu as le tournis, arrête.",
+"7q2qxl": "Résolution en VR",
+"1pi8rso": "La finesse du monde dessiné pour chaque œil. Plus haut est plus net et demande plus au casque : si ce n’est plus fluide, descends d’un cran. L’affichage des FPS, dans les réglages, te le dira.",
+"1qva1pd": "Maximum"
 };

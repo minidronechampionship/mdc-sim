@@ -262,7 +262,7 @@ import {
   FISHEYE_DEFAULT,
   FISHEYE_NAMES,
 } from '../render/lens.js';
-import { GOGGLES_SCREENS, VR_MODES } from '../xr/goggles.js';
+import { GOGGLES_SCREENS, VR_MODES, VR_SHARP } from '../xr/goggles.js';
 import { ScoreHud } from './scorehud.js';
 import {
   GUIDE_KEY, GUIDE_KINDS, guideKind, guidesGiven, lapKindOfKey,
@@ -2143,6 +2143,7 @@ const DEFAULTS = {
   vrScreen: '16:9',
   vrSticks: true,
   vrHead: false,
+  vrSharp: 'high',
   /* Named preset, not a bag of sliders. 'high' is the authored look and
    * the default on a first run that is not a Steam Deck; see
    * src/render/quality.js. A string so loadSettings' typeof gate accepts
@@ -2549,6 +2550,7 @@ export function loadSettings() {
     ['inView', IN_VIEW],
     ['vrMode', VR_MODES],
     ['vrScreen', Object.keys(GOGGLES_SCREENS)],
+    ['vrSharp', Object.keys(VR_SHARP)],
     ['graphicsAutoRaised', ['', ...GRAPHICS_IDS]],
     ['graphicsAutoCeiling', ['', ...GRAPHICS_IDS]],
   ]) {
@@ -12544,6 +12546,16 @@ export class Ui {
             s.vrScreen,
             (v) => (v === 'large' ? 'Large 16:9' : v),
             (v) => { s.vrScreen = v; },
+          ),
+        ] : []),
+        ...(s.vrMode === 'vr' ? [
+          choice(
+            'VR resolution',
+            'How fine the world is drawn for each eye. Higher is sharper and asks more of the headset: if it stops being smooth, go down one. Show FPS, in Settings, tells you.',
+            Object.keys(VR_SHARP),
+            s.vrSharp,
+            (v) => ({ normal: 'Normal', high: 'High', max: 'Maximum' }[v]),
+            (v) => { s.vrSharp = v; },
           ),
         ] : []),
         ...(s.vrMode !== 'web' ? [

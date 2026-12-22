@@ -79,10 +79,20 @@ export const GOGGLES_SCREENS = {
 export const VR_MODES = ['web', 'fpv', 'fpv3d', 'vr'];
 
 /* Two frames cost twice, so in 3D each has half of the pixels: the budget of
- * one. Around the pilot half would be a blur, so each eye has nearly all of
- * them, and render scale is there for a headset that cannot. */
+ * one. */
 const HALF = Math.SQRT1_2;
-const AROUND = { w: 900, h: 900 };
+/*
+ * Around the pilot the picture covers all that an eye sees, so it takes many
+ * more: how many is the pilot's to say, a side of each eye's square. Flown on
+ * a Quest 3 at 900 it lacked them; that headset asks for 1680 by 1760.
+ * `exact`: these are pixels, and no preset's budget, which was measured for
+ * one screen, takes any away. Render scale still does.
+ */
+export const VR_SHARP = {
+  normal: { w: 1200, h: 1200, exact: true },
+  high: { w: 1600, h: 1600, exact: true },
+  max: { w: 2000, h: 2000, exact: true },
+};
 
 const VERT = `#version 300 es
 in vec2 p;
@@ -175,6 +185,7 @@ export function createGoggles(deps) {
   let turned = null;
   let drawn = null;
   let mode = 'fpv';
+  let sharp = 'high';
   /* This frame's pose and what the shell draws from: see eyes(). */
   let pose = null;
   let seen = null;
@@ -514,7 +525,13 @@ export function createGoggles(deps) {
       }, { once: true });
       const gl = renderer.getContext();
       await gl.makeXRCompatible();
-      const l = new XRWebGLLayer(s, gl, { antialias: false, alpha: false, depth: false, stencil: false });
+      /* The glass is less than the headset's own pixels unless it is asked
+       * for, which only the sharpest picture has anything to put in. */
+      const own = mode === 'vr' && sharp === 'max' && XRWebGLLayer.getNativeFramebufferScaleFactor
+        ? { framebufferScaleFactor: XRWebGLLayer.getNativeFramebufferScaleFactor(s) } : {};
+      const l = new XRWebGLLayer(s, gl, {
+        antialias: false, alpha: false, depth: false, stencil: false, ...own,
+      });
       /* The screen is the middle and the edge both, so no blurring of the
        * edges to save the GPU: what is drawn here is two triangles. */
       if (l.fixedFoveation != null) {
@@ -593,10 +610,14 @@ export function createGoggles(deps) {
     setMode(next) {
       mode = next === 'web' ? 'fpv' : next;
     },
+    /* One of VR_SHARP. */
+    setSharp(next) {
+      sharp = next;
+    },
     /* The size the shell draws at, one eye at a time. */
     canvas() {
       if (mode === 'vr') {
-        return AROUND;
+        return VR_SHARP[sharp];
       }
       return mode === 'fpv' ? screen : { w: Math.round(screen.w * HALF), h: Math.round(screen.h * HALF) };
     },
