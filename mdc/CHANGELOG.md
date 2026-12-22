@@ -39,6 +39,7 @@ Base: WebFPV `3ea9293` (2026-12-21), etiqueta `webfpv-2026-12-21`.
 - Circuito: el cartel negro de detrás del árbol lleva el logo entero de la MDC en las dos caras (las pancartas aceptan también `image`).
 - Circuito: tiras LED en las dos paredes de celosía. Se probó una luz de última hora de la tarde y se queda la blanca de mediodía, la de las fotos; la de tarde sigue en `build_track.js` (`TARDE = true`).
 - Circuito: los cuatro tubos del techo bajo la galería este son paneles claros sin luz propia; encendidos se veían blanco puro y quemaban.
+- Circuito: el mostrador de la planta baja es una mesa de trabajo más baja con frontal naranja, dos sillas detrás y en cada puesto la pantalla mirando a la silla con teclado y ratón.
 - Circuito: las dos ventanas altas de los extremos, con la ventana antigua de arenisca rojiza (montantes gruesos y cabeza lobulada en cada luz, aspecto de bloque nuevo «tracery») y la carpintería moderna oscura por dentro.
 - Circuito: las mesas de los pasillos de arriba, pegadas a la pared de celosía y perpendiculares a ella, con sillas a los dos lados; el paso queda junto a la barandilla (antes estaban junto a la barandilla).
 - Circuito: las ventanas de arriba de la nave, tres luces altas con dos montantes (antes, cuadrícula). Las ventanas aceptan `panes` [columnas, filas] para fijar sus cristales.

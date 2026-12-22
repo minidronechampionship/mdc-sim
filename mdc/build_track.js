@@ -477,11 +477,22 @@ function buildMdc() {
 
   // ---- ground floor: fixed pieces and furniture ------------------------------------------
   // (the four ground-floor aisle blocks behind the nave walls are UNKNOWN in the plan: they are simply closed)
-  box('Service counter (orange front, wood ends)', 6.6, 8.2, 14.0, 19.8, 0, 1.1, { color: '#e2852e' });
-  box('Service counter end (wood)', 6.6, 8.2, 13.9, 14.0, 0, 1.1, { color: WOOD });
-  // Edición MDC: las pantallas del mostrador miran a quien se sienta (de través), no a lo largo del mostrador.
-  box('Counter monitor', 7.27, 7.32, 15.2, 15.65, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
-  box('Counter monitor', 7.27, 7.32, 17.7, 18.15, 1.1, 1.45, { look: 'screen', color: DARK, solid: false });
+  // Edición MDC: el mostrador es una mesa de trabajo a 0,76 m con un frontal naranja hacia el pasillo (DJI 0017 46-58 s):
+  // dos sillas detrás, en el lado de la pared (se separa 0,45 m de ella para que quepan), y cada puesto con su pantalla mirando a la silla y el teclado delante.
+  box('Service counter front (orange)', 8.4, 8.65, 14.0, 19.8, 0, 1.05, { color: '#e2852e' });
+  box('Service counter worktop (wood)', 7.05, 8.4, 14.0, 19.8, 0.72, 0.76, { color: WOOD });
+  box('Service counter end (wood)', 7.05, 8.65, 13.9, 14.0, 0, 1.05, { color: WOOD });
+  box('Service counter end (wood)', 7.05, 8.65, 19.8, 19.9, 0, 1.05, { color: WOOD });
+  box('Service counter leg', 7.07, 7.15, 16.86, 16.94, 0, 0.72, { color: WOOD });
+  [15.42, 17.92].forEach(function (cy) {
+    box('Counter monitor', 8.0, 8.03, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { look: 'screen', color: DARK, solid: false });
+    box('Counter monitor back', 8.03, 8.08, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { color: '#2b2d31', solid: false });
+    box('Counter monitor stand', 8.05, 8.11, r(cy - 0.04), r(cy + 0.04), 0.76, 0.86, { color: '#2b2d31', solid: false });
+    box('Counter monitor foot', 7.97, 8.19, r(cy - 0.1), r(cy + 0.1), 0.76, 0.775, { color: '#2b2d31', solid: false });
+    box('Counter keyboard', 7.45, 7.6, r(cy - 0.22), r(cy + 0.22), 0.76, 0.78, { color: '#33363b', solid: false });
+    box('Counter mouse', 7.49, 7.56, r(cy + 0.32), r(cy + 0.36), 0.76, 0.785, { color: '#33363b', solid: false });
+    chair(6.85, cy, 0, 0, '#3a3d42');
+  });
   // timing screen on a stand, west of centre, facing the screen end
   // Edición MDC: con la emisión de OBS de la final (los tres pilotos en carrera, final E; chat difuminado).
   box('Timing screen', 7.7, 9.7, 12.27, 12.33, 0.9, 2.0, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/obs-final-manresa.jpg' });
