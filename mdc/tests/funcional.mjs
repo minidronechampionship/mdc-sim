@@ -1,0 +1,467 @@
+// funcional.mjs: comprueba que la edición MDC hace lo que tiene que hacer.
+//
+//   node mdc/tests/funcional.mjs                todo, medio minuto
+//   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada
+//   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
+//
+// Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
+// Necesita Node 22 y un Chrome o Edge; no instala nada. El navegador va sin ventana y con perfil propio.
+//
+// Lo que no puede decir: si se vuela bien, si suena bien, ni cómo va en un móvil o con una emisora de verdad.
+//
+// This file is part of the MDC edition of WebFPV (GPLv3 or later).
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { RAIZ, correr, libreta } from './comun.mjs';
+import { openPage } from '../../tests/lib/page.js';
+
+const ruta = (p) => path.join(RAIZ, p);
+const leer = (p) => fs.readFileSync(ruta(p), 'utf8');
+const modulo = (p) => import(pathToFileURL(ruta(p)).href);
+const opcion = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').slice(n.length + 3);
+const ACTUALIZAR = process.argv.includes('--actualizar');
+const SOLO = opcion('solo');
+const { notas, comprobar, revisar } = libreta();
+
+const F_PANTALLAS = 'mdc/tests/pantallas.json';
+const F_ASPECTO = 'mdc/tests/aspecto.json';
+const CIRCUITO = 'mdc/mdc-2026-final-manresa.json';
+
+/* Lo que la edición no puede enseñar en ninguna pantalla. Escrito aquí y no leído de mdc.js: si alguien quita una de
+ * su lista sin querer, el test lo dice. */
+const PROHIBIDAS = [
+  'rooms', 'room-back', 'leaderboard', 'seat-board', 'card-board', 'autopost', 'postrun', 'posttime', 'publishcourse',
+  'support', 'partners', 'courses', 'next-track', 'mode-gate', 'editown', 'trackbuilder', 'mapbuilder', 'reportbug',
+  'howto', 'feel',
+];
+
+/* ------------------------------------------------------------------ */
+/* Sin navegador                                                       */
+/* ------------------------------------------------------------------ */
+
+async function ficheros() {
+  const v = await modulo('src/mdc/version.js');
+  const cambios = leer('mdc/CHANGELOG.md');
+  const m = /^## (\d+\.\d+(?:\.\d+)?) — (.+)$/m.exec(cambios);
+  comprobar('la versión es la primera del CHANGELOG', m && m[1] === v.MDC_VERSION, { version: v.MDC_VERSION, changelog: m && m[1] });
+  comprobar('«en pruebas» o publicada, como dice el CHANGELOG', m && /en preparación/.test(m[2]) === !v.MDC_RELEASED,
+    { MDC_RELEASED: v.MDC_RELEASED, changelog: m && m[2] });
+
+  const { TRACKS, MENU_TRACKS } = await modulo('src/render/tracks.js');
+  const ids = [...TRACKS, ...MENU_TRACKS].map((t) => t.id);
+  const hay = fs.readdirSync(ruta('assets/music')).sort();
+  const debe = ids.flatMap((i) => [`${i}.mp3`, `${i}.webm`]).sort();
+  comprobar('en assets/music está la música de la lista y ninguna otra', hay.join() === debe.join(),
+    { sobran: hay.filter((f) => !debe.includes(f)), faltan: debe.filter((f) => !hay.includes(f)) });
+  const PERMITIDAS = ['invisible', 'fulltank', 'dadada', 'bodyinmotion', 'technofestival3', 'chillhouse3'];
+  comprobar('toda la música tiene licencia (CC BY 4.0, apuntada en NOTICE)', ids.every((i) => PERMITIDAS.includes(i)),
+    ids.filter((i) => !PERMITIDAS.includes(i)));
+
+  const i18n = await modulo('src/i18n/i18n.js');
+  comprobar('el catalán está dado de alta', i18n.SHIPPED.includes('ca') && i18n.LANGUAGES.some((l) => l.code === 'ca'));
+  comprobar('index.html es de la edición MDC, con su pantalla de carga',
+    /<html[^>]*data-edition="mdc"/.test(leer('index.html')) && leer('index.html').includes('src/mdc/mdc-boot.css'));
+  for (const f of ['LICENSE', 'NOTICE', 'dist/sim.wasm', 'tests/lib/simmod.js', 'mdc/deploy/wrangler.jsonc']) {
+    comprobar(`está ${f}`, fs.existsSync(ruta(f)));
+  }
+}
+
+async function circuito() {
+  const doc = JSON.parse(leer(CIRCUITO));
+
+  /* La vuelta, con la comprobación del propio circuito. */
+  const sala = {};
+  const src = leer('mdc/build_track.js');
+  const out = (0, eval)(`${src}\n;buildMdc();`);
+  (0, eval)(leer('mdc/tools/check_route.js'));
+  const res = globalThis.checkMdc(out, JSON.parse(leer('mdc/notes/gate_truth.json')), JSON.parse(leer('mdc/notes/plan.json')));
+  comprobar('la línea de carrera está limpia (check_route: bad 0)', res.bad === 0,
+    res.lines.filter((l) => /SOLID|CLEAR|FAIL|BAD|COUNT|ORDER|TIME/.test(l)).slice(0, 8));
+
+  /* El JSON es lo que sale de build_track.js: nadie lo ha tocado a mano. Los pilotos sentados los pone Python. */
+  const sinPilotos = (els) => els.filter((e) => !/^Seated pilot/.test(e.name || ''))
+    .map((e) => JSON.stringify({ ...e, id: undefined })).sort();
+  const a = sinPilotos(doc.elements);
+  const b = sinPilotos(JSON.parse(JSON.stringify(out.doc.elements)));
+  comprobar('el JSON es el que genera build_track.js', a.length === b.length && a.every((e, i) => e === b[i]),
+    { json: a.length, generado: b.length, distinta: a.find((e, i) => e !== b[i]) });
+  comprobar('están los tres pilotos sentados', doc.elements.filter((e) => /^Seated pilot/.test(e.name || '')).length === 69,
+    doc.elements.filter((e) => /^Seated pilot/.test(e.name || '')).length);
+
+  /* El formato: lo que el simulador lee y vuelve a escribir es lo mismo, sin perder ningún campo nuestro. Salvo lo que
+   * el lector ajusta siempre: grosor mínimo de 2 cm, inclinación máxima de 80 grados, media vuelta con otro signo y
+   * espacios dobles de los carteles. */
+  const igual = (k, x, y) => {
+    if (typeof x === 'number' && typeof y === 'number') {
+      const giro = Math.abs(x - y) % (2 * Math.PI);
+      return Math.abs(x - y) < 1e-3 || (k === 'yaw' && Math.min(giro, 2 * Math.PI - giro) < 1e-3)
+        || (['width', 'depth', 'height'].includes(k) && x < 0.02 && y === 0.02) || (k === 'tilt' && Math.abs(x) > 80 && Math.abs(y) === 80);
+    }
+    return JSON.stringify(x) === JSON.stringify(y) || (k === 'text' && x.replace(/\s+/g, ' ') === y);
+  };
+  const model = await modulo('src/trackbuilder/model.js');
+  const plano = model.toPlain(model.normalize(doc).doc);
+  const perdidos = {};
+  const porId = new Map(plano.elements.map((e) => [e.id, e]));
+  const mirar = (quien, antes, luego) => {
+    for (const k of Object.keys(antes)) {
+      if (!igual(k, antes[k], (luego || {})[k])) {
+        (perdidos[`${quien}.${k}`] ||= []).push([antes[k], (luego || {})[k]]);
+      }
+    }
+  };
+  for (const e of doc.elements) {
+    const { position, dims, ...resto } = e;
+    const l = porId.get(e.id);
+    mirar(e.type, resto, l);
+    mirar(`${e.type}.position`, position, l && l.position);
+    mirar(`${e.type}.dims`, dims || {}, l && l.dims);
+  }
+  mirar('field', doc.field, plano.field);
+  for (const k of ['lights', 'ambient', 'sequence', 'name', 'trackClass']) {
+    mirar('doc', { [k]: doc[k] }, plano);
+  }
+  comprobar('el lector de circuitos conserva todos los campos', Object.keys(perdidos).length === 0,
+    Object.fromEntries(Object.entries(perdidos).slice(0, 8).map(([k, v]) => [k, `${v.length}: ${JSON.stringify(v[0])}`])));
+
+  const { courseFromDocument } = await modulo('src/game/trackdoc.js');
+  const curso = courseFromDocument(doc);
+  sala.estilo = curso.roomStyle;
+  comprobar('la nave: medidas, colores, luces y sin las lámparas del motor',
+    curso.roomOwn === true && curso.roomStyle && curso.roomStyle.bare === true && curso.roomStyle.wall === 0xf4f4f1
+    && curso.lights && curso.lights.length === doc.lights.length && curso.ambient === doc.ambient
+    && Math.abs(curso.room.width / curso.room.depth - 22 / 34) < 1e-6,
+    { room: curso.room, estilo: sala.estilo, luces: curso.lights && curso.lights.length, ambient: curso.ambient });
+  /* Un circuito corriente, de los de Mathew, no cambia por llevar nuestro formato. */
+  const llano = { ...doc, elements: doc.elements.filter((e) => e.type === 'chair').slice(0, 2).map(({ color, raised, ...e }) => e), sequence: [], field: { width: 22, depth: 34 } };
+  delete llano.lights;
+  delete llano.ambient;
+  const l2 = model.toPlain(model.normalize(llano).doc);
+  comprobar('un circuito sin nada nuestro sale sin nada nuestro', !('lights' in l2) && !('ambient' in l2) && !('room' in l2.field)
+    && l2.elements.every((e) => !('color' in e) && !('raised' in e)), l2.field);
+}
+
+async function lints() {
+  const nodo = (f, ...a) => correr(process.execPath, [ruta(`scripts/${f}`), ...a]);
+  const [i18n, preload, fresco] = await Promise.all([nodo('i18n-check.js'), nodo('gen-preload.js', '--check'), nodo('fresh-check.js', '--static')]);
+  const malas = i18n.salida.split('\n').filter((l) => /^FAIL/.test(l));
+  /* Sin traducir es una tarea; un hueco o una etiqueta perdidos en una traducción, un error. */
+  const faltan = malas.filter((l) => /missing|no translation|not translated/i.test(l) && /\bca\b/.test(l));
+  revisar('todas las frases están en catalán (mdc/GUIA.md, «Idiomas»)', faltan.length === 0, faltan.slice(0, 12).join('\n         '));
+  comprobar('las traducciones conservan huecos y etiquetas (lint:i18n)', i18n.codigo === 0 || malas.length === faltan.length,
+    malas.filter((l) => !faltan.includes(l)).slice(0, 8).join('\n         ') || i18n.salida.slice(-600));
+  comprobar('la lista de módulos está al día (si no: node scripts/gen-preload.js)', preload.codigo === 0 && fresco.codigo === 0,
+    `${preload.salida.slice(0, 160)} ${fresco.salida.split('\n').filter((l) => /FAIL/.test(l)).join(' ')}`);
+}
+
+/* ------------------------------------------------------------------ */
+/* Con navegador                                                       */
+/* ------------------------------------------------------------------ */
+
+async function navegador({ ancho = 960, alto = 540, semilla = [] } = {}) {
+  /* Se abre en un fichero de texto, para oír la red desde la primera petición del simulador. */
+  const p = await openPage({
+    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: semilla,
+  });
+  const red = [];
+  p.cdp.onEvent((m) => {
+    if (m.method === 'Network.requestWillBeSent' && m.sessionId === p.sessionId) {
+      red.push(m.params.request.url);
+    }
+  });
+  await p.cdp.send('Network.enable', {}, p.sessionId);
+  p.red = red;
+  p.fuera = () => [...new Set(red.filter((u) => /^(https?|wss?):/.test(u) && !u.startsWith(p.origin)).map((u) => new URL(u).host))];
+  p.ir = (url) => p.cdp.send('Page.navigate', { url: `${p.origin}${url}` }, p.sessionId);
+  p.titulo = async (url) => {
+    await p.ir(url);
+    await p.until("window.__shellReady && window.__ui && window.__ui.screen === 'title'", 60000);
+  };
+  p.pantalla = () => p.evaluate('window.__ui.screen');
+  p.accion = (a) => p.evaluate(`void window.__ui.act(${JSON.stringify(a)})`);
+  p.filas = () => p.evaluate("window.__ui.items().map((r) => ({ id: r.action || r.key || r.id, texto: r.label, seccion: Boolean(r.section) }))");
+  /* La red sí la oye p.errors, pero un icono que falta no es cosa nuestra. */
+  p.fallos = () => p.errors.filter((e) => !/favicon\.ico/.test(e));
+  return p;
+}
+const BAJA = "localStorage.getItem('webfpv.settings.v3') || localStorage.setItem('webfpv.settings.v3', JSON.stringify({ graphics: 'low' }))";
+
+async function menus() {
+  const p = await navegador({ semilla: [BAJA] });
+  try {
+    await p.titulo('/mdc/load.html?lang=ca');
+    comprobar('load.html deja el circuito y abre el simulador con el whoop',
+      await p.evaluate("/map=custom&craft=whoop65/.test(location.search) && JSON.parse(localStorage.getItem('webfpv.trackbuilder.autosave.micro.v1')).name.startsWith('MDC 2026 Final')"));
+    comprobar('lleva la piel MDC', await p.evaluate("['mdc', 'mdc-piel', 'no-manga'].every((c) => document.documentElement.classList.contains(c))"));
+    await p.until("document.querySelector('.mdc-brand img')?.complete", 8000).catch(() => {});
+    comprobar('el logo de la MDC, con «basat en WebFPV»', await p.evaluate("(() => { const b = document.querySelector('.mdc-brand'); const r = b && b.querySelector('img').getBoundingClientRect(); return Boolean(b && r.width > 40 && b.querySelector('img').naturalWidth > 0 && /basat en WebFPV/.test(b.textContent)); })()"));
+    comprobar('la letra de los menús es Barlow Condensed, servida desde aquí', await p.evaluate("[...document.fonts].some((f) => /Barlow Condensed/.test(f.family) && f.status === 'loaded')")
+      && await p.evaluate("[...document.querySelectorAll('.screen-title *')].some((e) => e.offsetWidth && /Fly|Vola|Volar/.test(e.textContent) && /^\"?Barlow Condensed/.test(getComputedStyle(e).fontFamily))"),
+    await p.evaluate("[...document.fonts].map((f) => `${f.family} ${f.weight} ${f.status}`).join()"));
+    comprobar('antes de tocar nada no se descarga música', !p.red.some((u) => /assets\/music\//.test(u)), p.red.filter((u) => /assets\/music/.test(u)));
+
+    /* Las filas de cada pantalla. */
+    const ahora = {};
+    const textos = {};
+    const apuntar = async (nombre) => {
+      const f = await p.filas();
+      ahora[nombre] = f.map((r) => r.id);
+      textos[nombre] = Object.fromEntries(f.map((r) => [r.id, r.texto]));
+    };
+    await apuntar('title');
+    const fin = textos.title;
+    comprobar('al final del título, «WebFPV, la versió completa» y la salida', ahora.title.slice(-2).join() === 'mdc-webfpv,host-back'
+      && fin['mdc-webfpv'] === 'WebFPV, la versió completa' && fin['host-back'] === '‹ Sortir i tornar a la web de la MDC', fin);
+    for (const [accion, pantalla] of [['quad', 'quad'], ['pilot', 'pilot'], ['credits', 'credits']]) {
+      await p.accion(accion);
+      await p.until(`window.__ui.screen === '${pantalla}'`, 5000);
+      await apuntar(pantalla);
+      if (pantalla === 'credits') {
+        const c = await p.evaluate(`(() => { const r = window.__ui.creditsRoll; return {
+          texto: r.querySelector('.mdc-about')?.textContent || '', socios: r.querySelectorAll('.credit.partner').length,
+          fotos: r.querySelectorAll('.credit.person img, .credit.person .credit-stack').length,
+          betaflight: r.querySelectorAll('[aria-label="Betaflight"], img[alt="Betaflight"]').length, nombre: /Betaflight/.test(r.textContent),
+          mathew: /Mathew Harvey/.test(r.textContent), legal: r.querySelector('.credits-legal')?.textContent || '' }; })()`);
+        const v = await modulo('src/mdc/version.js');
+        comprobar('«Acerca de»: la edición, su versión y el código', c.texto.includes(v.versionLine()) && /miquelferrarons/.test(c.texto) && /mdc-sim/.test(c.texto), c.texto);
+        comprobar('«Acerca de»: los créditos de la música', /Camilla North x Jens East/.test(c.texto) && /Sascha Ende/.test(c.texto) && /CC BY 4\.0/.test(c.texto), c.texto);
+        comprobar('«Acerca de»: Mathew y Betaflight, en palabras', c.mathew && c.nombre && c.betaflight === 0, c);
+        comprobar('«Acerca de»: sin socios ni fotos de personas', c.socios === 0 && c.fotos === 0 && !/partners' marks/.test(c.legal), c);
+      }
+      await p.accion('back');
+      await p.until("window.__ui.screen === 'title'", 5000);
+      comprobar(`«Atrás» desde ${pantalla} vuelve al título, no a las cartas de modos`, await p.evaluate('window.__ui.craftGate !== true'));
+    }
+    comprobar('solo se vuela el whoop', await p.evaluate("(() => { const u = window.__ui; u.act('quad'); const r = u.items().find((x) => x.label === 'Aircraft'); u.act('back'); return u.settings.airframe === 'whoop65' && r.action === 'noop'; })()"));
+
+    /* Escape en el título no lleva a ningún sitio. */
+    await p.tap('Escape');
+    await p.sleep(400);
+    comprobar('Escape en el título se queda en el título', (await p.pantalla()) === 'title' && await p.evaluate('window.__ui.craftGate !== true'));
+    /* El primer gesto (Escape no lo es para el navegador): suena la música de los menús. */
+    await p.tap('ArrowDown');
+    await p.until("window.__audio.music.el && !window.__audio.music.el.paused && window.__audio.music.el.currentTime > 0", 8000).catch(() => {});
+    comprobar('con el primer gesto suena Chill House en los menús', await p.evaluate("/chillhouse3\\./.test(window.__audio.music.el?.src || '') && window.__audio.music.el.currentTime > 0"), p.red.filter((u) => /assets\/music/.test(u)));
+
+    /* Las puertas de WebFPV que la edición cierra. */
+    await p.evaluate("void (window.__abre = [], window.open = (...a) => { window.__abre.push(a); return null; })");
+    await p.accion('mdc-webfpv');
+    comprobar('«WebFPV, la versió completa» abre webfpv.org en otra pestaña', (await p.evaluate("window.__abre.map((a) => a.join(' ')).join()")) === 'https://webfpv.org/sim/ _blank noopener');
+    comprobar('sin ventana de donativos ni cuestionario', await p.evaluate("(() => { const u = window.__ui; u.openFeelReport(); return u.supportPromptBlocked() === true && !document.querySelector('.name-dialog:not([hidden])'); })()"));
+
+    /* A volar y pausa. */
+    await p.accion('fly');
+    await p.until("window.__ui.screen === 'launch'", 10000);
+    await apuntar('launch');
+    await p.accion('launch-go');
+    await p.until("window.__map().ready && window.__ui.screen === 'flight'", 60000);
+    const m = await p.evaluate('window.__map()');
+    comprobar('se vuela el circuito de la MDC, con sus 35 pasos', m.id === 'custom' && /^MDC 2026 Final/.test(m.name) && m.gates === 35, { id: m.id, name: m.name, gates: m.gates });
+    await p.tap('Escape');
+    await p.until("window.__ui.screen === 'paused'", 10000);
+    await apuntar('paused');
+    comprobar('al final de la pausa, WebFPV y la salida', ahora.paused.slice(-2).join() === 'mdc-webfpv,host-back', ahora.paused.slice(-3));
+    await p.accion('title');
+    await p.until("window.__ui.screen === 'title'", 20000);
+    comprobar('«Salir al título» vuelve al título, no a las cartas de modos', await p.evaluate('window.__ui.craftGate !== true'));
+
+    /* Las que cuesta alcanzar: sus filas, pedidas al simulador sin entrar. */
+    for (const s of ['results', 'advanced', 'rates', 'pids']) {
+      const f = await p.evaluate(`(() => { const u = window.__ui; const o = u.screen; u.screen = '${s}'; try { return u.items().map((r) => r.action || r.key || r.id); } finally { u.screen = o; } })()`);
+      ahora[s] = f;
+    }
+
+    for (const [s, f] of Object.entries(ahora)) {
+      const malas = f.filter((id) => PROHIBIDAS.includes(id));
+      comprobar(`${s}: nada de lo que la edición quita`, malas.length === 0, malas);
+    }
+    if (ACTUALIZAR) {
+      fs.writeFileSync(ruta(F_PANTALLAS), `${JSON.stringify(ahora, null, 1)}\n`);
+      console.log(`  escrito  ${F_PANTALLAS}`);
+    } else {
+      const antes = JSON.parse(leer(F_PANTALLAS));
+      for (const s of Object.keys(antes)) {
+        const nuevas = (ahora[s] || []).filter((x) => !antes[s].includes(x));
+        const faltan = antes[s].filter((x) => !(ahora[s] || []).includes(x));
+        revisar(`${s}: las mismas filas que se dieron por buenas`, nuevas.length + faltan.length === 0,
+          { nuevas: nuevas.map((x) => `${x} (${(textos[s] || {})[x] || '?'})`), 'ya no están': faltan });
+      }
+    }
+    /* El cierre de red de la edición: aunque algo nuevo quiera llamar a casa de Mathew, no sale. */
+    const cierre = await p.evaluate(`Promise.all(['https://webfpv.org/board/api/x', 'https://example.com/x'].map((u) => fetch(u).then((r) => 'salió ' + r.status, () => 'cerrado')))`);
+    comprobar('la red está cerrada: una llamada a otro servidor no sale', cierre.every((c) => c === 'cerrado')
+      && !p.fuera().some((h) => /webfpv\.org|example\.com/.test(h)), { cierre, fuera: p.fuera() });
+    comprobar('no se habla con ningún servidor, salvo el de three.js', p.fuera().every((h) => h === 'cdn.jsdelivr.net'), p.fuera());
+    comprobar('sin errores en la consola (menús)', p.fallos().length === 0, p.fallos().slice(0, 5));
+
+    /* La salida, de verdad y lo último: se va de la página. */
+    let salida = '';
+    p.cdp.onEvent((x) => {
+      if (x.method === 'Network.requestWillBeSent' && x.params.type === 'Document') {
+        salida = x.params.request.url;
+      }
+    });
+    await p.cdp.send('Network.setBlockedURLs', { urls: ['*minidronechampionship.com*'] }, p.sessionId);
+    await p.accion('host-back');
+    for (let i = 0; i < 30 && !salida; i += 1) {
+      await p.sleep(100);
+    }
+    comprobar('la salida lleva a la web de la MDC, en catalán', salida === 'https://minidronechampionship.com/?menu&from=sim&lang=ca', salida);
+  } finally {
+    await p.close();
+  }
+}
+
+/* Lo que la web de la MDC le pasa al simulador. */
+async function web() {
+  /* En un navegador en castellano: cuenta el idioma del simulador, no el suyo. */
+  const p = await navegador({ semilla: [BAJA, "Object.defineProperty(navigator, 'languages', { get: () => ['es-ES'] })"] });
+  try {
+    const vuelta = encodeURIComponent('https://minidronechampionship.com/?menu&from=sim&lang=es');
+    await p.titulo(`/mdc/load.html?back=${vuelta}&backLabel=${encodeURIComponent('‹ Volver a la MDC')}&title=start&lang=es`);
+    const fila = () => p.evaluate("window.__ui.items().find((r) => r.action === 'host-back')");
+    let f = await fila();
+    comprobar('?back= y ?backLabel= ponen la fila de salida', f && f.label === '‹ Volver a la MDC' && /Sale del simulador/.test(f.note), f);
+    comprobar('en castellano, la fila de WebFPV también', await p.evaluate("window.__ui.items().find((r) => r.action === 'mdc-webfpv').label") === 'WebFPV, la versión completa');
+    /* La cámara del título, a su distancia de los pads (en metros del motor: 3,4 por metro de verdad). */
+    const lejos = () => p.evaluate("(() => { const c = window.__replayInfo().cameraPosition; const s = window.__map().spawn; return Number(Math.hypot(c.x - s.x, c.y - s.y, c.z - s.z).toFixed(1)); })()");
+    const cerca = await lejos();
+    comprobar('el título mira desde la salida', cerca < 6, { distancia: cerca });
+
+    /* Una dirección que no es de web no entra. */
+    await p.titulo('/index.html?map=custom&craft=whoop65&lang=en&piel=off&back=javascript:alert(1)');
+    f = await fila();
+    comprobar('?back=javascript: no entra: manda la salida de la MDC', f && f.label === '‹ Exit to the MDC website', f);
+    comprobar('?piel=off quita la piel y nada más', await p.evaluate("document.documentElement.classList.contains('mdc') && !document.documentElement.classList.contains('mdc-piel')"));
+
+    /* Con ?edition=web es WebFPV: nuestros ganchos no hacen nada. */
+    await p.titulo('/index.html?map=custom&craft=whoop65&edition=web&lang=en');
+    const w = await p.filas();
+    comprobar('con ?edition=web los ganchos no tocan nada', !w.some((r) => r.id === 'mdc-webfpv' || r.id === 'host-back')
+      && await p.evaluate("!document.documentElement.classList.contains('mdc')") && w.some((r) => PROHIBIDAS.includes(r.id)), w.map((r) => r.id));
+    const orbita = await lejos();
+    comprobar('y allí el título da la vuelta al circuito, como siempre', orbita > 12, { distancia: orbita });
+  } finally {
+    await p.close();
+  }
+}
+
+/* Con qué idioma abre load.html según el navegador y lo que ya haya elegido el piloto. */
+async function entrada() {
+  const casos = [
+    ['ca-ES', '', '', 'ca'], ['es-ES', '', '', 'es'], ['eu', '', '', 'es'], ['gl', '', '', 'es'], ['fr-FR', '', '', null],
+    ['ca', '', 'en', null], ['es', '?lang=ca', '', 'ca'], ['ca', '?lang=en&title=start', '', 'en'],
+  ];
+  /* El caso va detrás de la almohadilla, que load.html no mira. */
+  const p = await navegador({ ancho: 320, alto: 180, semilla: [`{ const [nav, elegido] = location.hash.slice(1).split(',');
+    if (nav) { Object.defineProperty(navigator, 'languages', { get: () => [nav] }); localStorage.clear(); if (elegido) { localStorage.setItem('webfpv.lang.v1', elegido); } } }`] });
+  let destino = '';
+  p.cdp.onEvent((m) => {
+    if (m.method === 'Network.requestWillBeSent' && m.params.type === 'Document' && /index\.html/.test(m.params.request.url)) {
+      destino = m.params.request.url;
+    }
+  });
+  try {
+    await p.cdp.send('Network.setBlockedURLs', { urls: ['*index.html*'] }, p.sessionId);
+    for (const [nav, query, elegido, espera] of casos) {
+      destino = '';
+      await p.ir(`/mdc/load.html${query || `?caso=${casos.findIndex((c) => c[0] === nav)}`}#${nav},${elegido}`);
+      for (let i = 0; i < 80 && !destino; i += 1) {
+        await p.sleep(50);
+      }
+      const q = destino ? new URL(destino).searchParams : new URLSearchParams('lang=nada');
+      comprobar(`load.html${query} en un navegador en ${nav}${elegido ? `, con ${elegido} elegido` : ''}: ${espera || 'lo decide el simulador'}`,
+        q.get('lang') === espera && q.get('map') === 'custom' && q.getAll('lang').length <= 1, destino);
+    }
+  } finally {
+    await p.close();
+  }
+}
+
+/* La vuelta de carrera grabada, pasada por el contador de puertas de verdad, y el aspecto en unos cuantos sitios. */
+async function vuelta() {
+  const p = await navegador({ ancho: 640, alto: 480, semilla: [BAJA] });
+  try {
+    await p.ir('/mdc/load.html?lang=ca&fly=1&still=24&size=320&route=/mdc/tools/route.json&look=/mdc/tools/look.json');
+    await p.until('window.__fly && window.__fly.isReady', 60000);
+    const r = await p.evaluate("import('/mdc/tools/fly_race.js').then((m) => m.flyRace())");
+    const orden = r.list.map((x) => x.station);
+    comprobar('la vuelta grabada pasa las 35 puertas, en orden', r.stations === 35 && orden.slice(0, 35).every((s, i) => s === i), { ...r, list: orden.join(' ') });
+    comprobar('y cierra una vuelta en su tiempo (55,46 s)', r.laps.length === 1 && Math.abs(r.laps[0] - 55460) < 150, r.laps);
+    /* Movida medio metro a un lado, la misma vuelta no puede contar: que el contador no regale puertas. */
+    const mal = await p.evaluate("import('/mdc/tools/fly_race.js').then((m) => m.flyRace(60, [0, 0, 6]))");
+    comprobar('volando seis metros por encima no cuenta', mal.credited < 3, { contadas: mal.credited });
+
+    const LADO = [16, 12];
+    const ahora = {};
+    const fotos = {};
+    for (const t of [24, 30, 38, 46, 56, 64, 74]) {
+      await p.evaluate(`window.__fly.pose(${t}).then(() => window.__fly.pose(${t})).then(() => 0)`);
+      const g = await p.evaluate(`window.__fly.grab().then((u) => new Promise((ok) => { const i = new Image(); i.onload = () => {
+        const c = document.createElement('canvas'); c.width = ${LADO[0]}; c.height = ${LADO[1]}; const x = c.getContext('2d', { willReadFrequently: true });
+        x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, c.width, c.height); const d = x.getImageData(0, 0, c.width, c.height).data; const o = [];
+        for (let k = 0; k < d.length; k += 4) { o.push(d[k], d[k + 1], d[k + 2]); } ok({ u, o }); }; i.src = u; }))`);
+      ahora[t] = g.o;
+      fotos[t] = g.u;
+    }
+    const media = (l) => l.reduce((s, v) => s + v, 0) / l.length;
+    comprobar('en ningún sitio se ve negro ni quemado', Object.values(ahora).every((l) => media(l) > 25 && media(l) < 235),
+      Object.fromEntries(Object.entries(ahora).map(([t, l]) => [t, Math.round(media(l))])));
+    if (ACTUALIZAR) {
+      fs.writeFileSync(ruta(F_ASPECTO), `${JSON.stringify(ahora)}\n`);
+      console.log(`  escrito  ${F_ASPECTO}`);
+    } else {
+      const antes = JSON.parse(leer(F_ASPECTO));
+      const dif = Object.fromEntries(Object.keys(antes).map((t) => [t, Number(media(antes[t].map((v, i) => Math.abs(v - ahora[t][i]))).toFixed(1))]));
+      const lejos = Object.keys(dif).filter((t) => !(dif[t] < 6));
+      let donde = '';
+      if (lejos.length) {
+        const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mdc-aspecto-'));
+        for (const t of lejos) {
+          fs.writeFileSync(path.join(dir, `segundo-${t}.jpg`), Buffer.from(fotos[t].split(',')[1], 'base64'));
+        }
+        donde = `fotos en ${dir}`;
+      }
+      revisar('la biblioteca se ve como cuando se dio por buena', lejos.length === 0, { 'diferencia por segundo de vuelta (máximo 6)': dif, donde });
+      if (process.argv.includes('--todo')) {
+        console.log(`           diferencia de aspecto: ${JSON.stringify(dif)}`);
+      }
+    }
+    comprobar('sin errores en la consola (vuelo)', p.fallos().length === 0, p.fallos().slice(0, 5));
+  } finally {
+    await p.close();
+  }
+}
+
+/* ------------------------------------------------------------------ */
+
+const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta };
+const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
+if (!elegidas.length) {
+  console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
+  process.exit(1);
+}
+const t0 = Date.now();
+const tiempos = [];
+const hacer = async ([n, fn]) => {
+  const t = Date.now();
+  await fn().catch((e) => comprobar(`${n}: ha llegado al final`, false, e.stack || e.message));
+  tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
+};
+/* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta'];
+await Promise.all([
+  ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
+  (async () => {
+    for (const e of elegidas.filter(([n]) => CON_NAVEGADOR.includes(n))) {
+      await hacer(e);
+    }
+  })(),
+]);
+const rotas = notas.filter((n) => !n.ok && n.tipo === 'ROTURA').length;
+const dudas = notas.filter((n) => !n.ok && n.tipo === 'REVISAR').length;
+console.log(`funcional: ${notas.length - rotas - dudas} de ${notas.length} bien, ${rotas} rotas, ${dudas} por revisar (${((Date.now() - t0) / 1000).toFixed(0)} s: ${tiempos.join(', ')})`);
+process.exit(rotas ? 1 : dudas ? 3 : 0);

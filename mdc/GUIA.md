@@ -34,10 +34,13 @@ del zip de la primera entrega y quedan como histórico.
 | `staging_deploy`, `production_deploy` | Lo publicado en sim-staging y en sim. Un push aquí despliega (ver «Despliegue»). |
 
 - **Traer cambios de Mathew:**
-  1. `git fetch upstream`;
+  1. `node mdc/tests/compat.mjs`: lo prueba todo en una carpeta aparte y dice si es compatible (ver «Tests»);
   2. fusionar `upstream/main` en `staging`;
-  3. ponerle la etiqueta `webfpv-AAAA-MM-DD` al commit fusionado;
-  4. anotarla en `WEBFPV_BASE` de `src/mdc/version.js`.
+  3. `node scripts/gen-preload.js` (la lista de módulos, con los nuestros), traducir las frases que falten y decidir
+     las filas de menú nuevas;
+  4. ponerle la etiqueta `webfpv-AAAA-MM-DD` al commit fusionado;
+  5. anotarla en `WEBFPV_BASE` de `src/mdc/version.js`;
+  6. `node mdc/tests/funcional.mjs` tiene que acabar sin nada roto ni por revisar.
   
   Para ver qué falta: `git log webfpv-AAAA-MM-DD..upstream/main`.
 - **Versión:** `src/mdc/version.js` (`MDC_VERSION`, `MDC_RELEASED`) y `mdc/CHANGELOG.md`. Las 1.x son de contenido y
@@ -50,7 +53,7 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 
 1. **Trabajar:** en `staging` (o en una rama tuya que sale de `staging`). Commit y push cuando quieras: no publica
    nada, solo comparte.
-2. **Probar en local** (ver «Probar en local»). Si cambia el circuito, se edita `mdc/build_track.js` (nunca el JSON
+2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
    comprueba la vuelta; si no sale `bad: 0`, no escribe nada. Luego, mirarlo volando en local.
 3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
@@ -74,6 +77,7 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
 
 ## Dónde está cada cosa
 
+- **`mdc/tests/`:** los tests (ver «Tests»).
 - **`src/mdc/`:**
   - `mdc.js`: ganchos de menús. `mdcItems` reordena y recorta filas; `mdcAction`, `mdcCredits` y `mdcCraftItem`
     (fuerza el whoop65); `mdcHostBack` es la salida por defecto a la web.
@@ -138,6 +142,31 @@ Desde la 1.0.3 el simulador va en catalán, además de los idiomas de Mathew (ca
   capcineig, estacionari, enlairar-se, topada, porta, volta, forat, tauler (el board de Mathew), sala, amfitrió,
   graella de sortida, de cantell, cap per avall, «Manga i puntuació». Las personas con artículo: «en Mathew»,
   «en Joshua Bardwell», «en Heads».
+
+## Tests
+
+Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publican nada.
+
+| Orden | Qué responde | Tarda |
+|---|---|---|
+| `node mdc/tests/compat.mjs` | ¿Lo último de Mathew es compatible con nuestra edición? | 40 s |
+| `node mdc/tests/funcional.mjs` | ¿Nuestra edición hace lo que tiene que hacer? | 30 s |
+
+- **`compat.mjs`** pide lo último a GitHub, lo fusiona con lo commiteado en una carpeta temporal (no toca la rama),
+  enseña los commits nuevos, los ficheros que hemos tocado los dos, los conflictos con su línea y las frases por
+  traducir, y pasa los tests funcionales sobre el resultado. Acepta otro commit (`compat.mjs <commit>`), `--sin-red` y
+  `--conservar` (deja la carpeta para mirarla).
+- **`funcional.mjs`** va por partes (`--solo=menus,web`): `ficheros` (versión, música, licencias), `circuito` (la línea
+  de carrera, el JSON y el formato), `lints` (traducciones y lista de módulos), `menus` (filas, piel, «Acerca de», red
+  cerrada, volar, pausa y salida), `web` (`?back=`, `?title=`, `?piel=off`), `entrada` (con qué idioma abre `load.html`)
+  y `vuelta` (la vuelta de carrera grabada por el contador de puertas de verdad, y el aspecto en siete sitios).
+  `--todo` enseña también lo que va bien.
+- **Cómo leerlo:** `ROTURA` es algo nuestro que ha dejado de funcionar. `REVISAR` es algo que ha cambiado y decide una
+  persona: una fila de menú nueva, otra luz, una frase sin traducir.
+- **Si el cambio es bueno** (una fila que se queda, un circuito con otro aspecto): mirarlo antes en local y luego
+  `node mdc/tests/funcional.mjs --actualizar`, que reescribe `mdc/tests/pantallas.json` y `aspecto.json`. Para quitar una
+  fila: `MDC_HIDDEN_ACTIONS` en `src/mdc/mdc.js` y `PROHIBIDAS` en `funcional.mjs`.
+- **Lo que no dicen:** si se vuela bien, si suena bien, ni cómo va en un móvil o con una emisora de verdad.
 
 ## Probar en local
 
