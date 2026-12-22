@@ -554,7 +554,8 @@ async function diario() {
     await p.until('window.__xr.frames > 5', 30000);
     await p.sleep(1500);
     await p.evaluate("void setTimeout(() => { throw new Error('prueba del diario'); }, 0)");
-    await p.evaluate('void setTimeout(() => { const t = performance.now(); while (performance.now() - t < 4000) {} }, 100)');
+    /* Sin los pasos durante el atasco: el «wake» del vigilante alarga el plazo y taparía el fallo. */
+    await p.evaluate('void setTimeout(() => { window.__gogglesNote = null; const t = performance.now(); while (performance.now() - t < 6000) {} }, 100)');
     await p.sleep(3500);
     const todo = () => lineas.flatMap((l) => l.lote);
     /* Hasta que llegue, y no un rato fijo: el ordenador de GitHub va mucho más lento. */
@@ -567,13 +568,16 @@ async function diario() {
     const callada = todo().find((x) => x.que === 'callada');
     comprobar('diario: avisa mientras la página está colgada', Boolean(callada && callada.dato.ultimo), callada);
     const hay = (que, si) => todo().some((x) => x.que === que && si(x.dato));
-    await llega(() => hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 1500) && hay('paso', (d) => d === 'shown'));
+    await llega(() => hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 5000) && hay('paso', (d) => d === 'shown'));
     const pasos = todo().filter((x) => x.que === 'paso').map((x) => x.dato);
     comprobar('diario: los pasos de la entrada', ['ask', 'session', 'compatible', 'layer', 'spaces', 'start', 'started', 'shown'].every((x) => pasos.includes(x)), pasos);
     const e = todo().filter((x) => x.que === 'estado').at(-1);
     comprobar('diario: y el estado del dibujo', e && e.dato.up && e.dato.asked > 0 && e.dato.drawn > 0 && e.dato.canvas[0] === 1200, e);
-    comprobar('diario: los errores y la vuelta', hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 1500),
+    comprobar('diario: los errores y la vuelta', hay('error', (d) => /prueba del diario/.test(d)) && hay('vuelve', (d) => d > 5000),
       todo().filter((x) => x.que === 'error' || x.que === 'vuelve' || x.que === 'callada'));
+    await llega(() => todo().slice(todo().findIndex((x) => x.que === 'vuelve' && x.dato > 5000)).some((x) => x.que === 'estado'));
+    comprobar('diario: y sigue contando después de un atasco', !hay('fin', () => true)
+      && todo().slice(todo().findIndex((x) => x.que === 'vuelve' && x.dato > 5000)).some((x) => x.que === 'estado'), todo().slice(-4));
     comprobar('diario: nada del piloto', !/pilotName|callsign|"name"|email|lap/i.test(JSON.stringify(lineas)));
     const pide = (cabeza, body) => receptor.fetch(new Request(`${aqui}/mdc/diario`, { method: 'POST', headers: cabeza, body })).then((s) => s.status);
     comprobar('diario: el receptor rechaza lo de fuera, lo enorme y lo roto', same([await pide({ origin: 'https://otra.web' }, '{}'), await pide({ origin: aqui }, 'x'.repeat(40000)), await pide({ origin: aqui }, '{')], [403, 413, 400]));

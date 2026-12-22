@@ -33,15 +33,17 @@ export function abrirDiario() {
   }
 
   function late() {
+    /* Primero si sigue en las gafas: tras un atasco largo el plazo ya ha
+     * pasado, y es justo cuando interesa seguir contando. */
+    const s = estado();
+    if (s.up || s.starting) {
+      hasta = performance.now() + COLA_MS;
+    }
     if (performance.now() > hasta) {
       clearInterval(reloj);
       reloj = 0;
       manda('fin');
       return;
-    }
-    const s = estado();
-    if (s.up || s.starting) {
-      hasta = performance.now() + COLA_MS;
     }
     manda('estado', s);
   }
