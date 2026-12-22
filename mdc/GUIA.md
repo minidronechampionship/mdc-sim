@@ -127,6 +127,11 @@ Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una ra
 - El push lo despliega GitHub Actions (`.github/workflows/deploy.yml`, pestaña Actions del repositorio), que al acabar
   comprueba que la web responde. No hace falta cuenta de Cloudflare: basta con poder hacer push. Usa los secretos
   `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` del repositorio.
+- **Seguridad:** el repositorio es público, pero solo quien tiene permiso de escritura puede hacer push, y la acción
+  solo corre con un push a las ramas de despliegue (nunca con pull requests ni en forks). El token vive en los
+  entornos `staging` y `production` de GitHub, que solo se abren desde su rama de despliegue. Una regla impide forzar
+  o borrar `staging`, `production`, `staging_deploy` y `production_deploy`. Solo se admiten acciones de GitHub,
+  fijadas a un commit. Si se cambia la acción, mantener todo esto.
 - Siempre en avance rápido, nunca forzado. `production_deploy` solo cuando lo diga quien lleva la MDC, con la versión
   cerrada antes (ver «Versión»).
 - A mano (necesita `wrangler login` con la cuenta de Cloudflare de la MDC): `bash mdc/deploy/deploy.sh staging|production`
@@ -139,7 +144,6 @@ Cloudflare, solo archivos estáticos (gratis). **Publicar es hacer push a una ra
 
 - Catalán en el simulador.
 - Prueba en móvil.
-- Protección de `production_deploy` en GitHub, si entra más gente con permiso de escritura (el token de
-  Cloudflare lo puede usar cualquiera que pueda cambiar la acción).
+- Exigir verificación en dos pasos en la organización cuando Miquel haya aceptado (quien no la tenga, sale).
 - Avisar a Mathew de tres errores suyos: el scroll de «Atrás», el temblor de la ayuda del menú y el hueco XHR.
   Hay una propuesta de PR en `mdc/pr-volver-a-la-web/`.
