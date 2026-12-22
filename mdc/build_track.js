@@ -314,7 +314,8 @@ function buildMdc() {
     box('Nave roof (east slope)', LE - 1.25 * (k + 1), LE - 1.25 * k, 0, FD, EAVE + 0.5 * (k + 1), FH, { color: '#fbfaf6' });
   }
   // Edición MDC, 22-12-2026, con la foto de la biblioteca (default.jpg): por debajo, los faldones son lisos (no a
-  // escalones) y cada cercha es tirante, pendolón y dos jabalcones en diagonal desde el pie del pendolón hasta el par.
+  // escalones) y cada cercha es un triángulo hueco: el tirante y los dos pares hasta la cumbrera, sin pendolón ni
+  // jabalcones (revisado con la foto ampliada).
   // Las piezas inclinadas («tilt») solo se dibujan, así que los escalones de arriba siguen siendo el techo sólido y
   // quedan tapados por estos faldones.
   var TR = { color: '#e9e8e2', solid: false }, RA = Math.atan2(FH - EAVE, 11 - LW), RS = Math.sin(RA), RC = Math.cos(RA);
@@ -334,12 +335,7 @@ function buildMdc() {
   under('Nave roof soffit', -0.08, FD / 2, FD, 0.16, { color: '#fbfaf6', solid: false }, 0, 1.02);
   for (k = 0; k < COLS.length; k++) {
     box('Roof truss tie beam', LW, LE, COLS[k] - 0.09, COLS[k] + 0.09, EAVE - 0.14, EAVE + 0.12, TR);
-    box('Roof truss king post', 10.92, 11.08, COLS[k] - 0.07, COLS[k] + 0.07, EAVE + 0.12, FH - 0.5, TR);
-    under('Roof truss principal rafter', 0.12, COLS[k], 0.16, 0.24, TR, 0, 0.97);
-    // jabalcones: del pie del pendolón al par, a un poco más de la mitad del faldón
-    var fx = 0.45, sx = LW + (11 - LW) * fx + RS * 0.24, sz = EAVE + (FH - EAVE) * fx - RC * 0.24;
-    lean('Roof truss strut (west)', sx, sz, 10.92, EAVE + 0.2, COLS[k], 0.14, 0.18, TR);
-    lean('Roof truss strut (east)', 11.08, EAVE + 0.2, FW - sx, sz, COLS[k], 0.14, 0.18, TR);
+    under('Roof truss principal rafter', 0.12, COLS[k], 0.16, 0.24, TR, 0, 1.0);
   }
   // correas a lo largo de la nave, pegadas al faldón
   for (i = 1; i < 4; i++) under('Roof purlin', 0.07, FD / 2, FD, 0.14, TR, i / 4 - 0.02, i / 4 + 0.02);
