@@ -13,8 +13,8 @@ const reloj = { value: 0 };
 export const quieto = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* Los periodos han de dividir 3600: el reloj vuelve a cero cada hora y así no se nota. */
-export const VUELTA_NEON = 12;
-export const VUELTA_ARBOL = 6;
+export const VUELTA_NEON = 8;
+export const VUELTA_ARBOL = 4;
 /* Cuánto se adelanta el color por unidad de la escena: el cambio recorre el tubo y pasa a la puerta de al lado. */
 const ONDA = 0.045;
 

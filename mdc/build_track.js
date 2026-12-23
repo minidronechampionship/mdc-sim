@@ -1060,8 +1060,8 @@ function buildMdc() {
   // crosses west over the top of the block that carries poles 3 and 4 (race DVR 46.5-46.7).
   var ZS = 1.35;
   var sp = [
-    ledPole('Slalom pole 1', SP[0][0], SP[0][1], TT, 1.5, '#cfe0ff', { fade: HIELO }), ledPole('Slalom pole 2', SP[1][0], SP[1][1], TT, 1.5, '#7fe8ff', { fade: HIELO, dotted: true }),
-    ledPole('Slalom pole 3', SP[2][0], SP[2][1], TT, 1.5, '#40ff80', { fade: HIELO }), ledPole('Slalom pole 4', SP[3][0], SP[3][1], TT, 1.5, '#ffa040', { fade: HIELO, dotted: true }),
+    ledPole('Slalom pole 1', SP[0][0], SP[0][1], TT, 1.5, '#cfe0ff', { fade: HIELO }), ledPole('Slalom pole 2', SP[1][0], SP[1][1], TT, 1.5, '#7fe8ff', { fade: HIELO }),
+    ledPole('Slalom pole 3', SP[2][0], SP[2][1], TT, 1.5, '#40ff80', { fade: HIELO }), ledPole('Slalom pole 4', SP[3][0], SP[3][1], TT, 1.5, '#ffa040', { fade: HIELO }),
     ledPole('Slalom pole 5', SP[4][0], SP[4][1], TT, 1.5, '#cfe0ff', { fade: HIELO })];
   round(16, sp[0], 14.65, 11.3, ZS, 43.95, 'right', 'white / blue');
   pt(14.45, 10.6, ZS);
