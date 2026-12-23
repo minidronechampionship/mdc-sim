@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.0.4 — en preparación (staging)
+## 1.0.4 — 2026-12-23
 
 - Tests: `node mdc/tests/compat.mjs` dice si lo último de Mathew es compatible con la edición, y
   `node mdc/tests/funcional.mjs` comprueba que la edición funciona (`mdc/GUIA.md`, «Tests»).
@@ -20,7 +20,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   `publicar.mjs`, `pr.mjs` y una plantilla de pull request.
 - Los tests funcionales corren en GitHub en cada push a `staging` y en los pull requests (`.github/workflows/tests.yml`).
 - En la web de pruebas, el título dice qué commit se está usando y cuándo se publicó. En producción no sale.
-- Gafas VR (Quest y otras, desde su navegador), en pruebas. En el título y en la pausa sale «¡Modos VR detectados!», que lleva
+- Gafas VR (Quest y otras, desde su navegador). En el título y en la pausa sale «¡Modos VR detectados!», que lleva
   a **Opciones VR**: modo de visión (Web o FPV), formato de la pantalla (16:9, 4:3 o 16:9 grande) y volar o no con los
   mandos VR. En FPV, «Volar» entra directamente en las gafas; los botones de agarre cambian el tamaño de la pantalla.
   «Seguimiento de la cabeza» (apagado de serie) gira la cámara con la cabeza; el gatillo la vuelve a centrar.
@@ -32,7 +32,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
     VR» y, dentro, se apaga y aparece la sala con las tres bolas, que bajan a los pads. Luego se enciende el menú.
   - Al entrar desde el título, rehacer el menú volvía a analizar el circuito entero y paraba la página justo mientras se
     abrían las gafas. El resumen del circuito se recuerda (`src/mdc/asiento.js`) y el menú se prepara antes.
-  - Probado en una Quest 3 el 2026-12-22 (el menú flotante y la entrada desde el título, todavía no). Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
+  - Probado en una Quest 3 el 2026-12-22 y el 23. Entre la web y el simulador se ve un momento el navegador y hay que volver a
+    entrar en VR: el Quest no deja seguir en las gafas al pasar de una web a otra. Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
     colgaba (ahora se aplican al quitárselas) y la pantalla copiaba la forma de la ventana, muy ancha y baja.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 
