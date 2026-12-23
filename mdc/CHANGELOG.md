@@ -14,6 +14,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.5 — en preparación (staging)
 
+- Gafas VR: un solo botón «VR», pequeño, en la barra de abajo junto a «Volar» (en el título y en la pausa). El aviso y el
+  botón grande salían también en los teléfonos y tapaban el logo. Los modos siguen en Configuración, «Opciones VR».
+
 ## 1.0.4 — 2026-12-23
 
 - Tests: `node mdc/tests/compat.mjs` dice si lo último de Mathew es compatible con la edición, y

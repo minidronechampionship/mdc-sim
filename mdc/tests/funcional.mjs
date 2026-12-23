@@ -166,10 +166,12 @@ async function lints() {
 /* El juego enseña otras filas en una pantalla táctil: aquí ninguna lo es, la tenga o no el ordenador. */
 const SIN_TACTIL = "Object.defineProperty(Navigator.prototype, 'maxTouchPoints', { get: () => 0 })";
 
+/* Sin las gafas que haya conectadas al ordenador, que cambian los menús. Las simuladas se ponen después. */
+const SIN_GAFAS = "Object.defineProperty(navigator, 'xr', { configurable: true, writable: true, value: undefined })";
 async function navegador({ ancho = 960, alto = 540, semilla = [] } = {}) {
   /* Se abre en un fichero de texto, para oír la red desde la primera petición del simulador. */
   const p = await openPage({
-    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, ...semilla],
+    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, ...semilla],
   });
   const red = [];
   p.cdp.onEvent((m) => {
@@ -389,7 +391,7 @@ async function entrada() {
 /* Las gafas VR dentro de nuestra edición, con un visor simulado. El modo en sí lo prueba npm run test:goggles. */
 async function gafas() {
   const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
-  const boton = () => p.evaluate("(() => { const b = document.querySelector('.goggles-chip'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && Boolean(b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))), texto: b.textContent }; })()");
+  const boton = () => p.evaluate("(() => { const b = document.querySelector('.mdc-vr'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && Boolean(b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))), texto: b.textContent }; })()");
   const foto = async (nombre) => {
     if (process.env.MDC_FOTOS) {
       fs.mkdirSync(process.env.MDC_FOTOS, { recursive: true });
@@ -401,13 +403,15 @@ async function gafas() {
     await p.titulo('/mdc/load.html?lang=ca');
     await p.sleep(300);
     const t = await boton();
-    comprobar('gafas: el título avisa de los modos VR, en catalán', t.se_ve && t.texto === 'Modes VR detectats!Opcions VR', t);
-    await p.evaluate("document.querySelector('.goggles-chip').click()");
+    comprobar('gafas: en el título, un solo botón «VR» en la barra de abajo', t.se_ve && t.texto === 'VR'
+      && await p.evaluate("document.querySelector('.goggles-chip').offsetHeight === 0 && document.querySelector('.mdc-vr').getBoundingClientRect().top > innerHeight - 80"), t);
+    await p.evaluate("void (window.__ui.act('pilot'), window.__ui.act('vr'))");
     await p.evaluate("void (window.__ui.settings.vrMode = 'fpv', window.__ui.renderMenu())");
+    comprobar('gafas: fuera del título y de la pausa, el botón no está', !(await boton()).se_ve);
     const opciones = await p.evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
     comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Seguiment del cap', 'Volar', 'Enrere']
       .every((x) => opciones.includes(x)), opciones);
-    await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('back'))");
+    await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('title'))");
     await p.accion('fly');
     await p.until("window.__ui.screen === 'launch'", 10000);
     await p.accion('launch-go');
@@ -448,7 +452,7 @@ async function gafas() {
     await foto('pausa');
     await p.evaluate('void window.__xr.session.end()');
     await p.until("!window.__xr.session && window.__ui.screen === 'paused'", 10000);
-    comprobar('gafas: al quitárselas, el aviso sigue ahí', (await boton()).se_ve);
+    comprobar('gafas: al quitárselas, el botón sigue ahí', (await boton()).se_ve);
     comprobar('gafas: y vuelve la fila de WebFPV', await p.evaluate("window.__ui.items().some((r) => r.action === 'mdc-webfpv') && !window.__ui.items().some((r) => r.action === 'mdc-sal-vr')"));
 
     /* Desde el título: el botón grande, y el menú apuntando con el mando. La hoja cuelga a 1,6 m y mide 1,5 de ancho. */
@@ -461,7 +465,7 @@ async function gafas() {
     /* Mientras se abren las gafas la página no puede trabajar: en un Quest, rehacer el menú ahí las deja congeladas. */
     await p.evaluate(`void (window.__pasos = [], window.__nota = window.__gogglesNote, window.__gogglesNote = (s) => { window.__pasos.push([s, performance.now()]); if (window.__nota) { window.__nota(s); } },
       window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
-    await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-entra-vr').click()", userGesture: true }, p.sessionId);
+    await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-vr').click()", userGesture: true }, p.sessionId);
     await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000);
     await p.sleep(500);
     const pasos = await p.evaluate("(window.__ui.renderMenu = window.__pinta, window.__pasos)");
@@ -493,7 +497,7 @@ async function gafas() {
     await p.ir('/mdc/load.html?lang=ca&title=start&llum=0');
     await p.until("document.querySelector('.mdc-llum-peu')", 60000);
     comprobar('luz: con el circuito listo, solo «Entrar en VR» y el menú normal', await p.evaluate("[...document.querySelectorAll('.mdc-llum-peu button')].map((b) => b.textContent).join()") === 'Entrar en VR,Veure el menú normal'
-      && await p.evaluate("document.elementFromPoint(640, 30).closest('.goggles-chip') === null"));
+      && await p.evaluate("document.elementFromPoint(640, 30).closest('.mdc-vr') === null"));
     await p.evaluate("void (window.__ui.settings.vrMode = 'fpv')");
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-llum-peu .mdc-entra-vr').click()", userGesture: true }, p.sessionId);
     await p.until('window.__xr.session && window.__gogglesState().shown > 2', 30000);
