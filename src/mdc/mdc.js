@@ -82,6 +82,18 @@ export function mdcItems(rows, screen) {
   const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
     /* Un apartado que se ha quedado sin filas. */
     .filter((r, i, all) => !(gafas.dentro && r && r.section && (!all[i + 1] || all[i + 1].section)));
+  if (screen === 'vr' && gafas.ui) {
+    const s = gafas.ui.settings;
+    const at = out.findIndex((r) => r && r.label === 'Fly with the VR controllers');
+    if (at >= 0 && s.vrSticks) {
+      const t = FACIL_VR[currentLanguage()] || FACIL_VR.en;
+      const pon = (v) => { s.vrFacil = v; };
+      out.splice(at + 1, 0, {
+        label: t.label, note: s.vrFacil ? t.on : t.off, sw: true, on: s.vrFacil, value: s.vrFacil ? 'On' : 'Off', current: s.vrFacil,
+        adjust: (d) => pon(d > 0), flip: () => pon(!s.vrFacil),
+      });
+    }
+  }
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de
      * «WebFPV, la versión completa», y mdc.css la separa del resto: es la
@@ -108,6 +120,24 @@ const FUERA_DE_GAFAS = new Set([
   'credits', 'mdc-webfpv', 'setname', 'choosepad', 'calibrate', 'calibrate-check', 'stickhelp',
   'fc', 'tune-share', 'tune-load', 'downloadflightlog',
 ]);
+/* El modo fácil: facil.js. */
+const FACIL_VR = {
+  ca: {
+    label: 'Mode fàcil amb els comandaments VR',
+    on: "Encès: per volar sense saber-ne. Una palanca puja i baja, l'altra et mou, i en deixar-les anar el dron s'atura i es queda a l'alçada. Si xoques, torna a començar sol. Amb una emissora no canvia res.",
+    off: "Apagat: les palanques són les d'una emissora, amb els teus rates, la teva càmera i el teu mode de vol.",
+  },
+  es: {
+    label: 'Modo fácil con los mandos VR',
+    on: 'Encendido: para volar sin saber. Una palanca sube y baja, la otra te mueve, y al soltarlas el dron se para y se queda a esa altura. Si chocas, vuelve a empezar solo. Con una emisora no cambia nada.',
+    off: 'Apagado: las palancas son las de una emisora, con tus rates, tu cámara y tu modo de vuelo.',
+  },
+  en: {
+    label: 'Easy mode with the VR controllers',
+    on: 'On: fly without knowing how. One stick goes up and down, the other moves you, and when you let go the quad stops and holds its height. After a crash it starts again by itself. With a radio nothing changes.',
+    off: 'Off: the sticks are a radio, with your rates, your camera and your flight mode.',
+  },
+};
 const SAL_VR = {
   ca: { label: 'Sortir de VR', note: 'Et treu de les ulleres i torna a la finestra del navegador.' },
   es: { label: 'Salir de VR', note: 'Te saca de las gafas y vuelve a la ventana del navegador.' },

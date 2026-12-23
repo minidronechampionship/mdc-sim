@@ -2142,6 +2142,7 @@ const DEFAULTS = {
   vrMode: 'web',
   vrScreen: '16:9',
   vrSticks: true,
+  vrFacil: true, /* MDC fork: src/mdc/facil.js */
   vrHead: false,
   vrSharp: 'high',
   /* Named preset, not a bag of sliders. 'high' is the authored look and

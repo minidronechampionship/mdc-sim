@@ -81,6 +81,9 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
     mirar su filtro.
   - `asiento.js`: recuerda el circuito montado ya analizado (`readAutosave`), su huella y su resumen, que se pedían enteros
     cada vez que se pinta un menú. Lo comparten todos: nadie debe modificarlo.
+  - `facil.js`: el modo fácil con los mandos de las gafas (`vrFacil` en los ajustes, encendido de serie). Va entre los mandos y
+    la entrada: el piloto pide altura y velocidad, y él pone acelerador e inclinación. Los topes están en `FACIL`. En
+    `main.js` lo enciende `syncFacil`, que también cambia la cámara, el modo de vuelo y el volver a empezar tras un choque.
   - `gafas-menu.js`: el menú que flota dentro de las gafas VR. Lee las filas de la página; `src/xr/goggles.js` lo cuelga
     en la habitación y le dice dónde apunta el mando. Las filas que no salen dentro, en `FUERA_DE_GAFAS` (`mdc.js`).
   - `mdc.css` y `mdc-boot.css`: la piel (`html.mdc-piel`; `?piel=off` la quita).

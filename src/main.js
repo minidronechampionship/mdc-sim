@@ -70,6 +70,7 @@ import { InputManager, NAV_DEFLECT } from './input/input.js';
 import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
+import { creaFacil, avisoFacil, FACIL } from './mdc/facil.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
 import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta } from './mdc/mdc.js';
 import { mdcBolas } from './mdc/bolas.js';
@@ -852,6 +853,33 @@ export async function boot({ loading, bootStart, mapId }) {
   /* A headset session is up: see THE GOGGLES VIEW. Here because the first world
    * is sized by it: see renderScaleOf. */
   let gogglesUp = false;
+  /* MDC fork: easy flying with the headset's controllers. See src/mdc/facil.js. */
+  const facil = creaFacil(() => (stateCurr ? {
+    vuela: mode === 'flight' && ui.screen === 'flight',
+    posado: landed,
+    sube: stateCurr[6],
+    ...rumbo(stateCurr),
+    nivel: plantUpZ(stateCurr),
+    estable: input.kbHover,
+  } : null));
+  /* The craft's own forward and left, in m/s, whatever its lean. */
+  function rumbo([, , , , vx, vy, , w, x, y, z]) {
+    const c = 1 - 2 * (y * y + z * z);
+    const s = 2 * (x * y + w * z);
+    const n = Math.hypot(c, s) || 1;
+    return { avanza: (vx * c + vy * s) / n, izquierda: (vy * c - vx * s) / n };
+  }
+  function syncFacil() {
+    const on = FACIL.hay && gogglesUp && ui.settings.vrSticks && ui.settings.vrFacil && input.source === 'the touch sticks' && !input.mode3d;
+    if (on !== facil.activo) {
+      facil.activo = on;
+      facil.rates(ui.settings.rates);
+      tiltCamera();
+    }
+    if (on && landed && !flownThisRun && ui.screen === 'flight' && (!notice || notice.facil || notice.untilMs < performance.now())) {
+      notice = { text: avisoFacil(ui.settings.stickMode), untilMs: performance.now() + 300, facil: true };
+    }
+  }
   /* Or about to be, and the page is already drawn at its size. */
   let gogglesNext = false;
   const autoScale = createAutoScale();
@@ -6120,6 +6148,10 @@ export async function boot({ loading, bootStart, mapId }) {
   let scoreRemainMs = 0;
   let fps = 0;
   let camTilt = ui.settings.cameraAngle;
+  function tiltCamera() {
+    camTilt = facil.activo ? FACIL.camara : clampCameraAngle(ui.settings.cameraAngle);
+    qTilt.setFromAxisAngle(AXIS_X, cameraTiltRad(camTilt));
+  }
   let runVoltage = ui.settings.packVoltage;
   /* The flight style the CURRENT run is flown on. Applied only between
    * runs, same rule as the pack voltage, so a mid run settings visit
@@ -7215,6 +7247,9 @@ export async function boot({ loading, bootStart, mapId }) {
     input.keys.clear();
     input.drain();
     input.resetKeyboardSticks();
+    if (facil.activo) {
+      input.channels = { roll: 0, pitch: 0, yaw: 0, throttle: 0 };
+    }
     raceHasPrev = false;
     bounceCount = 0;
     bounceAtWall = 0;
@@ -7328,7 +7363,7 @@ export async function boot({ loading, bootStart, mapId }) {
   /* The deadline has passed and the reset is taken at the next frame's top. */
   let autoResetDue = false;
   function armAutoReset(kind) {
-    if (!ui.settings.autoReset) {
+    if (!ui.settings.autoReset && !facil.activo) {
       return;
     }
     autoResetAtMs = simTimeMs + ui.settings.autoResetS * 1000;
@@ -7578,7 +7613,7 @@ export async function boot({ loading, bootStart, mapId }) {
   /* See autoResetAtMs. Called once a frame, after stuckTick or X may have
    * armed it and before turtle can take the craft. */
   function autoResetTick() {
-    if (!ui.settings.autoReset || poseLock || launchStaging) {
+    if ((!ui.settings.autoReset && !facil.activo) || poseLock || launchStaging) {
       autoResetAtMs = -1;
       autoResetDue = false;
       return;
@@ -9185,6 +9220,9 @@ export async function boot({ loading, bootStart, mapId }) {
     if (careerFlightMode) {
       return careerFlightMode === 'angle';
     }
+    if (facil.activo) {
+      return true;
+    }
     return ui.settings[key || flightModeSetting()] === 'angle';
   }
 
@@ -9770,9 +9808,9 @@ export async function boot({ loading, bootStart, mapId }) {
         uiRoot.style.setProperty('--touch-scale', String(size.scale));
       }
     }
-    camTilt = clampCameraAngle(s.cameraAngle);
-    s.cameraAngle = camTilt;
-    qTilt.setFromAxisAngle(AXIS_X, cameraTiltRad(camTilt));
+    s.cameraAngle = clampCameraAngle(s.cameraAngle);
+    facil.rates(s.rates);
+    tiltCamera();
     /* Vertical field of view. The default 100 keeps every measured budget
      * comparable; the setting exists because how roomy a course feels is a
      * pilot preference on real quads too, set by lens choice. */
@@ -11267,7 +11305,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * the old world's race for a moment, which must not use the guide up.
    */
   const guidedKindNow = (race) => {
-    const kind = ui.guided;
+    const kind = facil.activo ? '' : ui.guided;
     return kind && guideKind(race.freestyle, ui.settings.airframe) === kind ? kind : '';
   };
   const guidedPrompt = (race) => {
@@ -12837,7 +12875,7 @@ export async function boot({ loading, bootStart, mapId }) {
     onStart: (sticks) => {
       gogglesUp = true;
       minder = setInterval(mindGoggles, 500);
-      xrSticks = sticks;
+      xrSticks = facil.sobre(sticks);
       if (timerId !== 0) {
         clearTimeout(timerId);
         timerId = 0;
@@ -13319,6 +13357,7 @@ export async function boot({ loading, bootStart, mapId }) {
         }
       }
     }
+    syncFacil();
     pollManualFlip();
     const launchNow = syncLaunchControl(nowWall);
     input.forcePadRest = launchStaging;

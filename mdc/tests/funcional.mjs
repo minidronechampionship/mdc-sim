@@ -409,7 +409,7 @@ async function gafas() {
     await p.evaluate("void (window.__ui.settings.vrMode = 'fpv', window.__ui.renderMenu())");
     comprobar('gafas: fuera del título y de la pausa, el botón no está', !(await boton()).se_ve);
     const opciones = await p.evaluate("[...window.__ui.vrMenu.querySelectorAll('.row-label')].map((n) => n.textContent)");
-    comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Seguiment del cap', 'Volar', 'Enrere']
+    comprobar('gafas: la pantalla «Opcions VR», con sus filas en catalán', ['Mode de visió', 'Format de la pantalla', 'Volar amb els comandaments VR', 'Mode fàcil amb els comandaments VR', 'Seguiment del cap', 'Volar', 'Enrere']
       .every((x) => opciones.includes(x)), opciones);
     await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.act('title'))");
     await p.accion('fly');
@@ -424,6 +424,31 @@ async function gafas() {
     const v = await p.evaluate('window.__xr.look()');
     comprobar('gafas: la biblioteca se ve en los dos ojos', v.left.r - v.left.l > 100 && v.right.r - v.right.l > 100 && v.sum > 0, v);
     await foto('volando');
+    /* El modo fácil: sube despacio, se queda a la altura al soltar, y recolocado en el suelo no despega solo. */
+    await p.evaluate(`void (window.__palancas = (lx, ly, rx, ry) => { window.__xr.left.axes[2] = lx; window.__xr.left.axes[3] = ly; window.__xr.right.axes[2] = rx; window.__xr.right.axes[3] = ry; },
+      window.__nave = () => { const s = window.__stateRef(); return { alto: s[3], sube: s[6], corre: Math.hypot(s[4], s[5]), modo: window.__flightMode() }; })`);
+    const vuela = async (palancas, ms) => {
+      await p.evaluate(`window.__palancas(${palancas})`);
+      let max = 0;
+      for (let i = 0; i < ms / 100; i += 1) {
+        await p.sleep(100);
+        max = Math.max(max, (await p.evaluate('window.__nave()')).sube);
+      }
+      return { ...(await p.evaluate('window.__nave()')), max };
+    };
+    const suyos = await p.evaluate('JSON.stringify([window.__ui.settings.rates, window.__ui.settings.cameraAngle, window.__ui.settings.autoReset])');
+    const arriba = await vuela([0, -1, 0, 0], 1200);
+    const quieto = await vuela([0, 0, 0, 0], 2500);
+    comprobar('modo fácil: en Angle, sube sin dispararse y al soltar se queda a la altura', quieto.modo === 'angle' && arriba.max > 0.8 && arriba.max < 3
+      && quieto.alto > 0.3 && quieto.alto < 3 && Math.abs(quieto.sube) < 0.25 && quieto.corre < 0.5, { arriba, quieto });
+    await vuela([0, -1, 0, 0], 500);
+    await p.evaluate("void (window.__palancas(0, 0, 0, 0), window.__ui.act('restart'))");
+    const suelo = await vuela([0, 0, 0, 0], 1500);
+    comprobar('modo fácil: al volver a la salida se queda en el suelo', Math.abs(suelo.alto) < 0.15 && suelo.max < 0.1, suelo);
+    comprobar('modo fácil: los ajustes del piloto no cambian', await p.evaluate('JSON.stringify([window.__ui.settings.rates, window.__ui.settings.cameraAngle, window.__ui.settings.autoReset])') === suyos);
+    await p.evaluate('void (window.__ui.settings.vrFacil = false)');
+    await p.sleep(300);
+    comprobar('modo fácil: apagado, vuelve su modo de vuelo', (await p.evaluate('window.__nave()')).modo === 'acro');
     /* Los modos con profundidad: una imagen por ojo. En VR llena los dos ojos de lado a lado. */
     const modo = async (m, dibujados) => {
       await p.evaluate(`void (window.__ui.settings.vrMode = '${m}', window.__ui.onSettings(window.__ui.settings))`);

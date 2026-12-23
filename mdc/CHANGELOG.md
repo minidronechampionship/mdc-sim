@@ -16,6 +16,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 - Gafas VR: un solo botón «VR», pequeño, en la barra de abajo junto a «Volar» (en el título y en la pausa). El aviso y el
   botón grande salían también en los teléfonos y tapaban el logo. Los modos siguen en Configuración, «Opciones VR».
+- Modo fácil con los mandos de las gafas, encendido de serie, para quien no ha volado nunca: una palanca sube y baja, la otra
+  mueve, y al soltarlas el dron frena y se queda a esa altura. Siempre en Angle, con la cámara a 10° y sin tocar los ajustes
+  del piloto. Se apaga en «Opciones VR»; con una emisora no actúa.
 - Se puede cargar dentro de la web de la MDC y usar las gafas que ella ha abierto: se entra y se sale sin que se cierren, con
   los mismos ajustes y tiempos que aquí (`mdc/puente.html`) y con su música y su sonido.
 - Carga más ligera: el circuito se analiza una vez y no en cada menú. Dentro de la web, además, la sala se construye a
