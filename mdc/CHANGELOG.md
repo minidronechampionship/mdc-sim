@@ -12,6 +12,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.0.7 — en preparación (staging)
+
 ## 1.0.6 — 2026-12-23
 
 - Modo fácil con los mandos de las gafas: sube y baja un poco más rápido (2,1 y 1,9 m/s; antes 1,6 y 1,3).
