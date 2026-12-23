@@ -4,7 +4,7 @@
  * - hojas(): la copa de una planta, hoja a hoja. Antes eran dos láminas con las hojas recortadas en la textura, y la
  *   pasada de contorno, que no mira la textura, dibujaba en negro el rectángulo entero.
  * - whoop(): un whoop posado, para los que esperan su tanda encima de la mesa.
- * - vidrio(): una barandilla de cristal a tope, translúcida, con el canto de arriba marcado y juntas finas.
+ * - vidrio(): una barandilla de cristal a tope, translúcida, con el canto de arriba marcado y juntas finas; o un suelo.
  *
  * hojas() y whoop() devuelven [geometría, color] en metros de la escena, centradas en su caja (w, h, d).
  *
@@ -85,6 +85,10 @@ export function vidrio(w, h, d, K = 1) {
   };
   const canto = 0.025 * K;
   const junta = 0.012 * K;
+  if (h < Math.min(w, d)) {      // tumbado: el suelo de un puente visto desde abajo; la cara de arriba, opaca, la pone scene.js
+    caja(largo, h, 0, 0, 0x8fb9b4, 0.45);
+    return [partes[0], matVidrio];
+  }
   const n = Math.max(1, Math.round(largo / (1.3 * K)));
   const hoja = largo / n;
   for (let i = 0; i < n; i += 1) {

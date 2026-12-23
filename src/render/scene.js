@@ -1291,7 +1291,12 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
       }
     }
   } else if (look === 'glass') {
-    add(...vidrio(w, h, d, K));    // Edición MDC: barandilla de cristal (src/mdc/piezas.js)
+    /* Edición MDC: barandilla o suelo de cristal (src/mdc/piezas.js). El suelo, de arriba, refleja: una cara opaca que solo
+     * se ve desde arriba tapa las vigas y sus contornos. */
+    add(...vidrio(w, h, d, K));
+    if (h < Math.min(w, d)) {
+      add(new THREE.PlaneGeometry(w, d).rotateX(-Math.PI / 2).translate(0, h * 0.5 + 0.002 * K, 0), plainMat());
+    }
   } else if (look === 'foliage' || look === 'whoop') {
     /* Edición MDC: la copa de una planta, hoja a hoja, y un whoop posado (src/mdc/piezas.js). */
     const partes = look === 'whoop' ? whoop(w, h, d, s.color ?? 0x2b6fd6)

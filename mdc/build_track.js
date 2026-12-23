@@ -229,9 +229,16 @@ function buildMdc() {
   slab('Upper floor east (gallery + room), north part', VE, FW, ST1, FD);
   slab('East stair top landing', 21.3, FW, ST0, ST1);
   slab('Upper floor east, between void and stair hole', VE, 16.6, ST0, ST1);
-  // the two bridges (glass floor: pale)
-  slab('Bridge 1 (TV bridge), glass floor', VW, VE, B1[0], B1[1], { color: '#b9d3d6' });
-  slab('Bridge 2, glass floor', VW, VE, B2[0], B2[1], { color: '#b9d3d6' });
+  // Los dos puentes (DJI 0017, 43-47 s): suelo de tres cristales entre vigas blancas. Era un bloque verdoso de 40 cm, y su
+  // canto se veía por fuera como una franja; ahora lo tapa el panel del lado, que baja hasta el techo (bridgeBoards).
+  function bridgeFloor(name, ya, yb) {
+    box(name, VW, VE, ya + 0.1, yb - 0.1, UF - 0.1, UF, { look: 'glass', color: '#b9d3d6' });
+    box('Bridge beam', VW, VE, ya + 0.1, ya + 0.3, SOF, UF - 0.1); box('Bridge beam', VW, VE, yb - 0.3, yb - 0.1, SOF, UF - 0.1);
+    var T = (VE - VW) / 3;
+    [[VW, VW + 0.12], [VW + T - 0.06, VW + T + 0.06], [VE - T - 0.06, VE - T + 0.06], [VE - 0.12, VE]].forEach(function (b) { box('Bridge beam', b[0], b[1], ya + 0.3, yb - 0.3, SOF + 0.05, UF - 0.1); });
+  }
+  bridgeFloor('Bridge 1 (TV bridge), glass floor', B1[0], B1[1]);
+  bridgeFloor('Bridge 2, glass floor', B2[0], B2[1]);
   // rounded gallery corners at the end walls (plan gallery_corners)
   slab('West gallery rounded corner (entrance end)', VW, 9.1, 33.25, FD); slab('West gallery rounded corner (entrance end)', 9.1, 9.4, 33.7, FD);
 
@@ -252,8 +259,8 @@ function buildMdc() {
   galleryEnd(LW + 0.06, VW); galleryEnd(VE, LE - 0.06);
   // bridges: solid white parapet boards 1.2 m high (the two 'funnels' of the lap)
   function bridgeBoards(nm, ya, yb) {
-    box(nm + ' parapet board', VW, VE, ya, ya + 0.1, UF, UF + 1.2);
-    box(nm + ' parapet board', VW, VE, yb - 0.1, yb, UF, UF + 1.2);
+    box(nm + ' parapet board', VW, VE, ya, ya + 0.1, SOF, UF + 1.2);
+    box(nm + ' parapet board', VW, VE, yb - 0.1, yb, SOF, UF + 1.2);
   }
   bridgeBoards('Bridge 1', B1[0], B1[1]); bridgeBoards('Bridge 2', B2[0], B2[1]);
 

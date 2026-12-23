@@ -24,6 +24,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   la tela BETAFPV colgada entre las dos primeras y dos mesas más junto a la celosía.
 - Las barandillas del piso de arriba son de cristal translúcido y chocan enteras: antes se podía pasar por debajo del
   pasamanos.
+- Los dos puentes, como en el DVR: el panel blanco del lado baja hasta abajo (se veía una franja verdosa) y el suelo son tres
+  cristales entre vigas blancas.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.
