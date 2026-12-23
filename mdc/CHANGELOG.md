@@ -28,6 +28,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   cristales entre vigas blancas.
 - Las tres pantallas pasan la emisión del directo de la final: logo, dos carreras, el cuadro y la clasificación general.
 - Luces vivas: las del árbol cambian de color y varias puertas y los palos del slalom van pasando de un tono a otro. Los cinco palos, iguales: tubo liso.
+- La pared del slalom, como en el DVR: librerías y puertas con su rótulo, mesas negras con mamparas y «Treball en grup».
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.

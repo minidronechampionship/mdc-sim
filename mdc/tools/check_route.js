@@ -496,7 +496,7 @@ function selfTestMdc(build, truth, plan) {
   var faults = [
     ['route point pushed into the bridge-2 parapet board', 'SOLID', function (o) { o.route[rowIdx(o, 6)][1] += 1.1; }],
     ['a solid block put on the line over the void', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 11, y: 7.3, z: 5 }, yaw: 0, dims: { width: 0.5, depth: 0.5, height: 0.6 } }); }],
-    ['slalom tables raised to 1.5 m', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.type === 'table' && e.position.x > 13.4 && e.position.x < 13.7 && e.position.y < 13 && e.position.z === 0) e.dims.height = 1.5; }); }],
+    ['slalom tables raised to 1.5 m', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.name === 'Library desk (black top)' && e.position.x > 13) e.position.z = 1.46; }); }],
     ['Christmas tree grown to 4 m and moved under the dive', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.type === 'xmasTree') { e.dims.height = 4; e.position.x = 10.45; e.position.y = 25.38; }   /* repair round: the fly-over line is at x 10.62 at the audited time */ }); }],
     ['arch lowered to 0.5 m (line now passes over its crown)', 'CENTRE', function (o) { o.doc.elements.forEach(function (e) { if (e.arch) e.dims.clearH = 0.5; }); }],
     ['arch narrowed to 0.3 m between its legs', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.arch) e.dims.clearW = 0.3; }); }],
@@ -530,7 +530,7 @@ function selfTestMdc(build, truth, plan) {
     ['field widened to 24 m', 'FIELD', function (o) { o.doc.field.width = 24; }],
     // sim scoring geometry (fix round 4)
     // 0.3 m either side of the line (repair round)
-    ['slalom shelf units back out to x 15.05 (0.3 m east of the line they are touched)', 'OFFSET', function (o) { o.doc.elements.forEach(function (e) { if (e.name === 'Bookshelf' && e.position.z === 0 && e.position.x > 15 && e.position.x < 16) { e.dims.width += 0.5; e.position.x -= 0.25; } }); }],
+    ['slalom shelf units out to x 14.9 (0.25 m east of the line)', 'OFFSET', function (o) { o.doc.elements.forEach(function (e) { if (e.name === 'Bookshelf' && e.position.z === 0 && e.position.x > 15 && e.position.x < 16) { e.dims.width += 0.6; e.position.x -= 0.3; } }); }],
     ['a post stood 0.35 m beside the line on bridge 2 (clear of the line, not of a 0.3 m error)', 'OFFSET', function (o) { o.doc.elements.push({ id: 'x-2', type: 'block', name: 'fault post', position: { x: 11, y: 26.8 + 0.37, z: 3.8 }, yaw: 0, dims: { width: 0.04, depth: 0.04, height: 1.6 } }); }],
     ['every pole turned back to yaw 0 (the round-3 state: squares all on the east side)', 'SCORE', function (o) { o.doc.elements.forEach(function (e) { if (e.type === 'pole') e.yaw = 0; }); }],
     ['slalom pole 4 given a 0.1 m clearance (square 0.71 m, line 0.62 m out: 0.09 m inside its outer edge)', 'SCORE', function (o) { o.doc.sequence[14].clearance = 0.1; }],

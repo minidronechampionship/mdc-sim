@@ -519,9 +519,8 @@ function buildMdc() {
   // red-lit east wall with pilasters, red poster, tables with red chairs
   // fix round 4: by day the wall is a pale red (race DVR 69.3, 38.8); the strong colour is the light on the gallery
   // soffit above it (37.9, 39.6, 42.0-43.3: an orange-red glow overhead on the red side), drawn as a self-lit panel.
-  panel('Red-lit wall', LE - 0.12, 15.9, 0, 7.4, SOF, N_, { color: '#efc0b6' });
-  box('Red-lit soffit glow (east gallery underside)', VE + 0.05, LE - 0.15, 12.3, 19.6, SOF - 0.03, SOF - 0.01, { color: '#ff9a70', emissive: '#ff7a4a', glow: 0.55, solid: false });
-  banner('Red poster (white quote marks)', LE - 0.15, 16.6, 1.0, 1.0, 1.4, N_, '#c8141a', '"  "', '#ffffff');
+  panel('Red-lit wall', LE - 0.1, 16.95, 0, 5.3, SOF, N_, { color: '#efc0b6' });
+  box('Red-lit soffit glow (east gallery underside)', VE + 0.05, LE - 0.15, 13.9, 19.6, SOF - 0.03, SOF - 0.01, { color: '#ff9a70', emissive: '#ff7a4a', glow: 0.55, solid: false });
   tbl(15.3, 14.6, 0, N_, '#f4f4f0'); chair(14.75, 14.6, 0, 0, '#d8262a');
   tbl(15.3, 18.6, 0, N_, '#f4f4f0'); chair(14.75, 18.6, 0, 0, '#d8262a');
   // catalogue desks south of each stair plinth, with monitors
@@ -537,11 +536,8 @@ function buildMdc() {
   plant('Tall potted plant', 15.5, 23.4, 0.85, 0.55, 2.0, '#4a9a3c');
   chair(15.2, 24.3, 0, W_, '#c8262a'); chair(15.2, 25.0, 0, W_, '#2b2d33'); chair(15.2, 25.7, 0, W_, '#e0b020');   // armchairs
   panel('Cork notice board, east wall', LE - 0.13, 25.3, 1.0, 1.4, 1.2, N_, { color: '#a8834f' });
-  banner("Door 'Treball en grup' (dark glass)", LE - 0.13, 27.3, 0, 1.0, 2.1, N_, '#1c2026', 'TREBALL EN GRUP', '#ffffff');
   panel('Wire grid display panel', LE - 0.13, 29.6, 0.3, 1.2, 1.8, N_, { color: '#c9ccd0' });
   panel('Roller shutter', LE - 0.13, 32.0, 0, 1.6, 2.4, N_, { color: '#d5d7da' });
-  panel('Dark doorway in the east ground wall (not flown)', LE - 0.13, 11.0, 0, 1.0, 2.1, N_, { color: '#15171b' });
-  banner("Wall lettering 'la factoria de recursos docents'", LE - 0.09, 3.0, 2.45, 1.6, 0.25, N_, '#f4f4f1', 'la factoria de recursos docents', '#b4b9bf');   // repair round: half size and pale grey (cinematic only; the race DVR at 47.2-48.4 shows this wall plain)
   // lobby
   box('Black sofa', 12.9, 14.7, 30.3, 31.0, 0, 0.75, { color: '#26282d' });
   box('Black sofa', 12.9, 14.7, 31.6, 32.3, 0, 0.75, { color: '#26282d' });
@@ -552,19 +548,14 @@ function buildMdc() {
   panel('Wire grid panel with advent calendar', LW + 0.13, 29.4, 0.3, 1.2, 1.8, N_, { color: '#c9ccd0' });
   box('White desk', 14.6, 15.8, 28.6, 29.2, 0, 0.75, { color: '#fbfbf8' });
   // nave south: bookshelves end-on against both side walls, crew tables in the west half
-  // end-on shelf units against the red-side wall from the end of the red-lit stretch to the screen end (race DVR
-  // 42.35-43.4 on the left; 47.6-48.4 face on), and strip lights under the gallery soffit above the slalom
-  // Repair round: the units reached x 15.05, 0.30 m from the line east of slalom poles 1, 3 and 5; a quad 0.3 m wide of
-  // the line scraped them (sim contact test, 43.4, 46.6, 49.2 s). Race DVR 45.4-45.8 and 48.2-48.8 shows the units
-  // standing well back from the table row, so they are 0.6 m deep now (west ends at x 15.3) and all pale grey.
-  for (k = 0; k < 7; k++) shelfX(15.3, 15.9, 12.4 - 1.5 * k, 0, 1.9, 'grey');
   for (k = 0; k < 4; k++) box('Strip light under the east gallery', 14.55, 14.67, 3.2 + 2.6 * k, 4.4 + 2.6 * k, SOF - 0.05, SOF - 0.01, { color: '#fbfcfd', solid: false });   // Edición MDC: panel claro sin luz propia; encendidos quemaban
   // Edición MDC (foto de la biblioteca de otros años): pasado el mostrador, las mesas van de dos en dos, a lo ancho,
   // pegadas por el lado largo con la canaleta de los enchufes en medio y una mampara de cristal en cada una. Tapa
   // negra con canto de madera y patas blancas con ruedas. Las librerías, pegadas a la pared a los lados de la columna,
   // con los libros hacia la nave y los costados de cristal verdoso; después, la puerta del Arxiu con sus puntos.
   var EDGE = '#c08a4e', LEG = '#f1f1ee', FROST = '#c3d6cf', DX0 = 7.55, DX1 = 9.35, DXM = 8.45, DYC = 10.4;
-  function deskPair(yc) {
+  function deskPair(yc, x0, x1, sillas, alto) {   // sillas [[x, y, giro], ...]; alto, lo que sube la mampara
+    var DX0 = x0 || 7.55, DX1 = x1 || 9.35, DXM = (DX0 + DX1) / 2, H = alto || 0.5;
     var D = 0.72, G = 0.05;                                     // fondo de cada mesa y media canaleta
     [-1, 1].forEach(function (s) {
       var a = yc + s * G, b = yc + s * (G + D), y0 = Math.min(a, b), y1 = Math.max(a, b);
@@ -578,29 +569,45 @@ function buildMdc() {
         box('Library desk leg', x - 0.025, x + 0.025, y - 0.025, y + 0.025, 0.07, 0.69, { color: LEG });
         box('Library desk castor', x - 0.02, x + 0.02, y - 0.035, y + 0.035, 0, 0.07, { color: '#1b1c20', solid: false });
       });
-      box('Desk glass divider', DXM - 0.01, DXM + 0.01, y0 + 0.04, y1 - 0.04, 0.75 + 0.03, 0.75 + 0.5, { color: FROST });
+      box('Desk glass divider', DXM - 0.01, DXM + 0.01, y0 + 0.04, y1 - 0.04, 0.75 + 0.03, 0.75 + H, { color: FROST });
       box('Desk glass divider (base)', DXM - 0.02, DXM + 0.02, y0 + 0.04, y1 - 0.04, 0.75, 0.75 + 0.03, { color: '#8d9399', solid: false });
     });
     box('Desk cable rail', DX0, DX1, yc - G, yc + G, 0.68, 0.75 + 0.03, { color: '#d9dcde' });
+    if (sillas) { sillas.forEach(function (c) { chair(c[0], c[1], 0, c[2], EDGE); }); return; }
     chair(DX0 + 0.45, yc - 1.12, 0, N_, EDGE); chair(DX1 - 0.45, yc - 1.12, 0, N_, EDGE);
     chair(DX0 + 0.45, yc + 1.12, 0, S_, EDGE);
   }
-  function wallShelf(y0, y1, label) {
-    box('Bookshelf', LW + 0.1, LW + 0.5, y0, y1, 0, 2.05, SHELF_GREY_DARK);
-    box('Bookshelf glass end', LW + 0.1, LW + 0.56, y0 - 0.03, y0, 0.05, 2.1, { color: '#9fc2b8' });
-    box('Bookshelf glass end', LW + 0.1, LW + 0.56, y1, y1 + 0.03, 0.05, 2.1, { color: '#9fc2b8' });
-    banner('Bookshelf label', LW + 0.36, y1 + 0.045, 1.35, 0.22, 0.32, 0, '#fbfbf8', label, '#3a3f46');
+  function wallShelf(y0, y1, label, este) {
+    function b(name, a, c, u, v, z0, z1, look) { return este ? box(name, LE - c, LE - a, u, v, z0, z1, look) : box(name, LW + a, LW + c, u, v, z0, z1, look); }
+    b('Bookshelf', 0.1, 0.5, y0, y1, 0, 2.05, SHELF_GREY_DARK);
+    b('Bookshelf glass end', 0.1, 0.56, y0 - 0.03, y0, 0.05, 2.1, { color: '#9fc2b8' });
+    b('Bookshelf glass end', 0.1, 0.56, y1, y1 + 0.03, 0.05, 2.1, { color: '#9fc2b8' });
+    banner('Bookshelf label', este ? LE - 0.36 : LW + 0.36, y1 + 0.045, 1.35, 0.22, 0.32, 0, '#fbfbf8', label, '#3a3f46');
   }
   // Con el DVR de la R4 (DJI 0018, 9-17 s): entre columna y columna, librería, puerta gris verdosa y librería; las
   // puertas llevan una letra entre ocho puntos. Y cuatro parejas de mesas: la del monitor es la de los whoops.
   [[0.75, 1.65, '67'], [3.6, 4.5, '68'], [5.25, 6.15, '69'], [8.4, 9.3, '70'], [10.1, 11.0, '71'], [12.9, 13.6, '72']].forEach(function (b) { wallShelf(b[0], b[1], b[2]); });
-  function wallDoor(y, letter, text) {
-    box('Aisle door ' + letter, LW + 0.1, LW + 0.13, y - 0.52, y + 0.52, 0, 2.3, { color: '#ccd3cf', solid: false });
-    if (text) banner('Aisle door: lettering', LW + 0.118, y, 1.62, 0.5, 0.17, N_, '#ccd3cf', text, '#3a3f46');
-    banner('Aisle door: letter', LW + 0.118, y, 1.0, 0.26, 0.26, N_, '#ccd3cf', letter, '#1d1f23');
-    for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (a || b) banner('Aisle door: dot', LW + 0.118, y + a * 0.26, 1.02 + b * 0.26, 0.22, 0.22, N_, '#ccd3cf', '\u25cf', '#1d1f23');
+  // Las puertas llegan casi al techo; el rótulo y los puntos van impresos en la cara (mdc/img/puerta-*.png).
+  function wallDoor(y, cual, este) { banner('Aisle door: ' + cual, este ? LE - 0.115 : LW + 0.115, y, 0, 1.04, 3.2, N_, '#ccd3cf').image = 'mdc/img/puerta-' + cual + '.png'; }
+  // Las salas a oscuras: puerta cerrada de cristal transparente, que se ve casi negra, con el rótulo en claro, el canto de
+  // luz de la barra y el montante gris con el tirador (DJI 0001, 15 y 119 s).
+  function darkDoor(y, cual) {
+    banner('Glass door: ' + cual, LE - 0.115, y, 0, 1.04, 3.2, N_, '#4a5a5b').image = 'mdc/img/puerta-' + cual + '.png';
+    box('Glass door: sheen', LE - 0.134, LE - 0.131, y - 0.5, y + 0.5, 2.0, 2.06, { color: '#6f7f86', solid: false });
+    box('Glass door: post', LE - 0.17, LE - 0.1, y - 0.66, y - 0.52, 0, 3.2, { color: '#8f9896', solid: false });
+    box('Glass door: handle', LE - 0.2, LE - 0.134, y - 0.5, y - 0.44, 1.02, 1.08, { color: '#c9cdce', solid: false });
   }
-  wallDoor(2.6, 'a'); wallDoor(7.3, '#', 'Arxiu'); wallDoor(12.0, 'A', 'Direcció');
+  darkDoor(17.0, 'grup'); darkDoor(27.3, 'cartoteca');
+  wallDoor(2.6, 'personal'); wallDoor(7.3, 'arxiu'); wallDoor(12.0, 'direccio');
+  // La pared de enfrente, detrás del slalom, es su espejo (DJI 0018, 4-16 s): seis librerías pegadas a la pared, «Aula de
+  // formació», «La factoria de recursos docents» y, junto a la pared roja, una sala que el día de la
+  // carrera estaba abierta: aquí va cerrada, porque lo pidió la organización, y sin rótulo porque no sale en ningún vídeo.
+  [[0.75, 1.65, '66'], [3.6, 4.5, '65'], [5.25, 6.15, '64'], [8.4, 9.3, '63'], [10.1, 11.0, '62'], [12.95, 13.85, '61']].forEach(function (b) { wallShelf(b[0], b[1], b[2], true); });
+  darkDoor(12.0, 'puntos'); wallDoor(7.3, 'aula', true); wallDoor(2.6, 'factoria', true);
+  // en la columna, pasada la última librería: extintor y su cartel
+  box('Fire extinguisher', LE - 0.36, LE - 0.22, 15.05, 15.19, 0.45, 0.95, { look: 'column', color: '#d01c1c', solid: false });
+  box('Fire extinguisher (valve)', LE - 0.31, LE - 0.27, 15.08, 15.16, 0.95, 1.03, { color: '#1b1c20', solid: false });
+  panel('Fire extinguisher sign', LE - 0.15, 15.12, 1.75, 0.22, 0.22, N_, { color: '#d01c1c' });
   deskPair(3.2); deskPair(5.6); deskPair(8.0); deskPair(DYC);
   // lo que hay encima y debajo de las tres primeras (DJI 0018, 13-17 s): mochilas, maletines y un portátil
   box('Equipment case', 8.75, 9.1, 3.45, 3.7, 0.75, 0.87, { color: '#35b59a' }); box('Equipment case', 8.6, 8.9, 2.65, 2.9, 0.75, 0.85, { color: '#2aa7c4' });
@@ -856,20 +863,19 @@ function buildMdc() {
   // ONE block, 5 east (race DVR 43.2-49.2 and lap 2 99.0-103.7, DJIG0382 47.1-51.2). The un-flown spare pole that
   // stood 0.55 m from pole 5 is gone. LED rope from pole to pole over the tops, sagging between the tables, in blue
   // and red stretches (44.9 blue; 46.1-48.2 red; 48.5-48.8 blue). Positions: x +/- 0.3 m, y +/- 1 m (fisheye estimates).
-  var TT = 0.75, SLT = '#f4f4f0', SLC = '#d9822b';
+  var TT = 0.75;
   var SP = [[14.05, 11.3], [13.0, 9.1], [14.05, 6.9], [13.0, 5.7], [14.0, 3.5]];
-  tbl(13.65, 11.9, 0, N_, SLT, 1.6, 1.3);   // x 13.0-14.3, y 11.1-12.7: pole 1 on its east side, toward the south end
-  tbl(13.5, 8.45, 0, N_, SLT, 1.7, 1.3);    // x 12.85-14.15, y 7.6-9.3: pole 2 on its north-west corner
-  tbl(13.55, 6.3, 0, N_, SLT, 1.6, 1.4);    // x 12.85-14.25, y 5.5-7.1: pole 3 north-east, pole 4 south-west
-  tbl(13.45, 3.3, 0, 0, SLT, 1.4, 1.0);     // x 12.75-14.15, y 2.8-3.8: pole 5 on its north-east corner
-  chair(13.4, 13.0, 0, S_, SLC); chair(12.7, 11.8, 0, 0, SLC); chair(12.55, 8.2, 0, 0, SLC); chair(12.55, 6.6, 0, 0, SLC); chair(13.3, 4.1, 0, S_, SLC);
-  panel('Slalom table divider (white, upright)', 13.3, 12.2, TT, 0.8, 0.4, N_);    // 43.4-43.6
-  panel('Slalom table divider (white, upright)', 13.95, 5.85, TT, 0.6, 0.4, N_);   // 46.4-46.8
-  panel('Slalom table divider (white, upright)', 13.25, 3.3, TT, 0.8, 0.4, 0);     // 48.2-48.4
+  // Las mesas son las mismas parejas negras del otro lado, con su canaleta, y los palos van en las puntas de la canaleta
+  // o al lado (DJI 0018, 5-15 s). Las mamparas, 10 cm más bajas que allí: la línea de carrera pasa por encima.
+  var SX0 = 12.75, SX1 = 14.3;
+  deskPair(11.3, SX0, SX1, [[13.15, 12.42, S_], [13.9, 12.42, S_], [13.55, 10.2, N_]], 0.4);
+  deskPair(9.1, SX0, SX1, [[13.9, 7.98, N_]], 0.4);
+  deskPair(6.3, SX0, SX1, [[13.15, 7.42, S_], [13.9, 5.18, N_]], 0.4);
+  deskPair(3.5, SX0, SX1, [[13.15, 4.62, S_], [13.15, 2.38, N_], [13.9, 2.38, N_]], 0.4);
   var RT = TT + 0.02, SLB = '#5a6cff', SLR = '#ff3a3a';
-  rope('LED rope on the slalom tables (decor)', [[SP[0][0], SP[0][1], RT], [13.75, 11.12, RT], [13.45, 10.2, 0.45], [13.15, 9.3, RT], [SP[1][0], SP[1][1], RT]], SLB, 2.2);
-  rope('LED rope on the slalom tables (decor)', [[SP[1][0], SP[1][1], RT], [13.5, 7.62, RT], [13.72, 7.35, 0.62], [13.95, 7.08, RT], [SP[2][0], SP[2][1], RT], [13.5, 6.35, RT], [SP[3][0], SP[3][1], RT]], SLR, 2.2);
-  rope('LED rope on the slalom tables (decor)', [[SP[3][0], SP[3][1], RT], [13.15, 5.52, RT], [13.5, 4.65, 0.4], [13.85, 3.78, RT], [SP[4][0], SP[4][1], RT]], SLB, 2.2);
+  rope('LED rope on the slalom tables (decor)', [[SP[0][0], SP[0][1], RT], [13.8, 10.6, RT], [13.5, 10.2, 0.6], [13.2, 9.82, RT], [SP[1][0], SP[1][1], RT]], SLB, 2.2);
+  rope('LED rope on the slalom tables (decor)', [[SP[1][0], SP[1][1], RT], [13.3, 8.38, RT], [13.62, 7.7, 0.5], [13.92, 7.02, RT], [SP[2][0], SP[2][1], RT], [13.5, 6.35, RT], [SP[3][0], SP[3][1], RT]], SLR, 2.2);
+  rope('LED rope on the slalom tables (decor)', [[SP[3][0], SP[3][1], RT], [13.15, 5.58, RT], [13.52, 4.9, 0.45], [13.88, 4.22, RT], [SP[4][0], SP[4][1], RT]], SLB, 2.2);
 
   // =====================================================================================
   // THE LAP: 28 gate passes + 7 poles in the audited order, and the racing line
