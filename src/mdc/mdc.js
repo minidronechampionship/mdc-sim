@@ -79,7 +79,6 @@ export function mdcItems(rows, screen) {
     return rows;
   }
   watchHelps();
-  enseñaVr(screen);
   const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
     /* Un apartado que se ha quedado sin filas. */
     .filter((r, i, all) => !(gafas.dentro && r && r.section && (!all[i + 1] || all[i + 1].section)));
@@ -117,11 +116,6 @@ const SAL_VR = {
 /* El único botón: pequeño, en la barra de abajo, junto a «Volar». En un teléfono
  * el navegador también dice que hay VR, y arriba tapaba el logo. */
 const VISOR = '<svg viewBox="0 0 32 20" width="26" height="16" aria-hidden="true"><path d="M5 2h22a3 3 0 0 1 3 3v9a4 4 0 0 1-4 4h-4.2a4 4 0 0 1-3-1.4l-1.5-1.7a1.7 1.7 0 0 0-2.6 0l-1.5 1.7a4 4 0 0 1-3 1.4H6a4 4 0 0 1-4-4V5a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>VR';
-function enseñaVr(screen) {
-  if (gafas.boton) {
-    gafas.boton.hidden = !WEBFPV_SCREENS.has(screen);
-  }
-}
 const ENTRA_VR = { ca: 'Entrar en VR', es: 'Entrar en VR', en: 'Enter VR' };
 
 /* main.js cuenta aquí lo que sabe de ellas: { ui, hay, entra, sal, dentro }. */
@@ -143,7 +137,6 @@ export function mdcGafas(que) {
       gafas.boton.title = gafas.boton.textContent;
       gafas.boton.innerHTML = VISOR;
       volar.before(gafas.boton);
-      enseñaVr(gafas.ui.screen);
     });
   }
   if (que.ui && window.__llum) {

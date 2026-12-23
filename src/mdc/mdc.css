@@ -175,7 +175,8 @@ html.mdc-piel .row[data-row-id$=":a-host-back"] .row-label {
 }
 html.mdc-piel .row[data-row-id$=":a-host-back"].on .row-label { color: var(--amber); text-shadow: 0 0 10px rgba(253, 222, 52, 0.5); }
 
-/* El aviso de los modos VR de WebFPV: aquí solo hay un botón, el de la barra de abajo (.mdc-vr). */
+/* El aviso de los modos VR de WebFPV no se ve: aquí solo hay un botón, el de la barra de abajo (.mdc-vr), que sale cuando
+ * saldría él (en el título y en la pausa). */
 html.mdc .goggles-chip { display: none !important; }
 
 /* Qué versión es, solo en la web de pruebas. */
@@ -187,7 +188,7 @@ html.mdc .mdc-vr {
   border: 1px solid rgba(242, 242, 245, 0.32); border-radius: 10px 0 10px 0; background: rgba(9, 9, 15, 0.6); color: rgba(242, 242, 245, 0.78);
   font: 700 17px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.08em;
 }
-html.mdc .mdc-vr[hidden] { display: none; }
+html.mdc #ui:has(.goggles-chip[hidden]) .mdc-vr { display: none; }
 html.mdc .mdc-vr:hover, html.mdc .mdc-vr:focus-visible { border-color: #fdde34; color: #fdde34; }
 
 /* El de quien llega de la maqueta de la web (luz.js): ahí sí, grande y solo. */
