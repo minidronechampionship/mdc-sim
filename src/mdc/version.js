@@ -12,7 +12,7 @@
 export const MDC_VERSION = '1.0.6';
 
 /* false mientras la versión está en staging y aún no se ha publicado. */
-export const MDC_RELEASED = false;
+export const MDC_RELEASED = true;
 
 /* El commit de WebFPV (Mathew Harvey) del que parte esta versión. */
 export const WEBFPV_BASE = Object.freeze({
