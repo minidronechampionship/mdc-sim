@@ -26,7 +26,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   «Seguimiento de la cabeza» (apagado de serie) gira la cámara con la cabeza; el gatillo la vuelve a centrar.
   **FPV 3D**: la misma pantalla con profundidad, una imagen para cada ojo. **VR**: dentro del quad, con el circuito
   alrededor y siguiendo la cabeza, con su propia resolución (normal, alta o máxima). Con «Mostrar FPS», las gafas enseñan los fotogramas por segundo.
-  - Probado en una Quest 3 el 2026-12-22. Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
+  **Entrar en VR** desde el título, con un botón grande: de pie detrás de los pads, donde deja la maqueta de la web. El
+  menú flota delante, con la piel de la MDC, y se maneja apuntando con el mando y pulsando (las palancas siguen valiendo).
+  - Probado en una Quest 3 el 2026-12-22 (el menú flotante y la entrada desde el título, todavía no). Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo
     colgaba (ahora se aplican al quitárselas) y la pantalla copiaba la forma de la ventana, muy ancha y baja.
 - Con el simulador en inglés en un navegador en castellano o catalán, la salida a la web también sale en inglés.
 

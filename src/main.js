@@ -70,6 +70,8 @@ import { InputManager, NAV_DEFLECT } from './input/input.js';
 import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
+import { createGafasMenu } from './mdc/gafas-menu.js';
+import { MDC_EDITION, mdcGafas, mdcGafasPie } from './mdc/mdc.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -12641,6 +12643,10 @@ export async function boot({ loading, bootStart, mapId }) {
     }
     headLive = live;
     const at = live || around ? goggles.look() : null;
+    /* Edición MDC: en el título, de pie detrás de los pads. */
+    if (around && mode === 'title') {
+      mdcGafasPie(shell.camera, view.attract, simLenToWorld(1));
+    }
     if (at) {
       headQuat.setFromEuler(headEuler.set(at.pitch, at.yaw, at.roll));
     }
@@ -12832,9 +12838,11 @@ export async function boot({ loading, bootStart, mapId }) {
       gpuGate.reset();
       sticksBefore = input.touchSource;
       syncGoggles();
+      mdcGafas({ dentro: true });
     },
     onEnd: () => {
       gogglesUp = false;
+      mdcGafas({ dentro: false });
       clearInterval(minder);
       hushForGoggles(false);
       /* Now and not next frame: a rebuild below would find no pipeline to size. */
@@ -12856,6 +12864,7 @@ export async function boot({ loading, bootStart, mapId }) {
     onBlur: pauseFlight,
     settle: 30,
     warm: warmForGoggles,
+    menu: MDC_EDITION ? createGafasMenu({ ui, tecla: (code) => input.onKey(code, false) }) : null,
     onLost: () => mpSay('The headset could not start.'),
     note: (step) => {
       if (window.__gogglesNote) {
@@ -12937,7 +12946,21 @@ export async function boot({ loading, bootStart, mapId }) {
     return 'in';
   }
   if (!replayMode) {
-    goggles.supported().then((yes) => ui.offerGoggles(yes));
+    goggles.supported().then((yes) => {
+      ui.offerGoggles(yes);
+      mdcGafas({
+        ui,
+        hay: yes,
+        sal: () => goggles.stop(),
+        entra: () => {
+          if (ui.settings.vrMode === 'web') {
+            ui.settings.vrMode = 'vr';
+            ui.writeSettings();
+          }
+          wearGoggles();
+        },
+      });
+    });
   }
 
   function frame(nowWall) {

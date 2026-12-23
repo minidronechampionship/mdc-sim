@@ -191,3 +191,11 @@ html.mdc-piel .goggles-go {
 
 /* Qué versión es, solo en la web de pruebas. */
 html.mdc .mdc-build { color: #fdde34; font: 600 17px/1.2 "Barlow Condensed", system-ui, sans-serif; }
+
+/* Entrar en las gafas desde el título: solo si el navegador las tiene. */
+html.mdc .mdc-entra-vr {
+  align-self: flex-start; margin: 18px 0; padding: 16px 34px; cursor: pointer; pointer-events: auto;
+  border: 2px solid #fdde34; border-radius: 18px 0 18px 0; background: rgba(9, 9, 15, 0.9); color: #fdde34;
+  font: italic 800 30px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase;
+}
+html.mdc .mdc-entra-vr:hover, html.mdc .mdc-entra-vr:focus-visible { background: #fdde34; color: #09090f; }

@@ -302,7 +302,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems } from '../mdc/mdc.js';
+import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -515,7 +515,7 @@ if (translating()) {
 /* The screens the headset's panel can draw: a plain list of rows, reached
  * from the pause menu or the end of a run. The rest are pages of cards,
  * plots and typed boxes, which want the browser. */
-const GOGGLES_MENUS = new Set(['paused', 'results', 'rates', 'pilot', 'advanced', 'vr', 'pids']);
+const GOGGLES_MENUS = new Set([...(MDC_EDITION ? ['title', 'quad', 'launch'] : []), 'paused', 'results', 'rates', 'pilot', 'advanced', 'vr', 'pids']);
 
 const SCREEN_TITLES = {
   title: 'WebFPV',

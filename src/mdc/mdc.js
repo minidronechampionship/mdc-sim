@@ -79,19 +79,81 @@ export function mdcItems(rows, screen) {
     return rows;
   }
   watchHelps();
-  const out = rows.filter((r) => !(r && MDC_HIDDEN_ACTIONS.has(r.action)));
+  const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
+    /* Un apartado que se ha quedado sin filas. */
+    .filter((r, i, all) => !(gafas.dentro && r && r.section && (!all[i + 1] || all[i + 1].section)));
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de
      * «WebFPV, la versión completa», y mdc.css la separa del resto: es la
      * puerta de salida y se tiene que notar. */
     const at = out.findIndex((r) => r && r.action === 'host-back');
     const exit = at < 0 ? null : out.splice(at, 1)[0];
-    out.push({ ...(currentLanguage() === 'ca' ? WEBFPV_ROW_CA : WEBFPV_ROW) });
+    out.push(gafas.dentro
+      ? { ...(SAL_VR[currentLanguage()] || SAL_VR.en), action: 'mdc-sal-vr' }
+      : { ...(currentLanguage() === 'ca' ? WEBFPV_ROW_CA : WEBFPV_ROW) });
     if (exit) {
       out.push(exit);
     }
   }
   return out;
+}
+
+/*
+ * LAS GAFAS VR. En el título, un botón grande para entrar (el paso desde la
+ * web acaba aquí, y el navegador pide otra pulsación al cambiar de web). Dentro,
+ * el menú es src/mdc/gafas-menu.js: se quitan las filas que llevan a pantallas
+ * que solo existen en el navegador y se añade «Salir de VR».
+ */
+const gafas = { dentro: false, hay: false };
+const FUERA_DE_GAFAS = new Set([
+  'credits', 'mdc-webfpv', 'setname', 'choosepad', 'calibrate', 'calibrate-check', 'stickhelp',
+  'fc', 'tune-share', 'tune-load', 'downloadflightlog',
+]);
+const SAL_VR = {
+  ca: { label: 'Sortir de VR', note: 'Et treu de les ulleres i torna a la finestra del navegador.' },
+  es: { label: 'Salir de VR', note: 'Te saca de las gafas y vuelve a la ventana del navegador.' },
+  en: { label: 'Exit VR', note: 'Leaves the headset, back to the browser window.' },
+};
+const ENTRA_VR = { ca: 'Entrar en VR', es: 'Entrar en VR', en: 'Enter VR' };
+
+/* main.js cuenta aquí lo que sabe de ellas: { ui, hay, entra, sal, dentro }. */
+export function mdcGafas(que) {
+  if (!MDC_EDITION) {
+    return;
+  }
+  const antes = gafas.dentro;
+  Object.assign(gafas, que);
+  if (gafas.hay && !gafas.boton) {
+    whenTitle((brand) => {
+      if (gafas.boton) {
+        return;
+      }
+      gafas.boton = Object.assign(document.createElement('button'), { type: 'button', className: 'mdc-entra-vr' });
+      gafas.boton.textContent = ENTRA_VR[currentLanguage()] || ENTRA_VR.en;
+      gafas.boton.addEventListener('click', () => gafas.entra());
+      brand.append(gafas.boton);
+    });
+  }
+  if (gafas.ui && antes !== gafas.dentro && gafas.ui.screen !== 'flight') {
+    gafas.ui.renderMenu();             // las filas de dentro y las de fuera no son las mismas
+  }
+}
+
+/* En el título, en modo VR: de pie detrás de los pads, a la altura de los ojos
+ * y con el suelo a nivel, justo donde deja la maqueta de la web (vr.js). `m`: un
+ * metro en unidades del mundo. */
+export function mdcGafasPie(camera, attract, m) {
+  const f = attract && attract.fpv;
+  if (!MDC_EDITION || !f) {
+    return;
+  }
+  const dx = f.look.x - f.eye.x;
+  const dz = f.look.z - f.eye.z;
+  const n = Math.hypot(dx, dz) || 1;
+  const y = attract.y + 1.6 * m;
+  camera.position.set(f.eye.x - (dx / n) * 0.9 * m, y, f.eye.z - (dz / n) * 0.9 * m);
+  camera.up.set(0, 1, 0);
+  camera.lookAt(camera.position.x + dx, y, camera.position.z + dz);
 }
 
 /* La fila Aircraft de la pantalla Quad: en la edición MDC solo se vuela el
@@ -147,6 +209,10 @@ export function mdcHostBack() {
 export function mdcAction(action) {
   if (!MDC_EDITION) {
     return false;
+  }
+  if (action === 'mdc-sal-vr') {
+    gafas.sal?.();
+    return true;
   }
   if (action === 'mdc-webfpv') {
     window.open(WEBFPV_URL, '_blank', 'noopener');

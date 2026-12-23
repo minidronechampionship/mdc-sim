@@ -70,6 +70,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - `mdc.js`: ganchos de menús. `mdcItems` reordena y recorta filas; `mdcAction`, `mdcCredits` y `mdcCraftItem`
     (fuerza el whoop65); `mdcHostBack` es la salida por defecto a la web.
   - `mdc-content.js`: lo que lleva la edición.
+  - `gafas-menu.js`: el menú que flota dentro de las gafas VR. Lee las filas de la página; `src/xr/goggles.js` lo cuelga
+    en la habitación y le dice dónde apunta el mando. Las filas que no salen dentro, en `FUERA_DE_GAFAS` (`mdc.js`).
   - `mdc.css` y `mdc-boot.css`: la piel (`html.mdc-piel`; `?piel=off` la quita).
   - `version.js` y `fonts/` (Barlow).
 - **`src/steam/edition.js`:** el mecanismo de ediciones de Mathew; la nuestra es `mdc`. Corta red, socios, caras,

@@ -140,7 +140,9 @@ export function pretendHeadset() {
       const cbs = this.cbs;
       this.cbs = [];
       for (const cb of cbs) {
-        cb(performance.now(), { session: this, getViewerPose: () => ({ views }), getPose: () => ({ transform: { orientation: xr.head } }) });
+        cb(performance.now(), { session: this, getViewerPose: () => ({ views, transform: { matrix: moved(0) } }),
+          /* A controller's own space carries where it points. */
+          getPose: (space) => ({ transform: space && space.ray ? { matrix: space.ray } : { orientation: xr.head } }) });
         xr.frames += 1;
       }
       if (xr.layer) {

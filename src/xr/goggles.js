@@ -128,6 +128,16 @@ const turnFrom = ({ x, y, z, w }) => [
   [2 * (x * y + w * z), 1 - 2 * (x * x + z * z), 2 * (y * z - w * x)],
   [2 * (x * z - w * y), 2 * (y * z + w * x), 1 - 2 * (x * x + y * y)],
 ];
+/* Two column major 4 by 4. */
+const mul4 = (a, b) => {
+  const o = new Float32Array(16);
+  for (let i = 0; i < 16; i += 1) {
+    const r = i % 4;
+    const k = i - r;
+    o[i] = a[r] * b[k] + a[r + 4] * b[k + 1] + a[r + 8] * b[k + 2] + a[r + 12] * b[k + 3];
+  }
+  return o;
+};
 const back = (a) => a[0].map((_, i) => a.map((row) => row[i]));
 const times = (a, b) => a.map((row) => b[0].map((_, j) => row.reduce((s, v, k) => s + v * b[k][j], 0)));
 const toGl = (a) => new Float32Array([
@@ -179,6 +189,10 @@ function buildProgram(gl) {
  *                visible for before the first onFrame(). None if left out
  *   onLost()     optional: the headset stopped asking for frames and would not
  *                be woken, so the session is being ended
+ *   menu         optional: a menu to point at with the controllers, hung in
+ *                the room in place of the panel's own list of rows. Its
+ *                canvas, its width and distance in metres, draw(said),
+ *                point(u, v) or point(null), press(), enter() and reset()
  *   note(step)   optional: each step of the way in, for whoever is looking
  *                for the one it stopped at
  */
@@ -226,6 +240,13 @@ export function createGoggles(deps) {
   const sticks = createXrSticks();
   const panel = createPanel();
   const said = {};
+  /* The menu hung in the room: where, the eyes in the room, and the rays of
+   * the controllers, with where on the menu each lands. */
+  const { menu } = deps;
+  let hung = null;
+  let inRoom = null;
+  let rays = [];
+  let lead = 'right';
 
   /* Whether this browser can put a page in a headset at all. False on a
    * desktop with none attached, and on any page that is not secure. */
@@ -264,13 +285,16 @@ export function createGoggles(deps) {
       h: 0,
       mips: true,
       panelTex: null,
+      menuTex: null,
+      beamTex: null,
+      dotTex: null,
     };
   }
 
   function freeResources() {
     const { gl } = res;
     res.pictures.filter(Boolean).forEach((t) => gl.deleteTexture(t));
-    gl.deleteTexture(res.panelTex);
+    [res.panelTex, res.menuTex, res.beamTex, res.dotTex].forEach((t) => gl.deleteTexture(t));
     gl.deleteBuffer(res.vbo);
     gl.deleteVertexArray(res.vao);
     gl.deleteProgram(res.program);
@@ -379,6 +403,142 @@ export function createGoggles(deps) {
       ? times(back(eye), times(since, eye)) : [[1, 0, 0], [0, 1, 0], [0, 0, 1]]));
   }
 
+  /* Whether what is up is a menu to point at. */
+  const menuUp = () => Boolean(menu && said.rows && inRoom && settling === 0);
+
+  /* Hung in front of the head, level, and again if the pilot has turned or
+   * walked away from it. */
+  function hang() {
+    const m = inRoom.transform.matrix;
+    const [x, y, z] = [m[12], m[13], m[14]];
+    const yaw = Math.atan2(m[8], m[10]);
+    if (hung) {
+      const off = Math.atan2(Math.sin(yaw - hung.yaw), Math.cos(yaw - hung.yaw));
+      if (Math.abs(off) < 1.2 && Math.hypot(x - hung.from.x, y - hung.from.y, z - hung.from.z) < 0.8) {
+        return;
+      }
+    }
+    const s = Math.sin(yaw);
+    const co = Math.cos(yaw);
+    const at = { x: x - s * menu.distance, y: y - 0.05, z: z - co * menu.distance };
+    hung = {
+      yaw, from: { x, y, z }, at, s, co, matrix: new Float32Array([co, 0, -s, 0, 0, 1, 0, 0, s, 0, co, 0, at.x, at.y, at.z, 1]),
+    };
+  }
+
+  /* Where the controllers point, on the menu as it hangs. */
+  function readRays(frame) {
+    rays = [];
+    const h = (menu.width * menu.canvas.height) / menu.canvas.width;
+    for (const src of session.inputSources) {
+      const at = src.targetRayMode === 'tracked-pointer' && frame.getPose(src.targetRaySpace, room);
+      if (!at) {
+        continue;
+      }
+      const m = at.transform.matrix;
+      const ray = { side: src.handedness, from: [m[12], m[13], m[14]], dir: [-m[8], -m[9], -m[10]], far: 1.2, hit: null };
+      const [dx, , dz] = ray.dir;
+      const ox = m[12] - hung.at.x;
+      const oz = m[14] - hung.at.z;
+      const t = -(ox * hung.s + oz * hung.co) / (dx * hung.s + dz * hung.co);
+      if (t > 0 && t < 10) {
+        const u = ((ox + dx * t) * hung.co - (oz + dz * t) * hung.s) / menu.width + 0.5;
+        const v = 0.5 - (m[13] + ray.dir[1] * t - hung.at.y) / h;
+        if (u >= 0 && u <= 1 && v >= 0 && v <= 1) {
+          ray.hit = { u, v };
+          ray.far = t;
+        }
+      }
+      rays.push(ray);
+    }
+    const best = rays.find((r) => r.hit && r.side === lead) || rays.find((r) => r.hit);
+    if (best) {
+      menu.point(best.hit.u, best.hit.v);
+    } else {
+      menu.point(null);
+    }
+  }
+
+  /* The trigger with a menu up. Pressed away from it, it comes to the front. */
+  function pressMenu(side) {
+    const ray = rays.find((r) => r.side === side);
+    if (!ray) {
+      menu.enter();
+      return;
+    }
+    lead = side;
+    if (ray.hit) {
+      menu.point(ray.hit.u, ray.hit.v);
+      menu.press();
+    } else {
+      hung = null;
+    }
+  }
+
+  /* One flat colour or a round dot, to draw the rays with. */
+  function smallTexture(gl, round) {
+    const c = document.createElement('canvas');
+    c.width = 32;
+    c.height = 32;
+    const g = c.getContext('2d');
+    g.fillStyle = round ? '#fdde34' : 'rgba(255, 255, 255, 0.55)';
+    if (round) {
+      g.beginPath();
+      g.arc(16, 16, 14, 0, Math.PI * 2);
+      g.fill();
+    } else {
+      g.fillRect(0, 0, 32, 32);
+    }
+    const t = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    upload(gl, c);
+    return t;
+  }
+
+  /* The menu and the rays, for one eye. */
+  function placeMenu(gl, k) {
+    const view = inRoom.views[k];
+    if (!view) {
+      return;
+    }
+    const world = view.transform.inverse.matrix;
+    const quad = (tex, model, w, h) => {
+      gl.uniform3f(res.size, w, h, 0);
+      gl.uniform2f(res.off, 0, 0);
+      gl.uniformMatrix4fv(res.eye, false, mul4(world, model));
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    };
+    const half = menu.width / 2;
+    quad(res.menuTex, hung.matrix, half, (half * menu.canvas.height) / menu.canvas.width);
+    const e = view.transform.matrix;
+    for (const { from, dir, far, hit } of rays) {
+      const mid = from.map((v, i) => v + (dir[i] * far) / 2);
+      const to = [e[12] - mid[0], e[13] - mid[1], e[14] - mid[2]];
+      const side = [dir[1] * to[2] - dir[2] * to[1], dir[2] * to[0] - dir[0] * to[2], dir[0] * to[1] - dir[1] * to[0]];
+      const n = Math.hypot(...side) || 1;
+      quad(res.beamTex, [side[0] / n, side[1] / n, side[2] / n, 0, ...dir, 0, 0, 0, 0, 0, ...mid, 1], 0.0015, far / 2);
+      if (hit) {
+        const dot = Float32Array.from(hung.matrix);
+        from.forEach((v, i) => {
+          dot[12 + i] = v + dir[i] * far;
+        });
+        quad(res.dotTex, dot, 0.011, 0.011);
+      }
+    }
+  }
+
+  function upload(gl, canvas) {
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  }
+
   function present() {
     if (!pose) {
       return;
@@ -387,19 +547,23 @@ export function createGoggles(deps) {
     const aspect = mode !== 'vr' && res.w > 0 ? res.w / res.h : screen.w / screen.h;
     deps.read(said);
     gl.activeTexture(gl.TEXTURE0);
-    if (panel.draw(said, aspect)) {
+    const pointing = menuUp();
+    hung = said.rows ? hung : null;
+    if (pointing) {
+      hang();
+      if (menu.draw(said) || !res.menuTex) {
+        res.menuTex = res.menuTex || gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, res.menuTex);
+        upload(gl, menu.canvas);
+      }
+      res.beamTex = res.beamTex || smallTexture(gl, false);
+      res.dotTex = res.dotTex || smallTexture(gl, true);
+    } else if (panel.draw(said, aspect)) {
       if (!res.panelTex) {
         res.panelTex = gl.createTexture();
       }
       gl.bindTexture(gl.TEXTURE_2D, res.panelTex);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, gl.RGBA, gl.UNSIGNED_BYTE, panel.canvas);
-      gl.generateMipmap(gl.TEXTURE_2D);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      upload(gl, panel.canvas);
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, layer.framebuffer);
@@ -433,7 +597,13 @@ export function createGoggles(deps) {
         gl.bindTexture(gl.TEXTURE_2D, picture);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      if (res.panelTex) {
+      if (pointing) {
+        gl.enable(gl.BLEND);
+        gl.blendEquation(gl.FUNC_ADD);
+        gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        placeMenu(gl, k);
+        gl.disable(gl.BLEND);
+      } else if (res.panelTex) {
         /* The words stand at DISTANCE in every mode. */
         gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
         gl.uniform2f(res.off, 0, 0);
@@ -510,13 +680,23 @@ export function createGoggles(deps) {
     if (pose && mode !== 'fpv') {
       seen = Array.from(pose.views, (v) => ({ matrix: v.transform.matrix, projection: v.projectionMatrix }));
     }
+    inRoom = menu && room ? frame.getViewerPose(room) : null;
+    if (menuUp() && hung) {
+      readRays(frame);
+    }
     if (now - rateAt >= 1000) {
       rateSaid = Math.round((rateN * 1000) / (now - rateAt));
       rateAt = now;
       rateN = 0;
     }
-    sticks.update(session.inputSources, now, (name, repeat) => {
-      if (name === 'smaller' || name === 'larger') {
+    sticks.update(session.inputSources, now, (name, repeat, side) => {
+      if (menuUp() && hung && (name === 'select' || name === 'lower')) {
+        if (name === 'select') {
+          pressMenu(side);
+        } else {
+          menu.enter();
+        }
+      } else if (name === 'smaller' || name === 'larger') {
         onSize(name === 'larger' ? 1 : -1);
       } else {
         deps.onButton(name, repeat);
@@ -542,6 +722,9 @@ export function createGoggles(deps) {
         return;
       }
       note('settled');
+      /* The first poses are of a headset still finding the room. */
+      ahead = head;
+      hung = null;
     }
     deps.onFrame();
     /* A button in that frame may have ended the session. */
@@ -677,6 +860,13 @@ export function createGoggles(deps) {
       settleBy = 0;
       Object.assign(minded, { asked: -1, state: '', woken: 0 });
       panel.reset();
+      if (menu) {
+        menu.reset();
+      }
+      hung = null;
+      inRoom = null;
+      rays = [];
+      said.rows = null;
       s.addEventListener('visibilitychange', () => {
         note(`visibility ${s.visibilityState}`);
         /* At once, because a headset taken off gives no more frames. */

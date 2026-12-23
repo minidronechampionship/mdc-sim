@@ -122,7 +122,7 @@ export function createXrSticks() {
         const down = Boolean(gp.buttons[b.index] && gp.buttons[b.index].pressed);
         const key = `${side}${b.index}`;
         if (down && held.get(key) === false) {
-          press(b.name || b[side], false);
+          press(b.name || b[side], false, side);
         }
         held.set(key, down);
       }

@@ -444,11 +444,43 @@ async function gafas() {
     const m = await p.evaluate('(() => { const o = {}; window.__ui.gogglesRead(o); return o; })()');
     const filas = m.rows.map((r) => r.label);
     comprobar('gafas: la pausa, en catalán y con las filas de la edición', filas.some((x) => /Sortir i tornar a la web/.test(x))
-      && filas.includes('WebFPV, la versió completa') && !filas.some((x) => /^(Resume|Settings|Restart run)$/.test(x)), filas);
+      && filas.includes('Sortir de VR') && !filas.includes('WebFPV, la versió completa') && !filas.some((x) => /^(Resume|Settings|Restart run)$/.test(x)), filas);
     await foto('pausa');
     await p.evaluate('void window.__xr.session.end()');
     await p.until("!window.__xr.session && window.__ui.screen === 'paused'", 10000);
     comprobar('gafas: al quitárselas, el aviso sigue ahí', (await boton()).se_ve);
+    comprobar('gafas: y vuelve la fila de WebFPV', await p.evaluate("window.__ui.items().some((r) => r.action === 'mdc-webfpv') && !window.__ui.items().some((r) => r.action === 'mdc-sal-vr')"));
+
+    /* Desde el título: el botón grande, y el menú apuntando con el mando. La hoja cuelga a 1,6 m y mide 1,5 de ancho. */
+    await p.evaluate("void (window.__ui.settings.vrMode = 'web', window.__ui.settings.vrSharp = 'normal', window.__ui.act('title'))");
+    await p.until("window.__ui.screen === 'title'", 10000);
+    await p.evaluate(`void (window.__mando = { handedness: 'right', targetRayMode: 'tracked-pointer', targetRaySpace: { ray: null }, gamepad: { axes: [0, 0, 0, 0], buttons: Array.from({ length: 6 }, () => ({ pressed: false })) } },
+      window.__apunta = (px, py) => { const v = [(px / 1240 - 0.5) * 1.5, (0.5 - py / 1080) * 1.5 * 1080 / 1240 - 0.05, -1.6]; const n = Math.hypot(...v); const z = v.map((c) => -c / n);
+        window.__mando.targetRaySpace.ray = [1, 0, 0, 0, 0, 1, 0, 0, ...z, 0, 0, 0, 0, 1]; },
+      window.__apunta(300, 900), window.__xr.sources = [window.__mando])`);
+    await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-entra-vr').click()", userGesture: true }, p.sessionId);
+    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000);
+    await p.sleep(500);
+    const dentro = await p.evaluate("({ modo: window.__ui.settings.vrMode, filas: window.__ui.items().map((r) => r.action) })");
+    comprobar('gafas: del título se entra en VR, sin las filas que piden el navegador', dentro.modo === 'vr' && dentro.filas.join() === 'fly,quad,pilot,mdc-sal-vr,host-back', dentro);
+    const gatillo = async () => {
+      await p.evaluate('void (window.__mando.gamepad.buttons[0].pressed = true)');
+      await p.sleep(120);
+      await p.evaluate('void (window.__mando.gamepad.buttons[0].pressed = false)');
+      await p.sleep(400);
+    };
+    await p.evaluate('window.__apunta(300, 214 + 66 * 2 + 33)');
+    await p.sleep(200);
+    comprobar('gafas: apuntar a una fila la elige', await p.evaluate("window.__ui.items()[window.__ui.cursor].action") === 'pilot');
+    await foto('titulo');
+    await gatillo();
+    comprobar('gafas: y el gatillo la abre, sin salir', await p.evaluate("window.__ui.screen === 'pilot' && Boolean(window.__xr.session)"));
+    await p.evaluate("void (window.__ui.act('vr'), window.__apunta(1100, 214 + 66 + 33))");
+    await p.sleep(200);
+    await gatillo();
+    comprobar('gafas: una fila con valor cambia al pulsarla', await p.evaluate('window.__ui.settings.vrSharp') === 'high');
+    await p.evaluate("void (window.__ui.act('title'), window.__ui.act('mdc-sal-vr'))");
+    await p.until('!window.__xr.session', 10000);
     comprobar('gafas: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 5));
   } finally {
     await p.close();
