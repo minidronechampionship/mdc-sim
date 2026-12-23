@@ -458,9 +458,16 @@ async function gafas() {
       window.__apunta = (px, py) => { const v = [(px / 1240 - 0.5) * 1.5, (0.5 - py / 1080) * 1.5 * 1080 / 1240 - 0.05, -1.6]; const n = Math.hypot(...v); const z = v.map((c) => -c / n);
         window.__mando.targetRaySpace.ray = [1, 0, 0, 0, 0, 1, 0, 0, ...z, 0, 0, 0, 0, 1]; },
       window.__apunta(300, 900), window.__xr.sources = [window.__mando])`);
+    /* Mientras se abren las gafas la página no puede trabajar: en un Quest, rehacer el menú ahí las deja congeladas. */
+    await p.evaluate(`void (window.__pasos = [], window.__nota = window.__gogglesNote, window.__gogglesNote = (s) => { window.__pasos.push([s, performance.now()]); if (window.__nota) { window.__nota(s); } },
+      window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-entra-vr').click()", userGesture: true }, p.sessionId);
     await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000);
     await p.sleep(500);
+    const pasos = await p.evaluate("(window.__ui.renderMenu = window.__pinta, window.__pasos)");
+    const de = pasos.findIndex((x) => x[0] === 'ask');
+    const a = pasos.findIndex((x) => x[0] === 'settled');
+    comprobar('gafas: mientras se abren, el menú no se rehace', de >= 0 && a > de && !pasos.slice(de, a).some((x) => x[0] === 'MENU'), pasos);
     const dentro = await p.evaluate("({ modo: window.__ui.settings.vrMode, filas: window.__ui.items().map((r) => r.action) })");
     comprobar('gafas: del título se entra en VR, sin las filas que piden el navegador', dentro.modo === 'vr' && dentro.filas.join() === 'fly,quad,pilot,mdc-sal-vr,host-back', dentro);
     const gatillo = async () => {

@@ -2823,7 +2823,7 @@ export function loadSettings() {
   return s;
 }
 
-function saveSettings(s) {
+export function saveSettings(s) {
   try {
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
   } catch (e) {

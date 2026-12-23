@@ -95,7 +95,7 @@ import { uploadWorld, setWorldFrame, setMover, setBoxHeight, kindOf, setVehicleC
 import { Chase, CHASE_EVERY, pays } from './game/chase.js';
 import { sincos } from './props/trig.js';
 import { setCraftAirframe, CRAFT_R, CRAFT_WORLD_R, CRAFT_V_UP, CRAFT_V_DOWN, craftVerticalHalf, craftVerticalOffset, canPerch, heldStill, stuckClockStep, STUCK_SPEED, STUCK_RATE, shouldScorePass, shouldEnterTurtle, uprightPlantQuat, turtleFlipEase, turtleFlipLift, turtleSlerpQuat, TURTLE_STICK_MIN, TURTLE_SPEED, TURTLE_RATE, TURTLE_FLIP_MS, TURTLE_INVERT_UPZ, TURTLE_EXIT_UPZ, turtleClearance, findRestSpot, PROP_PLANE_MAX_UP_DOT, GRAZE_SPEED_MAX, BOUNCE_SPEED_MAX, BOUNCE_COOLDOWN_MS, LAND_DESCENT_MAX, LAND_HORIZONTAL_MAX, LAND_TILT_MAX_DEG, LAND_TILT_HARD_DEG, LAND_TIP_SPEED_MAX, GROUND_MU, GROUND_E, CLIP_SPAWN_GRACE_MS, CrashJudge, putDullBounce, DULL_OUT_MAX, STUCK_LEAN_UPZ, emptyWorldReport, foldWorldReport } from './game/collide.js';
-import { Ui, formatTime, WEIGHT_STOCK, clampWeight, gravityScaleFor, loadSettings, pacingTimerOn, realPhysicsFor, realPhysicsDefault, setRealPhysics, physicsForced } from './ui/ui.js';
+import { Ui, formatTime, WEIGHT_STOCK, clampWeight, gravityScaleFor, loadSettings, saveSettings, pacingTimerOn, realPhysicsFor, realPhysicsDefault, setRealPhysics, physicsForced } from './ui/ui.js';
 import { TAKEOFF, guideKind, stepOf, textOf } from './ui/firstflight.js';
 import {
   AIR_GRIP_STOCK,
@@ -12750,6 +12750,7 @@ export async function boot({ loading, bootStart, mapId }) {
     const from = gpuGate.state.drawn;
     let fence = null;
     gogglesNext = true;
+    mdcGafas({ dentro: true });  /* its rows now, not while the headset opens */
     input.restPads(true);
     audio.hush(true);
     gogglesSize();
@@ -12838,7 +12839,6 @@ export async function boot({ loading, bootStart, mapId }) {
       gpuGate.reset();
       sticksBefore = input.touchSource;
       syncGoggles();
-      mdcGafas({ dentro: true });
     },
     onEnd: () => {
       gogglesUp = false;
@@ -12941,6 +12941,7 @@ export async function boot({ loading, bootStart, mapId }) {
       if (!gogglesUp) {
         hushForGoggles(false);
         pageSize();
+        mdcGafas({ dentro: false });
       }
     });
     return 'in';
@@ -12955,9 +12956,11 @@ export async function boot({ loading, bootStart, mapId }) {
         entra: () => {
           if (ui.settings.vrMode === 'web') {
             ui.settings.vrMode = 'vr';
-            ui.writeSettings();
+            syncGoggles();
           }
+          /* First the press, which does not last; then what can wait. */
           wearGoggles();
+          saveSettings(ui.settings);
         },
       });
     });

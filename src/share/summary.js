@@ -24,10 +24,12 @@
  */
 
 import { inspectCourse } from './listing.js';
+import { activeTrackClass } from './session.js';
+import { asiento } from '../mdc/asiento.js';
 
 export function activeCourseSummary() {
   try {
-    const course = inspectCourse();
+    const course = asiento(activeTrackClass(), inspectCourse);
     if (!course || course.kind === 'none' || !course.doc) {
       return null;
     }
