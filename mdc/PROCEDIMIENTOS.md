@@ -90,6 +90,7 @@ vale. No se publica el día de una carrera ni la víspera, salvo para arreglar a
    Todo desde la misma `staging` que se acaba de comprobar. El último es el que publica.
 7. **`node mdc/tests/publicar.mjs despues`**, cuando la acción de GitHub acabe: compara lo que sirve la web con lo
    publicado. Y abrir https://sim.minidronechampionship.com/mdc/load.html y volar.
+   La web de la MDC carga este mismo simulador dentro de las gafas (`/sim/`): entrar también desde ella.
 8. Si cambió el circuito, copiar el JSON a la web de la MDC.
 9. Empezar la siguiente en `staging`: `MDC_VERSION` nueva, `MDC_RELEASED = false` y su entrada «en preparación».
 

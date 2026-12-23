@@ -12786,6 +12786,12 @@ export async function boot({ loading, bootStart, mapId }) {
     audio.hush(on);
     if (!on) {
       keepAwake();
+      if (window.mdcDentro) {
+        /* MDC fork: lent by the site's page, so no click of its own ever comes to start the sound and the menu's music. */
+        wakeAudio();
+        audio.music.askMenuBed();
+        window.mdcDentro.suena(() => `${audio.report().state}, música ${audio.music.el && !audio.music.el.paused ? 'sí' : 'no'}`);
+      }
     } else if (wakeLock) {
       wakeLock.release().catch(() => {});
     }

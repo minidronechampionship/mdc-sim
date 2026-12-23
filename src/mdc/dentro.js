@@ -10,6 +10,7 @@
  *   presta()      le da la sesión y deja de dibujar
  *   vuelve(k)     la recupera, con la misma luz llenándolo todo
  *   falla(que)    no ha podido ser
+ *   nota(que)     una línea para su diario (web de pruebas)
  *
  * Lo cargan mdc/load.html e index.html, como script normal y antes que nada.
  *
@@ -35,6 +36,7 @@
   window.mdcDentro = {
     pas: pas,
     entrando: false,
+    suena: function (como) { setTimeout(function () { if (pas.nota) { pas.nota('sonido ' + como()); } }, 4000); },
     para: function () { parado = true; clearInterval(cuenta); },
     anda: function () { parado = false; cola.splice(0).forEach(function (c) { da(c[1]); }); },
     /* En medio de un trabajo largo: null para seguir, o una promesa si la web lleva demasiado sin dibujar. */

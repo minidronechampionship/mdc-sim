@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>MDC</title>
+<script>
+/*
+ * El puente entre las dos direcciones del simulador: la suya (sim.…) y la de la
+ * web de la MDC, que lo carga dentro de sí misma (/sim/) para no cerrar las
+ * gafas. El navegador guarda los datos de cada dirección por separado, así que
+ * sin esto quien ya vuela en sim.… entraría como nuevo.
+ *
+ * Los datos del piloto son SIEMPRE los de aquí. La web abre esta página en un
+ * marco oculto, pide una copia antes de cargar el simulador y le va pasando
+ * cada cambio (public/vr.js, simData). Solo contesta a la web de la MDC.
+ *
+ * This file is part of the MDC edition of WebFPV (GPLv3 or later).
+ */
+(function () {
+  if (window.parent === window) { return; }
+  /* Lo del piloto. El circuito no: load.html lo pone cada vez, y pesa medio mega. */
+  var SI = /^webfpv(?!\.(probe|trackbuilder\.autosave|share\.(import|admin)))/;
+  var casa = location.hostname;
+  function nuestra(origen) {
+    var u;
+    try { u = new URL(origen); } catch (e) { return false; }
+    if (casa === 'localhost' || casa === '127.0.0.1') { return u.hostname === casa; }
+    var web = casa.replace(/^sim\./, '').replace(/^sim-staging\./, 'staging.');
+    return web !== casa && u.protocol === 'https:' && !u.port && (u.hostname === web || u.hostname === 'www.' + web);
+  }
+  window.addEventListener('message', function (e) {
+    var m = e.data;
+    if (e.source !== window.parent || !nuestra(e.origin) || !m) { return; }
+    try {
+      if (m.mdcPuente === 'pide') {
+        var datos = [];
+        for (var i = 0; i < localStorage.length; i += 1) {
+          var k = localStorage.key(i);
+          if (SI.test(k)) { datos.push([k, localStorage.getItem(k)]); }
+        }
+        e.source.postMessage({ mdcPuente: 'datos', datos: datos, si: SI.source }, e.origin);
+      } else if (m.mdcPuente === 'pon' && typeof m.k === 'string' && SI.test(m.k)) {
+        if (m.v === null) { localStorage.removeItem(m.k); } else if (typeof m.v === 'string') { localStorage.setItem(m.k, m.v); }
+      }
+    } catch (x) { /* sin permiso para guardar: la web sigue sin copia */ }
+  });
+  window.parent.postMessage({ mdcPuente: 'listo' }, '*');
+}());
+</script>

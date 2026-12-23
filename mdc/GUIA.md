@@ -74,6 +74,9 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
     los pads. El dibujo de la bola está repetido en la web (`.trip-fade.llum`): si se cambia uno, cambiar el otro.
   - `dentro.js`: el simulador cargado dentro de la web de la MDC, dibujando en las gafas que abrió ella (`window.mdcPas`, en
     `public/vr.js` de la web). Lleva un reloj propio: con unas gafas abiertas el navegador no da imágenes a las páginas.
+  - `mdc/puente.html`: pasa a la web los ajustes y tiempos del piloto, y guarda aquí lo que cambie mientras vuela dentro de
+    ella. Solo contesta a la web de la MDC. Si se cambia el nombre de una clave o se añade una que no empiece por `webfpv`,
+    mirar su filtro.
   - `asiento.js`: recuerda el circuito montado ya analizado (`readAutosave`), su huella y su resumen, que se pedían enteros
     cada vez que se pinta un menú. Lo comparten todos: nadie debe modificarlo.
   - `gafas-menu.js`: el menú que flota dentro de las gafas VR. Lee las filas de la página; `src/xr/goggles.js` lo cuelga
