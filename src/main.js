@@ -71,7 +71,7 @@ import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
-import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz } from './mdc/mdc.js';
+import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta } from './mdc/mdc.js';
 import { mdcBolas } from './mdc/bolas.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
@@ -12868,6 +12868,7 @@ export async function boot({ loading, bootStart, mapId }) {
     warm: warmForGoggles,
     menu: MDC_EDITION ? createGafasMenu({ ui, tecla: (code) => input.onKey(code, false) }) : null,
     light: MDC_EDITION ? mdcLuz : null,
+    lent: mdcPresta,
     onLost: () => mpSay('The headset could not start.'),
     note: (step) => {
       if (window.__gogglesNote) {
@@ -12933,7 +12934,7 @@ export async function boot({ loading, bootStart, mapId }) {
     if (goggles.starting()) {
       return 'in';
     }
-    if (navigator.userActivation && !navigator.userActivation.isActive) {
+    if (navigator.userActivation && !navigator.userActivation.isActive && !window.mdcDentro) {
       return 'press';
     }
     goggles.start().catch((e) => {
@@ -12957,6 +12958,7 @@ export async function boot({ loading, bootStart, mapId }) {
         hay: yes,
         lista: () => mapReady && !swapInFlight,
         sal: () => goggles.stop(),
+        suelta: () => goggles.release(),
         entra: (dePie) => {
           if (ui.settings.vrMode === 'web' || dePie) {
             ui.settings.vrMode = 'vr';

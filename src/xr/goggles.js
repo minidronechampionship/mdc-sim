@@ -844,7 +844,7 @@ export function createGoggles(deps) {
         await deps.warm();
       }
       note('ask');
-      s = await xr.requestSession('immersive-vr');
+      s = (deps.lent && deps.lent()) || await xr.requestSession('immersive-vr');
       note('session');
       /* From here and not from the end of this: the pilot can leave while the
        * rest is still being set up, and a session nobody hears the end of
@@ -927,10 +927,19 @@ export function createGoggles(deps) {
     }
   }
 
+  /* A lent session goes back to whoever opened it, still up. */
+  function release() {
+    if (session) {
+      session.cancelAnimationFrame(owed);
+      ended();
+    }
+  }
+
   return {
     supported,
     start,
     stop,
+    release,
     mind,
     grab,
     presenting: () => session !== null,

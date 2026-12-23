@@ -16,6 +16,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 - Gafas VR: un solo botón «VR», pequeño, en la barra de abajo junto a «Volar» (en el título y en la pausa). El aviso y el
   botón grande salían también en los teléfonos y tapaban el logo. Los modos siguen en Configuración, «Opciones VR».
+- Se puede cargar dentro de la web de la MDC y usar las gafas que ella ha abierto: se entra y se sale sin que se cierren. De
+  momento solo lo hace la web de pruebas.
 
 ## 1.0.4 — 2026-12-23
 

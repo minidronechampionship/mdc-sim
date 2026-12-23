@@ -72,6 +72,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - `mdc-content.js`: lo que lleva la edición.
   - `luz.js`, `luz.css` y `bolas.js`: la luz con la que se llega de la maqueta de la web (`?llum=0|1|2`) y las tres bolas de
     los pads. El dibujo de la bola está repetido en la web (`.trip-fade.llum`): si se cambia uno, cambiar el otro.
+  - `dentro.js`: el simulador cargado dentro de la web de la MDC, dibujando en las gafas que abrió ella (`window.mdcPas`, en
+    `public/vr.js` de la web). Lleva un reloj propio: con unas gafas abiertas el navegador no da imágenes a las páginas.
   - `asiento.js`: recuerda el resumen del circuito montado, que se pedía entero cada vez que se pinta un menú.
   - `gafas-menu.js`: el menú que flota dentro de las gafas VR. Lee las filas de la página; `src/xr/goggles.js` lo cuelga
     en la habitación y le dice dónde apunta el mando. Las filas que no salen dentro, en `FUERA_DE_GAFAS` (`mdc.js`).

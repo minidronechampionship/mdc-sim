@@ -149,6 +149,12 @@ export function mdcGafas(que) {
   if (que.ui && window.__llum) {
     esperaLuz();
   }
+  if (que.ui && window.mdcDentro) {
+    esperaDentro();
+  }
+  if (antes && !gafas.dentro && window.mdcDentro?.entrando) {
+    window.mdcDentro.pas.falla('el simulador no ha podido usar las gafas');
+  }
   if (antes && !gafas.dentro) {
     quitaLuz();                        // fuera de las gafas, o no han querido abrirse: el título de siempre
   }
@@ -169,7 +175,7 @@ function botonVr(dePie = false) {
  * LA LUZ (luz.js): tapa la página hasta que el circuito está listo, y entonces
  * enseña «Entrar en VR» y nada más. Dentro empieza llenándolo todo y se apaga.
  */
-const luz = { pie: null, t: 0, antes: 0 };
+const luz = { pie: null, t: 0, antes: 0, fuera: 0 };
 const MENU_NORMAL = { ca: 'Veure el menú normal', es: 'Ver el menú normal', en: 'Show the normal menu' };
 
 function esperaLuz() {
@@ -207,13 +213,56 @@ function quitaLuz() {
   history.replaceState(history.state, '', u);
 }
 
+/*
+ * DENTRO DE LA WEB (dentro.js): cuando el circuito está listo se avisa, y se
+ * queda casi parado hasta que el visitante coge la bola.
+ */
+function esperaDentro() {
+  const d = window.mdcDentro;
+  const mira = setInterval(() => {
+    if (!gafas.hay || !gafas.lista() || gafas.ui.screen !== 'title') {
+      return;
+    }
+    clearInterval(mira);
+    d.cada = 500;
+    d.pas.lista((k) => {
+      window.__llum = { k, color: ['#ff2a3a', '#3a6bff', '#ffd23a'][k] };
+      d.cada = 16;
+      d.entrando = true;
+      gafas.entra(true);
+    });
+  }, 100);
+}
+
+/* La sesión que presta la web. null: se piden unas gafas, como siempre. */
+export function mdcPresta() {
+  const d = window.mdcDentro;
+  if (!d || !d.entrando) {
+    return null;
+  }
+  d.entrando = false;
+  return d.pas.presta();
+}
+
+/* «Salir»: la luz de la bola lo llena todo otra vez, y la web sigue desde ahí. */
+function vuelveALaWeb() {
+  const { pas } = window.mdcDentro;
+  luz.fuera = performance.now();
+  setTimeout(() => {
+    const { k } = window.__llum;
+    gafas.suelta();
+    pas.vuelve(k);
+  }, FUERA_MS + 60);
+}
+const FUERA_MS = 450;
+
 /* Segundos desde que se empezó a ver la sala. */
 export const mdcLuzT = () => luz.t;
 
 /* Lo que pregunta goggles.js en cada imagen: de qué color es la luz, cuánto
  * tapa y cuánto se ha encendido el menú. null: no hay. `viva`: se ve la sala. */
 export function mdcLuz(viva) {
-  if (!window.__llum || luz.t > 4) {
+  if (!window.__llum || (luz.t > 4 && !luz.fuera)) {
     return null;
   }
   const ahora = performance.now();
@@ -225,7 +274,7 @@ export function mdcLuz(viva) {
   const paso = (a, b) => { const x = Math.max(0, Math.min(1, (luz.t - a) / (b - a))); return x * x * (3 - 2 * x); };
   return {
     rgb: [(c >> 16) & 255, (c >> 8) & 255, c & 255].map((v) => (v / 255) * 0.75),
-    tapa: 1 - paso(0.3, 1.9),
+    tapa: luz.fuera ? Math.min(1, (ahora - luz.fuera) / FUERA_MS) : 1 - paso(0.3, 1.9),
     menu: paso(2.7, 3.1),
   };
 }
@@ -301,6 +350,12 @@ export function mdcHostBack() {
 export function mdcAction(action) {
   if (!MDC_EDITION) {
     return false;
+  }
+  if (action === 'host-back' && window.mdcDentro && gafas.dentro) {
+    if (!luz.fuera) {
+      vuelveALaWeb();
+    }
+    return true;
   }
   if (action === 'mdc-sal-vr') {
     gafas.sal?.();
