@@ -531,8 +531,12 @@ function buildMdc() {
   // tree zone furniture
   tbl(7.7, 23.4, 0, 0, '#ffffff');                                              // jigsaw table
   box('Defibrillator cabinet (green)', LW + 0.1, LW + 0.2, 23.3, 23.7, 1.3, 1.8, { color: '#0a8f3a', solid: false });
-  box('White display shelf unit', 6.7, 7.3, 25.7, 26.7, 0, 1.5, { color: '#fbfbf8' });
-  banner("'Serveis / Elevador' panel", LW + 0.13, 26.0, 0.2, 1.4, 2.1, N_, '#f6f6f2', 'SERVEIS ELEVADOR', '#59606a');
+  box('White display shelf unit', 6.6, 7.2, 25.2, 25.85, 0, 1.6, { color: '#fbfbf8' });
+  [0.12, 0.5, 0.88, 1.26].forEach(function (z, q) {   // las casillas, alternadas, con un libro de cara
+    var a = q % 2 ? 25.24 : 25.5;
+    box('Display shelf niche', 7.2, 7.205, a, r(a + 0.31), z, r(z + 0.3), { color: '#b9bab4', solid: false });
+    box('Display shelf book', 7.205, 7.215, r(a + 0.08), r(a + 0.22), z, r(z + 0.21), { color: ['#3c4652', '#7d8a94', '#e8e6df', '#a9443c'][q], solid: false });
+  });
   plant('Tall potted plant', 15.5, 23.4, 0.85, 0.55, 2.0, '#4a9a3c');
   chair(15.2, 24.3, 0, W_, '#c8262a'); chair(15.2, 25.0, 0, W_, '#2b2d33'); chair(15.2, 25.7, 0, W_, '#e0b020');   // armchairs
   panel('Cork notice board, east wall', LE - 0.13, 25.3, 1.0, 1.4, 1.2, N_, { color: '#a8834f' });
@@ -591,12 +595,40 @@ function buildMdc() {
   function wallDoor(y, cual, este) { banner('Aisle door: ' + cual, este ? LE - 0.115 : LW + 0.115, y, 0, 1.04, 3.2, N_, '#ccd3cf').image = 'mdc/img/puerta-' + cual + '.png'; }
   // Las salas a oscuras: puerta cerrada de cristal transparente, que se ve casi negra, con el rótulo en claro, el canto de
   // luz de la barra y el montante gris con el tirador (DJI 0001, 15 y 119 s).
-  function darkDoor(y, cual) {
-    banner('Glass door: ' + cual, LE - 0.115, y, 0, 1.04, 3.2, N_, '#4a5a5b').image = 'mdc/img/puerta-' + cual + '.png';
-    box('Glass door: sheen', LE - 0.134, LE - 0.131, y - 0.5, y + 0.5, 2.0, 2.06, { color: '#6f7f86', solid: false });
-    box('Glass door: post', LE - 0.17, LE - 0.1, y - 0.66, y - 0.52, 0, 3.2, { color: '#8f9896', solid: false });
-    box('Glass door: handle', LE - 0.2, LE - 0.134, y - 0.5, y - 0.44, 1.02, 1.08, { color: '#c9cdce', solid: false });
+  function darkDoor(y, cual, oeste) {
+    var s = oeste ? 1 : -1, X = oeste ? LW : LE;
+    function pieza(n, a, b, y0, y1, z0, z1, c) { box('Glass door: ' + n, r(Math.min(X + s * a, X + s * b)), r(Math.max(X + s * a, X + s * b)), r(Math.min(y + s * y0, y + s * y1)), r(Math.max(y + s * y0, y + s * y1)), z0, z1, { color: c, solid: false }); }
+    banner('Glass door: ' + cual, X + s * 0.115, y, 0, 1.04, 3.2, N_, '#4a5a5b').image = 'mdc/img/puerta-' + cual + '.png';
+    pieza('sheen', 0.131, 0.134, -0.5, 0.5, 2.0, 2.06, '#6f7f86');
+    pieza('post', 0.1, 0.17, 0.52, 0.66, 0, 3.2, '#8f9896');
+    pieza('handle', 0.134, 0.2, 0.44, 0.5, 1.02, 1.08, '#c9cdce');
   }
+  // Detrás del mostrador (DJI 0017, 46-50 s): «Treball intern» entre dos armarios de madera, con baldas arriba y cajones abajo.
+  darkDoor(17.0, 'intern', true);
+  function cabinet(y0, y1) {
+    var x0 = LW + 0.1, x1 = LW + 0.48, ym = r((y0 + y1) / 2), q, h;
+    box('Staff cabinet drawers', x0, x1, y0, y1, 0, 0.98, { color: '#c08a52' });
+    box('Staff cabinet back', x0, x0 + 0.03, y0, y1, 0.98, 2.5, { color: '#9c6b3c' });
+    [y0, r(ym - 0.015), r(y1 - 0.03)].forEach(function (yy) { box('Staff cabinet upright', x0 + 0.03, x1, yy, r(yy + 0.03), 0.98, 2.5, { color: '#c08a52' }); });
+    [1.47, 1.96, 2.47].forEach(function (z) { box('Staff cabinet shelf', x0 + 0.03, x1, y0, y1, z, r(z + 0.03), { color: '#c08a52' }); });
+    for (q = 0; q < 2; q++) for (h = 0; h < 3; h++) box('Staff cabinet handle', x1, x1 + 0.02, r(y0 + (q + 0.5) * (y1 - y0) / 2 - 0.09), r(y0 + (q + 0.5) * (y1 - y0) / 2 + 0.09), r(0.2 + 0.3 * h), r(0.22 + 0.3 * h), { color: '#c9cdce', solid: false });
+    box('Staff cabinet books', x0 + 0.08, x1 - 0.06, r(ym + 0.08), r(ym + 0.42), 1.5, 1.6, { color: '#a83a34', solid: false });
+    box('Staff cabinet books', x0 + 0.08, x1 - 0.08, r(ym + 0.1), r(ym + 0.38), 1.6, 1.68, { color: '#3b4a5c', solid: false });
+    box('Staff cabinet box', x0 + 0.08, x1 - 0.08, r(y0 + 0.14), r(y0 + 0.4), 1.01, 1.2, { color: '#e6e4dc', solid: false });
+    box('Staff cabinet poster', x0 + 0.1, x0 + 0.13, r(y0 + 0.12), r(y0 + 0.42), 1.99, 2.36, { color: '#4a86b8', solid: false });
+  }
+  cabinet(15.05, 16.3); cabinet(17.8, 19.05);
+  // Serveis (DJI 0017, 9 s; DJI 0001, 124 s): la puerta, el tótem de cristal verde con la flecha, el tablón y el contenedor.
+  // Ese día estaba abierta de par en par; aquí va cerrada, como las demás.
+  wallDoor(26.9, 'serveis');
+  box('Serveis door: post', LW + 0.1, LW + 0.17, 27.42, 27.54, 0, 3.2, { color: '#8f9896', solid: false });
+  banner('Serveis totem (green glass)', LW + 0.2, 27.85, 0, 0.42, 1.75, N_, '#a5d2c3').image = 'mdc/img/totem-serveis.png';
+  box('Notice board frame', LW + 0.1, LW + 0.13, 27.72, 28.88, 1.18, 2.02, { color: '#d9dbda', solid: false });
+  box('Notice board (black)', LW + 0.13, LW + 0.14, 27.75, 28.85, 1.21, 1.99, { color: '#23262b', solid: false });
+  [[27.8, 28.0, 1.5, 1.94, '#e0b060'], [28.04, 28.36, 1.56, 1.94, '#e08a3a'], [28.08, 28.34, 1.26, 1.48, '#eeeeea'], [28.55, 28.77, 1.55, 1.9, '#eeeeea']].forEach(function (a) {
+    box('Notice', LW + 0.14, LW + 0.15, a[0], a[1], a[2], a[3], { color: a[4], solid: false });
+  });
+  box('Recycling bin (yellow)', LW + 0.14, LW + 0.5, 28.3, 28.75, 0, 0.72, { color: '#eec21c' });
   darkDoor(17.0, 'grup'); darkDoor(27.3, 'cartoteca');
   wallDoor(2.6, 'personal'); wallDoor(7.3, 'arxiu'); wallDoor(12.0, 'direccio');
   // La pared de enfrente, detrás del slalom, es su espejo (DJI 0018, 4-16 s): seis librerías pegadas a la pared, «Aula de

@@ -551,6 +551,8 @@ Manda sobre lo de arriba en lo que toca:
 - Pared del slalom (DJI 0018, 4-16 s): espejo de la del mostrador. Librerías 61 a 66 desde la pared roja, `wallDoor()` de cristal
   mate y `darkDoor()` de cristal transparente; las caras son `mdc/img/puerta-*.png`. La de y 12 estaba abierta ese día y su
   rótulo no se ve en ningún vídeo: va cerrada y solo con los puntos. Las comillas de la pared roja son una puerta, no un póster.
+- Mostrador y Serveis (DJI 0017, 9 y 46-50 s; DJI 0001, 124 s): `cabinet()` y `darkDoor(…, true)` en la pared oeste. La puerta de
+  Serveis estaba abierta: va cerrada, y su rótulo es una suposición a partir del tótem.
 - Pantallas: `mdc/img/emision-final-manresa.jpg`, 20 fotogramas del directo (s 7800, 9541 a 9546, 10200, 8280 a 8285 y
   14000) en cuadrícula de 4 x 5; el orden y los tiempos, en `src/mdc/pantallas.js`.
 - Puentes (`bridgeFloor`): cristal de 10 cm entre vigas de 30; los paneles de los lados van de 3,4 a 5,0 y tapan el canto.
