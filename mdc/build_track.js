@@ -109,7 +109,8 @@ function buildMdc() {
   }
   function chair(x, y, z, yaw, color) { return add('chair', 'Chair', x, y, z, yaw || 0, { width: 0.45, depth: 0.45, height: 0.85 }, { color: color || '#f2b417' }); }
   // --- gates ---------------------------------------------------------------------------
-  function led(c, extra) { return ext({ color: c, tube: 0.013 }, extra); }
+  // Tubo de 22 mm (era de 13): con luz de día los finos casi no se veían, y el piloto los pidió más vivos que en el vídeo.
+  function led(c, extra) { return ext({ color: c, tube: 0.022 }, extra); }
   // An aperture piece. z = floor it stands on, sill = bottom of the opening above that floor.
   function ap(type, name, x, y, z, yaw, sill, w, h, extra) {
     return add(type, name, x, y, z, yaw, { levels: 1, sillH: r(sill), clearW: r(w), clearH: r(h), levelPitch: r(h + 0.04) }, extra);
@@ -162,7 +163,7 @@ function buildMdc() {
     passes.push({ n: nRow, t: t, kind: 'other', colour: colour, counted: counted, x: r(x), y: r(y), z: r(z), seq: null, name: name });
   }
   function ledPole(name, x, y, z, h, c, extra) {
-    return add('pole', name, x, y, z, 0, { height: h, poleRadius: 0.02, clearance: 0.4 }, led(c, ext({ tube: 0.016 }, extra)));
+    return add('pole', name, x, y, z, 0, { height: h, poleRadius: 0.02, clearance: 0.4 }, led(c, ext({ tube: 0.028 }, extra)));
   }
   // Times for the untimed route points: constant speed between timed points, then each free time is moved so the
   // speeds of neighbouring legs differ as little as possible (least squares on the log of the speed ratio).
@@ -672,9 +673,16 @@ function buildMdc() {
   for (k = 0; k < 6; k++) shelfX(1.6, 3.0, 13.6 + 1.2 * k, UF, 2.1, k < 3);              // stacks between the window corridor and the lattice-side tables
   shelfX(1.6, 3.0, 11.3, UF, 2.4); shelfX(1.6, 3.0, 12.9, UF, 2.4);
   box('Orange light on the aisle floor (self-lit, local)', 0.2, 3.0, 11.5, 12.7, UF + 0.052, UF + 0.058, { color: '#ff8a3a', emissive: '#ff6a1a', glow: 0.55, solid: false });              // the narrow aisle behind door D-W3
-  for (k = 0; k < 4; k++) shelfX(0.5, 2.3, 3.4 + 1.25 * k, UF, 2.1);              // ring room: stacks on the left of the two rings
+  // Sala de los aros: fila seguida de estanterías desde la ventana de la esquina hasta el pasillo del hexágono, con testero
+  // de cristal y dos carteles cada una (DJI 0002, 35-66 s: 23 y 24, 25 y 26...). Eran cuatro, y quedaban huecos a los lados.
+  [0.95, 2.2, 3.45, 4.75, 6.05, 7.35, 8.65, 9.95].forEach(function (y, q) {
+    shelfX(0.5, 2.5, y, UF, 2.1, q === 4 || q === 5 || q === 7);
+    box('Bookshelf glass end', 2.5, 2.53, y - 0.24, y + 0.24, UF + 0.03, UF + 2.18, { color: '#9fc4cc' });
+    [-0.12, 0.12].forEach(function (d, w) { banner('Bookshelf label', 2.545, y + d, UF + 1.45, 0.17, 0.24, N_, '#fbfbf8', String(23 + 2 * q + w), '#3a3f46'); });
+  });
+  [8.95, 10.35].forEach(function (y) { tbl(5.35, y, UF, N_, '#f4f4f0'); chair(4.8, y - 0.35, UF, 0); chair(4.8, y + 0.35, UF, 0); });   // las mesas siguen junto a la celosía
   tbl(5.35, 4.9, UF, N_, '#f4f4f0'); chair(5.35, 5.85, UF, S_); chair(5.35, 3.95, UF, N_);   // ring room table, yellow chairs
-  tbl(3.0, 1.5, UF, 0, '#ffffff');                                               // table under the BETAFPV cloth
+  tbl(4.5, 0.85, UF, 0, '#f4f4f0'); chair(4.2, 1.45, UF, S_); chair(4.85, 1.45, UF, S_);   // mesa blanca ante la tela BETAFPV (DJI 0002, 35 s)
   box('White cabinet', 4.9, 5.5, 25.2, 26.1, UF, UF + 1.2, { color: '#fbfbf8' });
   box('White cabinet', 4.9, 5.5, 27.5, 28.4, UF, UF + 1.2, { color: '#fbfbf8' });
   tbl(1.3, 27.95, UF, 0, BT); tbl(2.7, 27.95, UF, 0, BT); tbl(1.3, 28.65, UF, 0, BT); tbl(2.7, 28.65, UF, 0, BT);   // black tables under the turn-around (race DVR 26.25)
@@ -787,8 +795,8 @@ function buildMdc() {
   add('block', "Aisle banner: 'mini'", 0.13, 11.47, UF + 0.36, N_, { width: 0.92, depth: 0.02, height: 0.56 }, { look: 'banner', color: '#1b1d22', text: 'mini', textColor: '#f6dc2a', fill: true, solid: false });
   add('block', "Aisle banner: 'DRONE'", 0.13, 12.58, UF + 0.4, N_, { width: 1.22, depth: 0.02, height: 0.52 }, { look: 'banner', color: '#1b1d22', text: 'DRONE', textColor: '#ff6a1a', fill: true, solid: false });
   banner("Aisle banner: 'CHAMPIONSHIP'", 0.13, 12.58, UF + 0.14, 1.2, 0.2, N_, '#1b1d22', 'CHAMPIONSHIP', '#cfe0ff');
-  // 13. 'BETAFPV' white cloth over a table in the ring room, facing the door
-  banner("Cloth 'BETAFPV'", 3.72, 1.5, UF + 0.02, 1.4, 0.74, N_, '#f8f8f6', 'BETAFPV', '#1f6fd6');
+  // 13. Tela 'BETAFPV' tendida entre los testeros de las dos primeras estanterías, de cara a la puerta (DJI 0002, 35-40 s)
+  banner("Cloth 'BETAFPV'", 2.6, 1.55, UF + 0.25, 1.7, 1.05, N_, '#f8f8f6', 'BETAFPV', '#1f6fd6');
   // posters on door jambs (blue ring posters at D-W1 and D-W3, blue sign at D-E6): no legible text
   panel('Blue ring poster', LW + 0.12, 3.05, UF + 1.3, 0.3, 0.42, N_, { color: '#2f7fe0' });
   panel('Blue ring poster', LW + 0.12, 11.45, UF + 1.3, 0.3, 0.42, N_, { color: '#2f7fe0' });
@@ -799,7 +807,7 @@ function buildMdc() {
   // (sagging), over the table tops to the foot of the east-room pole. Drawn only, 2.5 cm thick. It replaces the two
   // straight ropes that crossed the void only (the second was 0.2 m off the door axis). Not laid where the floor is
   // seen without it (start room, bridges, nave floor, stairs, tree zone: see BUILD.md section 13).
-  var RED = '#ff2a2a', RZ = UF + 0.018, RG = 1.5, HB = UF + 0.6;   // floor run height; fixing height on the gallery glass
+  var RED = '#ff2a2a', RZ = UF + 0.018, RG = 2.2, HB = UF + 0.6;   // floor run height; fixing height on the gallery glass
   rope('Red LED rope on the floor (ring room)', [[4.3, 6.7, RZ], [4.85, 7.05, RZ], [5.4, 7.22, RZ], [6.0, 7.3, RZ]], RED, RG);
   rope('Red LED rope on the floor (west gallery, south)', [[6.0, 7.3, RZ], [6.65, 7.52, RZ], [7.35, 7.36, RZ], [8.05, 7.1, RZ], [8.7, 7.3, RZ], [8.78, 7.3, HB]], RED, RG);
   sagRope('Red LED rope across the void (south crossing)', [8.78, 7.3, HB], [13.22, 7.3, HB], 0.7, 10, RED, RG);
@@ -815,14 +823,14 @@ function buildMdc() {
   // 85.1-85.55; DJIG0382 35.0-35.6), over the middle of the bridge (x 9.7-11.3: overhead at 30.75-30.95, gone by 31.1). Dim, drawn only: the lap passes
   // about 0.35 m under it. Nine strings of fourteen small bulbs, blue-white to the west, red/yellow in the middle,
   // white/green to the east.
-  var XM = [['#e6eeff', '#5aa0ff', '#40d8ff', '#e6eeff'], ['#ff5a6a', '#ffd040', '#ffa040', '#ff70b0'], ['#f2fff2', '#60f090', '#e6eeff', '#b080ff']];
+  var XM = [['#cfe0ff', '#2f80ff', '#20d0ff', '#cfe0ff'], ['#ff2a40', '#ffc010', '#ff8010', '#ff3a98'], ['#d8ffd8', '#20e860', '#cfe0ff', '#9040ff']];
   for (k = 0; k < 9; k++) {
     var cx = 9.7 + 0.2 * k, pal = XM[k < 3 ? 0 : k < 6 ? 1 : 2];
     seg('Christmas-light string (wire)', [cx, 25.76, UF + 1.21], [cx, 26.9, UF + 1.11], 0.02, { color: '#d9dbdc' });
     seg('Christmas-light string (wire)', [cx, 26.9, UF + 1.11], [cx, 28.04, UF + 1.21], 0.02, { color: '#d9dbdc' });
     for (i = 0; i < 14; i++) {
       var by = 25.9 + 0.154 * i + (k % 2 ? 0.07 : 0), bz = UF + 1.21 - 0.1 * (1 - Math.abs(by - 26.9) / 1.14) - 0.045, bc = pal[(k * 3 + i) % 4];
-      box('Christmas light', cx - 0.011, cx + 0.011, by - 0.011, by + 0.011, bz + 0.01, bz + 0.032, { color: bc, emissive: bc, glow: 0.6, solid: false });
+      box('Christmas light', cx - 0.014, cx + 0.014, by - 0.014, by + 0.014, bz + 0.004, bz + 0.032, { color: bc, emissive: bc, glow: 2.4, solid: false });
     }
   }
   // TVs on bridge 1 (one on each outer face)
@@ -854,9 +862,9 @@ function buildMdc() {
   panel('Slalom table divider (white, upright)', 13.95, 5.85, TT, 0.6, 0.4, N_);   // 46.4-46.8
   panel('Slalom table divider (white, upright)', 13.25, 3.3, TT, 0.8, 0.4, 0);     // 48.2-48.4
   var RT = TT + 0.02, SLB = '#5a6cff', SLR = '#ff3a3a';
-  rope('LED rope on the slalom tables (decor)', [[SP[0][0], SP[0][1], RT], [13.75, 11.12, RT], [13.45, 10.2, 0.45], [13.15, 9.3, RT], [SP[1][0], SP[1][1], RT]], SLB, 1.0);
-  rope('LED rope on the slalom tables (decor)', [[SP[1][0], SP[1][1], RT], [13.5, 7.62, RT], [13.72, 7.35, 0.62], [13.95, 7.08, RT], [SP[2][0], SP[2][1], RT], [13.5, 6.35, RT], [SP[3][0], SP[3][1], RT]], SLR, 1.0);
-  rope('LED rope on the slalom tables (decor)', [[SP[3][0], SP[3][1], RT], [13.15, 5.52, RT], [13.5, 4.65, 0.4], [13.85, 3.78, RT], [SP[4][0], SP[4][1], RT]], SLB, 1.0);
+  rope('LED rope on the slalom tables (decor)', [[SP[0][0], SP[0][1], RT], [13.75, 11.12, RT], [13.45, 10.2, 0.45], [13.15, 9.3, RT], [SP[1][0], SP[1][1], RT]], SLB, 2.2);
+  rope('LED rope on the slalom tables (decor)', [[SP[1][0], SP[1][1], RT], [13.5, 7.62, RT], [13.72, 7.35, 0.62], [13.95, 7.08, RT], [SP[2][0], SP[2][1], RT], [13.5, 6.35, RT], [SP[3][0], SP[3][1], RT]], SLR, 2.2);
+  rope('LED rope on the slalom tables (decor)', [[SP[3][0], SP[3][1], RT], [13.15, 5.52, RT], [13.5, 4.65, 0.4], [13.85, 3.78, RT], [SP[4][0], SP[4][1], RT]], SLB, 2.2);
 
   // =====================================================================================
   // THE LAP: 28 gate passes + 7 poles in the audited order, and the racing line
@@ -881,7 +889,7 @@ function buildMdc() {
   pt(3.55, 21.9, 5.5);
   pt(3.6, 24.6, 5.7);
   // --- two-square stand: UPPER square flown north (row 3, 25.85) ---
-  var sqUp = ap('gate', 'Two-square stand, upper square', 3.7, 26.9, UF, N_, 1.5, 1.0, 1.0, led('#fff0c8', { dotted: true, floating: true }));
+  var sqUp = ap('gate', 'Two-square stand, upper square', 3.7, 26.9, UF, N_, 1.5, 1.0, 1.0, led('#ffedc2', { dotted: true, floating: true, tube: 0.022 }));
   fly(3, sqUp, 25.85, 1, 'square', 'warm white');
   // --- 25.85-29.2, re-read at 0.2 s (fix round 2). The quad goes on north over the black tables, flips round (26.2:
   //     it looks back SOUTH and DOWN at the tables and the stand), comes back beside the stand and by 27.0 is right at
@@ -910,7 +918,7 @@ function buildMdc() {
   look([[26.12, -80, -22], [26.25, -95, -30], [26.42, -100, -24], [26.58, -45, -5], [26.74, -8, 20], [26.9, 0, 36], [27.0, 0, 40],
         [27.4, 2, 45], [27.8, 2, 42], [28.05, 0, 36], [28.3, 0, 26], [28.5, 0, 15], [28.75, 0, 5], [28.95, 0, 2]]);
   // --- LOWER square flown east (row 4, 29.22), the doorway 2 m behind it (row 5, 29.75) ---
-  var sqLo = ap('gate', 'Two-square stand, lower square', 3.9, 26.8, UF, E_, 0.1, 1.0, 1.0, led('#ffe89a', { dotted: true }));
+  var sqLo = ap('gate', 'Two-square stand, lower square', 3.9, 26.8, UF, E_, 0.1, 1.0, 1.0, led('#ffd24a', { dotted: true, tube: 0.022 }));
   fly(4, sqLo, 29.22, 1, 'square', 'warm white / yellow');
   var doorW5 = plainDoor('Doorway onto bridge 2 (D-W5)', LW, 26.8, UF, E_);
   fly(5, doorW5, 29.75, 1, 'portal', 'none (plain white doorway)', { dt: 0.095 });   // repair round: race DVR 29.7 still 1.4 m short of the door, 29.8 between the jambs, 29.9 out (the limit is 0.1 s)
@@ -926,7 +934,7 @@ function buildMdc() {
   // piloto.) It was 0.98 x 1.5 m, square-on, on the door axis.
   var RPY = 22 * PI / 180, RPX = 13.9, RPYY = 27.0;
   pt(12.75, 26.72, 4.55);
-  var ropeG = ap('gate', 'LED-rope frame (east end of bridge 2)', RPX, RPYY, UF, RPY, 0.02, 0.88, 1.05, led('#5a4cff', { dotted: true }));
+  var ropeG = ap('gate', 'LED-rope frame (east end of bridge 2)', RPX, RPYY, UF, RPY, 0.02, 0.88, 1.05, led('#8f8aff', { dotted: true, tube: 0.024 }));
   fly(7, ropeG, 31.45, 1, 'square', 'blue / purple LED rope', { dz: 0.12 });
   // --- left along the east gallery to the green ring in front of the tall window (row 8, 33.2) ---
   pt(14.7, 27.42, 4.8);
@@ -995,7 +1003,7 @@ function buildMdc() {
   var hexA = ap('hexGate', 'Honeycomb cell A (upper, west)', HXA, 15.0, 0, N_, 2.0 - HXH / 2, HXW, HXH, led('#ffb070', { dotted: true, floating: true }));
   var hexB = ap('hexGate', 'Honeycomb cell B (half a cell lower)', HXB, 15.0, 0, N_, 1.5 - HXH / 2, HXW, HXH, led('#ffd0a0', { dotted: true, floating: true }));
   var hexC = ap('hexGate', 'Honeycomb cell C (upper, directly above the white cell)', HXC, 15.0, 0, N_, 2.0 - HXH / 2, HXW, HXH, led('#ff90b8', { dotted: true, floating: true }));
-  var hexD = ap('hexGate', 'Honeycomb cell D (lowest, bright white, under cell C)', HXC, 15.0, 0, N_, 1.0 - HXH / 2, HXW, HXH, led('#ffffff'));
+  var hexD = ap('hexGate', 'Honeycomb cell D (lowest, bright white, under cell C)', HXC, 15.0, 0, N_, 1.0 - HXH / 2, HXW, HXH, led('#ffffff', { rim: true }));
   // pass 1 (row 12, 38.2): cell A heading toward the tree (37.9-38.3: the cell hanging right under the bar, its
   // right-hand edges and then cell B and the white cell pass on the right)
   fly(12, hexA, 38.2, 1, 'hex', 'orange / pink / warm white, animated');
@@ -1124,9 +1132,20 @@ function buildMdc() {
   // --- ring room: two rings in line flown north (rows 25, 26), immediate right to the LED door (row 27) ---
   pt(5.0, 2.45, 4.85);
   pt(4.1, 2.95, 4.95);
-  var ringA = ap('hoop', 'Ring room, ring 1', 3.6, 4.0, UF, N_, 0.7, 1.0, 1.0, led('#c8b0ff'));
+  // Más luz, a petición del piloto: tubo casi blanco (el azul puro no pasa el umbral del resplandor) y pegado por fuera otro
+  // azul que le da el halo, como se ve en el DVR (DJI 0002, 40-63 s). El azul es solo dibujo.
+  function blueEdge(x, y, yaw, c) {   // borde azul de 40 tramos alrededor de un aro de 1 m con el centro a UF + 1.2
+    var R = 0.553, n = 40, at = function (q) { var a = 2 * PI * q / n; return [x + R * Math.cos(a) * Math.sin(yaw), y - R * Math.cos(a) * Math.cos(yaw), UF + 1.2 + R * Math.sin(a)]; };
+    for (var q = 0; q < n; q++) {
+      var a = at(q), b = at(q + 1);
+      if (Math.hypot(b[0] - a[0], b[1] - a[1]) < 0.03) { a[0] = b[0] = (a[0] + b[0]) / 2; a[1] = b[1] = (a[1] + b[1]) / 2; }   // casi verticales: seg los pone a plomo en `a`
+      seg('Ring room: blue edge of a ring', a, b, 0.026, { color: c, emissive: c, glow: 2.2 });
+    }
+  }
+  blueEdge(3.6, 4.0, N_, '#4a30ff'); blueEdge(3.7, 6.5, 1.2, '#2048ff');
+  var ringA = ap('hoop', 'Ring room, ring 1', 3.6, 4.0, UF, N_, 0.7, 1.0, 1.0, led('#c0a4ff', { tube: 0.02 }));
   fly(25, ringA, 55.95, 1, 'ring', 'white / purple');
-  var ringB = ap('hoop', 'Ring room, ring 2', 3.7, 6.5, UF, 1.2, 0.7, 1.0, 1.0, led('#b0c8ff'));
+  var ringB = ap('hoop', 'Ring room, ring 2', 3.7, 6.5, UF, 1.2, 0.7, 1.0, 1.0, led('#a0b2ff', { tube: 0.02 }));
   fly(26, ringB, 56.45, 1, 'ring', 'white / blue');
   pt(4.15, 7.15, 4.95);
   pt(5.0, 7.32, 4.85);
@@ -1189,12 +1208,12 @@ function buildMdc() {
   // --- white LED floor arch, turned 45 degrees (row 36, 69.85) ---
   pt(7.5, 21.75, 0.95);
   pt(9.25, 21.05, 0.75);
-  var arch = add('hoop', 'White LED floor arch', 10.6, 21.9, 0, PI / 4, { levels: 1, sillH: 0, clearW: 1.8, clearH: 1.45, levelPitch: 1.49 }, led('#ffffff', { arch: true }));
+  var arch = add('hoop', 'White LED floor arch', 10.6, 21.9, 0, PI / 4, { levels: 1, sillH: 0, clearW: 1.8, clearH: 1.45, levelPitch: 1.49 }, led('#ffffff', { arch: true, rim: true }));
   fly(36, arch, 69.85, 1, 'arch', 'white');
-  box('LED ring on the floor round the arch (decor)', 9.6, 11.6, 21.88, 21.92, 0.005, 0.03, { color: '#ffffff', emissive: '#ffffff', glow: 1, solid: false });
+  box('LED ring on the floor round the arch (decor)', 9.6, 11.6, 21.88, 21.92, 0.005, 0.03, { color: '#ffffff', emissive: '#ffffff', glow: 2.4, solid: false });
   // --- white/cyan hexagon on a low tripod, east of the tree (row 37, 70.95); tree on the quad's left ---
   pt(11.9, 23.35, 0.95);
-  var hexE = ap('hexGate', 'White/cyan hexagon on a low tripod (east of the tree)', 13.1, 25.2, 0, Math.atan2(2.8, 1.55), 1.3 - 0.4, 0.92, 0.8, led('#f4ffff'));
+  var hexE = ap('hexGate', 'White/cyan hexagon on a low tripod (east of the tree)', 13.1, 25.2, 0, Math.atan2(2.8, 1.55), 1.3 - 0.4, 0.92, 0.8, led('#f4ffff', { rim: true }));
   fly(37, hexE, 70.95, 1, 'hex', 'white');
   // --- left 180 round the north side of the tree (anticlockwise, tree on the left), under bridge 2 ---
   // fix round 2 (re-read at 0.2 s): the quad circles close, about 1.2 m from the trunk, LOOKING AT THE TREE: 71.3 it
@@ -1219,7 +1238,7 @@ function buildMdc() {
   // tree's branches (no gap between them; the sim had a metre of air there), and 35.0-35.15: heading south over the
   // board with the TV dead ahead, the tree is just left of centre and this hexagon just right of it, about a metre
   // apart, not 1.6 m. 0.45 m is inside the 0.75 m the checker allows a piece from its plan row; listed in BUILD.md.
-  var hexP = ap('hexGate', 'Pink/red hexagon on a tall pole (west of the tree)', 10.05, 25.0, 0, Math.atan2(-1.9, 0.6), 2.2 - 0.475, 1.1, 0.95, led('#ffb8d0'));
+  var hexP = ap('hexGate', 'Pink/red hexagon on a tall pole (west of the tree)', 10.05, 25.0, 0, Math.atan2(-1.9, 0.6), 2.2 - 0.475, 1.1, 0.95, led('#ff9cc0', { rim: true }));
   fly(38, hexP, 73.26, 1, 'hex', 'white with pink / red');
   // --- over the arch (below right), left to the east stair by the plant and armchairs, up the flight ---
   // fix round 2: the left turn starts in the hexagon. 73.5: already looking east-south-east at the armchairs, the
@@ -1237,7 +1256,7 @@ function buildMdc() {
   // Edición MDC, a petición del piloto: al acabar la vuelta al árbol no se veía que hay que subir por la escalera. Tira de
   // led amarilla, la del cuadrado de arriba, alrededor del hueco y subiendo por los dos lados de los escalones, y tres
   // flechas en el suelo desde el árbol. Solo se dibuja.
-  var STY = '#ffd21a', STG = 1.5;
+  var STY = '#ffd21a', STG = 2.4;
   rope('Stair LED outline (decor)', [[15.87, 21.32, 0.64], [15.87, 21.32, 2.77], [15.87, 22.48, 2.77], [15.87, 22.48, 0.64]], STY, STG, 0.035);
   [21.335, 22.465].forEach(function (y) { rope('Stair LED strip (decor)', [[16.0, y, 0.82], [21.25, y, 0.82 + 5.25 * 0.16 / 0.265]], STY, STG, 0.03); });
   [[12.75, 23.75], [13.4, 23.25], [14.05, 22.75]].forEach(function (c) {

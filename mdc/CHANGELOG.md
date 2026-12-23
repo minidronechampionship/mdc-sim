@@ -18,6 +18,10 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - Circuito, con el DVR de la final y una foto de otros años: pasado el mostrador, cuatro parejas de mesas negras con su
   mampara de cristal, seis librerías pegadas a la pared y las puertas «a», «#» (Arxiu) y «A» (Direcció). El monitor, pegado
   a la punta del mostrador, y en la mesa de al lado, la cuadrícula de las tandas con cinco whoops esperando.
+- Más luz en todos los LED del circuito: tubos y barras casi el doble de gruesos, cuerdas del suelo y del slalom más vivas,
+  lucecitas del puente mayores y los dos aros azules con el centro blanco y el borde azul.
+- Sala de los aros, con el DVR: ocho estanterías seguidas con testero de cristal y número (había cuatro y quedaban huecos),
+  la tela BETAFPV colgada entre las dos primeras y dos mesas más junto a la celosía.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.

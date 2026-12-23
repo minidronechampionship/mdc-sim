@@ -542,6 +542,11 @@ Manda sobre lo de arriba en lo que toca:
   0018, 9-17 s; 0017, 47 s): cuatro parejas de mesas negras (y 3,2, 5,6, 8,0 y 10,4), librería, puerta y librería entre cada
   dos columnas, y el monitor pegado a la punta del mostrador (y 13,75; estaba a 12,3). La cuadrícula de las tandas (de una
   foto de otro año), en la pareja del monitor, donde se ven las tarjetas R8, R3 y R1. Distancias a ojo, ± 0,5 m.
+- Sala de los aros (DJI 0002, 35-66 s): ocho estanterías a paso de 1,3 m (y 0,95 a 9,95), testeros de cristal en x 2,5 y
+  carteles 23 a 38. Aros: tubo claro que resplandece y borde azul de tramos (`blueEdge`); un `hoop` que no puntúa no se dibuja.
+  Los colores de puertas y aros han de caer en la clase de la auditoría (`hueClass`), o `check_route.js` da COLOUR.
+- LED: `led()` va a 22 mm (era 13) y `ledPole()` a 28 (era 16); los blancos sobre pared blanca llevan `rim`. No bajarlos
+  para igualar el vídeo: la cámara de día los apaga, y el piloto los quiere vivos.
 - Fuera el poste de los dos cuadrados (fila 3) y el palo y la barra del marco azul (fila 7).
 - Escalera este: tira de led amarilla y tres flechas en el suelo; no son del recinto, son una ayuda al piloto.
 - Bloques `foliage` (la copa, con volumen: ancho = fondo) y `whoop` (un whoop posado): `src/mdc/piezas.js`.
