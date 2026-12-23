@@ -553,6 +553,8 @@ Manda sobre lo de arriba en lo que toca:
   rótulo no se ve en ningún vídeo: va cerrada y solo con los puntos. Las comillas de la pared roja son una puerta, no un póster.
 - Mostrador y Serveis (DJI 0017, 9 y 46-50 s; DJI 0001, 124 s): `cabinet()` y `darkDoor(…, true)` en la pared oeste. La puerta de
   Serveis estaba abierta: va cerrada, y su rótulo es una suposición a partir del tótem.
+- Soportes de salida (DJI 0017, 23-25 s, y una foto de otro año): `startPads` con `color` y `fade` = tres trípodes con panel de
+  11 x 16 cm a 10 grados (src/mdc/piezas.js). Los pads van a UF + 0.72; el suelo del piloto es el de siempre (`attract.pies`).
 - Alas de arriba, y 22.7 a 34. Oeste (espai de silenci): DJI 0017, 27-35 s, y la foto de bibliotecnica.upc.edu/bcum/serveis/espais.
   Este: solo la butaca y la ventana salen en vídeo (DJI 0017, 36-37 s); el mostrador de información, las estanterías y las mesas
   los nombra esa web, y su sitio es una suposición. Las estanterías que tapaban el eje de la puerta (y 26.8) fuera.

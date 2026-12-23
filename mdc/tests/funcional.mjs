@@ -272,6 +272,9 @@ async function menus() {
     await p.until("window.__map().ready && window.__ui.screen === 'flight'", 60000);
     const m = await p.evaluate('window.__map()');
     comprobar('se vuela el circuito de la MDC, con sus 35 pasos', m.id === 'custom' && /^MDC 2026 Final/.test(m.name) && m.gates === 35, { id: m.id, name: m.name, gates: m.gates });
+    /* El dron descansa en el panel azul, a 0,74 m del suelo de arriba (3,8 m). */
+    const alto = await p.evaluate("import('/src/game/track.js').then(({ MICRO_SCALE: k }) => { const g = window.__ground(); return [g.y / k - 3.8, g.surf / k - 3.8].map((x) => Number(x.toFixed(3))); })");
+    comprobar('el dron sale de encima del panel led', alto.every((x) => x > 0.73 && x < 0.76), alto);
     await p.tap('Escape');
     await p.until("window.__ui.screen === 'paused'", 10000);
     await apuntar('paused');

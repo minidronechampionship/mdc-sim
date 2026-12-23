@@ -33,6 +33,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   y el contenedor amarillo.
 - Arriba, de las escaleras a la pared de la entrada: el espacio de silencio con sus mesas, cabinas, ascensor y ventanal; y el
   ala de enfrente, con el mostrador de información, estanterías y la butaca giratoria.
+- La salida, como en la biblioteca: tres trípodes con su panel led encendido, amarillo, azul y rojo, y el dron sale de encima
+  del azul. Las bolas de la web bajan cada una al panel de su color.
+- Gafas VR: en la sala se está de pie a la altura de una persona (1,6 m); los ojos quedaban a medio metro del suelo.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.

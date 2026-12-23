@@ -438,7 +438,7 @@ export function mdcGafasPie(camera, attract, m) {
   const dx = f.look.x - f.eye.x;
   const dz = f.look.z - f.eye.z;
   const n = Math.hypot(dx, dz) || 1;
-  const y = attract.y + 1.6 * m;
+  const y = (attract.pies ?? attract.y) + 1.6 * m;
   camera.position.set(f.eye.x - (dx / n) * 0.9 * m, y, f.eye.z - (dz / n) * 0.9 * m);
   camera.up.set(0, 1, 0);
   camera.lookAt(camera.position.x + dx, y, camera.position.z + dz);

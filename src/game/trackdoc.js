@@ -69,6 +69,7 @@ import { gateScaleFor, MICRO_SCALE } from './track.js';
 import { gateAcross, gateUp } from './race.js';
 import { ROOM_WIDTH, ROOM_DEPTH, ROOM_HEIGHT } from '../trackbuilder/racegow.js';
 import { startBlockLaneOffset, startBlockDims } from '../art/startblock.js';
+import { ALTO_SOPORTE, PLANO } from '../mdc/salida.js';   // Edicion MDC
 import { guideFromKnots } from './guide.js';
 
 /*
@@ -1041,6 +1042,7 @@ function buildCourse(raw) {
       /* MDC fork: pads that say they are raised stand on an upper floor, and the quad is parked up there with
        * them: how far over the hall floor their base is, in scene metres. No key for any other pads. */
       ...(pads.raised === true && pads.position.z > 0 ? { y: elev(pads.position.z) } : {}),
+      ...(pads.fade ? { soporte: ALTO_SOPORTE * SCALE, pitch: PLANO } : {}),   // Edicion MDC: sale de encima de un tripode (src/mdc/salida.js)
     };
   } else if (stations.length) {
     const first = stations[0];

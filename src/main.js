@@ -12671,7 +12671,8 @@ export async function boot({ loading, bootStart, mapId }) {
   }
   function turnHead() {
     const around = ui.settings.vrMode === 'vr';
-    mdcBolas(shell.quad.parent, null, simLenToWorld(1));
+    const metro = (view.attract && view.attract.metro) || simLenToWorld(1);   // MDC fork: one metre of the room
+    mdcBolas(shell.quad.parent, null, metro);
     if (!gogglesUp || (!ui.settings.vrHead && !around)) {
       headLive = false;
       headQuat.identity();
@@ -12685,7 +12686,7 @@ export async function boot({ loading, bootStart, mapId }) {
     const at = live || around ? goggles.look() : null;
     /* Edición MDC: en el título, de pie detrás de los pads. */
     if (around && mode === 'title') {
-      mdcBolas(shell.quad.parent, mdcGafasPie(shell.camera, view.attract, simLenToWorld(1)), simLenToWorld(1));
+      mdcBolas(shell.quad.parent, mdcGafasPie(shell.camera, view.attract, metro), metro);
     }
     if (at) {
       headQuat.setFromEuler(headEuler.set(at.pitch, at.yaw, at.roll));
@@ -14722,7 +14723,8 @@ export async function boot({ loading, bootStart, mapId }) {
       const radius = (INTRO_ORBIT_RADIUS
         + (INTRO_APPROACH_RADIUS - INTRO_ORBIT_RADIUS) * approachU) * shotK;
       const height = (INTRO_ORBIT_HEIGHT
-        + (INTRO_APPROACH_HEIGHT - INTRO_ORBIT_HEIGHT) * approachU) * shotK;
+        + (INTRO_APPROACH_HEIGHT - INTRO_ORBIT_HEIGHT) * approachU
+        + (view.spawn.soporte ? 0.2 * approachU : 0)) * shotK;   // MDC fork: over the back edge of the start stand's panel
 
       /*
        * THE ORBIT PLANE HAS TO BE LEVEL, AND IT USED TO INHERIT THE RAMP.

@@ -1,7 +1,7 @@
 /*
  * bolas.js: las tres bolas de luz de la maqueta de la web, en el título y con
  * las gafas. Al apagarse la luz están donde la maqueta las dejó, al alcance de
- * la mano, y bajan a los pads. Solo para quien viene de allí (luz.js).
+ * la mano, y bajan cada una al panel led de su color, en los soportes de salida. Solo para quien viene de allí (luz.js).
  *
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
@@ -67,10 +67,10 @@ export function mdcBolas(scene, pie, m) {
   const baja = THREE.MathUtils.smoothstep(t, 0.9, 2.4);
   grupo.children.forEach((b, k) => {
     const lejos = 0.8 + 0.1 * baja;
-    const lado = LADO[k] * (0.33 - 0.03 * baja);
+    const lado = LADO[k] * (0.33 + 0.17 * baja);
     b.position.set(
       pie.x + (pie.dx * lejos - pie.dz * lado) * m,
-      pie.y + (-0.3 - 1.24 * baja) * m,
+      pie.y + (-0.3 - 0.47 * baja) * m,
       pie.z + (pie.dz * lejos + pie.dx * lado) * m,
     );
   });

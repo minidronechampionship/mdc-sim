@@ -707,7 +707,13 @@ function buildMdc() {
   tbl(6.62, 4.25, UF, N_, BT); tbl(7.32, 4.25, UF, N_, BT);
   // start area on the west gallery in front of the START door: mat, pads, pilots' chairs, table with yellow chairs
   box('Launch mat', 7.2, 7.95, 16.6, 17.4, UF, UF + 0.02, { color: '#c9cac4', solid: false });   // repair round: a small pale mat AHEAD of the pad (race DVR 23.3-23.5), not a sheet under the lens
-  add('startPads', '', 8.3, 17.0, UF, W_, { pads: 3, spacing: 0.3, padSize: 0.1 }, { color: '#e8e4d6', tube: 0.006 });   // repair round: pale, no green glow (race DVR 23.3: a pale striped mat)
+// Edición MDC: los tres soportes de la salida (foto de otro año; DJI 0017, 23-25 s, al final del puente 1): un
+  // trípode pequeño con un panel led tumbado, amarillo, azul y rojo de izquierda a derecha, y el dron encima (en el vídeo de día
+  // el rojo y el amarillo están al revés; en la carrera iban así: R1, el rojo, y R8, el amarillo). `color` y
+  // `fade` son los tres colores; el dibujo, en src/mdc/piezas.js (PAD = ALTO_SOPORTE, en salida.js). El dron de la carrera, en el azul.
+  var PAD = 0.72;
+  add('startPads', '', 8.3, 17.0, UF + PAD, W_, { pads: 3, spacing: 0.5, padSize: 0.15 }, { color: '#ffd23a', fade: ['#3a6bff', '#ff2a3a'], tube: 0.006 });
+  [16.5, 17.0, 17.5].forEach(function (y) { box('Start stand post', 8.29, 8.31, y - 0.01, y + 0.01, UF, UF + 0.62, { color: '#1d1e22' }); });
   chair(6.7, 18.0, UF, S_, '#3a3d42'); chair(7.3, 18.25, UF, S_, '#3a3d42'); chair(6.7, 15.95, UF, N_, '#3a3d42');   // pilots' chairs
   tbl(7.6, 15.2, UF, 0, '#f4f4f0'); chair(7.6, 14.6, UF, N_); chair(8.0, 15.85, UF, S_);
   person(6.7, 18.0, UF, S_, '#b9b7a8'); person(7.3, 18.25, UF, S_, '#5f7466'); person(6.7, 15.95, UF, N_, '#3a3d42');
@@ -1017,9 +1023,9 @@ function buildMdc() {
   // --- on the launch pad, then the START door (row 1, 23.75) ---
   // Race DVR 23.4: still on the pad, the door about 2.3 m ahead; 23.6: 1.7 m; 23.75: about 1.1 m; 24.0: inside. The
   // door plane is crossed at about 23.85, so the line is in the door 0.09 s after the audited 23.75 (limit 0.1).
-  pt(8.3, 17.0, UF + 0.2, 23.3);
-  pt(8.22, 17.0, UF + 0.26, 23.42);
-  pt(7.6, 17.0, UF + 0.66, 23.6);
+  pt(8.3, 17.0, UF + PAD + 0.1, 23.3);
+  pt(8.22, 17.0, UF + PAD + 0.13, 23.42);
+  pt(7.6, 17.0, UF + 0.9, 23.6);
   pt(6.8, 17.0, UF + 0.93, 23.75);
   var startDoor = plainDoor('START / FINISH doorway (D-W4)', LW, 17.0, UF, W_);
   fly(1, startDoor, 23.75, 1, 'portal', 'none (plain white doorway, warm yellow light inside)', { dt: 0.09 });

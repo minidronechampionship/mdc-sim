@@ -5,6 +5,7 @@
  *   pasada de contorno, que no mira la textura, dibujaba en negro el rectángulo entero.
  * - whoop(): un whoop posado, para los que esperan su tanda encima de la mesa.
  * - vidrio(): una barandilla de cristal a tope, translúcida, con el canto de arriba marcado y juntas finas; o un suelo.
+ * - soporteSalida(): el trípode con su panel led, tumbado y del color de la bola, del que sale cada dron.
  *
  * hojas() y whoop() devuelven [geometría, color] en metros de la escena, centradas en su caja (w, h, d).
  *
@@ -12,6 +13,7 @@
  */
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { ALTO_SOPORTE } from './salida.js';
 
 const oscuro = (hex, k) => new THREE.Color(hex).multiplyScalar(k).getHex();
 
@@ -58,6 +60,84 @@ export function whoop(w, h, d, hex) {
   negro.push(new THREE.BoxGeometry(w * 0.02, h * 0.5, w * 0.02).rotateX(0.5).translate(0, y0 + h * 0.78, w * 0.15)); // antena
   const une = (l) => mergeGeometries(l.map((g) => { g.deleteAttribute('uv'); return g; }), false);
   return [[une(marco), hex], [une(negro), 0x1b1c20]];
+}
+
+/* Un soporte de salida, con el origen en la base del pad: el panel queda justo en el plano en el que descansa el dron
+ * (casiPlano: misma inclinación y altura) y las patas bajan hasta el suelo. `d`: las medidas del pad, y `M`, un metro,
+ * en la escena. Devuelve lo negro, la cara encendida, la luz que irradia (en gris, para teñirla), y el borde del panel como tramos para ledRun. El poste es, además,
+ * un bloque macizo del circuito: esto solo se dibuja. */
+export function soporteSalida(d, M) {
+  const ancho = 0.11 * M;
+  const largo = 0.16 * M;
+  const fondo = 0.02 * M;
+  const suelo = -ALTO_SOPORTE * M;
+  const cara = d.baseH + d.railT + d.foamT + d.rise / 2;
+  const enPanel = (g) => g.rotateX(-d.tilt).translate(0, cara, 0);
+  const negro = [enPanel(new THREE.BoxGeometry(ancho + 0.012 * M, fondo, largo + 0.012 * M).translate(0, -fondo / 2 - 0.003 * M, 0))];
+  for (const s of [-1, 1]) {                       // las pinzas del canto
+    for (const k of [-0.3, 0, 0.3]) {
+      negro.push(enPanel(new THREE.BoxGeometry(0.02 * M, 0.02 * M, 0.012 * M).translate(k * ancho, -0.006 * M, s * (largo / 2 + 0.006 * M))));
+      negro.push(enPanel(new THREE.BoxGeometry(0.012 * M, 0.02 * M, 0.02 * M).translate(s * (ancho / 2 + 0.006 * M), -0.006 * M, k * largo)));
+    }
+  }
+  const barra = (a, b, r) => {
+    const va = new THREE.Vector3(...a).multiplyScalar(M);
+    const vb = new THREE.Vector3(...b).multiplyScalar(M);
+    const dir = vb.clone().sub(va);
+    return new THREE.CylinderGeometry(r * M, r * M, dir.length(), 8)
+      .applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize()))
+      .translate(...va.add(vb).multiplyScalar(0.5).toArray());
+  };
+  const y0 = suelo / M;
+  const cuello = cara / M - 0.055;
+  negro.push(barra([0, y0 + 0.1, 0], [0, cuello, 0], 0.011), barra([0, y0 + 0.3, 0], [0, y0 + 0.36, 0], 0.019));
+  negro.push(new THREE.SphereGeometry(0.022 * M, 10, 8).translate(0, cuello * M, 0));     // la rótula y su palomilla
+  negro.push(barra([0, cuello - 0.03, 0], [0.05, cuello - 0.03, 0], 0.008));
+  for (const a of [Math.PI / 2, Math.PI * 7 / 6, Math.PI * 11 / 6]) {
+    const x = Math.cos(a);
+    const z = Math.sin(a);
+    negro.push(barra([0, y0 + 0.29, 0], [x * 0.21, y0 + 0.008, z * 0.21], 0.009));
+    negro.push(barra([0, y0 + 0.11, 0], [x * 0.115, y0 + 0.136, z * 0.115], 0.006));
+  }
+  const e = 0.004 * M;
+  const borde = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, z]) => new THREE.Vector3(x * (ancho / 2 - e), e / 2, z * (largo / 2 - e))
+    .applyAxisAngle(new THREE.Vector3(1, 0, 0), -d.tilt).add(new THREE.Vector3(0, cara, 0)).toArray());
+  /* La luz que irradia: del borde del panel hacia arriba y hacia fuera, de su color a nada. Aditiva y con el degradado en
+   * los vértices: es un dibujo, no una lámpara más (el circuito ya tiene once, y cada una se paga en toda la sala). */
+  const aura = [];
+  for (const [abre, sube, fuerza] of [[0.05, 0.05, 0.5], [0.025, 0.16, 0.34], [-0.02, 0.26, 0.2]]) {
+    const pos = [];
+    const col = [];
+    const idx = [];
+    const esq = [[-1, -1], [1, -1], [1, 1], [-1, 1]];
+    for (const [k, luz] of [[0, fuerza], [0.45, fuerza * 0.32], [1, 0]]) {
+      for (const [x, z] of esq) {
+        pos.push(x * (ancho / 2 + abre * k * M), (0.002 + sube * k) * M, z * (largo / 2 + abre * k * M));
+        col.push(luz, luz, luz);
+      }
+    }
+    for (const f of [0, 4]) {
+      for (let i = 0; i < 4; i += 1) {
+        const a = f + i;
+        const b = f + ((i + 1) % 4);
+        idx.push(a, b, b + 4, a, b + 4, a + 4, a, b + 4, b, a, a + 4, b + 4);
+      }
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(pos.map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(pos.length / 3 * 2), 2));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setIndex(idx);
+    aura.push(enPanel(g));
+  }
+  return {
+    negro: mergeGeometries(negro, false),
+    aura: mergeGeometries(aura, false),
+    cara: enPanel(new THREE.PlaneGeometry(ancho, largo).rotateX(-Math.PI / 2)),
+    borde: borde.map((p, i) => [p, borde[(i + 1) % 4]]),
+    r: e,
+  };
 }
 
 /* Todo el cristal del circuito es un solo material (una llamada de dibujo). Sin tinta: la pasada de contorno lo tomaría

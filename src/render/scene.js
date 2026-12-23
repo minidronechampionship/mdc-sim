@@ -62,7 +62,8 @@ import { PIPE_OD as RACEGOW_PIPE_OD_TRUE,
 import { MICRO_SCALE } from '../game/track.js';
 import { animaPantalla } from '../mdc/pantallas.js';   // Edición MDC
 import { neonea, otrosColores, VUELTA_ARBOL } from '../mdc/neones.js';   // Edición MDC
-import { hojas, whoop, vidrio } from '../mdc/piezas.js';   // Edición MDC
+import { hojas, soporteSalida, whoop, vidrio } from '../mdc/piezas.js';   // Edición MDC
+import { casiPlano } from '../mdc/salida.js';   // Edición MDC
 import { CORNER, cornerPlace } from '../game/pilotscorner.js';
 
 /*
@@ -113,7 +114,7 @@ import {
 } from '../art/banners.js';
 import { paintSprayed } from '../art/sponsorpaint.js';
 import {
-  assembleStartBlock, startBlockDeck, startBlockDeckHeight, START_BLOCK_WOOD, START_BLOCK_WOOD_DARK,
+  assembleStartBlock, startBlockDims, startBlockDeck, startBlockDeckHeight, START_BLOCK_WOOD, START_BLOCK_WOOD_DARK,
   START_BLOCK_FOAM, START_BLOCK_LIP,
 } from '../art/startblock.js';
 /* The club's pavilion. Both race maps get one, because a race field is a
@@ -4682,7 +4683,27 @@ async function courseProps(course, height, scene, colliders, baker, kit, padDeck
       };
       for (let i = 0; i < n; i += 1) {
         const off = (i - (n - 1) / 2) * s.dims.spacing;
-        const stand = assembleStartBlock(THREE, s.dims.padSize, mats);
+        /* Edición MDC: con tres colores (`color` y `fade`), cada pad es un trípode con su panel led (src/mdc/piezas.js). */
+        const soportes = s.led && s.led.fade;
+        const stand = soportes ? new THREE.Group() : assembleStartBlock(THREE, s.dims.padSize, mats);
+        if (soportes) {
+          const hex = [s.led.color, ...s.led.fade][i % 3];
+          const sop = soporteSalida(casiPlano(startBlockDims(s.dims.padSize)), MICRO_SCALE);
+          stand.add(new THREE.Mesh(sop.negro, celMaterial({ color: 0x1d1e22, rim: 0.2 })));
+          const luz = new THREE.Mesh(glowPaint(sop.cara, new THREE.Color(hex).lerp(new THREE.Color(0xffffff), 0.3).getHex(), ledGain(hex)), glowMaterial());
+          luz.layers.set(1);
+          stand.add(luz);
+          const c = sop.aura.attributes.color;
+          const tono = new THREE.Color(hex);
+          for (let v = 0; v < c.count; v += 1) {
+            c.setXYZ(v, c.getX(v) * tono.r, c.getY(v) * tono.g, c.getZ(v) * tono.b);
+          }
+          sop.aura.userData.gemToned = true;
+          const aura = new THREE.Mesh(sop.aura, glowHaloMaterial());
+          aura.layers.set(1);
+          stand.add(aura);
+          ledRun(stand, sop.borde, hex, sop.r);
+        }
         /* Across the pads' own heading, which is the start line. */
         stand.position.set(s.x + Math.cos(s.yaw) * off, y, s.z - Math.sin(s.yaw) * off);
         stand.rotation.y = s.yaw;
@@ -4695,12 +4716,12 @@ async function courseProps(course, height, scene, colliders, baker, kit, padDeck
           z: stand.position.z,
           cos: Math.cos(s.yaw),
           sin: Math.sin(s.yaw),
-          deck: startBlockDeck(s.dims.padSize),
+          deck: soportes ? casiPlano(startBlockDeck(s.dims.padSize), startBlockDims(s.dims.padSize).railLen) : startBlockDeck(s.dims.padSize),
           /* MDC fork: how far over the floor the stand's own base is. 0 for every pad that is not raised. */
           base: s.baseY,
         });
       }
-      if (s.led) {
+      if (s.led && !s.led.fade) {
         /* MDC fork: the start in its LED colour is a lit strip on the floor round the row of stands. */
         const r = s.led.tube;
         const halfRow = ((n - 1) * s.dims.spacing + s.dims.padSize) * 0.5 + r * 2;
@@ -6534,6 +6555,8 @@ function attractOrbit(course, gates, tops, heightFn) {
       x: spawn.x,
       y: ground,
       z: spawn.z,
+      metro: K,                             // Edición MDC: un metro de la sala, para estar de pie en ella con las gafas
+      pies: ground - (spawn.soporte || 0),   // Edición MDC: el suelo, si el dron sale de encima de un soporte
       path: null,
       fpv: {
         eye: { x: spawn.x, y: eyeY, z: spawn.z },
