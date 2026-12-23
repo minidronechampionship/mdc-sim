@@ -12766,7 +12766,7 @@ export async function boot({ loading, bootStart, mapId }) {
           clearInterval(look);
           gl.deleteSync(fence);
           hushForGoggles(true);
-          setTimeout(done, HUSH_MS);
+          setTimeout(done, window.mdcDentro ? 0 : HUSH_MS);  /* no headset is opening: it is lent */
         }
       }, 30);
     });

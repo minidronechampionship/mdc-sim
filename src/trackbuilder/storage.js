@@ -33,6 +33,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { circuito } from '../mdc/asiento.js';
 import { countElementsByType, formatElementCounts, docModeOf } from './elements.js';
 import { normalize, serialize, toPlain, touch } from './model.js';
 
@@ -289,11 +290,15 @@ export function writeAutosave(doc) {
 }
 
 export function readAutosave(cls, mode = 'race') {
-  const raw = readJson(autosaveKey(cls, mode), null);
-  if (!raw) {
-    return null;
-  }
-  return normalize(raw);
+  const key = autosaveKey(cls, mode);
+  /* MDC fork: read once while it does not change. See src/mdc/asiento.js. */
+  return circuito(key, () => {
+    const raw = readJson(key, null);
+    if (!raw) {
+      return null;
+    }
+    return normalize(raw);
+  });
 }
 
 export function clearAutosave(cls, mode = 'race') {

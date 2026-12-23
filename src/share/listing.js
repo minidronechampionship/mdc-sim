@@ -29,6 +29,7 @@
  * along with WebFPVSimulator. If not, see <https://www.gnu.org/licenses/>.
  */
 
+import { huellaDe } from '../mdc/asiento.js';
 import { duplicateTrack, toPlain } from '../trackbuilder/model.js';
 import { readAutosave, writeAutosave } from '../trackbuilder/storage.js';
 import {
@@ -76,6 +77,10 @@ import {
 const LAYOUT_SKIP = new Set(['groundLogo']);
 
 export function layoutFingerprint(doc) {
+  return huellaDe(doc, () => layoutOf(doc)); /* MDC fork: src/mdc/asiento.js */
+}
+
+function layoutOf(doc) {
   if (!doc || typeof doc !== 'object') {
     return '';
   }

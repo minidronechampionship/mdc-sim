@@ -18,6 +18,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   botón grande salían también en los teléfonos y tapaban el logo. Los modos siguen en Configuración, «Opciones VR».
 - Se puede cargar dentro de la web de la MDC y usar las gafas que ella ha abierto: se entra y se sale sin que se cierren. De
   momento solo lo hace la web de pruebas.
+- Carga más ligera: el circuito se analiza una vez y no en cada menú. Dentro de la web, además, la sala se construye a
+  trozos y se cuenta por dónde va, para que la maqueta se encienda con ella.
 
 ## 1.0.4 — 2026-12-23
 

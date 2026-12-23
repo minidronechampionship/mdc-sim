@@ -4359,7 +4359,8 @@ function circuitGuideCues(placements) {
  * already tells the author when their line clips one, so the two halves
  * agree about what a barrier is.
  */
-function courseProps(course, height, scene, colliders, baker, kit, padDecks = [], blockDecks = []) {
+/* MDC fork: async, so that a page drawing in a headset meanwhile gets its turn (src/mdc/dentro.js). */
+async function courseProps(course, height, scene, colliders, baker, kit, padDecks = [], blockDecks = []) {
   const mats = sharedObstacleMats();
   /* Live groups the next-flag glow can parent onto, keyed by element id.
    * A glow that lives on the scoring square, even a small one, is still
@@ -4368,7 +4369,13 @@ function courseProps(course, height, scene, colliders, baker, kit, padDecks = []
   /* Which sail print each marker gets, so a course's flags alternate the
    * way the field's do rather than all being the same one. */
   let markerIndex = 0;
+  const respira = typeof window !== 'undefined' && window.mdcDentro ? window.mdcDentro.respira : null;
+  let hechas = 0;
   for (const s of course.structures) {
+    const turno = respira && respira((hechas += 1) / course.structures.length);
+    if (turno) {
+      await turno;
+    }
     const y = height(s.x, s.z) + s.baseY;
     if (s.kind === 'obstacle' && isRoomType(s.type)) {
       /*
@@ -7666,7 +7673,7 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   /* MDC fork: the tops of the document's solid blocks, as floors for the height query. Empty for a stock course. */
   const blockDecks = [];
   const markerHosts = course
-    ? courseProps(course, height, scene, colliders, baker, kit, padDecks, blockDecks)
+    ? await courseProps(course, height, scene, colliders, baker, kit, padDecks, blockDecks)
     : new Map();
   /* Filed by plan cell once, here: the height query is asked on the physics path and a hall is hundreds of blocks. */
   const blockIndex = blockDecks.length ? indexBlockDecks(blockDecks) : null;
@@ -7684,6 +7691,10 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
   const micro = Boolean(course && course.trackClass === 'micro');
 
   for (let i = 0; i < placements.length; i += 1) {
+    const turno = typeof window !== 'undefined' && window.mdcDentro ? window.mdcDentro.respira(1) : null; /* MDC fork: as in courseProps */
+    if (turno) {
+      await turno;
+    }
     const st = placements[i];
     const flyOrder = st.plateIndex;
     /* Null for a virtual gate: a scoring square beside a flag has no vinyl

@@ -217,10 +217,10 @@ function esperaDentro() {
       return;
     }
     clearInterval(mira);
-    d.cada = 500;
+    d.para();
     d.pas.lista((k) => {
       window.__llum = { k, color: ['#ff2a3a', '#3a6bff', '#ffd23a'][k] };
-      d.cada = 16;
+      d.anda();
       d.entrando = true;
       gafas.entra(true);
     });

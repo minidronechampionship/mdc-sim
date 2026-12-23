@@ -401,7 +401,7 @@ async function gafas() {
   };
   try {
     await p.titulo('/mdc/load.html?lang=ca');
-    await p.sleep(300);
+    await p.until("document.getElementById('loading').hidden", 5000);     // la cortina de la carga tarda 320 ms en irse
     const t = await boton();
     comprobar('gafas: en el título, un solo botón «VR» en la barra de abajo', t.se_ve && t.texto === 'VR'
       && await p.evaluate("document.querySelector('.goggles-chip').offsetHeight === 0 && document.querySelector('.mdc-vr').getBoundingClientRect().top > innerHeight - 80"), t);

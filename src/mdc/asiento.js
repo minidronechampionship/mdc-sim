@@ -42,3 +42,43 @@ export function asiento(cual, calcula) {
   }
   return ultimo;
 }
+
+/*
+ * El autoguardado ya analizado, mientras su texto no cambie. Al arrancar se
+ * pedía siete u ocho veces (menús, fantasmas, sala) y cada una analizaba el
+ * medio mega entero. Aquí no hay constructor de pistas: nadie edita lo que sale.
+ */
+const leidos = new Map();
+const nuestros = new WeakMap();
+export function circuito(clave, lee) {
+  if (!MDC_EDITION) {
+    return lee();
+  }
+  let texto;
+  try {
+    texto = localStorage.getItem(clave);
+  } catch (e) {
+    return lee();
+  }
+  const antes = leidos.get(clave);
+  if (antes && antes.texto === texto) {
+    return antes.sale;
+  }
+  const sale = lee();
+  leidos.set(clave, { texto, sale });
+  if (sale && sale.doc) {
+    nuestros.set(sale.doc, null);
+  }
+  return sale;
+}
+
+/* La huella de su trazado, que es otra vuelta al medio mega. Solo la de los que salen de arriba. */
+export function huellaDe(doc, calcula) {
+  if (!doc || !nuestros.has(doc)) {
+    return calcula();
+  }
+  if (nuestros.get(doc) === null) {
+    nuestros.set(doc, calcula());
+  }
+  return nuestros.get(doc);
+}
