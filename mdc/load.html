@@ -1,4 +1,4 @@
-<!doctype html><meta charset=utf-8><title>Mini Drone Championship · FPV sim</title><body style="font:16px system-ui;margin:3em;background:#05060a;color:#ccc"><p id=s>Carregant el circuit…</p><script>
+<!doctype html><meta charset=utf-8><title>Mini Drone Championship · FPV sim</title><link rel=stylesheet href="../src/mdc/luz.css"><script src="../src/mdc/luz.js"></script><body style="font:16px system-ui;margin:3em;background:#05060a;color:#ccc"><p id=s>Carregant el circuit…</p><script>
 // Edición MDC: mete el circuito de la final de Manresa en el asiento de autoguardado de whoop, borra el asiento
 // compartido que lo taparía y abre el simulador con él. Pasa la query que reciba (load.html?back=…&title=start).
 // Es la versión para este repositorio de mdc/tools/load.html (que espera la carpeta sim-fork/).
@@ -14,5 +14,5 @@ fetch("mdc-2026-final-manresa.json",{cache:"no-store"}).then(function(r){if(!r.o
   if(!q.get("lang")&&!localStorage.getItem("webfpv.lang.v1")&&["ca","es","eu","gl"].indexOf(first)>=0)extra=(extra?extra+"&":"")+"lang="+(first==="ca"?"ca":"es");
  }catch(e){}
  location.replace("../index.html?map=custom&craft=whoop65"+(extra?"&"+extra:""));
-}).catch(function(e){document.getElementById("s").textContent="No s'ha pogut carregar el circuit: "+e.message;});
+}).catch(function(e){document.documentElement.classList.remove("mdc-llum");document.getElementById("s").textContent="No s'ha pogut carregar el circuit: "+e.message;});
 </script>

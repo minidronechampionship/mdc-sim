@@ -128,15 +128,92 @@ export function mdcGafas(que) {
       if (gafas.boton) {
         return;
       }
-      gafas.boton = Object.assign(document.createElement('button'), { type: 'button', className: 'mdc-entra-vr' });
-      gafas.boton.textContent = ENTRA_VR[currentLanguage()] || ENTRA_VR.en;
-      gafas.boton.addEventListener('click', () => gafas.entra());
+      gafas.boton = botonVr();
       brand.append(gafas.boton);
     });
+  }
+  if (que.ui && window.__llum) {
+    esperaLuz();
+  }
+  if (antes && !gafas.dentro) {
+    quitaLuz();                        // fuera de las gafas, o no han querido abrirse: el título de siempre
   }
   if (gafas.ui && antes !== gafas.dentro && gafas.ui.screen !== 'flight') {
     gafas.ui.renderMenu();             // las filas de dentro y las de fuera no son las mismas
   }
+}
+
+/* `dePie`: en modo VR aunque se hubiera elegido otro; quien viene de la maqueta sigue de pie en la sala. */
+function botonVr(dePie = false) {
+  const b = Object.assign(document.createElement('button'), { type: 'button', className: 'mdc-entra-vr' });
+  b.textContent = ENTRA_VR[currentLanguage()] || ENTRA_VR.en;
+  b.addEventListener('click', () => gafas.entra(dePie));
+  return b;
+}
+
+/*
+ * LA LUZ (luz.js): tapa la página hasta que el circuito está listo, y entonces
+ * enseña «Entrar en VR» y nada más. Dentro empieza llenándolo todo y se apaga.
+ */
+const luz = { pie: null, t: 0, antes: 0 };
+const MENU_NORMAL = { ca: 'Veure el menú normal', es: 'Ver el menú normal', en: 'Show the normal menu' };
+
+function esperaLuz() {
+  const desde = performance.now();
+  const mira = setInterval(() => {
+    if (!window.__llum) {
+      clearInterval(mira);
+    } else if (!gafas.hay || performance.now() - desde > 60000) {
+      clearInterval(mira);
+      quitaLuz();                      // sin gafas, o algo no va: que se vea el simulador
+    } else if (gafas.lista() && gafas.ui.screen === 'title') {
+      clearInterval(mira);
+      luz.pie = Object.assign(document.createElement('div'), { className: 'mdc-llum-peu' });
+      const normal = Object.assign(document.createElement('button'), { type: 'button', className: 'mdc-llum-menu' });
+      normal.textContent = MENU_NORMAL[currentLanguage()] || MENU_NORMAL.en;
+      normal.addEventListener('click', quitaLuz);
+      luz.pie.append(botonVr(true), normal);
+      document.body.append(luz.pie);
+      document.documentElement.classList.add('mdc-llum-llesta');
+    }
+  }, 200);
+}
+
+function quitaLuz() {
+  if (!window.__llum) {
+    return;
+  }
+  window.__llum = null;
+  document.documentElement.classList.remove('mdc-llum', 'mdc-llum-llesta');
+  if (luz.pie) {
+    luz.pie.remove();
+  }
+  const u = new URL(location.href);
+  u.searchParams.delete('llum');       // recargar ya no es llegar de la maqueta
+  history.replaceState(history.state, '', u);
+}
+
+/* Segundos desde que se empezó a ver la sala. */
+export const mdcLuzT = () => luz.t;
+
+/* Lo que pregunta goggles.js en cada imagen: de qué color es la luz, cuánto
+ * tapa y cuánto se ha encendido el menú. null: no hay. `viva`: se ve la sala. */
+export function mdcLuz(viva) {
+  if (!window.__llum || luz.t > 4) {
+    return null;
+  }
+  const ahora = performance.now();
+  if (viva) {
+    luz.t += Math.min(0.1, (ahora - luz.antes) / 1000);     // un tirón al empezar no se come el fundido
+  }
+  luz.antes = ahora;
+  const c = parseInt(window.__llum.color.slice(1), 16);
+  const paso = (a, b) => { const x = Math.max(0, Math.min(1, (luz.t - a) / (b - a))); return x * x * (3 - 2 * x); };
+  return {
+    rgb: [(c >> 16) & 255, (c >> 8) & 255, c & 255].map((v) => (v / 255) * 0.75),
+    tapa: 1 - paso(0.3, 1.9),
+    menu: paso(2.7, 3.1),
+  };
 }
 
 /* En el título, en modo VR: de pie detrás de los pads, a la altura de los ojos
@@ -145,7 +222,7 @@ export function mdcGafas(que) {
 export function mdcGafasPie(camera, attract, m) {
   const f = attract && attract.fpv;
   if (!MDC_EDITION || !f) {
-    return;
+    return null;
   }
   const dx = f.look.x - f.eye.x;
   const dz = f.look.z - f.eye.z;
@@ -154,6 +231,7 @@ export function mdcGafasPie(camera, attract, m) {
   camera.position.set(f.eye.x - (dx / n) * 0.9 * m, y, f.eye.z - (dz / n) * 0.9 * m);
   camera.up.set(0, 1, 0);
   camera.lookAt(camera.position.x + dx, y, camera.position.z + dz);
+  return { x: camera.position.x, y, z: camera.position.z, dx: dx / n, dz: dz / n };
 }
 
 /* La fila Aircraft de la pantalla Quad: en la edición MDC solo se vuela el

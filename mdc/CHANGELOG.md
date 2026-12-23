@@ -28,6 +28,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   alrededor y siguiendo la cabeza, con su propia resolución (normal, alta o máxima). Con «Mostrar FPS», las gafas enseñan los fotogramas por segundo.
   **Entrar en VR** desde el título, con un botón grande: de pie detrás de los pads, donde deja la maqueta de la web. El
   menú flota delante, con la piel de la MDC, y se maneja apuntando con el mando y pulsando (las palancas siguen valiendo).
+  - Quien viene de la maqueta de la web trae la luz de la bola que ha cogido (`?llum=`): tapa la carga, deja solo «Entrar en
+    VR» y, dentro, se apaga y aparece la sala con las tres bolas, que bajan a los pads. Luego se enciende el menú.
   - Al entrar desde el título, rehacer el menú volvía a analizar el circuito entero y paraba la página justo mientras se
     abrían las gafas. El resumen del circuito se recuerda (`src/mdc/asiento.js`) y el menú se prepara antes.
   - Probado en una Quest 3 el 2026-12-22 (el menú flotante y la entrada desde el título, todavía no). Corregido lo que salió: el menú de pausa iba a tirones, cambiar los gráficos lo

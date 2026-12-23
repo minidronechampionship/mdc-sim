@@ -64,6 +64,7 @@ export function abrirDiario() {
         ritmo: u.pacing,
         escala: u.renderScale,
         cabeza: u.vrHead,
+        concedida: sessionStorage.getItem('mdc-concedida') || '',
         dpr: window.devicePixelRatio,
         navegador: navigator.userAgent,
         gpu: info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : '',

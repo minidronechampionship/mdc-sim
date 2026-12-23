@@ -185,6 +185,8 @@ function buildProgram(gl) {
  *   onButton(name, repeat)   see xrsticks.js for the names
  *   warm()       optional: a promise for when the page has drawn at the size
  *                it will be drawn at in there, waited for before asking
+ *   light        optional: (live) => { rgb, tapa, menu } or null, a colour the
+ *                world fades in from and how far the menu is lit
  *   settle       optional: how many frames in a row the headset has to be
  *                visible for before the first onFrame(). None if left out
  *   onLost()     optional: the headset stopped asking for frames and would not
@@ -244,6 +246,7 @@ export function createGoggles(deps) {
    * the controllers, with where on the menu each lands. */
   const { menu } = deps;
   let hung = null;
+  let lit = null;
   let inRoom = null;
   let rays = [];
   let lead = 'right';
@@ -288,13 +291,14 @@ export function createGoggles(deps) {
       menuTex: null,
       beamTex: null,
       dotTex: null,
+      lightTex: null,
     };
   }
 
   function freeResources() {
     const { gl } = res;
     res.pictures.filter(Boolean).forEach((t) => gl.deleteTexture(t));
-    [res.panelTex, res.menuTex, res.beamTex, res.dotTex].forEach((t) => gl.deleteTexture(t));
+    [res.panelTex, res.menuTex, res.beamTex, res.dotTex, res.lightTex].forEach((t) => gl.deleteTexture(t));
     gl.deleteBuffer(res.vbo);
     gl.deleteVertexArray(res.vao);
     gl.deleteProgram(res.program);
@@ -476,12 +480,12 @@ export function createGoggles(deps) {
   }
 
   /* One flat colour or a round dot, to draw the rays with. */
-  function smallTexture(gl, round) {
+  function smallTexture(gl, round, colour = 'rgba(255, 255, 255, 0.55)') {
     const c = document.createElement('canvas');
     c.width = 32;
     c.height = 32;
     const g = c.getContext('2d');
-    g.fillStyle = round ? '#fdde34' : 'rgba(255, 255, 255, 0.55)';
+    g.fillStyle = round ? '#fdde34' : colour;
     if (round) {
       g.beginPath();
       g.arc(16, 16, 14, 0, Math.PI * 2);
@@ -510,7 +514,10 @@ export function createGoggles(deps) {
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     };
     const half = menu.width / 2;
-    quad(res.menuTex, hung.matrix, half, (half * menu.canvas.height) / menu.canvas.width);
+    quad(res.menuTex, hung.matrix, half, ((half * menu.canvas.height) / menu.canvas.width) * (lit ? lit.menu : 1));
+    if (lit && lit.menu < 1) {
+      return;
+    }
     const e = view.transform.matrix;
     for (const { from, dir, far, hit } of rays) {
       const mid = from.map((v, i) => v + (dir[i] * far) / 2);
@@ -547,6 +554,7 @@ export function createGoggles(deps) {
     const aspect = mode !== 'vr' && res.w > 0 ? res.w / res.h : screen.w / screen.h;
     deps.read(said);
     gl.activeTexture(gl.TEXTURE0);
+    lit = deps.light ? deps.light(settling === 0 && session.visibilityState === 'visible') : null;
     const pointing = menuUp();
     hung = said.rows ? hung : null;
     if (pointing) {
@@ -573,8 +581,11 @@ export function createGoggles(deps) {
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.BLEND);
     gl.colorMask(true, true, true, true);
-    gl.clearColor(0, 0, 0, 1);
+    gl.clearColor(...(lit && settling > 0 ? lit.rgb : [0, 0, 0]), 1);
     gl.clear(gl.COLOR_BUFFER_BIT);
+    if (lit && !res.lightTex) {
+      res.lightTex = smallTexture(gl, false, `rgb(${lit.rgb.map((v) => Math.round(v * 255)).join(',')})`);
+    }
     gl.useProgram(res.program);
     gl.bindVertexArray(res.vao);
     const halfW = DISTANCE * Math.tan((fov * Math.PI) / 360);
@@ -597,13 +608,26 @@ export function createGoggles(deps) {
         gl.bindTexture(gl.TEXTURE_2D, picture);
         gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
       }
-      if (pointing) {
+      if (lit && lit.tapa > 0 && settling === 0) {
+        /* All of the eye, and a little more. */
+        gl.uniform3f(res.size, DISTANCE * 4, DISTANCE * 4, DISTANCE);
+        gl.uniform2f(res.off, 0, 0);
+        gl.uniformMatrix4fv(res.eye, false, [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);
+        gl.enable(gl.BLEND);
+        gl.blendEquation(gl.FUNC_ADD);
+        gl.blendColor(0, 0, 0, lit.tapa);
+        gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA);
+        gl.bindTexture(gl.TEXTURE_2D, res.lightTex);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.disable(gl.BLEND);
+      }
+      if (pointing && !(lit && lit.menu === 0)) {
         gl.enable(gl.BLEND);
         gl.blendEquation(gl.FUNC_ADD);
         gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
         placeMenu(gl, k);
         gl.disable(gl.BLEND);
-      } else if (res.panelTex) {
+      } else if (!pointing && res.panelTex && !(menu && said.rows)) {
         /* The words stand at DISTANCE in every mode. */
         gl.uniform3f(res.size, halfW, halfW / aspect, DISTANCE);
         gl.uniform2f(res.off, 0, 0);
@@ -690,6 +714,9 @@ export function createGoggles(deps) {
       rateN = 0;
     }
     sticks.update(session.inputSources, now, (name, repeat, side) => {
+      if (lit && lit.menu < 1) {
+        return;
+      }
       if (menuUp() && hung && (name === 'select' || name === 'lower')) {
         if (name === 'select') {
           pressMenu(side);

@@ -488,6 +488,20 @@ async function gafas() {
     comprobar('gafas: una fila con valor cambia al pulsarla', await p.evaluate('window.__ui.settings.vrSharp') === 'high');
     await p.evaluate("void (window.__ui.act('title'), window.__ui.act('mdc-sal-vr'))");
     await p.until('!window.__xr.session', 10000);
+
+    /* Desde la maqueta de la web, con una bola en la mano (?llum=): su luz lo tapa todo hasta estar dentro. */
+    await p.ir('/mdc/load.html?lang=ca&title=start&llum=0');
+    await p.until("document.querySelector('.mdc-llum-peu')", 60000);
+    comprobar('luz: con el circuito listo, solo «Entrar en VR» y el menú normal', await p.evaluate("[...document.querySelectorAll('.mdc-llum-peu button')].map((b) => b.textContent).join()") === 'Entrar en VR,Veure el menú normal'
+      && await p.evaluate("document.elementFromPoint(640, 30).closest('.goggles-chip') === null"));
+    await p.evaluate("void (window.__ui.settings.vrMode = 'fpv')");
+    await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-llum-peu .mdc-entra-vr').click()", userGesture: true }, p.sessionId);
+    await p.until('window.__xr.session && window.__gogglesState().shown > 2', 30000);
+    comprobar('luz: se entra de pie en la sala, aunque se hubiera elegido otro modo', await p.evaluate("window.__ui.settings.vrMode") === 'vr');
+    await p.evaluate('void window.__xr.session.end()');
+    await p.until('!window.__xr.session', 10000);
+    await p.sleep(300);
+    comprobar('luz: al salir, el título de siempre', await p.evaluate("!document.querySelector('.mdc-llum-peu') && !document.documentElement.classList.contains('mdc-llum') && !location.search.includes('llum') && window.__ui.screen === 'title'"));
     comprobar('gafas: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 5));
   } finally {
     await p.close();

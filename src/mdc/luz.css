@@ -1,0 +1,31 @@
+/*
+ * luz.css: la bola de luz que trae de la maqueta de la web quien viene con las
+ * gafas (?llum=0|1|2, ver luz.js). Tapa la carga y el título. La web dibuja la
+ * misma al cerrar las gafas (.trip-fade.llum en su index.html): si se cambia
+ * una, cambiar la otra.
+ *
+ * This file is part of the MDC edition of WebFPV (GPLv3 or later).
+ */
+html.mdc-llum { background: #000; overflow: hidden; }
+html.mdc-llum::before, html.mdc-llum::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; background: #000; }
+html.mdc-llum::after {
+  background: radial-gradient(circle at 50% 42%, #fff 0, #fff 1vmin, var(--llum) 3vmin, color-mix(in srgb, var(--llum) 40%, transparent) 5vmin,
+              color-mix(in srgb, var(--llum) 12%, transparent) 13vmin, transparent 26vmin);
+  animation: mdc-llum 1.8s ease-in-out infinite alternate;
+}
+/* Lista, o abriendo las gafas (ahí la página no puede trabajar): quieta. */
+html.mdc-llum-llesta::after { animation: none; }
+@keyframes mdc-llum { from { opacity: .55; } to { opacity: 1; } }
+/* Si la carga falla, que se lea por qué. */
+html.mdc-llum:has(.loading-help:not([hidden]))::before, html.mdc-llum:has(.loading-help:not([hidden]))::after { display: none; }
+
+.mdc-llum-peu {
+  position: fixed; left: 0; right: 0; top: 62%; z-index: 2147483001;
+  display: flex; flex-direction: column; align-items: center; gap: 26px;
+}
+.mdc-llum-peu[hidden] { display: none; }
+.mdc-llum-peu .mdc-entra-vr { margin: 0 !important; align-self: center !important; }
+.mdc-llum-menu {
+  padding: 10px 16px; border: 0; background: none; color: rgba(242, 242, 245, .6); cursor: pointer; pointer-events: auto;
+  font: 500 19px/1 "Barlow Condensed", system-ui, sans-serif; text-decoration: underline; text-underline-offset: 4px;
+}

@@ -71,7 +71,8 @@ import { PAD_CALM } from './input/padgate.js';
 import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from './input/touchsticks.js';
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
-import { MDC_EDITION, mdcGafas, mdcGafasPie } from './mdc/mdc.js';
+import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz } from './mdc/mdc.js';
+import { mdcBolas } from './mdc/bolas.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -12632,6 +12633,7 @@ export async function boot({ loading, bootStart, mapId }) {
   }
   function turnHead() {
     const around = ui.settings.vrMode === 'vr';
+    mdcBolas(shell.quad.parent, null, simLenToWorld(1));
     if (!gogglesUp || (!ui.settings.vrHead && !around)) {
       headLive = false;
       headQuat.identity();
@@ -12645,7 +12647,7 @@ export async function boot({ loading, bootStart, mapId }) {
     const at = live || around ? goggles.look() : null;
     /* Edición MDC: en el título, de pie detrás de los pads. */
     if (around && mode === 'title') {
-      mdcGafasPie(shell.camera, view.attract, simLenToWorld(1));
+      mdcBolas(shell.quad.parent, mdcGafasPie(shell.camera, view.attract, simLenToWorld(1)), simLenToWorld(1));
     }
     if (at) {
       headQuat.setFromEuler(headEuler.set(at.pitch, at.yaw, at.roll));
@@ -12865,6 +12867,7 @@ export async function boot({ loading, bootStart, mapId }) {
     settle: 30,
     warm: warmForGoggles,
     menu: MDC_EDITION ? createGafasMenu({ ui, tecla: (code) => input.onKey(code, false) }) : null,
+    light: MDC_EDITION ? mdcLuz : null,
     onLost: () => mpSay('The headset could not start.'),
     note: (step) => {
       if (window.__gogglesNote) {
@@ -12952,9 +12955,10 @@ export async function boot({ loading, bootStart, mapId }) {
       mdcGafas({
         ui,
         hay: yes,
+        lista: () => mapReady && !swapInFlight,
         sal: () => goggles.stop(),
-        entra: () => {
-          if (ui.settings.vrMode === 'web') {
+        entra: (dePie) => {
+          if (ui.settings.vrMode === 'web' || dePie) {
             ui.settings.vrMode = 'vr';
             syncGoggles();
           }
