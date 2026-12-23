@@ -17,11 +17,19 @@
     "staging": {
       "name": "mdc-sim-staging",
       "main": "receptor.js",
-      "routes": [{ "pattern": "sim-staging.minidronechampionship.com", "custom_domain": true }]
+      "routes": [
+        { "pattern": "sim-staging.minidronechampionship.com", "custom_domain": true },
+        // dentro de la web de la MDC, en su misma dirección: ver deploy.sh
+        { "pattern": "staging.minidronechampionship.com/sim/*", "zone_name": "minidronechampionship.com" }
+      ]
     },
     "production": {
       "name": "mdc-sim",
-      "routes": [{ "pattern": "sim.minidronechampionship.com", "custom_domain": true }]
+      "routes": [
+        { "pattern": "sim.minidronechampionship.com", "custom_domain": true },
+        { "pattern": "minidronechampionship.com/sim/*", "zone_name": "minidronechampionship.com" },
+        { "pattern": "www.minidronechampionship.com/sim/*", "zone_name": "minidronechampionship.com" }
+      ]
     }
   }
 }
