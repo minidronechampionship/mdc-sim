@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.0.5 — en preparación (staging)
+## 1.0.5 — 2026-12-23
 
 - Gafas VR: un solo botón «VR», pequeño, en la barra de abajo junto a «Volar» (en el título y en la pausa). El aviso y el
   botón grande salían también en los teléfonos y tapaban el logo. Los modos siguen en Configuración, «Opciones VR».
