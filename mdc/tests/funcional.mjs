@@ -491,7 +491,9 @@ async function gafas() {
     await p.evaluate(`void (window.__pasos = [], window.__nota = window.__gogglesNote, window.__gogglesNote = (s) => { window.__pasos.push([s, performance.now()]); if (window.__nota) { window.__nota(s); } },
       window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-vr').click()", userGesture: true }, p.sessionId);
-    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000);
+    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000).catch(async (e) => {
+      throw new Error(`${e.message} ${await p.evaluate('JSON.stringify([window.__pasos, window.__gogglesState(), window.__ui.settings.graphics, window.__map().graphics, window.__xr.error])')}`);
+    });
     await p.sleep(500);
     const pasos = await p.evaluate("(window.__ui.renderMenu = window.__pinta, window.__pasos)");
     const de = pasos.findIndex((x) => x[0] === 'ask');
