@@ -6,6 +6,8 @@ del zip de la primera entrega y quedan como histórico.
 Los pasos para traer cambios de Mathew, publicar a producción y recibir pull requests de fuera están en
 **`mdc/PROCEDIMIENTOS.md`**.
 
+**La relación con la web de la MDC** (cómo se pasa de una a otra, qué comparten y qué se rompe si cambia) está en `mdc/WEB.md`.
+
 ## Qué es
 
 - **mdc-sim** es la edición de la Mini Drone Championship de **WebFPV**, de Mathew Harvey (GPLv3). Es un fork
