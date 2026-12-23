@@ -76,12 +76,11 @@ function buildMdc() {
   }
   // The same with the lettering running UP the cloth (feather flags, the championship board): engine round 3.
   function bannerUp(name, x, y, z0, len, h, yaw, cloth, text, ink) { var b = banner(name, x, y, z0, len, h, yaw, cloth, text, ink); b.vertical = true; return b; }
-  // A potted plant: pot, stem and two crossed cut-outs of leaves (look 'foliage'). (x, y) centre, crown w wide from z0 to z1.
+  // A potted plant: pot, stem and a crown of leaves (look 'foliage'). (x, y) centre, crown w wide from z0 to z1.
   function plant(name, x, y, w, zc0, zc1, green) {
     box(name + ' (pot)', x - 0.2, x + 0.2, y - 0.2, y + 0.2, 0, 0.38, { color: '#2b2d31' });
     box(name + ' (stem)', x - 0.025, x + 0.025, y - 0.025, y + 0.025, 0.38, zc0 + 0.3, { color: '#6b5a3a', solid: false });
-    add('block', name + ' (leaves)', x, y, zc0, 0.5, { width: w, depth: 0.02, height: r(zc1 - zc0) }, { look: 'foliage', color: green || '#3f8a3a', solid: false });
-    add('block', name + ' (leaves)', x, y, zc0, 0.5 + N_, { width: w, depth: 0.02, height: r(zc1 - zc0) }, { look: 'foliage', color: green || '#3f8a3a', solid: false });
+    add('block', name + ' (leaves)', x, y, zc0, 0.5, { width: w, depth: w, height: r(zc1 - zc0) }, { look: 'foliage', color: green || '#3f8a3a', solid: false });
   }
   // A seated person (drawn only): legs, body, head. yaw = the way they face.
   function person(x, y, z, yaw, shirt) {
@@ -534,8 +533,7 @@ function buildMdc() {
   panel('Wire grid display panel', LE - 0.13, 29.6, 0.3, 1.2, 1.8, N_, { color: '#c9ccd0' });
   panel('Roller shutter', LE - 0.13, 32.0, 0, 1.6, 2.4, N_, { color: '#d5d7da' });
   panel('Dark doorway in the east ground wall (not flown)', LE - 0.13, 11.0, 0, 1.0, 2.1, N_, { color: '#15171b' });
-  banner("Wall lettering 'la factoria de recursos docents'", LE - 0.13, 3.0, 2.45, 1.6, 0.25, N_, '#f4f4f1', 'la factoria de recursos docents', '#b4b9bf');   // repair round: half size and pale grey (cinematic only; the race DVR at 47.2-48.4 shows this wall plain)
-  panel('Dot-pattern panel, west ground wall', LW + 0.13, 9.0, 0.4, 1.6, 2.0, N_, { color: '#dcdfe2' });
+  banner("Wall lettering 'la factoria de recursos docents'", LE - 0.09, 3.0, 2.45, 1.6, 0.25, N_, '#f4f4f1', 'la factoria de recursos docents', '#b4b9bf');   // repair round: half size and pale grey (cinematic only; the race DVR at 47.2-48.4 shows this wall plain)
   // lobby
   box('Black sofa', 12.9, 14.7, 30.3, 31.0, 0, 0.75, { color: '#26282d' });
   box('Black sofa', 12.9, 14.7, 31.6, 32.3, 0, 0.75, { color: '#26282d' });
@@ -553,11 +551,72 @@ function buildMdc() {
   // standing well back from the table row, so they are 0.6 m deep now (west ends at x 15.3) and all pale grey.
   for (k = 0; k < 7; k++) shelfX(15.3, 15.9, 12.4 - 1.5 * k, 0, 1.9, 'grey');
   for (k = 0; k < 4; k++) box('Strip light under the east gallery', 14.55, 14.67, 3.2 + 2.6 * k, 4.4 + 2.6 * k, SOF - 0.05, SOF - 0.01, { color: '#fbfcfd', solid: false });   // Edición MDC: panel claro sin luz propia; encendidos quemaban
-  for (k = 0; k < 4; k++) shelfX(6.1, 7.2, 2.5 + 2 * k, 0, 1.8, 'grey');
-  for (k = 0; k < 3; k++) {
-    tbl(9.0, 4.3 + 1.7 * k, 0, 0, '#f4f4f0'); tbl(10.5, 4.3 + 1.7 * k, 0, 0, '#f4f4f0');
-    chair(9.0, 4.95 + 1.7 * k, 0, S_, '#3a3d42'); chair(10.5, 3.7 + 1.7 * k, 0, N_, '#3a3d42');
+  // Edición MDC (foto de la biblioteca de otros años): pasado el mostrador, las mesas van de dos en dos, a lo ancho,
+  // pegadas por el lado largo con la canaleta de los enchufes en medio y una mampara de cristal en cada una. Tapa
+  // negra con canto de madera y patas blancas con ruedas. Las librerías, pegadas a la pared a los lados de la columna,
+  // con los libros hacia la nave y los costados de cristal verdoso; después, la puerta del Arxiu con sus puntos.
+  var EDGE = '#c08a4e', LEG = '#f1f1ee', FROST = '#c3d6cf', DX0 = 7.55, DX1 = 9.35, DXM = 8.45;
+  function deskPair(yc) {
+    var D = 0.72, G = 0.05;                                     // fondo de cada mesa y media canaleta
+    [-1, 1].forEach(function (s) {
+      var a = yc + s * G, b = yc + s * (G + D), y0 = Math.min(a, b), y1 = Math.max(a, b);
+      box('Library desk (black top)', DX0, DX1, y0, y1, 0.71, 0.75, { color: '#2a2d33' });
+      box('Library desk (wood edge)', DX0 - 0.02, DX0, y0, y1, 0.69, 0.75, { color: EDGE });
+      box('Library desk (wood edge)', DX1, DX1 + 0.02, y0, y1, 0.69, 0.75, { color: EDGE });
+      box('Library desk (wood edge)', DX0 - 0.02, DX1 + 0.02, s < 0 ? y0 - 0.02 : y1, s < 0 ? y0 : y1 + 0.02, 0.69, 0.75, { color: EDGE });
+      box('Library desk (rail)', DX0, DX1, s < 0 ? y0 : y1 - 0.03, s < 0 ? y0 + 0.03 : y1, 0.64, 0.71, { color: LEG, solid: false });
+      [DX0 + 0.03, DX1 - 0.03].forEach(function (x) {
+        var y = s < 0 ? y0 + 0.03 : y1 - 0.03;
+        box('Library desk leg', x - 0.025, x + 0.025, y - 0.025, y + 0.025, 0.07, 0.69, { color: LEG });
+        box('Library desk castor', x - 0.02, x + 0.02, y - 0.035, y + 0.035, 0, 0.07, { color: '#1b1c20', solid: false });
+      });
+      box('Desk glass divider', DXM - 0.01, DXM + 0.01, y0 + 0.04, y1 - 0.04, 0.75 + 0.03, 0.75 + 0.5, { color: FROST });
+      box('Desk glass divider (base)', DXM - 0.02, DXM + 0.02, y0 + 0.04, y1 - 0.04, 0.75, 0.75 + 0.03, { color: '#8d9399', solid: false });
+    });
+    box('Desk cable rail', DX0, DX1, yc - G, yc + G, 0.68, 0.75 + 0.03, { color: '#d9dcde' });
+    chair(DX0 + 0.45, yc - 1.12, 0, N_, EDGE); chair(DX1 - 0.45, yc - 1.12, 0, N_, EDGE);
+    chair(DX0 + 0.45, yc + 1.12, 0, S_, EDGE);
   }
+  function wallShelf(y0, y1, label) {
+    box('Bookshelf', LW + 0.1, LW + 0.5, y0, y1, 0, 2.05, SHELF_GREY_DARK);
+    box('Bookshelf glass end', LW + 0.1, LW + 0.56, y0 - 0.03, y0, 0.05, 2.1, { color: '#9fc2b8' });
+    box('Bookshelf glass end', LW + 0.1, LW + 0.56, y1, y1 + 0.03, 0.05, 2.1, { color: '#9fc2b8' });
+    banner('Bookshelf label', LW + 0.36, y1 + 0.045, 1.35, 0.22, 0.32, 0, '#fbfbf8', label, '#3a3f46');
+  }
+  wallShelf(3.55, 4.5, '68'); wallShelf(5.25, 6.2, '69');
+  deskPair(4.7); deskPair(7.7);
+  // bolsas de los pilotos encima y debajo de la mesa del fondo
+  box('Backpack', 7.75, 8.15, 4.95, 5.25, 0.75, 1.0, { color: '#25272c' }); box('Backpack', 7.65, 7.95, 4.2, 4.5, 0.75, 1.02, { color: '#2f3a2e' });
+  box('Equipment case', 8.65, 9.15, 4.95, 5.25, 0.75, 0.93, { color: '#1d1f23' }); box('Equipment case', 8.7, 9.0, 4.15, 4.45, 0.75, 0.87, { color: '#3b4048' });
+  box('Bag on the floor', 9.55, 9.85, 5.7, 6.05, 0, 0.3, { color: '#23262b' }); box('Bag on the floor', 9.5, 9.85, 6.15, 6.5, 0, 0.17, { color: '#2467b0' });
+  // la mesa del fondo, con el mantel blanco
+  box('Table with a white cloth', 7.7, 9.1, 1.35, 2.05, 0, 0.76, { color: '#f6f7f8' });
+  // la puerta del Arxiu: gris verdosa, con la almohadilla rodeada de puntos
+  box('Arxiu door', LW + 0.1, LW + 0.13, 7.1, 8.15, 0, 2.2, { color: '#ccd3cf', solid: false });
+  banner('Arxiu door: lettering', LW + 0.118, 7.6, 1.62, 0.5, 0.17, N_, '#ccd3cf', 'Arxiu', '#3a3f46');
+  banner('Arxiu door: hash', LW + 0.118, 7.6, 1.0, 0.26, 0.26, N_, '#ccd3cf', '#', '#1d1f23');
+  for (i = -1; i <= 1; i++) for (k = -1; k <= 1; k++) if (i || k) banner('Arxiu door: dot', LW + 0.118, 7.6 + i * 0.26, 1.02 + k * 0.26, 0.22, 0.22, N_, '#ccd3cf', '\u25cf', '#1d1f23');
+  // La mesa de las tandas: casillas de cinta blanca (una columna por canal, una fila por tanda) y los whoops que esperan.
+  // La casilla de una fila (0 = la de más cerca de la columna, junto al mostrador) y un canal (0 = junto a la nave).
+  var GX = function (c) { return DX1 - 0.13 - 0.22 * c; }, GY = [8.27, 8.03, 7.83, 7.52, 7.3, 7.08];
+  var TAPE = { color: '#f4f4f1', solid: false };
+  [1, 2].forEach(function (c) { [[7.76, 8.4], [7.0, 7.64]].forEach(function (g) { box('Heat grid tape', GX(c) + 0.1, GX(c) + 0.12, g[0], g[1], 0.734, 0.754, TAPE); }); });
+  [8.14, 7.92, 7.41, 7.19].forEach(function (y) { box('Heat grid tape', DXM + 0.21, DX1 - 0.03, y - 0.01, y + 0.01, 0.7345, 0.7545, TAPE); });
+  function card(name, x, y, w, d, z, colour, text, ink) {
+    add('block', name, x, y, 0.75 + z, PI, { width: w, depth: d, height: 0.02 }, { look: 'banner', color: colour, text: text, textColor: ink, solid: false });
+  }
+  [['R8', '#f4e02a', '#2a2d33'], ['R3', '#1f86dc', '#10294f'], ['R1', '#e0222c', '#4d0b10']].forEach(function (c, q) {
+    box('Channel card', GX(q) - 0.095, GX(q) + 0.095, 8.2, 8.4, 0.737, 0.757, { color: '#fbfbf8', solid: false });
+    card('Channel card ' + c[0], GX(q), 8.3, 0.15, 0.12, -0.009, c[1], c[0], c[2]);
+  });
+  [8.03, 7.83, 7.52, 7.3, 7.08].forEach(function (y, q) {
+    add('block', 'Heat card', DXM + 0.1, y, 0.738, PI, { width: 0.15, depth: 0.12, height: 0.02 }, { look: 'banner', color: q === 3 ? '#5b3d9a' : '#fbfbf8', text: 'TANDA', textColor: q === 3 ? '#ff9a3a' : '#2f6fd0', solid: false });
+  });
+  // [canal, fila, color, giro]: los de la foto (blanco, negro y verde en la mesa de delante; gris y azul en la otra)
+  [[0, 1, '#eef0f2', 0.5], [0, 2, '#3a3d44', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#8f959c', 0.1], [1, 5, '#2a63d8', -0.4]].forEach(function (d) {
+    add('block', 'Waiting whoop', GX(d[0]), GY[d[1]], 0.75, d[3], { width: 0.13, depth: 0.13, height: 0.055 }, { look: 'whoop', color: d[2], solid: false });
+  });
+  box('Battery charger', DXM - 0.3, DXM - 0.14, 8.1, 8.3, 0.75, 0.87, { color: '#1d1f23' });
   plant('Potted tree', 13.7, 1.2, 1.15, 0.6, 2.0, '#5a9a4a');
 
   // ---- upper floor furniture ---------------------------------------------------------------
@@ -816,7 +875,6 @@ function buildMdc() {
   // --- two-square stand: UPPER square flown north (row 3, 25.85) ---
   var sqUp = ap('gate', 'Two-square stand, upper square', 3.7, 26.9, UF, N_, 1.5, 1.0, 1.0, led('#fff0c8', { dotted: true, floating: true }));
   fly(3, sqUp, 25.85, 1, 'square', 'warm white');
-  box('Two-square stand post', 3.68, 3.705, 27.2, 27.225, UF, UF + 1.5, { color: '#2a2d33', solid: false });   // repair round: the mast is at the squares' north edge and ends under the upper square (race DVR 28.5-29.0)
   // --- 25.85-29.2, re-read at 0.2 s (fix round 2). The quad goes on north over the black tables, flips round (26.2:
   //     it looks back SOUTH and DOWN at the tables and the stand), comes back beside the stand and by 27.0 is right at
   //     it, 2 m above the floor, facing EAST at the lattice with the lens up at the ceiling beams. From 27.0 to 28.4
@@ -856,13 +914,11 @@ function buildMdc() {
   // frame standing on the floor just off the bridge end, a little north of the door axis and turned to face the quad
   // as it rolls left (race DVR 30.75-31.45, 85.35-85.85; cinematic 134.3): about 0.7 m wide and 1.05 m high in the
   // footage. Built 0.88 m wide (the narrowest the +-0.3 m offset check passes), 1.05 m high, bottom rope on the floor,
-  // yawed 22 degrees north of east; its leaning striped mast on the north side and the dark boom sloping down to the
-  // south are drawn only. It was 0.98 x 1.5 m, square-on, on the door axis.
+  // yawed 22 degrees north of east. (Edición MDC: fuera el palo inclinado y la barra que lo sujetaban, a petición del
+  // piloto.) It was 0.98 x 1.5 m, square-on, on the door axis.
   var RPY = 22 * PI / 180, RPX = 13.9, RPYY = 27.0;
   pt(12.75, 26.72, 4.55);
   var ropeG = ap('gate', 'LED-rope frame (east end of bridge 2)', RPX, RPYY, UF, RPY, 0.02, 0.88, 1.05, led('#5a4cff', { dotted: true }));
-  seg('LED-rope boom (dark, sloping)', [RPX - 0.62 * Math.sin(RPY), RPYY + 0.62 * Math.cos(RPY), UF + 1.42], [RPX + 0.5 * Math.sin(RPY), RPYY - 0.5 * Math.cos(RPY), UF + 1.08], 0.03, { color: '#2a2d33' });
-  seg('LED-rope mast (leaning)', [RPX - 0.72 * Math.sin(RPY), RPYY + 0.72 * Math.cos(RPY), UF], [RPX - 0.56 * Math.sin(RPY), RPYY + 0.56 * Math.cos(RPY), UF + 1.45], 0.035, { color: '#d8d8d4' });
   fly(7, ropeG, 31.45, 1, 'square', 'blue / purple LED rope', { dz: 0.12 });
   // --- left along the east gallery to the green ring in front of the tall window (row 8, 33.2) ---
   pt(14.7, 27.42, 4.8);
@@ -1170,6 +1226,16 @@ function buildMdc() {
   pt(17.3, 21.9, 2.25);
   pt(18.6, 21.9, 3.15);
   pt(19.7, 21.9, 4.05);
+  // Edición MDC, a petición del piloto: al acabar la vuelta al árbol no se veía que hay que subir por la escalera. Tira de
+  // led amarilla, la del cuadrado de arriba, alrededor del hueco y subiendo por los dos lados de los escalones, y tres
+  // flechas en el suelo desde el árbol. Solo se dibuja.
+  var STY = '#ffd21a', STG = 1.5;
+  rope('Stair LED outline (decor)', [[15.87, 21.32, 0.64], [15.87, 21.32, 2.77], [15.87, 22.48, 2.77], [15.87, 22.48, 0.64]], STY, STG, 0.035);
+  [21.335, 22.465].forEach(function (y) { rope('Stair LED strip (decor)', [[16.0, y, 0.82], [21.25, y, 0.82 + 5.25 * 0.16 / 0.265]], STY, STG, 0.03); });
+  [[12.75, 23.75], [13.4, 23.25], [14.05, 22.75]].forEach(function (c) {
+    var ux = 0.79, uy = -0.61, L = 0.24;   // hacia el pie de la escalera
+    rope('Floor LED arrow (decor)', [[c[0] - ux * L - uy * L, c[1] - uy * L + ux * L, 0.02], [c[0], c[1], 0.02], [c[0] - ux * L + uy * L, c[1] - uy * L - ux * L, 0.02]], STY, STG, 0.04);
+  });
   // --- yellow LED square at the head of the east stair (row 39, 76.0), turning right ---
   // Pilot note 17 (20 Dec): "not centered but put on the floor and on the right". It stands ON the floor at the stair
   // head, pushed to the right (south): bottom tube on the top step, right post 0.3 m right of the stair's right edge,

@@ -60,6 +60,7 @@ import { PIPE_OD as RACEGOW_PIPE_OD_TRUE,
   ROOM_WIDTH as ROOM_WIDTH_TRUE, ROOM_DEPTH as ROOM_DEPTH_TRUE,
   ROOM_HEIGHT as ROOM_HEIGHT_TRUE } from '../trackbuilder/racegow.js';
 import { MICRO_SCALE } from '../game/track.js';
+import { hojas, whoop } from '../mdc/piezas.js';   // Edición MDC
 import { CORNER, cornerPlace } from '../game/pilotscorner.js';
 
 /*
@@ -816,29 +817,6 @@ function clockTexture() {
     hand(1.2, 0.66, 6);
   }, false);
 }
-function foliageTexture(hex) {
-  return blockTexture(`foliage|${hex}`, 256, 512, (ctx, W, H) => {
-    const rnd = makeRng(9100 + hex);
-    const base = new THREE.Color(hex);
-    ctx.clearRect(0, 0, W, H);
-    for (let i = 0; i < 420; i += 1) {
-      /* A point inside an egg: wide a third of the way down, a point at the foot. */
-      const v = rnd();
-      const half = Math.sin(Math.PI * Math.min(1, v * 1.08) ** 0.75) * 0.46 + 0.03;
-      const x = W * (0.5 + (rnd() * 2 - 1) * half);
-      const y = H * (0.03 + v * 0.94);
-      const c = base.clone().multiplyScalar(0.62 + rnd() * 0.7);
-      ctx.fillStyle = `#${c.getHexString()}`;
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.rotate(rnd() * Math.PI);
-      ctx.beginPath();
-      ctx.ellipse(0, 0, W * (0.045 + rnd() * 0.03), W * (0.016 + rnd() * 0.012), 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.restore();
-    }
-  }, false);
-}
 /* A window's own material for a texture and a light: unlit and unfogged, so it is daylight whatever the hall is,
  * and past 1 with `glow` so it blooms on High. One per texture and light, shared. */
 const WINDOW_MATS = new Map();
@@ -1312,9 +1290,16 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
         add(f.geo, mat);
       }
     }
-  } else if (look === 'clock' || look === 'foliage') {
+  } else if (look === 'foliage' || look === 'whoop') {
+    /* Edición MDC: la copa de una planta, hoja a hoja, y un whoop posado (src/mdc/piezas.js). */
+    const partes = look === 'whoop' ? whoop(w, h, d, s.color ?? 0x2b6fd6)
+      : hojas(w, h, d, s.color ?? 0x2f8a3e, makeRng(9100 + (s.color ?? 0)));
+    for (const [geo, colour] of partes) {
+      add(geo, celMaterial({ color: colour, rim: 0.1 }));
+    }
+  } else if (look === 'clock') {
     /* MDC fork, round 3: a cut-out on the two large faces and nothing on the other four (a disc, a spray of leaves). */
-    const tex = look === 'clock' ? clockTexture() : foliageTexture(s.color ?? 0x2f8a3e);
+    const tex = clockTexture();
     const mat = celMaterial({
       color: 0xffffff, rim: 0.1, map: tex, alphaTest: 0.5, key: `mdc-${look}|${s.color ?? 0}`,
     });

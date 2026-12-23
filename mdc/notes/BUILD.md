@@ -533,3 +533,14 @@ Open differences from the DVR, kept for when the pilot asks (all from ALIGNMENT_
 - 21a fairy lights: thick grey wires and saturated bulbs; the real ones are small, dim, white / pale cyan / violet.
 - 21b blue gate: closed lit square with a detached mast; the real one is a stand, a short boom and rope down the right side,
   centred on the doorway, about 0.7 m wide (sim 0.88 m).
+
+## Edición MDC 1.0.6 (2026-12-23)
+
+Manda sobre lo de arriba en lo que toca:
+
+- Nave, lado del mostrador, y 0 a 8,5: fuera las seis mesas blancas y las cuatro librerías de canto. Con una foto de otros
+  años: dos parejas de mesas negras (y 4,7 y 7,7), librerías 68 y 69 pegadas a la pared, puerta del Arxiu y mesa con
+  mantel. Las distancias están calculadas a ojo sobre la foto. En la pareja de y 7,7, la cuadrícula de las tandas.
+- Fuera el poste de los dos cuadrados (fila 3) y el palo y la barra del marco azul (fila 7).
+- Escalera este: tira de led amarilla y tres flechas en el suelo; no son del recinto, son una ayuda al piloto.
+- Bloques `foliage` (la copa, con volumen: ancho = fondo) y `whoop` (un whoop posado): `src/mdc/piezas.js`.

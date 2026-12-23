@@ -14,7 +14,14 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.6 — en preparación (staging)
 
-- (nada todavía)
+- Modo fácil con los mandos de las gafas: sube y baja un poco más rápido (2,1 y 1,9 m/s; antes 1,6 y 1,3).
+- Circuito, con una foto de otros años: pasado el mostrador, las mesas negras de dos en dos con su mampara de cristal,
+  las librerías 68 y 69 pegadas a la pared y la puerta del Arxiu. En la primera mesa, la cuadrícula de las tandas con
+  cinco whoops esperando.
+- Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
+  inclinados del marco azul de después.
+- Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.
+- Las plantas ya no llevan una línea ni un recuadro negros en calidad Alta: las hojas son geometría, no una lámina.
 
 ## 1.0.5 — 2026-12-23
 

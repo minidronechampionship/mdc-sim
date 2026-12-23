@@ -28,8 +28,8 @@ export const FACIL = {
   inclina: 30,       // tope de inclinación, grados
   angulo: 60,        // el de Betaflight a tope de palanca (angle_limit)
   giro: 150,         // guiñada a tope, grados por segundo
-  sube: 1.6,         // m/s
-  baja: 1.3,
+  sube: 2.1,         // m/s
+  baja: 1.9,
   corre: 6,          // m/s a tope de palanca
   empuje: 11,        // grados de inclinación por cada m/s que falte o sobre
   despega: 0.25,     // cuánto hay que subir la palanca para salir del suelo

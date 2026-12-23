@@ -437,7 +437,7 @@ async function gafas() {
       return { ...(await p.evaluate('window.__nave()')), max };
     };
     const suyos = await p.evaluate('JSON.stringify([window.__ui.settings.rates, window.__ui.settings.cameraAngle, window.__ui.settings.autoReset])');
-    const arriba = await vuela([0, -1, 0, 0], 1200);
+    const arriba = await vuela([0, -1, 0, 0], 900);
     const quieto = await vuela([0, 0, 0, 0], 2500);
     comprobar('modo fácil: en Angle, sube sin dispararse y al soltar se queda a la altura', quieto.modo === 'angle' && arriba.max > 0.8 && arriba.max < 3
       && quieto.alto > 0.3 && quieto.alto < 3 && Math.abs(quieto.sube) < 0.25 && quieto.corre < 0.5, { arriba, quieto });
