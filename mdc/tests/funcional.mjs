@@ -93,6 +93,11 @@ async function circuito() {
   comprobar('están los tres pilotos sentados', doc.elements.filter((e) => /^Seated pilot/.test(e.name || '')).length === 69,
     doc.elements.filter((e) => /^Seated pilot/.test(e.name || '')).length);
 
+  /* Las barandillas de cristal chocan enteras: con solo el zócalo macizo se pasaba por debajo del pasamanos. */
+  const cristal = doc.elements.filter((e) => e.name === 'Glass balustrade');
+  comprobar('las ocho barandillas de cristal chocan a toda su altura', cristal.length === 8
+    && cristal.every((e) => e.look === 'glass' && e.solid !== false && e.position.z === 3.8 && e.dims.height === 1.1), cristal.map((e) => [e.solid, e.position.z, e.dims.height]));
+
   /* El formato: lo que el simulador lee y vuelve a escribir es lo mismo, sin perder ningún campo nuestro. Salvo lo que
    * el lector ajusta siempre: grosor mínimo de 2 cm, inclinación máxima de 80 grados, media vuelta con otro signo y
    * espacios dobles de los carteles. */

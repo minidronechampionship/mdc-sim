@@ -60,7 +60,7 @@ import { PIPE_OD as RACEGOW_PIPE_OD_TRUE,
   ROOM_WIDTH as ROOM_WIDTH_TRUE, ROOM_DEPTH as ROOM_DEPTH_TRUE,
   ROOM_HEIGHT as ROOM_HEIGHT_TRUE } from '../trackbuilder/racegow.js';
 import { MICRO_SCALE } from '../game/track.js';
-import { hojas, whoop } from '../mdc/piezas.js';   // Edición MDC
+import { hojas, whoop, vidrio } from '../mdc/piezas.js';   // Edición MDC
 import { CORNER, cornerPlace } from '../game/pilotscorner.js';
 
 /*
@@ -1290,6 +1290,8 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
         add(f.geo, mat);
       }
     }
+  } else if (look === 'glass') {
+    add(...vidrio(w, h, d, K));    // Edición MDC: barandilla de cristal (src/mdc/piezas.js)
   } else if (look === 'foliage' || look === 'whoop') {
     /* Edición MDC: la copa de una planta, hoja a hoja, y un whoop posado (src/mdc/piezas.js). */
     const partes = look === 'whoop' ? whoop(w, h, d, s.color ?? 0x2b6fd6)

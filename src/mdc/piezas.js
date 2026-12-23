@@ -4,8 +4,9 @@
  * - hojas(): la copa de una planta, hoja a hoja. Antes eran dos láminas con las hojas recortadas en la textura, y la
  *   pasada de contorno, que no mira la textura, dibujaba en negro el rectángulo entero.
  * - whoop(): un whoop posado, para los que esperan su tanda encima de la mesa.
+ * - vidrio(): una barandilla de cristal a tope, translúcida, con el canto de arriba marcado y juntas finas.
  *
- * Las dos devuelven [geometría, color] en metros de la escena, centradas en su caja (w, h, d).
+ * hojas() y whoop() devuelven [geometría, color] en metros de la escena, centradas en su caja (w, h, d).
  *
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
@@ -57,4 +58,42 @@ export function whoop(w, h, d, hex) {
   negro.push(new THREE.BoxGeometry(w * 0.02, h * 0.5, w * 0.02).rotateX(0.5).translate(0, y0 + h * 0.78, w * 0.15)); // antena
   const une = (l) => mergeGeometries(l.map((g) => { g.deleteAttribute('uv'); return g; }), false);
   return [[une(marco), hex], [une(negro), 0x1b1c20]];
+}
+
+/* Todo el cristal del circuito es un solo material (una llamada de dibujo). Sin tinta: la pasada de contorno lo tomaría
+ * por opaco y borraría las líneas de lo que hay detrás. El tono y la transparencia van en los vértices. */
+let matVidrio = null;
+export function vidrio(w, h, d, K = 1) {
+  if (!matVidrio) {
+    matVidrio = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
+    matVidrio.userData.noInk = true;
+    matVidrio.userData.noTone = true;
+  }
+  const largo = Math.max(w, d);
+  const enX = w >= d;
+  const partes = [];
+  const caja = (a, alto, x, y, hex, alfa) => {
+    const g = new THREE.BoxGeometry(enX ? a : w, alto, enX ? d : a).translate(enX ? x : 0, y, enX ? 0 : x);
+    const c = new THREE.Color(hex);
+    const n = g.attributes.position.count;
+    const col = new Float32Array(n * 4);
+    for (let i = 0; i < n; i += 1) {
+      col.set([c.r, c.g, c.b, alfa], i * 4);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 4));
+    partes.push(g);
+  };
+  const canto = 0.025 * K;
+  const junta = 0.012 * K;
+  const n = Math.max(1, Math.round(largo / (1.3 * K)));
+  const hoja = largo / n;
+  for (let i = 0; i < n; i += 1) {
+    const x = -largo / 2 + hoja * (i + 0.5);
+    caja(hoja - junta, h - canto, x, -canto / 2, 0x8fc7bd, 0.22);
+    if (i) {
+      caja(junta, h - canto, x - hoja / 2, -canto / 2, 0x4f7f78, 0.55);
+    }
+  }
+  caja(largo, canto, 0, h / 2 - canto / 2, 0x5f9d92, 0.9);
+  return [mergeGeometries(partes, false), matVidrio];
 }

@@ -22,6 +22,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   lucecitas del puente mayores y los dos aros azules con el centro blanco y el borde azul.
 - Sala de los aros, con el DVR: ocho estanterías seguidas con testero de cristal y número (había cuatro y quedaban huecos),
   la tela BETAFPV colgada entre las dos primeras y dos mesas más junto a la celosía.
+- Las barandillas del piso de arriba son de cristal translúcido y chocan enteras: antes se podía pasar por debajo del
+  pasamanos.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.

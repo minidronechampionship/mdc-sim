@@ -547,6 +547,8 @@ Manda sobre lo de arriba en lo que toca:
   Los colores de puertas y aros han de caer en la clase de la auditoría (`hueClass`), o `check_route.js` da COLOUR.
 - LED: `led()` va a 22 mm (era 13) y `ledPole()` a 28 (era 16); los blancos sobre pared blanca llevan `rim`. No bajarlos
   para igualar el vídeo: la cámara de día los apaga, y el piloto los quiere vivos.
+- Barandillas: look `glass` (`vidrio()` en `src/mdc/piezas.js`), bloque macizo de 1,1 m; un solo material translúcido, sin
+  tinta. La cuerda roja pasa ahora por encima del canto (`HB`).
 - Fuera el poste de los dos cuadrados (fila 3) y el palo y la barra del marco azul (fila 7).
 - Escalera este: tira de led amarilla y tres flechas en el suelo; no son del recinto, son una ayuda al piloto.
 - Bloques `foliage` (la copa, con volumen: ancho = fondo) y `whoop` (un whoop posado): `src/mdc/piezas.js`.

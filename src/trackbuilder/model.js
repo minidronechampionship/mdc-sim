@@ -1111,7 +1111,7 @@ function held(v, lo, hi, fallback) {
 }
 /* MDC fork, round 3 (CONTRACT.md 6g): 'archWindow' (a window with a low segmental head whatever its shape), 'clock'
  * (a round wall clock) and 'foliage' (a cut-out of leaves, for a potted plant). */
-export const BLOCK_LOOKS = ['plain', 'lattice', 'window', 'shelf', 'screen', 'banner', 'archWindow', 'clock', 'foliage', 'column', 'tracery', 'whoop'];
+export const BLOCK_LOOKS = ['plain', 'lattice', 'window', 'shelf', 'screen', 'banner', 'archWindow', 'clock', 'foliage', 'column', 'tracery', 'whoop', 'glass'];
 /* How long a banner's lettering may be (CONTRACT.md 6b), and what a Christmas tree may measure (6a). */
 export const BANNER_TEXT_MAX = 40;
 export const TREE_HEIGHT_MIN = 0.3;

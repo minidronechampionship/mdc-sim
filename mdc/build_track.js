@@ -235,24 +235,19 @@ function buildMdc() {
   // rounded gallery corners at the end walls (plan gallery_corners)
   slab('West gallery rounded corner (entrance end)', VW, 9.1, 33.25, FD); slab('West gallery rounded corner (entrance end)', 9.1, 9.4, 33.7, FD);
 
-  // ---- gallery edges: white fascia below the floor edge, low glass kerb + handrail above ------
-  // The real balustrade is 1.1 m of clear glass. Glass cannot be drawn see-through, so it is a low pale kerb
-  // (solid, 0.3 m) with a thin handrail at 1.1 m and thin posts (drawn only), which does not hide the hall.
+  // ---- gallery edges: white fascia below the floor edge, glass balustrade above ------
+  // Cristal verdoso a tope, sin marco ni pasamanos, de 1,1 m (DJI 0017, 37 s). Choca entero: antes solo chocaban los 30 cm
+  // de abajo y se podía pasar entre ellos y el pasamanos.
   function balustrade(x, y0, y1, side) {   // side: +1 = void is on +x, -1 = void is on -x
     box('Gallery fascia', x - (side > 0 ? 0.1 : 0), x + (side > 0 ? 0 : 0.1), y0, y1, 3.0, SOF);
-    box('Glass balustrade (low kerb)', x - 0.03, x + 0.03, y0, y1, UF, UF + 0.3, { color: GLASS });
-    box('Balustrade handrail', x - 0.025, x + 0.025, y0, y1, UF + 1.06, UF + 1.1, { color: '#9aa3a8', solid: false });
-    for (var yy = y0; yy <= y1 + 1e-6; yy += (y1 - y0) / Math.max(1, Math.round((y1 - y0) / 4.8)))
-      box('Balustrade post', x - 0.02, x + 0.02, yy - 0.02, yy + 0.02, UF + 0.3, UF + 1.06, { color: '#9aa3a8', solid: false });
+    box('Glass balustrade', x - 0.03, x + 0.03, y0, y1, UF, UF + 1.1, { look: 'glass', color: GLASS });
   }
   balustrade(VW, GE, B1[0], 1); balustrade(VW, B1[1], B2[0], 1); balustrade(VW, B2[1], 33.25, 1);
   balustrade(VE, GE, B1[0], -1); balustrade(VE, B1[1], B2[0], -1); balustrade(VE, B2[1], FD, -1);
   // final recto de cada galería, de cara a la pared de la pantalla
   function galleryEnd(x0, x1) {
     box('Gallery fascia', x0, x1, GE, GE + 0.1, 3.0, SOF);
-    box('Glass balustrade (low kerb)', x0, x1, GE - 0.03, GE + 0.03, UF, UF + 0.3, { color: GLASS });
-    box('Balustrade handrail', x0, x1, GE - 0.025, GE + 0.025, UF + 1.06, UF + 1.1, { color: '#9aa3a8', solid: false });
-    box('Balustrade post', x0 + 0.02, x0 + 0.06, GE - 0.02, GE + 0.02, UF + 0.3, UF + 1.06, { color: '#9aa3a8', solid: false });
+    box('Glass balustrade', x0, x1, GE - 0.03, GE + 0.03, UF, UF + 1.1, { look: 'glass', color: GLASS });
   }
   galleryEnd(LW + 0.06, VW); galleryEnd(VE, LE - 0.06);
   // bridges: solid white parapet boards 1.2 m high (the two 'funnels' of the lap)
@@ -807,7 +802,7 @@ function buildMdc() {
   // (sagging), over the table tops to the foot of the east-room pole. Drawn only, 2.5 cm thick. It replaces the two
   // straight ropes that crossed the void only (the second was 0.2 m off the door axis). Not laid where the floor is
   // seen without it (start room, bridges, nave floor, stairs, tree zone: see BUILD.md section 13).
-  var RED = '#ff2a2a', RZ = UF + 0.018, RG = 2.2, HB = UF + 0.6;   // floor run height; fixing height on the gallery glass
+  var RED = '#ff2a2a', RZ = UF + 0.018, RG = 2.2, HB = UF + 1.12;   // floor run height; la cuerda pasa por encima del canto del cristal
   rope('Red LED rope on the floor (ring room)', [[4.3, 6.7, RZ], [4.85, 7.05, RZ], [5.4, 7.22, RZ], [6.0, 7.3, RZ]], RED, RG);
   rope('Red LED rope on the floor (west gallery, south)', [[6.0, 7.3, RZ], [6.65, 7.52, RZ], [7.35, 7.36, RZ], [8.05, 7.1, RZ], [8.7, 7.3, RZ], [8.78, 7.3, HB]], RED, RG);
   sagRope('Red LED rope across the void (south crossing)', [8.78, 7.3, HB], [13.22, 7.3, HB], 0.7, 10, RED, RG);
