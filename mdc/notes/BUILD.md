@@ -547,6 +547,8 @@ Manda sobre lo de arriba en lo que toca:
   Los colores de puertas y aros han de caer en la clase de la auditoría (`hueClass`), o `check_route.js` da COLOUR.
 - LED: `led()` va a 22 mm (era 13) y `ledPole()` a 28 (era 16); los blancos sobre pared blanca llevan `rim`. No bajarlos
   para igualar el vídeo: la cámara de día los apaga, y el piloto los quiere vivos.
+- Pantallas: `mdc/img/emision-final-manresa.jpg`, 20 fotogramas del directo (s 7800, 9541 a 9546, 10200, 8280 a 8285 y
+  14000) en cuadrícula de 4 x 5; el orden y los tiempos, en `src/mdc/pantallas.js`.
 - Puentes (`bridgeFloor`): cristal de 10 cm entre vigas de 30; los paneles de los lados van de 3,4 a 5,0 y tapan el canto.
 - Barandillas: look `glass` (`vidrio()` en `src/mdc/piezas.js`), bloque macizo de 1,1 m; un solo material translúcido, sin
   tinta. La cuerda roja pasa ahora por encima del canto (`HB`).

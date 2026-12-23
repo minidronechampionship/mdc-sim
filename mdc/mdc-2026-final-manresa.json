@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-23T14:13:06Z",
+ "modifiedUtc": "2026-12-23T14:27:17Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -19344,7 +19344,7 @@
    "look": "screen",
    "emissive": "#1b9be0",
    "glow": 0.9,
-   "image": "mdc/img/obs-final-manresa.jpg"
+   "image": "mdc/img/emision-final-manresa.jpg"
   },
   {
    "id": "el-963",
@@ -33951,7 +33951,7 @@
    "emissive": "#30343c",
    "glow": 0.4,
    "solid": false,
-   "image": "mdc/img/obs-final-manresa.jpg"
+   "image": "mdc/img/emision-final-manresa.jpg"
   },
   {
    "id": "el-1672",
@@ -33975,7 +33975,7 @@
    "emissive": "#30343c",
    "glow": 0.4,
    "solid": false,
-   "image": "mdc/img/obs-final-manresa.jpg",
+   "image": "mdc/img/emision-final-manresa.jpg",
    "imageFace": -1
   },
   {

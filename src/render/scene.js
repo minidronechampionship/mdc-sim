@@ -60,6 +60,7 @@ import { PIPE_OD as RACEGOW_PIPE_OD_TRUE,
   ROOM_WIDTH as ROOM_WIDTH_TRUE, ROOM_DEPTH as ROOM_DEPTH_TRUE,
   ROOM_HEIGHT as ROOM_HEIGHT_TRUE } from '../trackbuilder/racegow.js';
 import { MICRO_SCALE } from '../game/track.js';
+import { animaPantalla } from '../mdc/pantallas.js';   // Edición MDC
 import { hojas, whoop, vidrio } from '../mdc/piezas.js';   // Edición MDC
 import { CORNER, cornerPlace } from '../game/pilotscorner.js';
 
@@ -298,6 +299,7 @@ function screenImageMaterial(url) {
     const tex = new THREE.TextureLoader().load(url);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = 8;
+    animaPantalla(url, tex);
     const mat = new THREE.MeshBasicMaterial({ map: tex, fog: false });
     mat.userData.noInk = true;
     mat.userData.nightKeep = true;

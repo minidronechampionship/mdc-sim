@@ -510,7 +510,7 @@ function buildMdc() {
   // timing screen on a stand, west of centre, facing the screen end
   // Edición MDC: con la emisión de OBS de la final (los tres pilotos en carrera, final E; chat difuminado).
   // Pegada a la punta del mostrador, de cara a las mesas (DJI 0018, 13 s; DJI 0017, 47 s).
-  box('Timing screen', 7.05, 8.65, 13.72, 13.78, 0.95, 1.85, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/obs-final-manresa.jpg' });
+  box('Timing screen', 7.05, 8.65, 13.72, 13.78, 0.95, 1.85, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/emision-final-manresa.jpg' });
   box('Timing screen stand', 7.75, 7.95, 13.77, 13.83, 0.1, 0.95, { color: '#24272c' });
   box('Timing screen foot', 7.35, 8.35, 13.5, 13.85, 0.03, 0.1, { color: '#24272c' });
   // red-lit east wall with pilasters, red poster, tables with red chairs
@@ -836,8 +836,8 @@ function buildMdc() {
     }
   }
   // TVs on bridge 1 (one on each outer face)
-  box('TV on bridge 1, south face', 10.3, 11.7, B1[0] - 0.06, B1[0] - 0.02, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/obs-final-manresa.jpg' });
-  box('TV on bridge 1, north face', 10.3, 11.7, B1[1] + 0.02, B1[1] + 0.06, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/obs-final-manresa.jpg', imageFace: -1 });
+  box('TV on bridge 1, south face', 10.3, 11.7, B1[0] - 0.06, B1[0] - 0.02, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/emision-final-manresa.jpg' });
+  box('TV on bridge 1, north face', 10.3, 11.7, B1[1] + 0.02, B1[1] + 0.06, UF - 0.05, UF + 0.75, { look: 'screen', color: '#0c0d10', emissive: '#30343c', glow: 0.4, solid: false, image: 'mdc/img/emision-final-manresa.jpg', imageFace: -1 });
 
   // =====================================================================================
   // SET PIECES NOT IN THE FLYING ORDER

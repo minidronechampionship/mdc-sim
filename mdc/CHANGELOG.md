@@ -26,6 +26,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   pasamanos.
 - Los dos puentes, como en el DVR: el panel blanco del lado baja hasta abajo (se veía una franja verdosa) y el suelo son tres
   cristales entre vigas blancas.
+- Las tres pantallas pasan la emisión del directo de la final: logo, dos carreras, el cuadro y la clasificación general.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.
