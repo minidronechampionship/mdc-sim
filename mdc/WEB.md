@@ -89,7 +89,7 @@ la ventana de encima, sabe que va dentro (`src/mdc/dentro.js` crea `window.mdcDe
 | `avance(p)` | Decir por dónde va la carga, de 0 a 1. De ahí salen la maqueta y su porcentaje |
 | `lista(entra)` | Ya está cargado. La web llamará a `entra(k)` cuando se coja la bola `k` |
 | `presta()` | Recibir la sesión. La web deja de dibujar |
-| `vuelve(k)` | Devolverla, con la luz `k` llenándolo todo |
+| `vuelve(k, reinicia)` | Devolverla, con la luz `k` llenándolo todo. Con `reinicia` (gráficos cambiados), la web lo vuelve a cargar en la maqueta y entra sola, con la misma bola |
 | `falla(que)` | No ha podido ser: la web sigue por el camino de siempre |
 | `nota(que)` | Una línea para el diario de la web de pruebas |
 

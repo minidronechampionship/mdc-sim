@@ -515,7 +515,38 @@ async function gafas() {
     await p.sleep(200);
     await gatillo();
     comprobar('gafas: una fila con valor cambia al pulsarla', await p.evaluate('window.__ui.settings.vrSharp') === 'high');
-    await p.evaluate("void (window.__ui.act('title'), window.__ui.act('mdc-sal-vr'))");
+    const modos = [];
+    for (let i = 0; i < 4; i += 1) {
+      modos.push(await p.evaluate("(window.__ui.items().find((r) => r.label === 'View mode').adjust(1), window.__ui.onSettings(window.__ui.settings), window.__ui.renderMenu(), window.__ui.settings.vrMode)"));
+      await p.sleep(150);
+    }
+    comprobar('gafas: cambiar de modo dentro da la vuelta sin pasar por «Web», que las cerraba', modos.join() === 'fpv,fpv3d,vr,fpv' && await p.evaluate('Boolean(window.__xr.session)'), modos);
+    await p.evaluate("void (window.__ui.settings.vrMode = 'vr', window.__ui.act('back'))");
+    /* Los gráficos cambiados dentro piden reiniciar: aplicar, o como estaban. */
+    const antes = await p.evaluate('window.__ui.settings.graphics');
+    const otros = antes === 'medium' ? 'high' : 'medium';
+    const cambia = () => p.evaluate(`void (window.__ui.settings.graphics = '${otros}', window.__ui.settings.graphicsAuto = false, window.__ui.onSettings(window.__ui.settings), window.__ui.renderMenu(), window.__ui.back())`);
+    const pantalla = () => p.evaluate('({ en: window.__ui.screen, filas: window.__ui.items().map((r) => r.action || r.label), graficos: window.__ui.settings.graphics })');
+    await cambia();
+    const pide = await pantalla();
+    comprobar('gafas: al salir de Configuración con otros gráficos, pregunta', pide.en === 'pilot' && pide.filas.join() === 'mdc-aplica,mdc-deixa', pide);
+    await p.sleep(200);
+    await foto('pregunta');
+    await p.evaluate("void window.__ui.act('mdc-deixa')");
+    const deja = await pantalla();
+    comprobar('gafas: «Dejarlos como estaban» los devuelve y sale', deja.en === 'title' && deja.graficos === antes, deja);
+    await p.evaluate("void (window.__ui.act('pilot'), window.__ui.back())");
+    comprobar('gafas: sin cambios no pregunta nada', (await pantalla()).en === 'title');
+    await p.evaluate("void window.__ui.act('pilot')");
+    await cambia();
+    await p.evaluate("void window.__ui.act('mdc-aplica')");
+    await p.until(`!window.__xr.session && window.__map().ready && window.__map().graphics !== '${antes}'`, 40000);
+    comprobar('gafas: «Aplicar y reiniciar» rehace la sala con ellos', (await pantalla()).graficos === otros);
+    await p.evaluate(`void (window.__ui.settings.graphics = '${antes}', window.__ui.onSettings(window.__ui.settings))`);
+    await p.sleep(300);
+    await p.until("window.__map().ready && window.__ui.screen !== 'loading'", 40000);
+    await p.evaluate("void window.__ui.act('title')");
+    await p.sleep(300);
     await p.until('!window.__xr.session', 10000);
 
     /* Desde la maqueta de la web, con una bola en la mano (?llum=): su luz lo tapa todo hasta estar dentro. */

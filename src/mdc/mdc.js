@@ -79,11 +79,24 @@ export function mdcItems(rows, screen) {
     return rows;
   }
   watchHelps();
+  if (gafas.dentro) {
+    if (gafas.pregunta) {
+      return filasPregunta();
+    }
+    fotoAjustes(screen);
+  }
   const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
     /* Un apartado que se ha quedado sin filas. */
     .filter((r, i, all) => !(gafas.dentro && r && r.section && (!all[i + 1] || all[i + 1].section)));
   if (screen === 'vr' && gafas.ui) {
     const s = gafas.ui.settings;
+    /* Dentro, sin «Web»: al dar la vuelta a la lista cerraba las gafas. Para eso está «Salir de VR». */
+    const modo = out.find((r) => r && r.label === 'View mode');
+    if (gafas.dentro && modo) {
+      modo.options = modo.options.filter((o) => o.value !== 'web');
+      const n = modo.options.length;
+      modo.adjust = (d) => { s.vrMode = modo.options[(modo.options.findIndex((o) => o.value === s.vrMode) + d + n) % n].value; };
+    }
     const at = out.findIndex((r) => r && r.label === 'Fly with the VR controllers');
     if (at >= 0 && s.vrSticks) {
       const t = FACIL_VR[currentLanguage()] || FACIL_VR.en;
@@ -148,6 +161,103 @@ const SAL_VR = {
 const VISOR = '<svg viewBox="0 0 32 20" width="26" height="16" aria-hidden="true"><path d="M5 2h22a3 3 0 0 1 3 3v9a4 4 0 0 1-4 4h-4.2a4 4 0 0 1-3-1.4l-1.5-1.7a1.7 1.7 0 0 0-2.6 0l-1.5 1.7a4 4 0 0 1-3 1.4H6a4 4 0 0 1-4-4V5a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="2.4"/></svg>VR';
 const ENTRA_VR = { ca: 'Entrar en VR', es: 'Entrar en VR', en: 'Enter VR' };
 
+/*
+ * GRÁFICOS CAMBIADOS DENTRO DE LAS GAFAS. La sala solo se rehace al volver a
+ * cargar, y nadie sabía si el cambio había entrado o no. Al salir de
+ * Configuración se pregunta: aplicarlos ahora o dejarlos como estaban.
+ */
+const AJUSTES = new Set(['pilot', 'advanced', 'vr']);
+const REHACEN = ['graphics', 'shadowsOff', 'raceTime'];
+const CON_ELLOS = [...REHACEN, 'graphicsAuto', 'graphicsAutoMeasured', 'graphicsAutoRaised', 'graphicsAutoCeiling'];
+const PREGUNTA = {
+  ca: {
+    titulo: 'Has canviat els gràfics: cal reiniciar el simulador. Aplicar-ho ara?',
+    si: 'Aplicar i reiniciar', no: 'Deixar-los com estaven',
+    dentro: "Torna a la maqueta, es carrega amb els gràfics nous i hi entres sol. No cal treure't les ulleres.",
+    solo: 'Es tanca la VR i es torna a construir la sala. Per tornar-hi, prem «VR».',
+    nota: 'No canvia res i continues on eres.',
+  },
+  es: {
+    titulo: 'Has cambiado los gráficos: hay que reiniciar el simulador. ¿Aplicarlo ahora?',
+    si: 'Aplicar y reiniciar', no: 'Dejarlos como estaban',
+    dentro: 'Vuelve a la maqueta, se carga con los gráficos nuevos y entras solo. No hace falta quitarse las gafas.',
+    solo: 'Se cierra la VR y se vuelve a construir la sala. Para volver a entrar, pulsa «VR».',
+    nota: 'No cambia nada y sigues donde estabas.',
+  },
+  en: {
+    titulo: 'You changed the graphics: the simulator has to restart. Apply now?',
+    si: 'Apply and restart', no: 'Keep them as they were',
+    dentro: 'Back to the model, it loads with the new graphics and you go in by yourself. Keep the headset on.',
+    solo: 'VR closes and the room is built again. Press “VR” to go back in.',
+    nota: 'Nothing changes and you carry on where you were.',
+  },
+};
+const pregunta = () => PREGUNTA[currentLanguage()] || PREGUNTA.en;
+
+/* Cómo estaban al entrar en Configuración. Lo que cambie Auto por su cuenta en vuelo no pregunta nada. */
+function fotoAjustes(screen) {
+  if (!AJUSTES.has(screen)) {
+    gafas.foto = null;
+  } else if (!gafas.foto) {
+    gafas.foto = Object.fromEntries(CON_ELLOS.map((k) => [k, gafas.ui.settings[k]]));
+  }
+}
+function filasPregunta() {
+  const t = pregunta();
+  return [
+    { label: t.si, note: window.mdcDentro ? t.dentro : t.solo, action: 'mdc-aplica', primary: true },
+    { label: t.no, note: t.nota, action: 'mdc-deixa' },
+  ];
+}
+/* true: la acción se queda aquí. */
+function preguntaGraficos(action) {
+  const { ui, foto } = gafas;
+  if (gafas.pregunta) {
+    const sigue = gafas.pregunta;
+    if (action === 'mdc-aplica') {
+      if (window.mdcDentro) {
+        vuelveALaWeb(true);
+      } else {
+        gafas.pregunta = null;
+        gafas.sal();
+      }
+      return true;
+    }
+    if (action !== 'mdc-deixa' && action !== 'back') {
+      return true;
+    }
+    gafas.pregunta = null;
+    if (action === 'mdc-deixa') {
+      Object.assign(ui.settings, foto);
+      ui.persistSettings();
+      ui.onSettings(ui.settings);
+      gafas.actua(sigue);
+    } else {
+      ui.renderMenu();                 // atrás: a Configuración otra vez
+    }
+    return true;
+  }
+  const sale = action === 'back' ? ui.screen === 'pilot' : ['resume', 'fly', 'title'].includes(action);
+  if (!sale || !foto || !AJUSTES.has(ui.screen) || !gafas.espera() || !REHACEN.some((k) => ui.settings[k] !== foto[k])) {
+    return false;
+  }
+  gafas.pregunta = action;
+  ui.renderMenu();
+  ui.setCursor(ui.rowOffset);
+  return true;
+}
+/* «Atrás» y las filas pasan antes por la pregunta. */
+function vigilaAjustes(ui) {
+  const act = ui.act.bind(ui);
+  const back = ui.back.bind(ui);
+  gafas.espera = ui.gogglesWaiting;
+  gafas.actua = (a) => (a === 'back' ? back() : act(a));
+  ui.gogglesWaiting = () => false;
+  ui.mdcPregunta = () => (gafas.pregunta ? pregunta().titulo : '');
+  ui.act = (a) => ((gafas.dentro && preguntaGraficos(a)) ? undefined : act(a));
+  ui.back = () => ((gafas.dentro && !ui.dropEl && preguntaGraficos('back')) ? undefined : back());
+}
+
 /* main.js cuenta aquí lo que sabe de ellas: { ui, hay, entra, sal, dentro }. */
 export function mdcGafas(que) {
   if (!MDC_EDITION) {
@@ -155,6 +265,12 @@ export function mdcGafas(que) {
   }
   const antes = gafas.dentro;
   Object.assign(gafas, que);
+  if (que.ui) {
+    vigilaAjustes(que.ui);
+  }
+  if (antes && !gafas.dentro) {
+    gafas.pregunta = null;
+  }
   if (gafas.hay && !gafas.boton) {
     whenTitle(() => {
       const volar = document.querySelector('.frame-bot .frame-primary');
@@ -252,7 +368,10 @@ function esperaDentro() {
       window.__llum = { k, color: ['#ff2a3a', '#3a6bff', '#ffd23a'][k] };
       d.anda();
       d.entrando = true;
-      gafas.entra(true);
+      /* Reiniciado por los gráficos: con el modo que llevaba. */
+      const otra = sessionStorage.getItem('mdc.reinicia');
+      sessionStorage.removeItem('mdc.reinicia');
+      gafas.entra(!otra);
     });
   }, 100);
 }
@@ -268,13 +387,19 @@ export function mdcPresta() {
 }
 
 /* «Salir»: la luz de la bola lo llena todo otra vez, y la web sigue desde ahí. */
-function vuelveALaWeb() {
+function vuelveALaWeb(reinicia = false) {
+  if (luz.fuera) {
+    return;
+  }
+  if (reinicia) {
+    sessionStorage.setItem('mdc.reinicia', '1');
+  }
   const { pas } = window.mdcDentro;
   luz.fuera = performance.now();
   setTimeout(() => {
     const { k } = window.__llum;
     gafas.suelta();
-    pas.vuelve(k);
+    pas.vuelve(k, reinicia);
   }, FUERA_MS + 60);
 }
 const FUERA_MS = 450;

@@ -19,6 +19,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - Modo fácil con los mandos de las gafas, encendido de serie, para quien no ha volado nunca: una palanca sube y baja, la otra
   mueve, y al soltarlas el dron frena y se queda a esa altura. Siempre en Angle, con la cámara a 10° y sin tocar los ajustes
   del piloto. Se apaga en «Opciones VR»; con una emisora no actúa.
+- Dentro de las gafas, cambiar de modo ya no pasa por «Web», que las cerraba. Y al salir de Configuración con otros gráficos
+  se pregunta si aplicarlos y reiniciar, o dejarlos como estaban: antes no entraban hasta quitarse las gafas.
 - Se puede cargar dentro de la web de la MDC y usar las gafas que ella ha abierto: se entra y se sale sin que se cierren, con
   los mismos ajustes y tiempos que aquí (`mdc/puente.html`) y con su música y su sonido.
 - Carga más ligera: el circuito se analiza una vez y no en cada menú. Dentro de la web, además, la sala se construye a

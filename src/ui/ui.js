@@ -21199,7 +21199,7 @@ export class Ui {
     out.screen = this.screen;
     if (this.screen !== 'flight') {
       out.title = tr(SCREEN_TITLES[this.screen] || '');
-      out.note = this.gogglesWaiting && this.gogglesWaiting()
+      out.note = this.mdcPregunta ? this.mdcPregunta() : this.gogglesWaiting && this.gogglesWaiting()
         ? tr('The new graphics start when you take the headset off.') : '';
       out.rows = [];
       (this.menuRows || []).forEach((row, k) => {

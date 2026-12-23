@@ -233,7 +233,7 @@ export function createGafasMenu({ ui, tecla }) {
       texto(said.fps, X1, 60, 160, '500 26px', AZUL, 'right');
     }
     if (said.note) {
-      texto(said.note, X0, 158, X1 - X0, '500 26px', AMARILLO);
+      texto(said.note, X0, 158, X1 - X0, ui.mdcPregunta?.() ? '600 38px' : '500 26px', AMARILLO);
     }
     if (tope() > 0) {
       const cual = mira && mira.sube;
