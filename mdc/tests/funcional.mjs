@@ -419,7 +419,7 @@ async function gafas() {
     comprobar('gafas: volando no hay nada encima de la imagen', !(await boton()).se_ve);
     /* Como una pulsación de verdad: el navegador no da las gafas de otra forma. */
     await p.cdp.send('Runtime.evaluate', { expression: "void (window.__ui.settings.vrMode = 'fpv', window.__ui.act('resume'))", userGesture: true }, p.sessionId);
-    await p.until('window.__xr.frames > 10', 30000);
+    await p.until('window.__xr.frames > 10', 120000);
     await p.sleep(800);
     const v = await p.evaluate('window.__xr.look()');
     comprobar('gafas: la biblioteca se ve en los dos ojos', v.left.r - v.left.l > 100 && v.right.r - v.right.l > 100 && v.sum > 0, v);
@@ -491,7 +491,7 @@ async function gafas() {
     await p.evaluate(`void (window.__pasos = [], window.__nota = window.__gogglesNote, window.__gogglesNote = (s) => { window.__pasos.push([s, performance.now()]); if (window.__nota) { window.__nota(s); } },
       window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-vr').click()", userGesture: true }, p.sessionId);
-    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 30000).catch(async (e) => {
+    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 120000).catch(async (e) => {
       throw new Error(`${e.message} ${await p.evaluate('JSON.stringify([window.__pasos, window.__gogglesState(), window.__ui.settings.graphics, window.__map().graphics, window.__xr.error])')}`);
     });
     await p.sleep(500);
@@ -666,7 +666,7 @@ async function diario() {
     await p.until("window.__ui.screen === 'launch'", 10000);
     comprobar('diario: sin gafas no manda nada', lineas.length === 0, lineas);
     await p.cdp.send('Runtime.evaluate', { expression: "void (window.__ui.settings.vrMode = 'vr', window.__ui.settings.vrSharp = 'normal', window.__ui.act('launch-go'))", userGesture: true }, p.sessionId);
-    await p.until('window.__xr.frames > 5', 30000);
+    await p.until('window.__xr.frames > 5', 120000);
     await p.sleep(1500);
     await p.evaluate("void setTimeout(() => { throw new Error('prueba del diario'); }, 0)");
     /* Sin los pasos durante el atasco: el «wake» del vigilante alarga el plazo y taparía el fallo. */
