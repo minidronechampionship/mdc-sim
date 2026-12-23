@@ -538,9 +538,10 @@ Open differences from the DVR, kept for when the pilot asks (all from ALIGNMENT_
 
 Manda sobre lo de arriba en lo que toca:
 
-- Nave, lado del mostrador, y 0 a 8,5: fuera las seis mesas blancas y las cuatro librerías de canto. Con una foto de otros
-  años: dos parejas de mesas negras (y 4,7 y 7,7), librerías 68 y 69 pegadas a la pared, puerta del Arxiu y mesa con
-  mantel. Las distancias están calculadas a ojo sobre la foto. En la pareja de y 7,7, la cuadrícula de las tandas.
+- Nave, lado del mostrador, y 0 a 14: fuera las seis mesas blancas y las cuatro librerías de canto. Del DVR de la R4 (DJI
+  0018, 9-17 s; 0017, 47 s): cuatro parejas de mesas negras (y 3,2, 5,6, 8,0 y 10,4), librería, puerta y librería entre cada
+  dos columnas, y el monitor pegado a la punta del mostrador (y 13,75; estaba a 12,3). La cuadrícula de las tandas (de una
+  foto de otro año), en la pareja del monitor, donde se ven las tarjetas R8, R3 y R1. Distancias a ojo, ± 0,5 m.
 - Fuera el poste de los dos cuadrados (fila 3) y el palo y la barra del marco azul (fila 7).
 - Escalera este: tira de led amarilla y tres flechas en el suelo; no son del recinto, son una ayuda al piloto.
 - Bloques `foliage` (la copa, con volumen: ancho = fondo) y `whoop` (un whoop posado): `src/mdc/piezas.js`.

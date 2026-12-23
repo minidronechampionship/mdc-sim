@@ -506,8 +506,10 @@ function buildMdc() {
   });
   // timing screen on a stand, west of centre, facing the screen end
   // Edición MDC: con la emisión de OBS de la final (los tres pilotos en carrera, final E; chat difuminado).
-  box('Timing screen', 7.7, 9.7, 12.27, 12.33, 0.9, 2.0, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/obs-final-manresa.jpg' });
-  box('Timing screen stand', 8.66, 8.74, 12.26, 12.34, 0, 0.9, { color: '#3a3d42' });
+  // Pegada a la punta del mostrador, de cara a las mesas (DJI 0018, 13 s; DJI 0017, 47 s).
+  box('Timing screen', 7.05, 8.65, 13.72, 13.78, 0.95, 1.85, { look: 'screen', color: '#0c1a2a', emissive: '#1b9be0', glow: 0.9, image: 'mdc/img/obs-final-manresa.jpg' });
+  box('Timing screen stand', 7.75, 7.95, 13.77, 13.83, 0.1, 0.95, { color: '#24272c' });
+  box('Timing screen foot', 7.35, 8.35, 13.5, 13.85, 0.03, 0.1, { color: '#24272c' });
   // red-lit east wall with pilasters, red poster, tables with red chairs
   // fix round 4: by day the wall is a pale red (race DVR 69.3, 38.8); the strong colour is the light on the gallery
   // soffit above it (37.9, 39.6, 42.0-43.3: an orange-red glow overhead on the red side), drawn as a self-lit panel.
@@ -555,7 +557,7 @@ function buildMdc() {
   // pegadas por el lado largo con la canaleta de los enchufes en medio y una mampara de cristal en cada una. Tapa
   // negra con canto de madera y patas blancas con ruedas. Las librerías, pegadas a la pared a los lados de la columna,
   // con los libros hacia la nave y los costados de cristal verdoso; después, la puerta del Arxiu con sus puntos.
-  var EDGE = '#c08a4e', LEG = '#f1f1ee', FROST = '#c3d6cf', DX0 = 7.55, DX1 = 9.35, DXM = 8.45;
+  var EDGE = '#c08a4e', LEG = '#f1f1ee', FROST = '#c3d6cf', DX0 = 7.55, DX1 = 9.35, DXM = 8.45, DYC = 10.4;
   function deskPair(yc) {
     var D = 0.72, G = 0.05;                                     // fondo de cada mesa y media canaleta
     [-1, 1].forEach(function (s) {
@@ -583,40 +585,46 @@ function buildMdc() {
     box('Bookshelf glass end', LW + 0.1, LW + 0.56, y1, y1 + 0.03, 0.05, 2.1, { color: '#9fc2b8' });
     banner('Bookshelf label', LW + 0.36, y1 + 0.045, 1.35, 0.22, 0.32, 0, '#fbfbf8', label, '#3a3f46');
   }
-  wallShelf(3.55, 4.5, '68'); wallShelf(5.25, 6.2, '69');
-  deskPair(4.7); deskPair(7.7);
-  // bolsas de los pilotos encima y debajo de la mesa del fondo
-  box('Backpack', 7.75, 8.15, 4.95, 5.25, 0.75, 1.0, { color: '#25272c' }); box('Backpack', 7.65, 7.95, 4.2, 4.5, 0.75, 1.02, { color: '#2f3a2e' });
-  box('Equipment case', 8.65, 9.15, 4.95, 5.25, 0.75, 0.93, { color: '#1d1f23' }); box('Equipment case', 8.7, 9.0, 4.15, 4.45, 0.75, 0.87, { color: '#3b4048' });
-  box('Bag on the floor', 9.55, 9.85, 5.7, 6.05, 0, 0.3, { color: '#23262b' }); box('Bag on the floor', 9.5, 9.85, 6.15, 6.5, 0, 0.17, { color: '#2467b0' });
-  // la mesa del fondo, con el mantel blanco
-  box('Table with a white cloth', 7.7, 9.1, 1.35, 2.05, 0, 0.76, { color: '#f6f7f8' });
-  // la puerta del Arxiu: gris verdosa, con la almohadilla rodeada de puntos
-  box('Arxiu door', LW + 0.1, LW + 0.13, 7.1, 8.15, 0, 2.2, { color: '#ccd3cf', solid: false });
-  banner('Arxiu door: lettering', LW + 0.118, 7.6, 1.62, 0.5, 0.17, N_, '#ccd3cf', 'Arxiu', '#3a3f46');
-  banner('Arxiu door: hash', LW + 0.118, 7.6, 1.0, 0.26, 0.26, N_, '#ccd3cf', '#', '#1d1f23');
-  for (i = -1; i <= 1; i++) for (k = -1; k <= 1; k++) if (i || k) banner('Arxiu door: dot', LW + 0.118, 7.6 + i * 0.26, 1.02 + k * 0.26, 0.22, 0.22, N_, '#ccd3cf', '\u25cf', '#1d1f23');
+  // Con el DVR de la R4 (DJI 0018, 9-17 s): entre columna y columna, librería, puerta gris verdosa y librería; las
+  // puertas llevan una letra entre ocho puntos. Y cuatro parejas de mesas: la del monitor es la de los whoops.
+  [[0.75, 1.65, '67'], [3.6, 4.5, '68'], [5.25, 6.15, '69'], [8.4, 9.3, '70'], [10.1, 11.0, '71'], [12.9, 13.6, '72']].forEach(function (b) { wallShelf(b[0], b[1], b[2]); });
+  function wallDoor(y, letter, text) {
+    box('Aisle door ' + letter, LW + 0.1, LW + 0.13, y - 0.52, y + 0.52, 0, 2.3, { color: '#ccd3cf', solid: false });
+    if (text) banner('Aisle door: lettering', LW + 0.118, y, 1.62, 0.5, 0.17, N_, '#ccd3cf', text, '#3a3f46');
+    banner('Aisle door: letter', LW + 0.118, y, 1.0, 0.26, 0.26, N_, '#ccd3cf', letter, '#1d1f23');
+    for (var a = -1; a <= 1; a++) for (var b = -1; b <= 1; b++) if (a || b) banner('Aisle door: dot', LW + 0.118, y + a * 0.26, 1.02 + b * 0.26, 0.22, 0.22, N_, '#ccd3cf', '\u25cf', '#1d1f23');
+  }
+  wallDoor(2.6, 'a'); wallDoor(7.3, '#', 'Arxiu'); wallDoor(12.0, 'A', 'Direcció');
+  deskPair(3.2); deskPair(5.6); deskPair(8.0); deskPair(DYC);
+  // lo que hay encima y debajo de las tres primeras (DJI 0018, 13-17 s): mochilas, maletines y un portátil
+  box('Equipment case', 8.75, 9.1, 3.45, 3.7, 0.75, 0.87, { color: '#35b59a' }); box('Equipment case', 8.6, 8.9, 2.65, 2.9, 0.75, 0.85, { color: '#2aa7c4' });
+  box('Equipment case', 7.75, 8.15, 2.7, 3.0, 0.75, 0.9, { color: '#1d1f23' });
+  box('Backpack', 8.6, 9.1, 5.8, 6.15, 0.75, 1.05, { color: '#25272c' }); box('Equipment case', 8.65, 9.1, 5.0, 5.3, 0.75, 1.0, { color: '#2b2336' });
+  box('Backpack', 7.75, 8.2, 5.05, 5.35, 0.75, 1.0, { color: '#2f3a2e' });
+  box('Backpack', 8.6, 9.15, 8.2, 8.55, 0.75, 0.98, { color: '#25272c' }); box('Laptop', 8.7, 9.05, 7.45, 7.7, 0.75, 0.77, { color: '#1d1f23', solid: false });
+  box('Bag on the floor', 9.55, 9.85, 3.3, 3.65, 0, 0.45, { color: '#23262b' }); box('Bag on the floor', 9.6, 9.95, 2.7, 3.05, 0, 0.26, { color: '#2b2e33' });
+  box('Waste paper bin (blue)', 6.6, 6.95, 0.35, 0.7, 0, 0.62, { color: '#2467b0' });
   // La mesa de las tandas: casillas de cinta blanca (una columna por canal, una fila por tanda) y los whoops que esperan.
   // La casilla de una fila (0 = la de más cerca de la columna, junto al mostrador) y un canal (0 = junto a la nave).
-  var GX = function (c) { return DX1 - 0.13 - 0.22 * c; }, GY = [8.27, 8.03, 7.83, 7.52, 7.3, 7.08];
+  var GX = function (c) { return DX1 - 0.13 - 0.22 * c; }, GY = [0.57, 0.33, 0.13, -0.18, -0.4, -0.62].map(function (v) { return DYC + v; });
   var TAPE = { color: '#f4f4f1', solid: false };
-  [1, 2].forEach(function (c) { [[7.76, 8.4], [7.0, 7.64]].forEach(function (g) { box('Heat grid tape', GX(c) + 0.1, GX(c) + 0.12, g[0], g[1], 0.734, 0.754, TAPE); }); });
-  [8.14, 7.92, 7.41, 7.19].forEach(function (y) { box('Heat grid tape', DXM + 0.21, DX1 - 0.03, y - 0.01, y + 0.01, 0.7345, 0.7545, TAPE); });
+  [1, 2].forEach(function (c) { [[DYC + 0.06, DYC + 0.7], [DYC - 0.7, DYC - 0.06]].forEach(function (g) { box('Heat grid tape', GX(c) + 0.1, GX(c) + 0.12, g[0], g[1], 0.734, 0.754, TAPE); }); });
+  [DYC + 0.44, DYC + 0.22, DYC - 0.29, DYC - 0.51].forEach(function (y) { box('Heat grid tape', DXM + 0.21, DX1 - 0.03, y - 0.01, y + 0.01, 0.7345, 0.7545, TAPE); });
   function card(name, x, y, w, d, z, colour, text, ink) {
     add('block', name, x, y, 0.75 + z, PI, { width: w, depth: d, height: 0.02 }, { look: 'banner', color: colour, text: text, textColor: ink, solid: false });
   }
   [['R8', '#f4e02a', '#2a2d33'], ['R3', '#1f86dc', '#10294f'], ['R1', '#e0222c', '#4d0b10']].forEach(function (c, q) {
-    box('Channel card', GX(q) - 0.095, GX(q) + 0.095, 8.2, 8.4, 0.737, 0.757, { color: '#fbfbf8', solid: false });
-    card('Channel card ' + c[0], GX(q), 8.3, 0.15, 0.12, -0.009, c[1], c[0], c[2]);
+    box('Channel card', GX(q) - 0.095, GX(q) + 0.095, DYC + 0.5, DYC + 0.7, 0.737, 0.757, { color: '#fbfbf8', solid: false });
+    card('Channel card ' + c[0], GX(q), DYC + 0.6, 0.15, 0.12, -0.009, c[1], c[0], c[2]);
   });
-  [8.03, 7.83, 7.52, 7.3, 7.08].forEach(function (y, q) {
+  GY.slice(1).forEach(function (y, q) {
     add('block', 'Heat card', DXM + 0.1, y, 0.738, PI, { width: 0.15, depth: 0.12, height: 0.02 }, { look: 'banner', color: q === 3 ? '#5b3d9a' : '#fbfbf8', text: 'TANDA', textColor: q === 3 ? '#ff9a3a' : '#2f6fd0', solid: false });
   });
   // [canal, fila, color, giro]: los de la foto (blanco, negro y verde en la mesa de delante; gris y azul en la otra)
-  [[0, 1, '#eef0f2', 0.5], [0, 2, '#3a3d44', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#8f959c', 0.1], [1, 5, '#2a63d8', -0.4]].forEach(function (d) {
+  [[0, 1, '#eef0f2', 0.5], [0, 2, '#6f7683', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#b9bec4', 0.1], [1, 5, '#3f86ff', -0.4]].forEach(function (d) {
     add('block', 'Waiting whoop', GX(d[0]), GY[d[1]], 0.75, d[3], { width: 0.13, depth: 0.13, height: 0.055 }, { look: 'whoop', color: d[2], solid: false });
   });
-  box('Battery charger', DXM - 0.3, DXM - 0.14, 8.1, 8.3, 0.75, 0.87, { color: '#1d1f23' });
+  box('Battery charger', DXM - 0.3, DXM - 0.14, DYC + 0.4, DYC + 0.6, 0.75, 0.87, { color: '#1d1f23' });
   plant('Potted tree', 13.7, 1.2, 1.15, 0.6, 2.0, '#5a9a4a');
 
   // ---- upper floor furniture ---------------------------------------------------------------
