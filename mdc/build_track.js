@@ -713,7 +713,7 @@ function buildMdc() {
   person(6.7, 18.0, UF, S_, '#b9b7a8'); person(7.3, 18.25, UF, S_, '#5f7466'); person(6.7, 15.95, UF, N_, '#3a3d42');
   // upper west room (race DVR only; partitions unknown, none built)
   tbl(4.2, 18.4, UF, 0, '#f4f4f0');                                              // table carrying the start-room pole
-  tbl(5.1, 15.4, UF, N_, '#f4f4f0'); chair(4.55, 15.4, UF, 0); tbl(5.1, 19.9, UF, N_, '#f4f4f0'); chair(4.55, 19.9, UF, 0);
+  tbl(5.1, 15.4, UF, N_, '#f4f4f0'); chair(4.55, 15.4, UF, 0);
   for (k = 0; k < 6; k++) shelfX(1.6, 3.0, 13.6 + 1.2 * k, UF, 2.1, k < 3);              // stacks between the window corridor and the lattice-side tables
   shelfX(1.6, 3.0, 11.3, UF, 2.4); shelfX(1.6, 3.0, 12.9, UF, 2.4);
   box('Orange light on the aisle floor (self-lit, local)', 0.2, 3.0, 11.5, 12.7, UF + 0.052, UF + 0.058, { color: '#ff8a3a', emissive: '#ff6a1a', glow: 0.55, solid: false });              // the narrow aisle behind door D-W3
@@ -727,13 +727,8 @@ function buildMdc() {
   [8.95, 10.35].forEach(function (y) { tbl(5.35, y, UF, N_, '#f4f4f0'); chair(4.8, y - 0.35, UF, 0); chair(4.8, y + 0.35, UF, 0); });   // las mesas siguen junto a la celosía
   tbl(5.35, 4.9, UF, N_, '#f4f4f0'); chair(5.35, 5.85, UF, S_); chair(5.35, 3.95, UF, N_);   // ring room table, yellow chairs
   tbl(4.5, 0.85, UF, 0, '#f4f4f0'); chair(4.2, 1.45, UF, S_); chair(4.85, 1.45, UF, S_);   // mesa blanca ante la tela BETAFPV (DJI 0002, 35 s)
-  box('White cabinet', 4.9, 5.5, 25.2, 26.1, UF, UF + 1.2, { color: '#fbfbf8' });
-  box('White cabinet', 4.9, 5.5, 27.5, 28.4, UF, UF + 1.2, { color: '#fbfbf8' });
-  tbl(1.3, 27.95, UF, 0, BT); tbl(2.7, 27.95, UF, 0, BT); tbl(1.3, 28.65, UF, 0, BT); tbl(2.7, 28.65, UF, 0, BT);   // black tables under the turn-around (race DVR 26.25)
-  chair(1.3, 29.25, UF, S_); chair(2.7, 29.25, UF, S_); chair(0.45, 28.3, UF, 0);
-  tbl(4.3, 30.0, UF, N_, '#f4f4f0');   // clear of door D-W6
   // upper east room: one long dark bookshelf room
-  var es = [2.6, 4.0, 13.8, 15.0, 16.2, 24.2, 25.6, 27.0, 28.4];
+  var es = [2.6, 4.0, 13.8, 15.0, 16.2];
   for (k = 0; k < es.length; k++) shelfX(18.0, 21.5, es[k], UF, 2.1, es[k] > 20 ? 'greydark' : 'grey');          // black frames north of the stair (76.05; DJIG0382 85.3-85.7)
   for (k = 0; k < 4; k++) shelfX(20.0, 21.6, 6.4 + 1.5 * k, UF, 2.1, 'grey');   // repair round: all pale grey (race DVR 59.1-59.4 has no dark unit on the right) //             // 59.05-59.5: the nearest are black-framed, the rest pale grey
   tbl(16.9, 9.7, UF, N_, '#f4f4f0'); chair(17.45, 9.7, UF, W_);
@@ -744,6 +739,112 @@ function buildMdc() {
   tbl(16.95, 18.7, UF, N_, '#f4f4f0'); chair(17.5, 18.7, UF, W_, '#f4f4f0');       // table with white chairs just inside door D-E4
   tbl(16.9, 14.4, UF, N_, '#f4f4f0'); chair(17.45, 14.4, UF, W_);
   banner("'SORTIDA' exit sign", 17.6, 23.0, UF + 2.1, 0.7, 0.22, 0, '#0c8f3a', 'SORTIDA', '#ffffff');
+
+  // ---- Edición MDC: las dos alas de arriba, de la escalera a la pared de la entrada ----------
+  // Un ventanal en pendiente en cada hastial, que sube con el techo hacia la celosía (DJI 0017, 30 s; foto del exterior).
+  function gableWindow(este) {
+    var X = function (x) { return este ? FW - x : x; }, y = FD - 0.05, A = 0.9, B = 5.0, Z = UF + 1.25, N = 24, q, x, D = { color: '#3a3d42', solid: false };
+    var top = function (v) { return UF + 1.4 + 1.6 * Math.pow((v - A) / (B - A), 0.8); };
+    for (q = 0; q < N; q++) {
+      x = A + (B - A) * (q + 0.5) / N;
+      paneAlongX('Sloping gable window', r(Math.min(X(x - (B - A) / N / 2), X(x + (B - A) / N / 2))), r(Math.max(X(x - (B - A) / N / 2), X(x + (B - A) / N / 2))), y, Z, r(top(x)));
+    }
+    for (q = 0; q < 6; q++) {
+      x = A + (B - A) * q / 6;
+      seg('Sloping gable window frame', [X(x), y - 0.05, top(x)], [X(x + (B - A) / 6), y - 0.05, top(x + (B - A) / 6)], 0.07, D);
+    }
+    [1.75, 2.75, 3.85].forEach(function (v) {   // pilares de ladrillo por fuera y montante por dentro
+      box('Gable window brick pier', Math.min(X(v), X(v + 0.24)), Math.max(X(v), X(v + 0.24)), y - 0.035, y - 0.025, Z, r(top(v)), { color: '#a87862', solid: false });
+      box('Gable window mullion', X(v) - 0.025, X(v) + 0.025, y - 0.08, y - 0.04, Z, r(top(v)), D);
+    });
+    box('Gable window sill', Math.min(X(A), X(B)), Math.max(X(A), X(B)), y - 0.1, y - 0.02, Z - 0.06, Z, D);
+    box('Gable window jamb', X(B) - 0.03, X(B) + 0.03, y - 0.08, y - 0.02, Z, r(top(B)), D);
+  }
+  gableWindow(false); gableWindow(true);
+  // Una pareja de mesas negras como las de abajo, subida a la planta de arriba.
+  function deskUp(yc, x0, x1, sillas) {
+    var i = els.length; deskPair(yc, x0, x1, sillas, 0.4);
+    els.slice(i).forEach(function (e) { e.position.z = r(e.position.z + UF); if (e.type !== 'block') e.raised = true; });
+  }
+  function dos(yc, x0, x1) { return [[x0 + 0.4, yc - 1.05, N_], [x1 - 0.4, yc - 1.05, N_], [x0 + 0.4, yc + 1.05, S_], [x1 - 0.4, yc + 1.05, S_]]; }
+  function extinguisher(x, y, s) {   // s: hacia dónde queda la sala desde la pared
+    box('Fire extinguisher', x - 0.07, x + 0.07, y - 0.07, y + 0.07, UF + 0.35, UF + 0.85, { look: 'column', color: '#d01c1c', solid: false });
+    box('Fire extinguisher (valve)', x - 0.02, x + 0.02, y - 0.04, y + 0.04, UF + 0.85, UF + 0.93, { color: '#1b1c20', solid: false });
+    panel('Fire extinguisher sign', x - s * 0.06, y, UF + 1.75, 0.24, 0.32, N_, { color: '#d01c1c' });
+  }
+  // Ala oeste: el espacio de silencio (DJI 0017, 27-35 s; foto «Espai de silenci» de bibliotecnica.upc.edu).
+  // En el murete de la escalera, por el lado de las estanterías: carrito, los tres cuadros de reciclaje y sus cubos.
+  box('Recycling square', 3.55, 3.85, 21.135, 21.15, UF + 0.68, UF + 0.98, { color: '#3b4654', solid: false });
+  add('block', 'Recycling square (Envasos)', 4.2, 21.142, UF + 0.68, 0, { width: 0.32, depth: 0.015, height: 0.32 }, { look: 'banner', color: '#e6a03a', text: 'Envasos', textColor: '#ffffff', solid: false });
+  box('Recycling square', 4.55, 4.85, 21.135, 21.15, UF + 0.68, UF + 0.98, { color: '#3b4654', solid: false });
+  box('Recycling bin (blue)', 3.5, 3.9, 20.75, 21.1, UF, UF + 0.62, { color: '#2467b0' });
+  box('Recycling bin (yellow)', 4.0, 4.4, 20.75, 21.1, UF, UF + 0.62, { color: '#eec21c' });
+  box('Waste bin (black)', 4.55, 4.8, 20.85, 21.1, UF, UF + 0.38, { color: '#23262b' });
+  [[2.6, 2.63], [3.17, 3.2]].forEach(function (a) { box('Wooden book trolley side', a[0], a[1], 20.78, 21.1, UF + 0.1, UF + 1.05, { color: '#b5713f' }); });
+  [0.1, 0.4, 0.7, 1.02].forEach(function (z) { box('Wooden book trolley shelf', 2.63, 3.17, 20.78, 21.1, UF + z, UF + z + 0.03, { color: '#c98850' }); });
+  box('Wooden book trolley back', 2.63, 3.17, 21.08, 21.1, UF + 0.1, UF + 1.05, { color: '#a8683a' });
+  box('Low concrete cabinet', 5.45, 5.88, 19.75, 21.1, UF, UF + 0.85, { color: '#a39a8c' });
+  // y por el otro lado, la barra negra larga con sus cuatro sillas
+  box('Long bar desk (black top)', 1.9, 4.95, 22.7, 23.2, UF + 0.71, UF + 0.75, { color: '#2a2d33' });
+  box('Long bar desk (wood edge)', 1.88, 4.97, 23.2, 23.22, UF + 0.69, UF + 0.75, { color: EDGE });
+  [1.95, 2.95, 3.95, 4.9].forEach(function (x) { box('Long bar desk leg', x - 0.025, x + 0.025, 23.12, 23.17, UF, UF + 0.7, { color: LEG }); });
+  [2.35, 3.05, 3.75, 4.45].forEach(function (x) { chair(x, 23.32, UF, S_, EDGE); });
+  extinguisher(5.84, 25.65, -1);
+  // mesas negras con mamparas: dos junto a las ventanas y una hacia el centro
+  deskUp(25.0, 0.6, 2.2, dos(25.0, 0.6, 2.2)); deskUp(25.0, 3.0, 4.6, dos(25.0, 3.0, 4.6)); deskUp(29.3, 0.6, 2.2, dos(29.3, 0.6, 2.2));
+  // cabinas de estudio de madera, bajo el ventanal: cuatro sitios cada una, espalda con espalda
+  [1.4, 3.7].forEach(function (x) {
+    var W = { color: '#d2a878' }, y0 = 31.3, y1 = 33.4;
+    [y0, (y0 + y1) / 2 - 0.015, y1 - 0.03].forEach(function (y) { box('Study carrel panel', x - 0.7, x + 0.7, r(y), r(y + 0.03), UF, UF + 1.2, W); });
+    box('Study carrel spine', x - 0.015, x + 0.015, y0 + 0.03, y1 - 0.03, UF + 0.7, UF + 1.2, { color: '#e6e4dc' });
+    box('Study carrel desk', x - 0.6, x + 0.6, y0 + 0.03, y1 - 0.03, UF + 0.7, UF + 0.74, W);
+    box('Study carrel label (blue)', x - 0.62, x - 0.32, y0 - 0.01, y0, UF + 1.0, UF + 1.12, { color: '#2f86c8', solid: false });
+    [y0 + 0.55, y1 - 0.55].forEach(function (y) { chair(x - 0.8, y, UF, 0, EDGE); chair(x + 0.8, y, UF, W_, EDGE); });
+  });
+  // El ascensor: la torre blanca con su rótulo y el murete que cierra el hueco hasta la celosía
+  box('Lift tower', 4.35, 4.95, 28.2, 28.5, UF, UF + 2.45, { color: '#f1f1ed' });
+  banner('Lift sign', 4.65, 28.185, UF + 0.95, 0.42, 0.7, 0, '#f1f1ed').image = 'mdc/img/elevador.png';
+  box('Lift button plate', 4.84, 4.89, 28.19, 28.2, UF + 0.85, UF + 1.05, { color: '#9aa0a4', solid: false });
+  box('Lift enclosure front', 4.95, 5.88, 28.3, 28.36, UF, UF + 1.1, { color: '#dfe0dc' });
+  box('Lift enclosure side', 4.35, 4.41, 28.5, 30.0, UF, UF + 1.1, { color: '#e6e6e2' });
+  box('Lift enclosure back', 4.41, 5.88, 29.94, 30.0, UF, UF + 1.1, { color: '#e6e6e2' });
+  box('Lift platform', 4.41, 5.88, 28.5, 29.94, UF, UF + 0.02, { color: '#4a4d52', solid: false });
+  // Ala este: del vídeo solo se ve, por la puerta del puente 2, la butaca giratoria negra ante la ventana de arco
+  // (DJI 0017, 36-37 s). Lo demás sale de la web de la biblioteca (mostrador de información, estanterías y mesas a lo
+  // largo) y su sitio es una suposición. El eje de la puerta (y 26.8) queda libre.
+  function eggChair(x, y, yaw) {
+    var c = { color: '#1d1f23' };
+    box('Swivel armchair foot', x - 0.3, x + 0.3, y - 0.03, y + 0.03, UF, UF + 0.05, c); box('Swivel armchair foot', x - 0.03, x + 0.03, y - 0.3, y + 0.3, UF, UF + 0.05, c);
+    box('Swivel armchair post', x - 0.03, x + 0.03, y - 0.03, y + 0.03, UF + 0.05, UF + 0.32, c);
+    var ux = Math.cos(yaw), uy = Math.sin(yaw), P = function (n, d, l, z0, w, dp, h, tl) { add('block', n, x + ux * d - uy * l, y + uy * d + ux * l, UF + z0, yaw, { width: dp, depth: w, height: h }, ext({ color: '#1d1f23' }, tl ? { tilt: tl, solid: false } : {})); };
+    P('Swivel armchair seat', 0.02, 0, 0.32, 0.6, 0.6, 0.16);
+    P('Swivel armchair back', -0.3, 0, 0.4, 0.58, 0.12, 0.72);
+    P('Swivel armchair wing', -0.18, 0.3, 0.42, 0.07, 0.34, 0.5); P('Swivel armchair wing', -0.18, -0.3, 0.42, 0.07, 0.34, 0.5);
+    P('Swivel armchair arm', 0.1, 0.3, 0.42, 0.07, 0.3, 0.2); P('Swivel armchair arm', 0.1, -0.3, 0.42, 0.07, 0.3, 0.2);
+  }
+  eggChair(20.7, 26.5, 2.7); eggChair(20.6, 32.7, -2.4); eggChair(18.9, 32.8, -0.9);
+  tbl(19.75, 32.9, UF, 0, '#f4f4f0', 0.55, 0.55);
+  // mostrador de información, junto a la escalera
+  box('Information desk front (white)', 18.0, 20.4, 23.95, 24.05, UF, UF + 1.05, { color: '#f1f1ed' });
+  box('Information desk end (white)', 18.0, 18.1, 23.1, 23.95, UF, UF + 1.05, { color: '#f1f1ed' });
+  box('Information desk top (wood)', 18.1, 20.4, 23.4, 23.95, UF + 0.71, UF + 0.75, { color: '#d2a878' });
+  box('Information desk leg', 20.3, 20.4, 23.4, 23.95, UF, UF + 0.71, { color: '#d2a878' });
+  box('Information desk monitor', 18.9, 19.4, 23.7, 23.73, UF + 0.84, UF + 1.16, { color: DARK, solid: false });
+  box('Information desk monitor stand', 19.12, 19.18, 23.71, 23.77, UF + 0.75, UF + 0.86, { color: '#2b2d31', solid: false });
+  chair(19.15, 23.05, UF, N_, '#3a3d42');
+  // estanterías negras con testero de cristal y sus dos carteles, como las de la otra ala
+  [28.5, 29.75, 31.0].forEach(function (y, q) {
+    shelfX(18.4, 21.4, y, UF, 2.1, 'greydark');
+    box('Bookshelf glass end', 18.37, 18.4, y - 0.24, y + 0.24, UF + 0.03, UF + 2.18, { color: '#9fc4cc' });
+    [-0.12, 0.12].forEach(function (d, w) { banner('Bookshelf label', 18.355, y + d, UF + 1.45, 0.17, 0.24, N_, '#fbfbf8', String(75 + 2 * q + w), '#3a3f46'); });
+  });
+  // mesas con mampara a lo largo de la celosía
+  [24.6, 29.2, 32.6].forEach(function (y) {
+    tbl(16.85, y, UF, N_, '#eceae4', 1.5, 0.8);
+    box('Desk glass divider', 16.5, 17.2, y - 0.01, y + 0.01, UF + 0.76, UF + 1.12, { color: FROST });
+    chair(17.45, y - 0.38, UF, W_, EDGE); chair(17.45, y + 0.38, UF, W_, EDGE);
+  });
+  extinguisher(LE + 0.18, 25.7, 1);
 
   // =====================================================================================
   // BANNERS, FLAGS AND PRINTED BOARDS (pilot statement 7): every one in the plan, lettered

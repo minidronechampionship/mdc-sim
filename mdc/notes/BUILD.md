@@ -553,6 +553,9 @@ Manda sobre lo de arriba en lo que toca:
   rótulo no se ve en ningún vídeo: va cerrada y solo con los puntos. Las comillas de la pared roja son una puerta, no un póster.
 - Mostrador y Serveis (DJI 0017, 9 y 46-50 s; DJI 0001, 124 s): `cabinet()` y `darkDoor(…, true)` en la pared oeste. La puerta de
   Serveis estaba abierta: va cerrada, y su rótulo es una suposición a partir del tótem.
+- Alas de arriba, y 22.7 a 34. Oeste (espai de silenci): DJI 0017, 27-35 s, y la foto de bibliotecnica.upc.edu/bcum/serveis/espais.
+  Este: solo la butaca y la ventana salen en vídeo (DJI 0017, 36-37 s); el mostrador de información, las estanterías y las mesas
+  los nombra esa web, y su sitio es una suposición. Las estanterías que tapaban el eje de la puerta (y 26.8) fuera.
 - Pantallas: `mdc/img/emision-final-manresa.jpg`, 20 fotogramas del directo (s 7800, 9541 a 9546, 10200, 8280 a 8285 y
   14000) en cuadrícula de 4 x 5; el orden y los tiempos, en `src/mdc/pantallas.js`.
 - Puentes (`bridgeFloor`): cristal de 10 cm entre vigas de 30; los paneles de los lados van de 3,4 a 5,0 y tapan el canto.

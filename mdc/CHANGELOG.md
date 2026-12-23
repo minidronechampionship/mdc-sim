@@ -31,6 +31,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - La pared del slalom, como en el DVR: librerías y puertas con su rótulo, mesas negras con mamparas y «Treball en grup».
 - Detrás del mostrador, la puerta «Treball intern» entre dos armarios de madera; y en Serveis, su puerta, el tótem, el tablón
   y el contenedor amarillo.
+- Arriba, de las escaleras a la pared de la entrada: el espacio de silencio con sus mesas, cabinas, ascensor y ventanal; y el
+  ala de enfrente, con el mostrador de información, estanterías y la butaca giratoria.
 - Circuito: fuera el poste del cuadrado alto de antes del puente de las luces, que no lo tocaba, y el palo y la barra
   inclinados del marco azul de después.
 - Circuito: tira de led amarilla en la escalera del árbol y flechas en el suelo, para que se vea que hay que subir.
