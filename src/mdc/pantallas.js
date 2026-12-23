@@ -7,6 +7,8 @@
  *
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
+import { quieto } from './neones.js';
+
 const seguidos = (desde, n, seg) => Array.from({ length: n }, (_, i) => [desde + i, seg]);
 
 /* La emisión de la final de Manresa (el directo del 12 de diciembre de 2026): logo, final E, cuadro, final B y general.
@@ -42,9 +44,11 @@ export function animaPantalla(url, tex) {
   const orilla = 0.004;        // un pelo hacia dentro, para que de lejos no asome el fotograma de al lado
   tex.repeat.set((1 - 2 * orilla) / columnas, (1 - 2 * orilla) / filas);
   const pon = () => {
-    const n = fotograma(lamina, performance.now() / 1000);
+    const n = fotograma(lamina, quieto ? 1 : performance.now() / 1000);   // quieta, en el logo
     tex.offset.set(((n % columnas) + orilla) / columnas, 1 - (Math.floor(n / columnas) + 1 - orilla) / filas);
   };
   pon();
-  setInterval(pon, 100);
+  if (!quieto) {
+    setInterval(pon, 100);
+  }
 }

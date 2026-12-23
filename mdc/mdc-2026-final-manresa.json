@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-23T14:27:17Z",
+ "modifiedUtc": "2026-12-23T14:35:18Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -26308,6 +26308,10 @@
    },
    "color": "#ff3fa4",
    "tube": 0.028,
+   "fade": [
+    "#b060ff",
+    "#ff8a3c"
+   ],
    "decor": true,
    "raised": true
   },
@@ -34661,6 +34665,10 @@
    },
    "color": "#ffedc2",
    "tube": 0.022,
+   "fade": [
+    "#ff9a3c",
+    "#ff5f7a"
+   ],
    "dotted": true,
    "floating": true,
    "raised": true
@@ -34686,6 +34694,10 @@
    },
    "color": "#ffd24a",
    "tube": 0.022,
+   "fade": [
+    "#ff9a3c",
+    "#ff5f7a"
+   ],
    "dotted": true,
    "raised": true
   },
@@ -34732,6 +34744,10 @@
    },
    "color": "#8f8aff",
    "tube": 0.024,
+   "fade": [
+    "#3fb4ff",
+    "#e070ff"
+   ],
    "dotted": true,
    "raised": true
   },
@@ -34780,6 +34796,10 @@
    },
    "color": "#ffb070",
    "tube": 0.022,
+   "fade": [
+    "#ff5fa8",
+    "#a070ff"
+   ],
    "dotted": true,
    "floating": true
   },
@@ -34804,6 +34824,10 @@
    },
    "color": "#ffd0a0",
    "tube": 0.022,
+   "fade": [
+    "#ff5fa8",
+    "#a070ff"
+   ],
    "dotted": true,
    "floating": true
   },
@@ -34828,6 +34852,10 @@
    },
    "color": "#ff90b8",
    "tube": 0.022,
+   "fade": [
+    "#ff5fa8",
+    "#a070ff"
+   ],
    "dotted": true,
    "floating": true
   },
@@ -34873,6 +34901,10 @@
    },
    "color": "#cfe0ff",
    "tube": 0.028,
+   "fade": [
+    "#5a8cff",
+    "#ff6fd0"
+   ],
    "raised": true
   },
   {
@@ -34894,6 +34926,10 @@
    },
    "color": "#7fe8ff",
    "tube": 0.028,
+   "fade": [
+    "#5a8cff",
+    "#ff6fd0"
+   ],
    "dotted": true,
    "raised": true
   },
@@ -34916,6 +34952,10 @@
    },
    "color": "#40ff80",
    "tube": 0.028,
+   "fade": [
+    "#5a8cff",
+    "#ff6fd0"
+   ],
    "raised": true
   },
   {
@@ -34937,6 +34977,10 @@
    },
    "color": "#ffa040",
    "tube": 0.028,
+   "fade": [
+    "#5a8cff",
+    "#ff6fd0"
+   ],
    "dotted": true,
    "raised": true
   },
@@ -34959,6 +35003,10 @@
    },
    "color": "#cfe0ff",
    "tube": 0.028,
+   "fade": [
+    "#5a8cff",
+    "#ff6fd0"
+   ],
    "raised": true
   },
   {
@@ -36949,6 +36997,10 @@
    },
    "color": "#b070ff",
    "tube": 0.028,
+   "fade": [
+    "#3fb4ff",
+    "#e070ff"
+   ],
    "dotted": true,
    "raised": true
   },
@@ -37000,6 +37052,10 @@
    "tube": 0.022,
    "portal": true,
    "dotted": true,
+   "fade": [
+    "#b060ff",
+    "#ff8a3c"
+   ],
    "raised": true
   },
   {
@@ -37184,6 +37240,10 @@
    },
    "color": "#ff9cc0",
    "tube": 0.022,
+   "fade": [
+    "#b060ff",
+    "#ff8a3c"
+   ],
    "rim": true
   },
   {

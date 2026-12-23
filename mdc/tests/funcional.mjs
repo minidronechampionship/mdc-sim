@@ -577,7 +577,9 @@ async function gafas() {
 
 /* La vuelta de carrera grabada, pasada por el contador de puertas de verdad, y el aspecto en unos cuantos sitios. */
 async function vuelta() {
-  const p = await navegador({ ancho: 640, alto: 480, semilla: [BAJA] });
+  /* Con «menos movimiento»: las luces y las pantallas, quietas, para que la foto no dependa del momento en que se hace. */
+  const QUIETA = "{ const de = matchMedia.bind(window); window.matchMedia = (q) => (/reduced-motion/.test(q) ? { matches: true, addEventListener() {}, removeEventListener() {} } : de(q)); }";
+  const p = await navegador({ ancho: 640, alto: 480, semilla: [BAJA, QUIETA] });
   try {
     await p.ir('/mdc/load.html?lang=ca&fly=1&still=24&size=320&route=/mdc/tools/route.json&look=/mdc/tools/look.json');
     await p.until('window.__fly && window.__fly.isReady', 60000);

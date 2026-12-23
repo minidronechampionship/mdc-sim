@@ -1207,6 +1207,10 @@ function elementExtras(type, raw) {
   if (led && el.dotted === true) {
     out.dotted = true;
   }
+  /* Edición MDC: los otros dos colores por los que va pasando la luz, despacio. */
+  if (led && Array.isArray(el.fade) && el.fade.length === 2 && el.fade.every(hexOf)) {
+    out.fade = el.fade.map(hexOf);
+  }
   /* A hoop that is an arch standing on the floor: a half circle on two straight legs. */
   if (type === 'hoop' && el.arch === true) {
     out.arch = true;

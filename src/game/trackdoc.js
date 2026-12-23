@@ -551,6 +551,7 @@ function buildCourse(raw) {
           ...(cycle ? { cycle: true } : {}),
           ...(el.dotted === true ? { dotted: true } : {}),
           ...(el.rim === true ? { rim: true } : {}),
+          ...(el.fade ? { fade: el.fade.map((h) => parseInt(h.slice(1), 16)) } : {}),
         };
       } else {
         s.color = colour;

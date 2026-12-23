@@ -61,6 +61,7 @@ import { PIPE_OD as RACEGOW_PIPE_OD_TRUE,
   ROOM_HEIGHT as ROOM_HEIGHT_TRUE } from '../trackbuilder/racegow.js';
 import { MICRO_SCALE } from '../game/track.js';
 import { animaPantalla } from '../mdc/pantallas.js';   // Edición MDC
+import { neonea, otrosColores, VUELTA_ARBOL } from '../mdc/neones.js';   // Edición MDC
 import { hojas, whoop, vidrio } from '../mdc/piezas.js';   // Edición MDC
 import { CORNER, cornerPlace } from '../game/pilotscorner.js';
 
@@ -397,6 +398,18 @@ function tubeBetween(a, b, r, balls = true, rows = 1) {
  * pixels wide). Added to `parent`, so a baked parent merges every tube on the course into one draw.
  */
 function ledRun(parent, segments, hex, r, ring = null, style = null) {
+  /* Edición MDC: con `fade`, o en arcoíris, se construye como siempre y luego sus luces se ponen a cambiar. */
+  if (style && (style.fade || style.cycle) && !style.viva) {
+    const antes = parent.children.length;
+    ledRun(parent, segments, hex, r, ring, { ...style, viva: true });
+    const otros = otrosColores(hex, style.cycle ? null : style.fade, ledGain);
+    for (const m of parent.children.slice(antes)) {
+      if ((m.material === glowMat || m.material === glowHaloMat) && !m.userData.apagada) {
+        neonea(m, otros);
+      }
+    }
+    return;
+  }
   if (style && (style.cycle || style.dotted)) {
     ledRunStyled(parent, segments, hex, r, ring, style);
     return;
@@ -563,6 +576,7 @@ function ledRunStyled(parent, segments, hex, r, ring, style) {
   if (dark.length) {
     const strip = new THREE.Mesh(glowPaint(mergeGeometries(dark, false), LED_STRIP_DARK, 1), glowMaterial());
     strip.layers.set(1);
+    strip.userData.apagada = true;
     parent.add(strip);
   }
   if (core.length) {
@@ -1175,6 +1189,20 @@ function christmasTree(s, y, colliders, baker) {
   bulbs.layers.set(1);
   root.add(bulbs);
   const shine = new THREE.Mesh(mergeGeometries(halos, false), glowHaloMaterial());
+  /* Edición MDC: las bombillas van pasando por los colores del árbol, cada una a su tiempo; la estrella, fija. */
+  for (const [m, lista] of [[bulbs, lights], [shine, halos]]) {
+    const de = [];
+    lista.forEach((g, k) => de.push(...new Array(g.attributes.position.count).fill(k)));
+    const [blanco, rojo, ambar, verde, azul] = [TREE_BAUBLES[0], TREE_BAUBLES[1], TREE_BAUBLES[2], 0x39ff6a, 0x3f8cff]
+      .map((h) => new THREE.Color(h).multiplyScalar(ledGain(h)));
+    const pares = { [blanco.getHexString()]: [azul, rojo], [rojo.getHexString()]: [ambar, verde], [ambar.getHexString()]: [azul, rojo] };
+    const fuerza = m === bulbs ? 1 : 0.14;
+    const uno = new THREE.Color();
+    neonea(m, (r, g, b) => {
+      const [x, y] = pares[uno.setRGB(r / fuerza, g / fuerza, b / fuerza).getHexString()] || [uno, uno];
+      return [x.r * fuerza, x.g * fuerza, x.b * fuerza, y.r * fuerza, y.g * fuerza, y.b * fuerza];
+    }, { fase: (i) => ((de[i] * 0.382) % 1), vuelta: VUELTA_ARBOL, onda: 0 });
+  }
   shine.layers.set(1);
   root.add(shine);
   baker.bake(root);
