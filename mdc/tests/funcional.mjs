@@ -196,6 +196,10 @@ async function rondas() {
   }
   const r = await correr(process.execPath, [ruta('mdc/tools/check_rounds.mjs')]);
   comprobar('rondas: cada fantasma pasa por cada puerta a la hora de su tabla (mdc/tools/check_rounds.mjs)', r.codigo === 0, r.salida.slice(-800));
+  const { readRoundsIndex } = await import(pathToFileURL(ruta('src/game/rounds.js')).href);
+  const indice = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/index.json'), 'utf8'));
+  const nombres = readRoundsIndex(indice, indice.track).heats.map((h) => h.name);
+  comprobar('rondas: las 18 carreras, y ninguna se lee «Roun»', nombres.length === 18 && nombres.includes('A Round 1') && !nombres.some((n) => /\bRoun\b/.test(n)), nombres);
 }
 
 async function lints() {

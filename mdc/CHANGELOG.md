@@ -52,6 +52,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
     el formato, en `mdc/notes/CONTRACT.md` (9 y 10); los textos, en `src/mdc/rondas.js` (inglés, castellano y catalán).
   - `node mdc/tools/regenerar.cjs` comprueba ahora también las dos vueltas y mete el fantasma en el JSON. Las piezas del
     circuito no cambian: el JSON solo gana `race`, `rounds` y `ghosts` (unos 90 kB).
+- **Rondas, los nombres:** «A Roun 1» y las otras cinco se leen «Round 1» en pantalla; los datos quedan como en origen.
 
 ## 1.0.7 — 2026-12-24
 

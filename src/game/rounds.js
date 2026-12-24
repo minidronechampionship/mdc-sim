@@ -120,7 +120,8 @@ export function readRoundsIndex(raw, trackId) {
       id: h.id,
       cls: text(h.class, 24) || 'Race',
       kind: h.kind === 'race' ? 'race' : 'timed',
-      name: text(h.name, 32) || h.id,
+      /* «A Roun 1»: sic in the timing data, which stays as it came. */
+      name: text(h.name, 32).replace(/\bRoun\b/, 'Round') || h.id,
       round: Number.isInteger(h.round) ? h.round : 1,
       rounds: Number.isInteger(h.rounds) ? h.rounds : 1,
       streamAt: h.stream && typeof h.stream.at === 'string' ? text(h.stream.at, 12) : '',
