@@ -53,7 +53,7 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el
    circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
-   comprueba la vuelta (y las dos vueltas de la carrera, con el fantasma del circuito); si no sale `bad: 0`, no
+   comprueba la vuelta (y las dos vueltas de la carrera, con el fantasma del circuito), y rehace el mapa de la retransmisión (`mdc/tools/planta.cjs`); si no sale `bad: 0`, no
    escribe nada. Luego, mirarlo volando en local.
 3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
    https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Bajo el logo sale qué

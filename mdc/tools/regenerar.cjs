@@ -79,3 +79,6 @@ let texto = JSON.stringify(nuevo, null, 1);
 if (crudo && crudo.includes('\r\n')) texto = texto.replace(/\n/g, '\r\n');
 fs.writeFileSync(target, texto);
 console.log('escrito', path.relative(process.cwd(), target));
+
+// El mapa de la retransmisión sale del mismo circuito.
+require('./planta.cjs').escribe();

@@ -516,7 +516,7 @@ export function teleAbre(d) {
     }
   });
 
-  /* El mapa de fondo: la planta y, en blanco, por donde pasa el circuito. */
+  /* El mapa de fondo: la planta (mdc/tools/planta.cjs) y, en magenta como en la maqueta de la web, por donde pasa el circuito. */
   const planta = new Image();
   let fondo = null;
   let W = 0;
@@ -524,7 +524,7 @@ export function teleAbre(d) {
   let dpr = 1;
   let mw = 0;
   let mh = 0;
-  /* La planta es una foto desde 45 m de altura: lo alto sale un poco más
+  /* La planta es una vista desde 45 m de altura: lo alto sale un poco más
    * hacia fuera, y así cae cada dron en su sitio del dibujo. */
   const F = (600 * 41) / 13.2;
   const enMapa = (sitio, i) => {
@@ -553,7 +553,7 @@ export function teleAbre(d) {
       x.drawImage(planta, 0, 0, mw, mh);
     }
     const uno = (gana || c.pilotos[0]).sitio;
-    x.strokeStyle = 'rgba(255, 255, 255, 0.3)';
+    x.strokeStyle = 'rgba(255, 43, 214, 0.75)';
     x.lineWidth = 1.2;
     x.beginPath();
     for (let i = 0; i < uno.length; i += 6) {
@@ -562,7 +562,7 @@ export function teleAbre(d) {
     x.stroke();
   }
   planta.onload = mide;
-  planta.src = new URL('planta.webp', d.base).href;
+  planta.src = new URL('planta.svg', d.base).href;
   window.addEventListener('resize', mide);
   mide();
   para(false);
