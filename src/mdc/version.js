@@ -1,7 +1,7 @@
 /*
  * version.js: la versión de la edición MDC y la base de WebFPV sobre la que
  * está hecha. Se cambia al pasar a production (ver mdc/CHANGELOG.md):
- * MDC_VERSION, MDC_RELEASED = false y, si se han traído cambios de Mathew,
+ * MDC_VERSION, MDC_RELEASED = true y, si se han traído cambios de Mathew,
  * WEBFPV_BASE con el commit de upstream/main fusionado y su etiqueta
  * webfpv-AAAA-MM-DD.
  *
@@ -12,7 +12,7 @@
 export const MDC_VERSION = '1.3.1';
 
 /* false mientras la versión está en staging y aún no se ha publicado. */
-export const MDC_RELEASED = false;
+export const MDC_RELEASED = true;
 
 /* El commit de WebFPV (Mathew Harvey) del que parte esta versión. */
 export const WEBFPV_BASE = Object.freeze({
