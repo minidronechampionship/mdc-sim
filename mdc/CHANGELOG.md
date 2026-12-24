@@ -20,6 +20,10 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   carrera y su mejor vuelta del día hasta entonces, para no contar el final. En el ordenador y en el móvil; en las gafas,
   no. En `src/mdc/tele.js`; los datos de los pilotos se rehacen con `mdc/tools/pilotos_tv.py`.
 - **Los pilotos de las rondas, en whoop** con los aros de su color, y no en el quad de 5 pulgadas (`src/mdc/fantasma-whoop.js`).
+- **Las estanterías del piso de arriba, iguales** y separadas de las ventanas, con el pasillo por detrás. Miden 2,10 m de largo,
+  lo más que dejan los vuelos registrados; tres se quedan en 1,60 m porque los drones pasan a su lado.
+- **La tira de led roja** entre la esquina de la galería y la pared del fondo, después de la bandera de la Federació: hay que
+  subir por encima. Es sólida, pero no cuenta como puerta.
 
 ## 1.2 — en preparación
 
