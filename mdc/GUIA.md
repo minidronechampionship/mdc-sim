@@ -3,7 +3,7 @@
 Para personas y para agentes de IA. Es el estado actual (2026-12-22). `mdc/README.md` y `mdc/HANDOVER.md` son
 del zip de la primera entrega y quedan como histórico.
 
-Los pasos para traer cambios de Mathew, publicar a producción y recibir pull requests de fuera están en
+Los pasos para traer cambios de Mathew, publicar a producción, recibir pull requests y trabajar con datos de una carrera están en
 **`mdc/PROCEDIMIENTOS.md`**.
 
 **La relación con la web de la MDC** (cómo se pasa de una a otra, qué comparten y qué se rompe si cambia) está en `mdc/WEB.md`.
@@ -49,7 +49,7 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 `staging` y pueden publicar en sim-staging. Nadie necesita la cuenta de Cloudflare.
 
 1. **Trabajar:** en `staging` (o en una rama tuya que sale de `staging`). Commit y push cuando quieras: no publica
-   nada, solo comparte.
+   nada, solo comparte. Una novedad grande va en su rama y con pull request: `mdc/PROCEDIMIENTOS.md`, 4.
 2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el
    circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
@@ -67,6 +67,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
 
 ## Dónde está cada cosa
 
+- **`mdc/VISUALIZACION.md`:** pantalla o VR: qué se ofrece según el aparato, en qué momentos y qué se recuerda. Léelo antes de
+  tocar la VR. **`mdc/WEB.md`:** cómo se relacionan la web y el simulador.
 - **`mdc/tests/`:** los tests (ver «Tests»).
 - **`src/mdc/`:**
   - `mdc.js`: ganchos de menús. `mdcItems` reordena y recorta filas; `mdcAction`, `mdcCredits` y `mdcCraftItem`
