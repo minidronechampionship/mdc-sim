@@ -330,6 +330,33 @@ async function tele() {
     await tecla('0');
     await p.sleep(200);
     comprobar('retransmisión: una cámara fija, y otra vez la automática', fija.camara === 'panal' && fija.fija === 2 && (await mira()).fija === -1, fija);
+    /* De pie: que se vea la carrera, que el mapa crezca al tocarlo y que todo quepa. */
+    const pie = [];
+    await tecla('9'); /* la cámara de nombre más largo */
+    for (const ancho of [360, 412]) {
+      await p.cdp.send('Emulation.setDeviceMetricsOverride', { width: ancho, height: 740, deviceScaleFactor: 1, mobile: false }, p.sessionId);
+      await p.sleep(400);
+      pie.push(await p.evaluate(`(async () => {
+        const r = (s) => { const q = document.querySelector(s).getBoundingClientRect(); return { x: q.left, y: q.top, x2: q.right, y2: q.bottom }; };
+        const espera = () => new Promise((ok) => setTimeout(ok, 120));
+        const caras = [...document.querySelectorAll('.mdc-tv-cara')].map((e) => e.getBoundingClientRect());
+        const botones = [...document.querySelectorAll('.mdc-tv-mandos button')].filter((b) => b.offsetWidth && !b.closest('.mdc-tv-lista')).map((b) => b.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+        const chico = r('.mdc-tv-mapa');
+        const libre = r('.mdc-tv-barra').y - Math.max(chico.y2, r('.mdc-tv-orden').y2);
+        const aLaPar = r('.mdc-tv-orden').x2 <= chico.x && chico.x2 <= innerWidth;
+        document.querySelector('.mdc-tv-amplia').click(); await espera();
+        const grande = r('.mdc-tv-mapa');
+        document.querySelector('.mdc-tv-amplia').click(); await espera();
+        const vels = [];
+        for (let i = 0; i < 3; i += 1) { const g = document.querySelector('.mdc-tv-gira'); g.click(); vels.push(g.textContent); }
+        return { libre: libre / innerHeight, aLaPar, crece: grande.x2 - grande.x > 1.8 * (chico.x2 - chico.x) && r('.mdc-tv-mapa').x === chico.x, vels: vels.join(),
+          caras: caras.every((q, i) => !i || q.top >= caras[i - 1].bottom), entero: [...document.querySelectorAll('.mdc-tv-sitio, .mdc-tv-fila b')].every((q) => q.scrollWidth <= q.clientWidth + 1), botones: botones.length === 6 && botones.every((q, i) => q.right <= innerWidth - 10 && (!i || q.left >= botones[i - 1].right - 0.5)) };
+      })()`));
+    }
+    await tecla('0');
+    await p.cdp.send('Emulation.setDeviceMetricsOverride', { width: 960, height: 540, deviceScaleFactor: 1, mobile: false }, p.sessionId);
+    comprobar('retransmisión: con el teléfono de pie, casi todo es carrera, el mapa crece al tocarlo y los mandos caben',
+      pie.every((q) => q.libre > 0.6 && q.aLaPar && q.crece && q.caras && q.entero && q.botones && q.vels === '½×,¼×,1×'), pie);
     await tecla('Escape');
     await p.sleep(300);
     comprobar('retransmisión: al salir, el menú de la manga y ninguna ronda armada', await p.evaluate("!window.__tele() && !document.querySelector('.mdc-tv') && window.__ui.screen === 'rounds' && window.__ui.roundsHeat === 'h30r1' && !window.__roundPack()"));

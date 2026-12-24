@@ -257,6 +257,9 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
 .mdc-tv-fila.uno span { color: #fdde34; }
 .mdc-tv-lado { position: relative; float: right; width: 340px; pointer-events: none; }
 .mdc-tv-mapa { display: block; box-sizing: border-box; width: 100%; aspect-ratio: 1 / 0.62; }
+.mdc-tv button.mdc-tv-amplia, .mdc-tv button.mdc-tv-gira { display: none; }
+.mdc-tv-cual > span { white-space: pre; }
+.mdc-tv-largo { white-space: pre; }
 .mdc-tv-lado p { margin: 6px 2px 0; font-size: 14px; font-weight: 500; text-align: right; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
 .mdc-tv-barra {
   position: absolute; left: max(22px, env(safe-area-inset-left)); right: max(22px, env(safe-area-inset-right));
@@ -339,18 +342,39 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
   .mdc-tv-carta dl { font-size: 15px; gap: 2px 8px; margin: 6px 12px 10px; }
   .mdc-tv-carta dt { font-size: 14px; }
 }
-/* Teléfono de pie: los mandos en dos filas y las cartas una debajo de otra. */
+/* Teléfono de pie: la clasificación y el mapa, pequeños y a la par (el mapa crece al tocarlo), los mandos en una fila y las
+ * cartas una debajo de otra. */
 @media (max-width: 620px) {
-  .mdc-tv { font-size: 17px; padding-left: 10px; padding-right: 10px; }
-  .mdc-tv-orden { float: none; width: 100%; }
-  .mdc-tv-cabeza, .mdc-tv-fila { height: 26px; }
-  .mdc-tv-lado { float: none; width: 100%; margin-top: 8px; }
-  .mdc-tv-barra { left: 10px; right: 10px; padding: 0 14px 4px; }
-  .mdc-tv-mandos { grid-template-columns: 1fr auto; }
-  .mdc-tv-izq { grid-area: 2 / 1; }
-  .mdc-tv-centro { grid-area: 1 / 1; margin-left: -10px; }
-  .mdc-tv-vels { grid-area: 1 / 2; margin-right: -6px; }
-  .mdc-tv-der { grid-area: 2 / 2; }
+  .mdc-tv { font-size: 17px; padding: max(10px, env(safe-area-inset-top)) 10px 10px; }
+  .mdc-tv-orden { width: calc(50% - 4px); padding: 3px 9px 4px; font-size: 16px; }
+  .mdc-tv-cabeza, .mdc-tv-fila { height: 25px; gap: 6px; }
+  .mdc-tv-cabeza span { font-size: 13px; }
+  .mdc-tv-fila i { height: 15px; }
+  .mdc-tv-cara { width: 22px; height: 22px; }
+  .mdc-tv-lado { width: calc(50% - 4px); }
+  .mdc-tv.mapa-grande .mdc-tv-lado { clear: both; width: 100%; margin-top: 8px; }
+  .mdc-tv-lado p, .mdc-tv-largo, .mdc-tv-vels button { display: none; }
+  .mdc-tv button.mdc-tv-amplia { display: block; position: absolute; inset: 0; width: 100%; pointer-events: auto; border-radius: var(--hoja); }
+  .mdc-tv-barra { left: 10px; right: 10px; bottom: max(10px, env(safe-area-inset-bottom)); padding: 0 10px 2px; }
+  .mdc-tv-linea { height: 30px; }
+  .mdc-tv-linea::before, .mdc-tv-hecho { top: 13px; }
+  .mdc-tv-marca { top: 8px; }
+  .mdc-tv-bola { top: 7px; }
+  .mdc-tv-mandos { display: flex; gap: 2px; }
+  .mdc-tv-mandos button { padding: 0 6px; min-width: 34px; }
+  .mdc-tv-izq, .mdc-tv-der { margin: 0; }
+  .mdc-tv-centro { gap: 2px; }
+  .mdc-tv-tiempo { position: absolute; right: 12px; top: -24px; font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .mdc-tv button.mdc-tv-gira { display: block; min-width: 44px; background: #ff2bd6; }
+  .mdc-tv-der { flex: 1; min-width: 0; position: static; }
+  .mdc-tv-lista { right: 10px; }
+  .mdc-tv button.mdc-tv-cual {
+    display: grid; grid-template-columns: minmax(0, auto) auto; justify-content: end; align-content: center; column-gap: 4px; width: 100%;
+    padding: 0 0 0 2px; font-size: 14.5px; line-height: 1.1; text-align: right;
+  }
+  .mdc-tv-cual > :first-child { font-size: 12px; color: #a8b7fd; }
+  .mdc-tv-cual > :last-child { grid-area: 1 / 2 / 3; align-self: center; font-size: 19px; }
+  .mdc-tv-sitio { grid-area: 2 / 1; overflow: hidden; text-overflow: ellipsis; }
   .mdc-tv-intro h2 { font-size: 40px; }
   .mdc-tv-prueba, .mdc-tv-salta { font-size: 16px; }
   .mdc-tv-cartas { flex-direction: column; align-items: center; gap: 10px; margin: 12px 0; }

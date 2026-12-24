@@ -64,6 +64,7 @@ const TEXTOS = {
   momento: { en: 'Moment of the race', es: 'Momento de la carrera', ca: 'Moment de la cursa' },
   camara: { en: 'Camera', es: 'Cámara', ca: 'Càmera' },
   auto: { en: 'Automatic', es: 'Automática', ca: 'Automàtica' },
+  mapa: { en: 'Map, larger or smaller', es: 'Mapa, más grande o más pequeño', ca: 'Mapa, més gran o més petit' },
   salida: { en: 'Start', es: 'Salida', ca: 'Sortida' },
   galeria: { en: 'Gallery', es: 'Galería', ca: 'Galeria' },
   panal: { en: 'Honeycomb', es: 'Panal', ca: 'Rusc' },
@@ -338,7 +339,13 @@ export function teleAbre(d) {
   const caras = new Map(c.pilotos.map((p) => [p, pintaCara(ficha(p.g), p.g.color)]));
   const lado = el('div', 'mdc-tv-lado');
   const mapa = el('canvas', 'mdc-tv-mapa');
-  lado.append(mapa, el('p', '', T('aviso')));
+  /* Con el teléfono de pie, el mapa es pequeño y crece al tocarlo; en lo demás, este botón no se ve. */
+  const amplia = boton('mdc-tv-amplia', '', T('mapa'), () => {
+    amplia.setAttribute('aria-expanded', String(raiz.classList.toggle('mapa-grande')));
+    mide();
+  });
+  amplia.setAttribute('aria-expanded', 'false');
+  lado.append(mapa, el('p', '', T('aviso')), amplia);
 
   const barra = el('div', 'mdc-tv-barra');
   const linea = el('div', 'mdc-tv-linea');
@@ -360,10 +367,15 @@ export function teleAbre(d) {
   const mandos = el('div', 'mdc-tv-mandos');
   const tiempo = el('span', 'mdc-tv-tiempo');
   const izq = el('div', 'mdc-tv-izq');
-  izq.append(boton('', `‹ ${T('atras')}`, '', () => cierra()), tiempo);
+  /* Lo que va en `mdc-tv-largo` se calla con el teléfono de pie, que solo tiene una fila de mandos. */
+  const conLargo = (b, corto, largo) => {
+    b.append(corto, el('span', 'mdc-tv-largo', largo));
+    return b;
+  };
+  izq.append(conLargo(boton('', '', T('atras'), () => cierra()), '‹', ` ${T('atras')}`), tiempo);
   const play = boton('mdc-tv-play', '', T('pausa'), () => para());
   const centro = el('div', 'mdc-tv-centro');
-  centro.append(boton('', '−5 s', T('menos'), () => ve(t - 5000)), play, boton('', '+5 s', T('mas'), () => ve(t + 5000)));
+  centro.append(conLargo(boton('', '', T('menos'), () => ve(t - 5000)), '−5', ' s'), play, conLargo(boton('', '', T('mas'), () => ve(t + 5000)), '+5', ' s'));
   const vels = el('div', 'mdc-tv-vels');
   vels.setAttribute('role', 'group');
   vels.setAttribute('aria-label', T('velocidad'));
@@ -372,6 +384,12 @@ export function teleAbre(d) {
     vels.append(b);
     return b;
   });
+  /* De pie, una sola velocidad a la vista: al tocarla, la siguiente más lenta, y de la última a la normal. */
+  const gira = boton('mdc-tv-gira', '', '', () => {
+    const i = VELOCIDADES.findIndex(([v]) => v === vel);
+    ponVel(VELOCIDADES[(i + VELOCIDADES.length - 1) % VELOCIDADES.length][0]);
+  });
+  vels.append(gira);
   const der = el('div', 'mdc-tv-der');
   const lista = el('div', 'mdc-tv-lista');
   lista.hidden = true;
@@ -384,6 +402,9 @@ export function teleAbre(d) {
     return b;
   });
   const cual = boton('mdc-tv-cual', '', T('camara'), () => { lista.hidden = !lista.hidden; });
+  const cualModo = el('span');
+  const cualSitio = el('span', 'mdc-tv-sitio');
+  cual.append(cualModo, cualSitio, el('span', '', ' ›'));
   der.append(lista, cual);
   mandos.append(izq, centro, vels, der);
   barra.append(linea, mandos);
@@ -411,6 +432,7 @@ export function teleAbre(d) {
   function ponVel(v) {
     vel = v;
     bVel.forEach((b, i) => b.setAttribute('aria-pressed', String(VELOCIDADES[i][0] === v)));
+    ponTexto(gira, VELOCIDADES.find(([x]) => x === v)[1]);
   }
   function ponCam(q) {
     fija = q;
@@ -757,7 +779,9 @@ export function teleAbre(d) {
     pintaDatos(o);
     pintaMapa(o);
     pintaCapa(o, q, fov);
-    ponTexto(cual, `${fija < 0 ? `${T('auto')} · ` : `${q + 1} · `}${T(CAMARAS[q].id)} ›`);
+    /* De pie, el modo va en su línea, encima del sitio. */
+    ponTexto(cualModo, `${fija >= 0 ? (W > 620 ? q + 1 : `${T('camara')} ${q + 1}`) : T('auto')}${W > 620 ? ' · ' : ''}`);
+    ponTexto(cualSitio, T(CAMARAS[q].id));
     const cam = CAMARAS[q];
     ejes(cam);
     return { t, cam: [...cam.pos, ...cam.mira, 0, fov, 0] };
