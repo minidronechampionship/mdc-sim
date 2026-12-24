@@ -1,6 +1,6 @@
 /*
  * tele.js: la retransmisión de una manga. Se mira la carrera, no se vuela:
- * cámaras fijas por el edificio, un mapa con los pilotos, la clasificación
+ * cámaras fijas por el edificio o detrás de un dron, un mapa con los pilotos, la clasificación
  * con las diferencias y una barra para parar, ir lento o saltar.
  *
  * main.js la abre con el paquete de fantasmas de la manga (rounds.js) y la
@@ -24,6 +24,10 @@ const PASO = 50;
 const PASO_CAM = 250;
 const PRESENTACION_MS = 9000;
 const FOV = 56;
+/* Detrás de un dron: a qué distancia y cuánto más alta, en metros, y con qué ángulo. */
+const DETRAS = 0.65;
+const ENCIMA = 0.16;
+const FOV_DETRAS = 74;
 const VELOCIDADES = [[0.25, '¼×'], [0.5, '½×'], [1, '1×']];
 
 /* Del plano del circuito (x, y, altura, en metros de la biblioteca) a la escena. */
@@ -63,6 +67,10 @@ const TEXTOS = {
   velocidad: { en: 'Speed', es: 'Velocidad', ca: 'Velocitat' },
   momento: { en: 'Moment of the race', es: 'Momento de la carrera', ca: 'Moment de la cursa' },
   camara: { en: 'Camera', es: 'Cámara', ca: 'Càmera' },
+  dron: { en: 'Drone {0}', es: 'Dron {0}', ca: 'Dron {0}' },
+  oculta: { en: 'Hide', es: 'Ocultar', ca: 'Amagar' },
+  ocultaTodo: { en: 'Hide the controls', es: 'Ocultar la interfaz', ca: 'Amagar la interfície' },
+  vuelve: { en: 'Tap to bring the controls back', es: 'Toca para volver a mostrarla', ca: 'Toca per tornar-la a mostrar' },
   auto: { en: 'Automatic', es: 'Automática', ca: 'Automàtica' },
   mapa: { en: 'Map, larger or smaller', es: 'Mapa, más grande o más pequeño', ca: 'Mapa, més gran o més petit' },
   salida: { en: 'Start', es: 'Salida', ca: 'Sortida' },
@@ -175,7 +183,13 @@ function calcula({ pack, course, segAt, libre }) {
       mas = Math.max(mas, avance(g, Math.max(0, t)));
       s[k] = mas;
     }
-    return { g, sitio, s, fin: fines[i], acaba: Number.isFinite(g.totalMs) };
+    /* Lo recorrido hasta cada momento, para ir detrás por el mismo camino. */
+    const largo = new Float32Array(n);
+    for (let k = 1; k < n; k += 1) {
+      const a = k * 3;
+      largo[k] = largo[k - 1] + Math.hypot(sitio[a] - sitio[a - 3], sitio[a + 1] - sitio[a - 2], sitio[a + 2] - sitio[a - 1]);
+    }
+    return { g, sitio, s, largo, fin: fines[i], acaba: Number.isFinite(g.totalMs) };
   });
   const c = { pilotos, fin, n };
 
@@ -238,14 +252,93 @@ function calcula({ pack, course, segAt, libre }) {
   return Object.assign(c, { ve, auto, m });
 }
 
+/* Suaviza una lista de números con una campana de `ancho` ms. La carrera se sabe entera, así que no se retrasa. */
+function suaviza(v, ancho) {
+  const r = Math.ceil((ancho * 2.5) / PASO);
+  const peso = Array.from({ length: 2 * r + 1 }, (_, i) => Math.exp(-0.5 * (((i - r) * PASO) / ancho) ** 2));
+  return v.map((_, k) => {
+    let suma = 0;
+    let total = 0;
+    for (let i = -r; i <= r; i += 1) {
+      const q = v[Math.max(0, Math.min(v.length - 1, k + i))];
+      suma += q * peso[i + r];
+      total += peso[i + r];
+    }
+    return suma / total;
+  });
+}
+
+/*
+ * La cámara detrás de un dron, para toda la carrera: el rumbo de por dónde va,
+ * suavizado para que no dé tirones, y el dron siempre delante. Donde hay una
+ * pared detrás, se acerca a él antes de llegar.
+ */
+function camaraDetras(p, libre) {
+  const { sitio, largo } = p;
+  const n = Math.min(largo.length, Math.ceil((p.fin - ANTES) / PASO) + 1);
+  const en = (k, i) => sitio[Math.max(0, Math.min(n - 1, k)) * 3 + i];
+  const rumbo = [];
+  const alza = [];
+  let a = 0;
+  let b = 0;
+  for (let k = 0; k < n; k += 1) {
+    while (a < k && largo[k] - largo[a] > 0.8 * K) {
+      a += 1;
+    }
+    while (b < n - 1 && largo[b] - largo[k] < 0.6 * K) {
+      b += 1;
+    }
+    const d = [0, 1, 2].map((i) => en(b, i) - en(a, i));
+    const h = Math.hypot(d[0], d[2]);
+    /* Subiendo o bajando a plomo no hay rumbo: vale el que llevaba. */
+    let y = h > 0.3 * K ? Math.atan2(d[0], d[2]) : null;
+    if (y != null && rumbo.length && rumbo[k - 1] != null) {
+      y = rumbo[k - 1] + Math.atan2(Math.sin(y - rumbo[k - 1]), Math.cos(y - rumbo[k - 1]));
+    }
+    rumbo.push(y == null && k ? rumbo[k - 1] : y);
+    alza.push(Math.max(-0.5, Math.min(0.35, Math.atan2(d[1], Math.max(h, 0.3 * K)))));
+  }
+  const primero = rumbo.find((y) => y != null) || 0;
+  const yaw = suaviza(rumbo.map((y) => (y == null ? primero : y)), 260);
+  const cab = suaviza(alza, 300);
+  const xyz = [0, 1, 2].map((i) => suaviza(Array.from({ length: n }, (_, k) => en(k, i)), 60));
+  const pone = (k, lejos) => {
+    const c = Math.cos(cab[k]) * lejos * K;
+    return [xyz[0][k] - Math.sin(yaw[k]) * c, xyz[1][k] - Math.sin(cab[k]) * lejos * K + ENCIMA * K * (lejos / DETRAS), xyz[2][k] - Math.cos(yaw[k]) * c];
+  };
+  const cabe = yaw.map((_, k) => {
+    let lejos = DETRAS;
+    /* Un poco más allá también tiene que estar libre: la cámara no va pegada a la pared. */
+    while (lejos > 0.3 && !libre(en(k, 0), en(k, 1), en(k, 2), ...pone(k, lejos + 0.1))) {
+      lejos -= 0.05;
+    }
+    return lejos;
+  });
+  const minimo = cabe.map((_, k) => Math.min(...cabe.slice(Math.max(0, k - 4), k + 5)));
+  const lejos = suaviza(minimo, 90);
+  return yaw.map((_, k) => {
+    const pos = pone(k, lejos[k]);
+    return [...pos, xyz[0][k], xyz[1][k] + 0.06 * K, xyz[2][k]];
+  });
+}
+
+/* Cuando llega a la meta, la cámara se queda donde lo dejó. */
+function detrasDe(p, t, libre) {
+  p.cam = p.cam || camaraDetras(p, libre);
+  const x = Math.max(0, Math.min(p.cam.length - 1.001, (t - ANTES) / PASO));
+  const i = Math.floor(x);
+  const v = p.cam[i].map((q, k) => q + (p.cam[i + 1][k] - q) * (x - i));
+  return { pos: v.slice(0, 3), mira: v.slice(3) };
+}
+
 function ejes(c) {
   if (!c.f) {
-    c.pos = aEscena(c.de);
-    c.mira = aEscena(c.a);
+    c.pos = c.pos || aEscena(c.de);
+    c.mira = c.mira || aEscena(c.a);
     const d = c.mira.map((v, i) => v - c.pos[i]);
     const l = Math.hypot(...d);
     const f = d.map((v) => v / l);
-    const h = Math.hypot(f[0], f[2]);
+    const h = Math.hypot(f[0], f[2]) || 1e-6;
     const r = [-f[2] / h, 0, f[0] / h];
     c.f = f;
     c.r = r;
@@ -310,7 +403,8 @@ export function teleAbre(d) {
   let t = ANTES;
   let parado = false;
   let vel = 1;
-  let fija = -1; /* -1: la elige el realizador */
+  let fija = -1; /* -1: la elige el realizador; después de las CAMARAS, detrás de cada dron */
+  let limpia = false;
   let antes = null;
   let presenta = 0; /* ms de presentación que llevamos; -1: ya pasó */
   let dicho = null;
@@ -372,7 +466,7 @@ export function teleAbre(d) {
     b.append(corto, el('span', 'mdc-tv-largo', largo));
     return b;
   };
-  izq.append(conLargo(boton('', '', T('atras'), () => cierra()), '‹', ` ${T('atras')}`), tiempo);
+  izq.append(conLargo(boton('', '', T('atras'), () => cierra()), '‹', ` ${T('atras')}`), tiempo, boton('mdc-tv-oculta', T('oculta'), T('ocultaTodo'), () => limpiaPantalla(true)));
   const play = boton('mdc-tv-play', '', T('pausa'), () => para());
   const centro = el('div', 'mdc-tv-centro');
   centro.append(conLargo(boton('', '', T('menos'), () => ve(t - 5000)), '−5', ' s'), play, conLargo(boton('', '', T('mas'), () => ve(t + 5000)), '+5', ' s'));
@@ -393,7 +487,11 @@ export function teleAbre(d) {
   const der = el('div', 'mdc-tv-der');
   const lista = el('div', 'mdc-tv-lista');
   lista.hidden = true;
-  const bCams = [T('auto'), ...CAMARAS.map((x, i) => `${i + 1} · ${T(x.id)}`)].map((txt, i) => {
+  /* Los drones, en el orden de los soportes, como en la presentación. */
+  const drones = [...c.pilotos].sort((a, b) => a.g.seat - b.g.seat);
+  const planos = CAMARAS.length + drones.length;
+  const bCams = [T('auto'), ...CAMARAS.map((x, i) => `${i + 1} · ${T(x.id)}`),
+    ...drones.map((p, i) => `${T('dron', i + 1)} · ${nombre(p.g)}`)].map((txt, i) => {
     const b = boton('', txt, '', () => {
       ponCam(i - 1);
       lista.hidden = true;
@@ -410,7 +508,7 @@ export function teleAbre(d) {
   barra.append(linea, mandos);
   const intro = pintaPresentacion(d, c, ficha);
   raiz.classList.add('presenta');
-  raiz.append(capa, cuadro, lado, barra, intro);
+  raiz.append(capa, cuadro, lado, barra, el('p', 'mdc-tv-vuelve', T('vuelve')), intro);
   document.body.append(raiz);
   document.documentElement.classList.add('mdc-tele');
 
@@ -438,6 +536,15 @@ export function teleAbre(d) {
     fija = q;
     bCams.forEach((b, i) => b.setAttribute('aria-pressed', String(i - 1 === q)));
   }
+  /* Solo la carrera, sin paneles ni nombres, hasta que se toca la pantalla. */
+  function limpiaPantalla(si) {
+    limpia = si;
+    lista.hidden = true;
+    raiz.classList.toggle('limpia', si);
+    if (si && document.activeElement) {
+      document.activeElement.blur();
+    }
+  }
   function empieza() {
     if (presenta >= 0) {
       presenta = -1;
@@ -459,7 +566,9 @@ export function teleAbre(d) {
   }
   function orden(que) {
     if (que === 'atras') {
-      if (!lista.hidden) {
+      if (limpia) {
+        limpiaPantalla(false);
+      } else if (!lista.hidden) {
         lista.hidden = true;
       } else {
         cierra();
@@ -475,9 +584,9 @@ export function teleAbre(d) {
     } else if (que === 'mas') {
       ve(t + 5000);
     } else if (que === 'cam+') {
-      ponCam(fija + 1 >= CAMARAS.length ? -1 : fija + 1);
+      ponCam(fija + 1 >= planos ? -1 : fija + 1);
     } else if (que === 'cam-') {
-      ponCam(fija < 0 ? CAMARAS.length - 1 : fija - 1);
+      ponCam(fija < 0 ? planos - 1 : fija - 1);
     }
   }
 
@@ -496,7 +605,9 @@ export function teleAbre(d) {
       return;
     }
     e.preventDefault();
-    if (/^\d$/.test(e.key) && presenta < 0) {
+    if (e.key === 'h' && presenta < 0) {
+      limpiaPantalla(!limpia);
+    } else if (/^\d$/.test(e.key) && presenta < 0) {
       ponCam(Number(e.key) - 1);
     } else {
       orden(e.key === 'Enter' ? 'para' : TECLAS[e.key]);
@@ -520,7 +631,9 @@ export function teleAbre(d) {
 
   intro.addEventListener('click', empieza);
   capa.addEventListener('click', () => {
-    if (!lista.hidden) {
+    if (limpia) {
+      limpiaPantalla(false);
+    } else if (!lista.hidden) {
       lista.hidden = true;
     } else {
       para();
@@ -630,14 +743,14 @@ export function teleAbre(d) {
   }
 
   /* Encima de la imagen: el rastro y el nombre de cada uno. */
-  function pintaCapa(filasAhora, q, fov) {
+  function pintaCapa(filasAhora, plano, fov, sigue) {
     const x = capa.getContext('2d');
     x.setTransform(dpr, 0, 0, dpr, 0, 0);
     x.clearRect(0, 0, W, H);
     if (presenta >= 0) {
       return;
     }
-    const cam = ejes(CAMARAS[q]);
+    const cam = ejes(plano);
     const fl = H / 2 / Math.tan((fov * Math.PI) / 360);
     const enPantalla = (s) => {
       const a = [s[0] - cam.de[0], s[1] - cam.de[1], s[2] - cam.de[2]];
@@ -647,17 +760,17 @@ export function teleAbre(d) {
         H / 2 - (fl * (a[0] * cam.u[0] + a[1] * cam.u[1] + a[2] * cam.u[2])) / z, z / K,
       ];
     };
-    const visto = c.ve[q][Math.min(c.m - 1, Math.round((t - ANTES) / PASO_CAM))];
     const letra = H < 500 || W < 600 ? 15 : 19;
     const puestos = [];
     x.lineCap = 'round';
     for (const { p } of filasAhora) {
-      const tapado = !(visto & (1 << c.pilotos.indexOf(p)));
+      const s = sitioEn(p, t);
+      const tapado = p !== sigue && !d.libre(cam.de[0], cam.de[1], cam.de[2], s[0], s[1], s[2]);
       x.strokeStyle = p.g.color;
       let ult = null;
-      for (let ms = Math.max(ANTES, t - 700); ms < t + 25; ms += 25) {
+      for (let ms = Math.max(ANTES, t - (p === sigue ? 50 : 700)); ms < t + 25; ms += 25) {
         const a = enPantalla(sitioEn(p, Math.min(ms, t)));
-        if (a && ult) {
+        if (a && ult && p !== sigue) {
           const k = Math.max(0, 1 - (t - ms) / 760);
           x.globalAlpha = k * (tapado ? 0.25 : 0.85);
           x.lineWidth = Math.min(9, 22 / a[2]) * k + 0.5;
@@ -668,7 +781,8 @@ export function teleAbre(d) {
         }
         ult = a;
       }
-      if (!ult || ult[0] < 0 || ult[0] > W || ult[1] < 0 || ult[1] > H) {
+      /* El dron que se sigue no lleva nombre encima, que taparía lo que viene. */
+      if (limpia || p === sigue || !ult || ult[0] < 0 || ult[0] > W || ult[1] < 0 || ult[1] > H) {
         continue;
       }
       x.globalAlpha = tapado ? 0.45 : 1;
@@ -774,16 +888,22 @@ export function teleAbre(d) {
     const q = presenta >= 0 ? 0 : (fija >= 0 ? fija : c.auto[Math.min(c.m - 1, Math.round((t - ANTES) / PASO_CAM))]);
     ahora = q;
     /* De pie, el teléfono ve menos a los lados: se abre el plano. */
-    const fov = Math.max(FOV, Math.min(96, (Math.atan(Math.tan(Math.PI / 5.6) / (W / H)) * 360) / Math.PI));
+    const sigue = drones[q - CAMARAS.length];
+    const fov = Math.max(sigue ? FOV_DETRAS : FOV, Math.min(96, (Math.atan(Math.tan(Math.PI / 5.6) / (W / H)) * 360) / Math.PI));
     const o = clasifica(c, t);
     pintaDatos(o);
     pintaMapa(o);
-    pintaCapa(o, q, fov);
+    const cam = sigue ? detrasDe(sigue, t, d.libre) : CAMARAS[q];
+    pintaCapa(o, cam, fov, sigue);
     /* De pie, el modo va en su línea, encima del sitio. */
-    ponTexto(cualModo, `${fija >= 0 ? (W > 620 ? q + 1 : `${T('camara')} ${q + 1}`) : T('auto')}${W > 620 ? ' · ' : ''}`);
-    ponTexto(cualSitio, T(CAMARAS[q].id));
-    const cam = CAMARAS[q];
-    ejes(cam);
+    let modo = T('auto');
+    if (sigue) {
+      modo = T('dron', q - CAMARAS.length + 1);
+    } else if (fija >= 0) {
+      modo = W > 620 ? String(q + 1) : `${T('camara')} ${q + 1}`;
+    }
+    ponTexto(cualModo, W > 620 ? `${modo} · ` : modo);
+    ponTexto(cualSitio, sigue ? nombre(sigue.g) : T(CAMARAS[q].id));
     return { t, cam: [...cam.pos, ...cam.mira, 0, fov, 0] };
   }
 
@@ -795,8 +915,31 @@ export function teleAbre(d) {
     /* Para los tests y las capturas. */
     ve(ms) { empieza(); ve(ms); },
     para,
+    /* Qué tal va la cámara de detrás en toda la carrera: cuánto ve a su dron, a qué distancia y lo más empinada que se pone y el mayor giro en 50 ms. */
+    detras: () => drones.map((p) => {
+      let ve1 = 0;
+      let n = 0;
+      let cerca = Infinity;
+      let picado = 0;
+      let tiron = 0;
+      let otro = null;
+      for (let ms = ANTES; ms < p.fin; ms += 50) {
+        const cam = ejes(detrasDe(p, ms, d.libre));
+        const s = sitioEn(p, ms);
+        ve1 += d.libre(cam.de[0], cam.de[1], cam.de[2], s[0], s[1], s[2]) ? 1 : 0;
+        n += 1;
+        cerca = Math.min(cerca, Math.hypot(...cam.de.map((v, i) => v - s[i])) / K);
+        picado = Math.max(picado, Math.abs(cam.f[1]));
+        if (otro) {
+          const giro = (Math.acos(Math.min(1, cam.f.reduce((q, v, i) => q + v * otro[i], 0))) * 180) / Math.PI;
+          tiron = Math.max(tiron, giro);
+        }
+        otro = cam.f;
+      }
+      return { ve: ve1 / n, cerca, picado, tiron };
+    }),
     estado: () => ({
-      t, parado: Boolean(parado), vel, fija, camara: CAMARAS[ahora].id, presenta: presenta >= 0, fin: c.fin,
+      t, parado: Boolean(parado), vel, fija, limpia, camara: CAMARAS[ahora] ? CAMARAS[ahora].id : `dron${ahora - CAMARAS.length + 1}`, presenta: presenta >= 0, fin: c.fin,
       orden: clasifica(c, t).map((f) => ({ nombre: nombre(f.p.g), dif: Math.round(f.dif), meta: f.meta, fuera: f.fuera })),
       planos: [...c.auto].reduce((r, q, k) => (k && q === c.auto[k - 1] ? r : [...r, [ANTES + k * PASO_CAM, CAMARAS[q].id]]), []),
       aCiegas: [...c.auto].filter((q, k) => !c.ve[q][k]).length / c.m,

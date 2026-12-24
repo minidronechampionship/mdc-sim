@@ -270,6 +270,10 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
 .mdc-tv-hecho { background: #00ffb3; width: 0; }
 .mdc-tv-marca { position: absolute; top: 13px; width: 2px; height: 15px; margin-left: -1px; background: #a8b7fd; }
 .mdc-tv-bola { position: absolute; top: 12px; width: 17px; height: 17px; margin-left: -8px; border-radius: 50%; background: #fff; }
+.mdc-tv.limpia > :not(.mdc-tv-capa):not(.mdc-tv-vuelve) { visibility: hidden; }
+.mdc-tv-vuelve { display: none; position: absolute; left: 0; right: 0; bottom: 12%; margin: 0; text-align: center; text-shadow: 0 1px 3px #000, 0 0 8px #000; pointer-events: none; }
+.mdc-tv.limpia .mdc-tv-vuelve { display: block; animation: mdc-tv-adios 0.5s 2s forwards; }
+@keyframes mdc-tv-adios { to { opacity: 0; } }
 .mdc-tv-mandos { display: grid; grid-template-columns: 1fr auto auto 1fr; align-items: center; gap: 4px 14px; }
 .mdc-tv-izq, .mdc-tv-centro, .mdc-tv-vels { display: flex; align-items: center; }
 .mdc-tv-izq { gap: 10px; margin-left: -10px; }
@@ -365,6 +369,7 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
   .mdc-tv-izq, .mdc-tv-der { margin: 0; }
   .mdc-tv-centro { gap: 2px; }
   .mdc-tv-tiempo { position: absolute; right: 12px; top: -24px; font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .mdc-tv button.mdc-tv-oculta { position: absolute; left: 2px; bottom: 100%; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .mdc-tv button.mdc-tv-gira { display: block; min-width: 44px; background: #ff2bd6; }
   .mdc-tv-der { flex: 1; min-width: 0; position: static; }
   .mdc-tv-lista { right: 10px; }
