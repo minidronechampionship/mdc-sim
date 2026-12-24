@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.3 — en preparación
+## 1.3 — 2026-12-24
 
 - **Ver retransmisión**, debajo de «Volar con todos» en cada manga de las rondas: la carrera vista desde diez cámaras fijas, que
   cambian solas o se eligen, con un mapa, la clasificación con las diferencias y el nombre, la foto y el rastro de cada piloto. Se para,
@@ -28,7 +28,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - **La tira de led roja** entre la esquina de la galería y la pared del fondo, después de la bandera de la Federació: hay que
   subir por encima. Es sólida, pero no cuenta como puerta.
 
-## 1.2 — en preparación
+## 1.2 — sin publicar aparte, dentro de la 1.3
 
 Novedades: no (la lista nueva se ve sola).
 

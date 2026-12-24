@@ -1,5 +1,36 @@
 [
  {
+  "v": "1.3",
+  "fecha": "2026-12-24",
+  "ca": {
+   "t": "Mira les curses en retransmissió",
+   "l": [
+    "A cada màniga de les rondes, «Veure la retransmissió»: la cursa sencera amb càmeres per tota la biblioteca, música, mapa i classificació. Toca un pilot i la càmera el segueix, o posa't darrere del seu dron.",
+    "Els temps a les portes són els reals; entre portes, la traçada és la d'un pilot de referència. A l'ordinador i al mòbil, no a les ulleres.",
+    "Les rondes surten amb tres xiulets i un de llarg.",
+    "La biblioteca s'assembla més a la de veritat: els prestatges de dalt i la tira de led vermella de la pujada."
+   ]
+  },
+  "es": {
+   "t": "Mira las carreras en retransmisión",
+   "l": [
+    "En cada manga de las rondas, «Ver retransmisión»: la carrera entera con cámaras por toda la biblioteca, música, mapa y clasificación. Toca a un piloto y la cámara lo sigue, o ponte detrás de su dron.",
+    "Los tiempos en las puertas son los reales; entre puertas, la trazada es la de un piloto de referencia. En el ordenador y en el móvil, no en las gafas.",
+    "Las rondas salen con tres pitidos y uno largo.",
+    "La biblioteca se parece más a la de verdad: las estanterías de arriba y la tira de led roja de la subida."
+   ]
+  },
+  "en": {
+   "t": "Watch the races as a broadcast",
+   "l": [
+    "In every heat of the rounds, “Watch the broadcast”: the whole race with cameras all over the library, music, a map and the standings. Tap a pilot and the camera follows them, or ride behind their drone.",
+    "The times at the gates are the real ones; between gates, the line is a reference pilot’s. On a computer and on a phone, not in a headset.",
+    "The rounds start with three beeps and a long one.",
+    "The library looks more like the real one: the shelves upstairs and the red LED bar over the climb."
+   ]
+  }
+ },
+ {
   "v": "1.1",
   "fecha": "2026-12-24",
   "ca": {
