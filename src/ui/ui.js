@@ -7649,8 +7649,8 @@ export class Ui {
     );
     this.screens.credits = credits;
 
-    /* MDC fork: what is new, for the pilots (src/mdc/novedades.js). Built as
-     * About is, the way out first; the words come when it is opened. */
+    /* MDC fork: what is new, for the pilots (src/mdc/novedades.js). The news
+     * first, the way out on the bar below; the words come when it is opened. */
     const news = el('div', 'screen screen-page screen-credits screen-novedades');
     this.newsHeading = el('h2', null, '');
     this.newsLede = el('p', 'rates-lede', '');
@@ -7658,7 +7658,7 @@ export class Ui {
     const newsBlock = wrapMenu();
     this.newsMenu = newsBlock.menu;
     this.newsHelp = newsBlock.help;
-    news.append(this.newsHeading, this.newsLede, newsBlock.stage, this.newsRoll);
+    news.append(this.newsHeading, this.newsLede, this.newsRoll, newsBlock.stage);
     this.screens.novedades = news;
 
     /*
@@ -24466,6 +24466,9 @@ export class Ui {
    * legend that cost vertical space for nothing. */
   legendFor() {
     const pad = this.lastInput === 'pad';
+    if (this.screen === 'novedades') { /* MDC fork: a page to read, with no rows; this Back is its only one */
+      return [{ keys: this.lastInput === 'none' ? [] : [pad ? 'B' : 'Esc'], text: 'Back', action: 'back' }];
+    }
     /*
      * A THIRD VOICE, FOR THE PHONE.
      *
@@ -24637,6 +24640,10 @@ export class Ui {
   }
 
   move(dir) {
+    if (this.screen === 'novedades') { /* MDC fork: nothing to walk, so the page moves */
+      this.screens.novedades.scrollBy({ top: dir * 120 });
+      return;
+    }
     const items = this.items();
     const n = items.length;
     if (!n) {

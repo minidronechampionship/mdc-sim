@@ -328,7 +328,20 @@ async function menus() {
     const debe = JSON.parse(leer('mdc/novedades.json'));
     comprobar('«Novetats» enseña la lista en catalán, y solo se pide al abrirla', antesDeAbrir === 0 && leidas() === 1 && nov.seVe && nov.titulo === 'Novetats'
       && nov.uno === debe[0].ca.t && nov.cuantas === debe.length && fin.novedades === 'Novetats', { antesDeAbrir, leidas: leidas(), ...nov, fila: fin.novedades });
-    await p.accion('back');
+    /* Una página para leer: sin recuadro, las flechas la mueven y se sale con el «Atrás» de abajo o con Escape. */
+    const un = await p.evaluate("(() => { const u = window.__ui; const b = [...u.frameLegend.children]; return { recuadro: u.newsMenu.getClientRects().length, barra: b.map((x) => Math.round(x.getBoundingClientRect().height)) }; })()");
+    await p.tap('ArrowDown');
+    await p.sleep(300);
+    const bajo = await p.evaluate('window.__ui.screens.novedades.scrollTop');
+    comprobar('en Novedades las flechas bajan por la página', bajo > 0, bajo);
+    await p.tap('Escape');
+    await p.sleep(300);
+    comprobar('Escape sale de Novedades', (await p.pantalla()) === 'title');
+    await p.accion('novedades');
+    await p.sleep(300);
+    await p.evaluate("window.__ui.frameLegend.querySelector('button').click()");
+    await p.sleep(300);
+    comprobar('y con un solo «Atrás», el de abajo, sin recuadro', un.recuadro === 0 && un.barra.length === 1 && un.barra[0] >= 44, un);
     comprobar('«Atrás» desde Novedades vuelve al título', (await p.pantalla()) === 'title' && await p.evaluate('window.__ui.craftGate !== true'));
     comprobar('solo se vuela el whoop', await p.evaluate("(() => { const u = window.__ui; u.act('quad'); const r = u.items().find((x) => x.label === 'Aircraft'); u.act('back'); return u.settings.airframe === 'whoop65' && r.action === 'noop'; })()"));
 

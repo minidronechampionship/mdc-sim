@@ -22,10 +22,11 @@ html.mdc .music-dock { display: none !important; }
 html.mdc .mdc-about .mdc-version { opacity: 0.7; font-size: 0.9em; font-variant-numeric: tabular-nums; }
 html.mdc .mdc-about a { color: inherit; text-decoration: underline; }
 
-/* «Novedades»: el recuadro es una sola fila, «Atrás», y mide lo que ella; en un teléfono crecía y tapaba la primera fecha. */
-html.mdc .screen-novedades .menu-stage { display: block; height: auto; width: min(540px, 100%); margin: 0 auto 10px; }
-html.mdc .screen-novedades .menu { min-height: 0; height: auto; }
-html.mdc .screen-novedades .menu-help { display: none; }
+/* «Novedades»: una página para leer, sin el recuadro de los menús. Se sale con el «Atrás» de la barra de abajo, que aquí es
+ * el único y por eso es más grande para el dedo. */
+html.mdc .screen-novedades .menu-stage { display: none; }
+html.mdc .screen-novedades .credits-roll { margin-top: 22px; }
+html.mdc .frame-bot .legend-act:only-child { min-height: 44px; min-width: 72px; font-size: 18px; text-align: left; }
 
 /* Patreon también en la cabecera de las pantallas (frame-top). */
 html.mdc .frame-top .patreon { display: none !important; }

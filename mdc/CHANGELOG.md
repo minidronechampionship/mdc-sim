@@ -23,6 +23,8 @@ Novedades: no (la lista nueva se ve sola).
   la trazada de referencia es la misma. Para volver a ofrecerlo, `inTrack` en `mdc/ghosts/index.json` y `regenerar.cjs`.
 - Fuera dos opciones de WebFPV que aquí no hacían nada: «Board top 3» en la fila Fantasma (el board está cerrado; quien la
   tuviera guardada pasa a su mejor vuelta) y «Mensajes de apoyo» en Avanzado (los avisos de donativos no salen).
+- «Novedades», sin el recuadro con «Atrás»: la lista va primero, se sale con el «Atrás» de la barra de abajo (más grande para
+  el dedo) o con Escape, y las flechas mueven la página.
 - Publicar pide decidir qué se cuenta al público: `mdc/PROCEDIMIENTOS.md`, «Novedades para el público», y lo comprueba
   `publicar.mjs antes`.
 
