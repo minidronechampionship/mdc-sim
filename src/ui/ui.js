@@ -304,6 +304,7 @@ import {
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
 import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems, mdcParaGuardar } from '../mdc/mdc.js';
 import { rondaTexto } from '../mdc/rondas.js'; /* MDC fork */
+import { novedadesPinta, novedadesTexto } from '../mdc/novedades.js'; /* MDC fork */
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -364,7 +365,7 @@ const SCREEN_ACTIONS = new Set([
   'courses', 'race', 'freestyle', 'pilot', 'quad', 'launch', 'standings', 'rates', 'pids', 'fc',
   'howto', 'tricks', 'credits', 'trackbuilder', 'trackbuilder-new', 'mapbuilder', 'builder', 'remix', 'editown',
   'choosepad', 'calibrate', 'calibrate-check', 'stickhelp', 'stickhelp-calibrate', 'stickhelp-check',
-  'advanced', 'vr', 'card-launch', 'mytimes', 'clubs', 'rounds', /* MDC fork: 'rounds' */
+  'advanced', 'vr', 'card-launch', 'mytimes', 'clubs', 'rounds', 'novedades', /* MDC fork: 'rounds', 'novedades' */
 ]);
 
 /*
@@ -527,6 +528,7 @@ const SCREEN_TITLES = {
   launch: 'Before you fly',
   /* MDC fork: read when shown, in the simulator's language. */
   get rounds() { return rondaTexto('rounds'); },
+  get novedades() { return novedadesTexto('titulo'); },
   standings: 'Standings',
   rates: 'Rates',
   pids: 'Tune',
@@ -555,6 +557,7 @@ const CRUMBS = {
   quad: ['Quad'],
   launch: ['Before you fly'],
   get rounds() { return [rondaTexto('rounds')]; }, /* MDC fork */
+  get novedades() { return [novedadesTexto('titulo')]; }, /* MDC fork */
   standings: ['Tracks', 'Standings'],
   rates: ['Settings', 'Rates'],
   pids: ['Quad', 'Tune'],
@@ -7646,6 +7649,18 @@ export class Ui {
     );
     this.screens.credits = credits;
 
+    /* MDC fork: what is new, for the pilots (src/mdc/novedades.js). Built as
+     * About is, the way out first; the words come when it is opened. */
+    const news = el('div', 'screen screen-page screen-credits screen-novedades');
+    this.newsHeading = el('h2', null, '');
+    this.newsLede = el('p', 'rates-lede', '');
+    this.newsRoll = el('div', 'credits-roll');
+    const newsBlock = wrapMenu();
+    this.newsMenu = newsBlock.menu;
+    this.newsHelp = newsBlock.help;
+    news.append(this.newsHeading, this.newsLede, newsBlock.stage, this.newsRoll);
+    this.screens.novedades = news;
+
     /*
      * The map screen. Cards rather than a row of text, and each card plays a
      * short flight through the world it offers.
@@ -11660,6 +11675,9 @@ export class Ui {
      * the front page already sends a pilot asking who is behind this, and
      * its note says the partners are in it.
      */
+    if (this.screen === 'novedades') { /* MDC fork */
+      return [{ label: 'Back', action: 'back' }];
+    }
     if (this.screen === 'credits') {
       return [
         {
@@ -13869,6 +13887,7 @@ export class Ui {
       quad: this.quadMenu,
       launch: this.launchMenu,
       rounds: this.roundsMenu, /* MDC fork */
+      novedades: this.newsMenu, /* MDC fork */
       standings: this.standingsMenu,
       mytimes: this.myTimesMenu,
       clubs: this.clubsMenu,
@@ -14294,6 +14313,7 @@ export class Ui {
       quad: this.quadHelp,
       launch: this.launchHelp,
       rounds: this.roundsHelp, /* MDC fork */
+      novedades: this.newsHelp, /* MDC fork */
       standings: this.standingsHelp,
       mytimes: this.myTimesHelp,
       clubs: this.clubsHelp,
@@ -26204,6 +26224,15 @@ export class Ui {
       return;
     }
     /* MDC fork (mdc/notes/CONTRACT.md 10): the Rounds screen and its rows. */
+    if (action === 'novedades') { /* MDC fork */
+      this.roomFrom = null;
+      this.returnTo = 'title';
+      this.show('novedades');
+      this.newsHeading.textContent = novedadesTexto('titulo');
+      this.newsLede.textContent = novedadesTexto('nota');
+      novedadesPinta(this.newsRoll);
+      return;
+    }
     if (action === 'rounds') {
       if (!this.roundsModel || this.roundsModel.pending) {
         return;

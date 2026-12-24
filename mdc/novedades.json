@@ -1,0 +1,121 @@
+[
+ {
+  "v": "1.1",
+  "fecha": "2026-12-24",
+  "ca": {
+   "t": "Les rondes de la final",
+   "l": [
+    "Vola les 18 curses a dues voltes de la final contra els seus pilots, o al lloc d'un d'ells. Els temps són els reals; la traçada és la d'un pilot de referència.",
+    "Manresa es corre a dues voltes, amb el vol real de nukel com a rival.",
+    "Estela i nom de cada fantasma, si els actives."
+   ]
+  },
+  "es": {
+   "t": "Las rondas de la final",
+   "l": [
+    "Vuela las 18 carreras a dos vueltas de la final contra sus pilotos, o en el lugar de uno de ellos. Los tiempos son los reales; la trazada es la de un piloto de referencia.",
+    "Manresa se corre a dos vueltas, con el vuelo real de nukel como rival.",
+    "Estela y nombre de cada fantasma, si los activas."
+   ]
+  },
+  "en": {
+   "t": "The rounds of the final",
+   "l": [
+    "Fly the 18 two-lap races of the final against their pilots, or in the place of one of them. The times are the real ones; the line is a reference pilot’s.",
+    "Manresa is now a two-lap race, with nukel’s real flight as your rival.",
+    "A trail and a name for every ghost, if you turn them on."
+   ]
+  }
+ },
+ {
+  "v": "1.0.7",
+  "fecha": "2026-12-24",
+  "ca": {
+   "t": "La VR, només quan la demanes",
+   "l": [
+    "Al mòbil es comença sempre a la pantalla. El botó «VR» val només per a aquella vegada."
+   ]
+  },
+  "es": {
+   "t": "La VR, solo cuando la pides",
+   "l": [
+    "En el móvil se empieza siempre en pantalla. El botón «VR» vale solo para esa vez."
+   ]
+  },
+  "en": {
+   "t": "VR only when you ask for it",
+   "l": [
+    "On a phone you always start on the screen. The “VR” button counts for that one time only."
+   ]
+  }
+ },
+ {
+  "v": "1.0.6",
+  "fecha": "2026-12-23",
+  "ca": {
+   "t": "La biblioteca, més de debò",
+   "l": [
+    "Més detalls de la sala, més llum a les portes i la sortida amb els seus tres panells de color."
+   ]
+  },
+  "es": {
+   "t": "La biblioteca, más de verdad",
+   "l": [
+    "Más detalles de la sala, más luz en las puertas y la salida con sus tres paneles de color."
+   ]
+  },
+  "en": {
+   "t": "The library, closer to the real one",
+   "l": [
+    "More detail in the hall, brighter gates, and the start with its three coloured panels."
+   ]
+  }
+ },
+ {
+  "v": "1.0.5",
+  "fecha": "2026-12-23",
+  "ca": {
+   "t": "Vola amb ulleres VR",
+   "l": [
+    "Tres maneres de veure-ho: FPV, FPV 3D i VR.",
+    "Mode fàcil amb els comandaments de les ulleres, per a qui no ha volat mai."
+   ]
+  },
+  "es": {
+   "t": "Vuela con gafas VR",
+   "l": [
+    "Tres maneras de verlo: FPV, FPV 3D y VR.",
+    "Modo fácil con los mandos de las gafas, para quien no ha volado nunca."
+   ]
+  },
+  "en": {
+   "t": "Fly with a VR headset",
+   "l": [
+    "Three ways to see it: FPV, FPV 3D and VR.",
+    "An easy mode with the headset’s controllers, for people who have never flown."
+   ]
+  }
+ },
+ {
+  "v": "1.0",
+  "fecha": "2026-12-22",
+  "ca": {
+   "t": "El circuit de la final, al teu navegador",
+   "l": [
+    "La Biblioteca UPC de Manresa, per volar-la gratis i sense instal·lar res. En català, castellà i anglès."
+   ]
+  },
+  "es": {
+   "t": "El circuito de la final, en tu navegador",
+   "l": [
+    "La Biblioteca UPC de Manresa, para volarla gratis y sin instalar nada. En catalán, castellano e inglés."
+   ]
+  },
+  "en": {
+   "t": "The track of the final, in your browser",
+   "l": [
+    "The UPC Library in Manresa, free to fly with nothing to install. In Catalan, Spanish and English."
+   ]
+  }
+ }
+]

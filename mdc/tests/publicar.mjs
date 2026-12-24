@@ -14,6 +14,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RAIZ, correr, libreta } from './comun.mjs';
 import { SECRETOS } from './pr.mjs';
+import { fallosDeForma, novedadDe } from './novedades.mjs';
 
 const SITIO = { staging: 'https://sim-staging.minidronechampionship.com', production: 'https://sim.minidronechampionship.com' };
 /* Lo que cambia al cerrar una versión: lo único que puede diferir de lo que se ha probado en sim-staging. */
@@ -63,6 +64,11 @@ async function antes() {
   const d = new Date();
   const hoy = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   comprobar('el CHANGELOG la abre con la fecha de hoy', num === v.MDC_VERSION && fecha.trim() === hoy, { changelog: `${num} — ${fecha}`, version: v.MDC_VERSION, hoy });
+  const novedades = JSON.parse(git('show', 'HEAD:mdc/novedades.json'));
+  const forma = fallosDeForma(novedades);
+  comprobar('las novedades para el público, en los tres idiomas', forma.length === 0, forma);
+  const cuenta = novedadDe(novedades, git('show', 'HEAD:mdc/CHANGELOG.md'), v.MDC_VERSION, hoy);
+  comprobar('se ha decidido qué se cuenta de esta versión al público', !cuenta.fallo, cuenta.fallo);
   const etiquetas = lineas(git('tag', '--list', 'v*')).concat(lineas(git('ls-remote', '--tags', 'origin')).map((l) => l.split('refs/tags/')[1]?.replace('^{}', '')));
   comprobar(`v${v.MDC_VERSION} no está publicada ya`, !etiquetas.includes(`v${v.MDC_VERSION}`));
 
@@ -102,6 +108,7 @@ Lo que tiene que mirar una persona en ${SITIO.staging}/mdc/load.html:
   [ ] en catalán, castellano e inglés, sin textos cortados
   [ ] entrar desde la web de la MDC y volver
   [ ] lo que diga el CHANGELOG de esta versión
+  [ ] el texto para el público: ${cuenta.texto || cuenta.fallo}
   [ ] el visto bueno de la MDC, dicho ahora y para esta versión`);
 }
 

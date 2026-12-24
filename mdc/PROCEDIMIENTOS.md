@@ -65,13 +65,15 @@ para volver a traer esos cambios habrá que revertir antes ese revert.
 vale. No se publica el día de una carrera ni la víspera, salvo para arreglar algo roto.
 
 1. **Probada en sim-staging.** Todo lo que se publica ha estado antes ahí.
-2. **Cerrar la versión** en `staging`: `MDC_VERSION` y `MDC_RELEASED = true` en `src/mdc/version.js`, la fecha de hoy en el
+2. **Decidir el número de versión y qué se cuenta al público** ([Novedades para el público](#novedades-para-el-público)).
+   **Cerrar la versión** en `staging`: `MDC_VERSION` y `MDC_RELEASED = true` en `src/mdc/version.js`, la fecha de hoy en el
    CHANGELOG, commit `X.Y: Publicación` y `git push origin staging`. Es lo único que puede no haber pasado por
    sim-staging.
 3. **`node mdc/tests/publicar.mjs antes`**. Mira que:
    - estás en `staging`, limpia y subida;
    - la versión está cerrada, es de hoy y no se ha publicado ya;
    - la base de WebFPV está anotada y es la de verdad;
+   - está decidido qué se cuenta al público, en los tres idiomas o con el motivo de no contarlo;
    - `production` puede avanzar sin forzar;
    - lo que se publica es lo que sim-staging está sirviendo;
    - no se cuela ninguna clave;
@@ -81,7 +83,8 @@ vale. No se publica el día de una carrera ni la víspera, salvo para arreglar a
 4. **Las casillas que mira una persona**, que esa orden enseña al final: volar una vuelta, una emisora de verdad, el
    sonido, un móvil, los tres idiomas y la ida y vuelta con la web. Lo que no se haya podido probar se dice al pedir el
    visto bueno; no se da por bueno.
-5. **PARAR y pedir el visto bueno**, diciendo la versión, qué cambia y qué no se ha probado.
+5. **PARAR y pedir el visto bueno**, diciendo la versión, qué cambia, qué no se ha probado y
+   **el texto para el público**.
 6. **Publicar:**
    ```
    git push origin staging:production
@@ -95,6 +98,22 @@ vale. No se publica el día de una carrera ni la víspera, salvo para arreglar a
    La web de la MDC carga este mismo simulador dentro de las gafas (`/sim/`): entrar también desde ella.
 8. Si cambió el circuito, copiar el JSON a la web de la MDC.
 9. Empezar la siguiente en `staging`: `MDC_VERSION` nueva, `MDC_RELEASED = false` y su entrada «en preparación».
+
+### Novedades para el público
+
+Además del CHANGELOG, que es para nosotros, cada versión decide qué se cuenta fuera: «Novedades», en la web y en el simulador.
+
+- **Se cuenta** lo que alguien nota al volar o al usar la web: un título y una a tres frases cortas, sin palabras técnicas ni
+  nombres de ficheros. Se dice lo que hay, con sus límites si los tiene.
+- **No se cuenta:** nada de seguridad (ni que se ha arreglado un fallo de seguridad), acuerdos o cambios con patrocinadores,
+  datos o cambios de una persona sin su permiso, trabajo interno (tests, documentos, despliegue) ni promesas de lo que vendrá.
+- **En catalán, castellano e inglés**, con la fecha del día en que se publica y la última versión arriba.
+- **Si no hay nada que contar**, en la entrada del CHANGELOG va una línea `Novedades: no (motivo).` Este repositorio es público:
+  el motivo también se lee, así que no se explica ahí lo que no se puede contar.
+- **El texto lo aprueba la MDC**, en castellano como mínimo, a la vez que da permiso para publicar esa versión.
+
+Los textos están en `mdc/novedades.json`. El simulador los enseña en «Novedades», y la web los lee por `/sim/`: publicado el
+simulador, salen en los dos sitios sin publicar la web. El formato lo comprueba `mdc/tests/novedades.mjs`.
 
 ### Volver atrás
 

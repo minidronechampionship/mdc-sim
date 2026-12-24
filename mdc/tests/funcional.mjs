@@ -51,6 +51,16 @@ async function ficheros() {
   comprobar('la versión es la primera del CHANGELOG', m && m[1] === v.MDC_VERSION, { version: v.MDC_VERSION, changelog: m && m[1] });
   comprobar('«en pruebas» o publicada, como dice el CHANGELOG', m && /en preparación/.test(m[2]) === !v.MDC_RELEASED,
     { MDC_RELEASED: v.MDC_RELEASED, changelog: m && m[2] });
+  const { fallosDeForma, novedadDe } = await modulo('mdc/tests/novedades.mjs');
+  const lista = JSON.parse(leer('mdc/novedades.json'));
+  comprobar('novedades: en los tres idiomas y en orden', fallosDeForma(lista).length === 0, fallosDeForma(lista));
+  const una = lista[0];
+  comprobar('novedades: sin un idioma, con código o repetida, se nota', fallosDeForma([{ ...una, ca: undefined }]).length > 0
+    && fallosDeForma([{ ...una, es: { t: '<b>', l: una.es.l } }]).length > 0 && fallosDeForma([una, una]).length > 0);
+  comprobar('novedades: publicar pide el texto o el motivo, no las dos cosas ni ninguna', Boolean(!novedadDe([una], `## ${una.v} — x\n`, una.v, una.fecha).fallo
+    && novedadDe([una], `## ${una.v} — x\n`, una.v, '2000-01-01').fallo && novedadDe([una], '## 9.9 — x\n', '9.9', una.fecha).fallo
+    && !novedadDe([una], '## 9.9 — x\n\nNovedades: no (solo tests).\n', '9.9', una.fecha).fallo
+    && novedadDe([una], `## ${una.v} — x\n\nNovedades: no (solo tests).\n`, una.v, una.fecha).fallo));
 
   const { TRACKS, MENU_TRACKS } = await modulo('src/render/tracks.js');
   const ids = [...TRACKS, ...MENU_TRACKS].map((t) => t.id);
@@ -298,6 +308,18 @@ async function menus() {
       await p.until("window.__ui.screen === 'title'", 5000);
       comprobar(`«Atrás» desde ${pantalla} vuelve al título, no a las cartas de modos`, await p.evaluate('window.__ui.craftGate !== true'));
     }
+    /* «Novedades»: en su sitio, en el idioma del simulador, y sin pedirse hasta abrirla. */
+    const leidas = () => p.red.filter((u) => /novedades\.json/.test(u)).length;
+    const antesDeAbrir = leidas();
+    await p.accion('novedades');
+    await p.until("window.__ui.screen === 'novedades' && window.__ui.newsRoll.querySelector('h3')", 5000);
+    await apuntar('novedades');
+    const nov = await p.evaluate("(() => { const u = window.__ui, s = u.screens.novedades; return { titulo: s.querySelector('h2').textContent, uno: s.querySelector('.credits-roll h3').textContent, cuantas: s.querySelectorAll('.mdc-novedad').length, seVe: s.offsetHeight > 0 }; })()");
+    const debe = JSON.parse(leer('mdc/novedades.json'));
+    comprobar('«Novetats» enseña la lista en catalán, y solo se pide al abrirla', antesDeAbrir === 0 && leidas() === 1 && nov.seVe && nov.titulo === 'Novetats'
+      && nov.uno === debe[0].ca.t && nov.cuantas === debe.length && fin.novedades === 'Novetats', { antesDeAbrir, leidas: leidas(), ...nov, fila: fin.novedades });
+    await p.accion('back');
+    comprobar('«Atrás» desde Novedades vuelve al título', (await p.pantalla()) === 'title' && await p.evaluate('window.__ui.craftGate !== true'));
     comprobar('solo se vuela el whoop', await p.evaluate("(() => { const u = window.__ui; u.act('quad'); const r = u.items().find((x) => x.label === 'Aircraft'); u.act('back'); return u.settings.airframe === 'whoop65' && r.action === 'noop'; })()"));
 
     /* Escape en el título no lleva a ningún sitio. */

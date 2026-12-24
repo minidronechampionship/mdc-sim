@@ -9707,7 +9707,7 @@ export async function boot({ loading, bootStart, mapId }) {
      */
     /* 'advanced' holds Render scale and the frame cap, both settings
      * changes that can land here (MENUS-PLAN.md 2.3). */
-    const STAY_SCREENS = ['pilot', 'advanced', 'quad', 'launch', 'rates', 'paused', 'title', 'credits'];
+    const STAY_SCREENS = ['pilot', 'advanced', 'quad', 'launch', 'rates', 'paused', 'title', 'credits', 'novedades']; /* MDC fork: 'novedades' */
     const stayScreen = STAY_SCREENS.includes(ui.screen) ? ui.screen : null;
     const stayMode = keepPlace ? mode : 'title';
     swapInFlight = true;

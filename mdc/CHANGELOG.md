@@ -12,6 +12,15 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.2 — en preparación
+
+Novedades: no (la lista nueva se ve sola).
+
+- **«Novedades»** en el título, encima de «Acerca de»: lo que ha cambiado, contado a quien vuela, en catalán, castellano e
+  inglés. Los textos, en `mdc/novedades.json`; la web de la MDC lee el mismo fichero. No sale dentro de las gafas.
+- Publicar pide decidir qué se cuenta al público: `mdc/PROCEDIMIENTOS.md`, «Novedades para el público», y lo comprueba
+  `publicar.mjs antes`.
+
 ## 1.1 — 2026-12-24
 
 - **Carrera a 2 vueltas** en el circuito de Manresa, como la final: «Antes de volar» enseña Vueltas 2 (o Práctica) y el

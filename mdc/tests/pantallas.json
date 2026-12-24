@@ -4,6 +4,7 @@
   "rounds",
   "quad",
   "pilot",
+  "novedades",
   "credits",
   "mdc-webfpv",
   "host-back"
@@ -87,6 +88,9 @@
   "paypal",
   "instagram",
   "wiki",
+  "back"
+ ],
+ "novedades": [
   "back"
  ],
  "launch": [

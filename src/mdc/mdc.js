@@ -23,6 +23,7 @@
 import { MDC_EDITION } from '../steam/edition.js';
 import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
 import { currentLanguage } from '../i18n/i18n.js';
+import { novedadesTexto } from './novedades.js';
 import { estelaFila } from './estela.js';
 
 export { MDC_EDITION };
@@ -123,6 +124,13 @@ export function mdcItems(rows, screen) {
     }
   } else if (screen === 'rounds' && out.length > 1) {
     out.splice(out.length - 1, 0, estelaFila(screen));
+  }
+  /* «Novedades», encima de «Acerca de». Dentro de las gafas no: es una página para leer. */
+  if (screen === 'title' && !gafas.dentro) {
+    const at = out.findIndex((r) => r && r.action === 'credits');
+    if (at >= 0) {
+      out.splice(at, 0, { label: novedadesTexto('titulo'), action: 'novedades', note: novedadesTexto('nota') });
+    }
   }
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de
