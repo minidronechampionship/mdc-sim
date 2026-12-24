@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.1 — en preparación
+## 1.1 — 2026-12-24
 
 - **Carrera a 2 vueltas** en el circuito de Manresa, como la final: «Antes de volar» enseña Vueltas 2 (o Práctica) y el
   HUD dice «Vuelta 1/2». Lo fija el circuito (`race.laps` en el documento); los demás circuitos siguen igual.
