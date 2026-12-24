@@ -253,9 +253,9 @@ const SIN_TACTIL = "Object.defineProperty(Navigator.prototype, 'maxTouchPoints',
 /* Sin las gafas que haya conectadas al ordenador, que cambian los menús. Las simuladas se ponen después. */
 const SIN_GAFAS = "Object.defineProperty(navigator, 'xr', { configurable: true, writable: true, value: undefined })";
 async function navegador({ ancho = 960, alto = 540, semilla = [] } = {}) {
-  /* Se abre en un fichero de texto, para oír la red desde la primera petición del simulador. */
+  /* Se abre en un fichero de texto (con extensión: sin ella, Chrome lo descarga), para oír la red desde la primera petición del simulador. */
   const p = await openPage({
-    root: RAIZ, width: ancho, height: alto, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, ...semilla],
+    root: RAIZ, width: ancho, height: alto, url: '/mdc/novedades.json', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, ...semilla],
   });
   const red = [];
   p.cdp.onEvent((m) => {
