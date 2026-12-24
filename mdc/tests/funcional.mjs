@@ -294,6 +294,14 @@ async function tele() {
     };
     const mira = () => p.evaluate('window.__tele().estado()');
     const tecla = (key) => p.evaluate(`void window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`);
+    /* Una música sonando de verdad: la de los menús o una de las de vuelo. */
+    const suena = async (cual) => {
+      const es = cual === 'menu' ? '/chillhouse3\\./.test(m.el.src)' : '!/chillhouse3\\./.test(m.el.src)';
+      await p.until(`(() => { const m = window.__audio.music; return m.context === '${cual}' && m.el && !m.el.paused && m.el.currentTime > 0 && ${es}; })()`, 8000).catch(() => {});
+      return p.evaluate(`(() => { const m = window.__audio.music; return { bien: m.context === '${cual}' && Boolean(m.el) && !m.el.paused && m.el.currentTime > 0 && ${es}, es: m.el && m.el.src.split('/').pop() }; })()`);
+    };
+    await p.tap('ArrowDown'); /* el primer gesto, que es el que deja sonar */
+    const musica = [await suena('menu')];
     await p.accion('rounds');
     await p.accion('rounds-heat:h30r1');
     const filas = (await p.filas()).map((f) => f.id);
@@ -305,6 +313,7 @@ async function tele() {
     comprobar('retransmisión: la presentación, con lo de antes de la carrera, y la inicial si no llega la foto', cartas.cartas.join() === [
       'Blessed|B|8º · 156 puntos|33.78 s · 1ª|Ganó la 1ª ronda', 'Jaume|J|3º · 188 puntos|42.22 s · 6ª|Ganó la 3ª ronda',
       'Dr. Whoop|D|2º · 212 puntos|34.06 s · 2ª|3º en dos rondas'].join() && cartas.menu === 'hidden', cartas);
+    musica.push(await suena('flight'));
     await tecla('Enter');
     await p.sleep(400);
     const corre = await mira();
@@ -403,6 +412,8 @@ async function tele() {
     await tecla('Escape');
     await p.sleep(300);
     comprobar('retransmisión: al salir, el menú de la manga y ninguna ronda armada', await p.evaluate("!window.__tele() && !document.querySelector('.mdc-tv') && window.__ui.screen === 'rounds' && window.__ui.roundsHeat === 'h30r1' && !window.__roundPack()"));
+    musica.push(await suena('menu'));
+    comprobar('retransmisión: suena la música de vuelo, y al salir vuelve la de los menús', musica.every((m) => m.bien), musica);
     const indice = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/index.json'), 'utf8'));
     const datos = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/pilotos.json'), 'utf8'));
     const malas = [];

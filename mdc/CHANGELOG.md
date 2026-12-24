@@ -17,10 +17,11 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - **Ver retransmisión**, debajo de «Volar con todos» en cada manga de las rondas: la carrera vista desde diez cámaras fijas, que
   cambian solas o se eligen, con un mapa, la clasificación con las diferencias y el nombre, la foto y el rastro de cada piloto. Se para,
   va a ¼ o a ½ y salta adelante y atrás. Empieza presentando a los pilotos: su foto de la web, la temporada antes de esa
-  carrera y su mejor vuelta del día hasta entonces, para no contar el final. También se puede ir detrás de cada dron, y al tocar a
-  un piloto en la clasificación la cámara lo sigue a él. «Ocultar» deja solo la carrera hasta que se toca la pantalla. En el ordenador y en el móvil (de pie, el mapa va pequeño y crece al
-  tocarlo); en las gafas, no. En `src/mdc/tele.js`; los datos de los pilotos se rehacen con `mdc/tools/pilotos_tv.py`, y el mapa,
-  esquemático y en oscuro como la maqueta de la web, con el circuito (`mdc/tools/planta.cjs`).
+  carrera y su mejor vuelta del día hasta entonces, para no contar el final. Suena la música de vuelo. También se puede ir detrás
+  de cada dron, y al tocar a un piloto en la clasificación la cámara lo sigue a él. «Ocultar» deja solo la carrera hasta que se
+  toca la pantalla. En el ordenador y en el móvil (de pie, el mapa va pequeño y crece al tocarlo); en las gafas, no. En
+  `src/mdc/tele.js`; los datos de los pilotos se rehacen con `mdc/tools/pilotos_tv.py`, y el mapa, esquemático y en oscuro como
+  la maqueta de la web, con el circuito (`mdc/tools/planta.cjs`).
 - **Los pilotos de las rondas, en whoop** con los aros de su color, y no en el quad de 5 pulgadas (`src/mdc/fantasma-whoop.js`).
 - **Las estanterías del piso de arriba, iguales** y separadas de las ventanas, con el pasillo por detrás. Miden 2,10 m de largo,
   lo más que dejan los vuelos registrados; tres se quedan en 1,60 m porque los drones pasan a su lado.

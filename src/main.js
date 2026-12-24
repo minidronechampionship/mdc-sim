@@ -1396,6 +1396,8 @@ export async function boot({ loading, bootStart, mapId }) {
     autoScale.setFloor(autoFloorFor(ui.settings));
   }
   const audio = new MotorAudio();
+  /* MDC fork: the open broadcast, if any (teleVe). Declared here because the music asks for it from the first wake. */
+  let tele = null;
   /* The lap time said out loud. Beside the audio because it answers to the
    * same Sound switch and Volume, but not in its graph: see voice.js. */
   const lapVoice = new LapVoice();
@@ -1455,7 +1457,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * flight. */
   ui.onScreenChange = () => {
     if (typeof audio.setMusicContext === 'function') {
-      audio.setMusicContext(ui.flying() ? 'flight' : 'menu');
+      audio.setMusicContext(ui.flying() || tele ? 'flight' : 'menu'); /* MDC fork: a broadcast plays the flight's */
     }
   };
 
@@ -4689,7 +4691,6 @@ export async function boot({ loading, bootStart, mapId }) {
    * by it: it has its own pack and clock, borrows the rigs and the harness
    * camera, and gives both back when it closes.
    */
-  let tele = null;
   let teleAbriendo = false;
   async function teleVe(heatId) {
     const set = rounds;
@@ -4722,6 +4723,7 @@ export async function boot({ loading, bootStart, mapId }) {
         tono: (n) => salidaTono(audio, n > 0 ? SALIDA_CORTO : SALIDA_LARGO),
         alCerrar: () => {
           tele = null;
+          ui.onScreenChange();
           camOverride = null;
           shell.quad.visible = vista;
           parkRoundRigs();
@@ -4729,6 +4731,7 @@ export async function boot({ loading, bootStart, mapId }) {
           ui.padRearm = true;
         },
       });
+      ui.onScreenChange(); /* the flight's music, from the presentation on */
       return true;
     } finally {
       teleAbriendo = false;
@@ -12741,7 +12744,7 @@ export async function boot({ loading, bootStart, mapId }) {
      * page that has not changed screen since it loaded: the first gesture
      * reaches wakeAudio, not show(). */
     if (typeof audio.setMusicContext === 'function') {
-      audio.setMusicContext(ui.flying() ? 'flight' : 'menu');
+      audio.setMusicContext(ui.flying() || tele ? 'flight' : 'menu'); /* MDC fork: a broadcast plays the flight's */
     }
     if (typeof audio.musicStatus === 'function') {
       ui.setMusicNow(audio.musicStatus());
