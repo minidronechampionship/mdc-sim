@@ -12,6 +12,13 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.3.1 — en preparación
+
+Novedades: no (un detalle de una fila).
+
+- Rondas: una tele amarilla al lado de «Ver retransmisión».
+- Tests: el navegador ya no abre `/LICENSE`, que se descargaba en cada pasada.
+
 ## 1.3 — 2026-12-24
 
 - **Ver retransmisión**, debajo de «Volar con todos» en cada manga de las rondas: la carrera vista desde diez cámaras fijas, que
