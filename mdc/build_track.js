@@ -100,6 +100,16 @@ function buildMdc() {
   var SHELF = { look: 'shelf', color: '#e4e4df', muted: true }, SHELF_DARK = { look: 'shelf', color: '#34363b', muted: true };   // fix round 4: muted books everywhere (race DVR 55-56, 62.9)
   // fix round 4: ground-floor and east-room shelving is grey metal with pale, muted books (race DVR 42.3-43.3, 45.4, 47.9, 59.2)
   var SHELF_GREY = { look: 'shelf', color: '#b9bcbe', muted: true }, SHELF_GREY_DARK = { look: 'shelf', color: '#4a4d52', muted: true };
+  // Las estanterías del piso de arriba, todas iguales (el piloto, 24-12-2026): 1,4 m de largo y 2,1 de alto, de metal gris,
+  // con testero de cristal hacia la sala y separadas de los cristales de fuera, con el pasillo por detrás. En la real eran más
+  // largas; este es el largo que deja libre el paso de todos los vuelos registrados. `carteles`: el número del primero.
+  var EST_LARGO = 1.4, EST_OESTE = 1.6, EST_ESTE = 0.8;   // el pasillo de cada ala, entre el cristal y la estantería
+  function estanteria(ala, y, carteles) {
+    var O = ala === 'oeste', x0 = O ? EST_OESTE : r(FW - EST_ESTE - EST_LARGO), x1 = r(x0 + EST_LARGO), xt = O ? x1 : r(x0 - 0.03);
+    shelfX(x0, x1, y, UF, 2.1, 'grey');
+    box('Bookshelf glass end', xt, r(xt + 0.03), y - 0.24, y + 0.24, UF + 0.03, UF + 2.18, { color: '#9fc4cc' });
+    if (carteles) [-0.12, 0.12].forEach(function (d, w) { banner('Bookshelf label', O ? r(xt + 0.045) : r(xt - 0.015), y + d, UF + 1.45, 0.17, 0.24, N_, '#fbfbf8', String(carteles + w), '#3a3f46'); });
+  }
   // A bookshelf unit running along x (E-W) or along y.
   function shelfX(x0, x1, y, z0, h, dark) { return box('Bookshelf', x0, x1, y - 0.18, y + 0.18, z0, z0 + (h || 2), dark === 'grey' ? SHELF_GREY : dark === 'greydark' ? SHELF_GREY_DARK : dark ? SHELF_DARK : SHELF); }
   function shelfY(x, y0, y1, z0, h) { return box('Bookshelf', x - 0.18, x + 0.18, y0, y1, z0, z0 + (h || 2), SHELF); }
@@ -721,23 +731,21 @@ function buildMdc() {
   // upper west room (race DVR only; partitions unknown, none built)
   tbl(4.2, 18.4, UF, 0, '#f4f4f0');                                              // table carrying the start-room pole
   tbl(5.1, 15.4, UF, N_, '#f4f4f0'); chair(4.55, 15.4, UF, 0);
-  for (k = 0; k < 6; k++) shelfX(1.6, 3.0, 13.6 + 1.2 * k, UF, 2.1, k < 3);              // stacks between the window corridor and the lattice-side tables
-  shelfX(1.6, 3.0, 11.3, UF, 2.4); shelfX(1.6, 3.0, 12.9, UF, 2.4);
+  for (k = 0; k < 6; k++) estanteria('oeste', r(13.6 + 1.2 * k));              // stacks between the window corridor and the lattice-side tables
+  estanteria('oeste', 11.3); estanteria('oeste', 12.9);
   box('Orange light on the aisle floor (self-lit, local)', 0.2, 3.0, 11.5, 12.7, UF + 0.052, UF + 0.058, { color: '#ff8a3a', emissive: '#ff6a1a', glow: 0.55, solid: false });              // the narrow aisle behind door D-W3
   // Sala de los aros: fila seguida de estanterías desde la ventana de la esquina hasta el pasillo del hexágono, con testero
   // de cristal y dos carteles cada una (DJI 0002, 35-66 s: 23 y 24, 25 y 26...). Eran cuatro, y quedaban huecos a los lados.
   [0.95, 2.2, 3.45, 4.75, 6.05, 7.35, 8.65, 9.95].forEach(function (y, q) {
-    shelfX(0.5, 2.5, y, UF, 2.1, q === 4 || q === 5 || q === 7);
-    box('Bookshelf glass end', 2.5, 2.53, y - 0.24, y + 0.24, UF + 0.03, UF + 2.18, { color: '#9fc4cc' });
-    [-0.12, 0.12].forEach(function (d, w) { banner('Bookshelf label', 2.545, y + d, UF + 1.45, 0.17, 0.24, N_, '#fbfbf8', String(23 + 2 * q + w), '#3a3f46'); });
+    estanteria('oeste', y, 23 + 2 * q);
   });
   [8.95, 10.35].forEach(function (y) { tbl(5.35, y, UF, N_, '#f4f4f0'); chair(4.8, y - 0.35, UF, 0); chair(4.8, y + 0.35, UF, 0); });   // las mesas siguen junto a la celosía
   tbl(5.35, 4.9, UF, N_, '#f4f4f0'); chair(5.35, 5.85, UF, S_); chair(5.35, 3.95, UF, N_);   // ring room table, yellow chairs
   tbl(4.5, 0.85, UF, 0, '#f4f4f0'); chair(4.2, 1.45, UF, S_); chair(4.85, 1.45, UF, S_);   // mesa blanca ante la tela BETAFPV (DJI 0002, 35 s)
   // upper east room: one long dark bookshelf room
   var es = [2.6, 4.0, 13.8, 15.0, 16.2];
-  for (k = 0; k < es.length; k++) shelfX(18.0, 21.5, es[k], UF, 2.1, es[k] > 20 ? 'greydark' : 'grey');          // black frames north of the stair (76.05; DJIG0382 85.3-85.7)
-  for (k = 0; k < 4; k++) shelfX(20.0, 21.6, 6.4 + 1.5 * k, UF, 2.1, 'grey');   // repair round: all pale grey (race DVR 59.1-59.4 has no dark unit on the right) //             // 59.05-59.5: the nearest are black-framed, the rest pale grey
+  for (k = 0; k < es.length; k++) estanteria('este', es[k]);
+  for (k = 0; k < 4; k++) estanteria('este', r(6.4 + 1.5 * k));   // los drones pasan a medio metro de sus testeros
   tbl(16.9, 9.7, UF, N_, '#f4f4f0'); chair(17.45, 9.7, UF, W_);
   // Pilot note 19 (20 Dec): the purple pole stands ON a table. A block of dark-top tables just inside door D-E2, north-east
   // of the door axis, the pole on its far (north-east) corner; the lap flies low over the top (race DVR 59.25-59.35,
@@ -841,9 +849,7 @@ function buildMdc() {
   chair(19.15, 23.05, UF, N_, '#3a3d42');
   // estanterías negras con testero de cristal y sus dos carteles, como las de la otra ala
   [28.5, 29.75, 31.0].forEach(function (y, q) {
-    shelfX(18.4, 21.4, y, UF, 2.1, 'greydark');
-    box('Bookshelf glass end', 18.37, 18.4, y - 0.24, y + 0.24, UF + 0.03, UF + 2.18, { color: '#9fc4cc' });
-    [-0.12, 0.12].forEach(function (d, w) { banner('Bookshelf label', 18.355, y + d, UF + 1.45, 0.17, 0.24, N_, '#fbfbf8', String(75 + 2 * q + w), '#3a3f46'); });
+    estanteria('este', y, 75 + 2 * q);
   });
   // mesas con mampara a lo largo de la celosía
   [24.6, 29.2, 32.6].forEach(function (y) {
@@ -900,6 +906,9 @@ function buildMdc() {
   // turned 40 degrees on the corner itself, which read as a small tag from the gallery.
   // Edición MDC: en la barandilla del final de la galería, de cara a la pared de la pantalla (el piloto).
   banner("Banner 'GEMFAN'", (LW + 0.06 + VW) / 2, GE - 0.07, UF - 0.2, 2.4, 1.35, E_, '#f8f8f6', 'GEMFAN', '#1d2a5a').mirror = true;
+  // La tira de led rígida, roja, de la esquina de la galería a la pared del fondo (el piloto, 24-12-2026): después de la bandera hay
+  // que subir por encima. A la altura del borde de la barandilla; los vuelos registrados la cruzan 46 cm más arriba.
+  box('Rigid LED bar over the climb', VW - 0.02, VW + 0.02, 0, GE, UF + 1.1, UF + 1.14, { color: '#ff3a30', emissive: '#ff2418', glow: 2.6 });
   // Edición MDC: las bandas de cuadros rojos y blancos a cada lado de las pancartas de iFlight (dos columnas de cuadros).
   function iflightChecks(x, y, side) {
     var Q = 0.15, ends = [-1, 1], e, col, row;
@@ -948,7 +957,7 @@ function buildMdc() {
   add('block', "Aisle banner: 'DRONE'", 0.13, 12.58, UF + 0.4, N_, { width: 1.22, depth: 0.02, height: 0.52 }, { look: 'banner', color: '#1b1d22', text: 'DRONE', textColor: '#ff6a1a', fill: true, solid: false });
   banner("Aisle banner: 'CHAMPIONSHIP'", 0.13, 12.58, UF + 0.14, 1.2, 0.2, N_, '#1b1d22', 'CHAMPIONSHIP', '#cfe0ff');
   // 13. Tela 'BETAFPV' tendida entre los testeros de las dos primeras estanterías, de cara a la puerta (DJI 0002, 35-40 s)
-  banner("Cloth 'BETAFPV'", 2.6, 1.55, UF + 0.25, 1.7, 1.05, N_, '#f8f8f6', 'BETAFPV', '#1f6fd6');
+  banner("Cloth 'BETAFPV'", r(EST_OESTE + EST_LARGO + 0.1), 1.55, UF + 0.25, 1.7, 1.05, N_, '#f8f8f6', 'BETAFPV', '#1f6fd6');
   // posters on door jambs (blue ring posters at D-W1 and D-W3, blue sign at D-E6): no legible text
   panel('Blue ring poster', LW + 0.12, 3.05, UF + 1.3, 0.3, 0.42, N_, { color: '#2f7fe0' });
   panel('Blue ring poster', LW + 0.12, 11.45, UF + 1.3, 0.3, 0.42, N_, { color: '#2f7fe0' });
