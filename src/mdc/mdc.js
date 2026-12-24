@@ -131,13 +131,13 @@ export function mdcItems(rows, screen) {
 const gafas = { dentro: false, hay: false };
 
 /*
- * TELÉFONOS. Chrome en Android dice que hay VR en cualquier teléfono, por si se
- * mete en unas gafas de cartón (Cardboard): con el botón «VR» se quedaba elegido
- * ese modo y desde entonces «Volar» partía la pantalla en dos. En un teléfono o
- * una tableta no se ofrece, ni se usa el modo que quedara guardado. Las gafas de
- * verdad también son Android (Quest, Pico, Android XR): si se nombran como tales,
- * o si no se sabe qué es, todo sigue como estaba. La web tiene la misma regla
- * (public/vr.js).
+ * TELÉFONOS. Un teléfono Android vuela en su pantalla y también en VR, metido en
+ * unas gafas de cartón (Cardboard), y Chrome dice que hay gafas las tenga o no.
+ * Ahí la VR solo se abre si se pide: el botón «VR» vale para esa vez, el modo
+ * elegido en las opciones de VR vale para la visita, y al volver a cargar se
+ * empieza siempre en la pantalla (src/main.js). Unas gafas de verdad también son
+ * Android (Quest, Pico, Android XR): si se nombran como tales, o si no se sabe
+ * qué es, recuerdan el modo como siempre.
  */
 export async function mdcTelefono(nav = navigator) {
   const ua = nav.userAgent || '';

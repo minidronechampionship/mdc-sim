@@ -12889,6 +12889,7 @@ export async function boot({ loading, bootStart, mapId }) {
     },
     onEnd: () => {
       gogglesUp = false;
+      acabaLaVez();
       mdcGafas({ dentro: false });
       clearInterval(minder);
       hushForGoggles(false);
@@ -12967,6 +12968,17 @@ export async function boot({ loading, bootStart, mapId }) {
     }
   };
   syncGoggles();
+  /* MDC: on a phone the VR button is for that once, and Fly stays on the page
+   * afterwards. A mode picked in VR options lasts for the visit. */
+  let soloEstaVez = false;
+  function acabaLaVez() {
+    if (soloEstaVez) {
+      soloEstaVez = false;
+      ui.settings.vrMode = 'web';
+      syncGoggles();
+      saveSettings(ui.settings);
+    }
+  }
   /*
    * On the way into a flight, with a headset mode picked: 'in' when it is
    * starting, 'press' when the browser would refuse because this did not come
@@ -12988,6 +13000,7 @@ export async function boot({ loading, bootStart, mapId }) {
     }).finally(() => {
       gogglesNext = false;
       if (!gogglesUp) {
+        acabaLaVez();
         hushForGoggles(false);
         pageSize();
         mdcGafas({ dentro: false });
@@ -12996,8 +13009,15 @@ export async function boot({ loading, bootStart, mapId }) {
     return 'in';
   }
   if (!replayMode) {
-    /* MDC: a phone says it has a headset (Cardboard); see mdcTelefono. */
-    goggles.supported().then(async (yes) => yes && !(MDC_EDITION && await mdcTelefono())).then((yes) => {
+    goggles.supported().then(async (yes) => {
+      /* MDC: a phone does both (Cardboard), so there VR is only ever asked
+       * for: no mode left over from another visit. See mdcTelefono. */
+      const telefono = MDC_EDITION && yes && await mdcTelefono();
+      if (telefono && ui.settings.vrMode !== 'web') {
+        ui.settings.vrMode = 'web';
+        syncGoggles();
+        saveSettings(ui.settings);
+      }
       ui.offerGoggles(yes);
       mdcGafas({
         ui,
@@ -13007,6 +13027,7 @@ export async function boot({ loading, bootStart, mapId }) {
         suelta: () => goggles.release(),
         entra: (dePie) => {
           if (ui.settings.vrMode === 'web' || dePie) {
+            soloEstaVez = telefono;
             ui.settings.vrMode = 'vr';
             syncGoggles();
           }

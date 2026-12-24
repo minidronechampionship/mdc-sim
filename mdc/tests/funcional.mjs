@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, lints, menus, web, vuelta, entrada, gafas, diario
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, lints, menus, web, vuelta, entrada, movil, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -151,7 +151,7 @@ async function circuito() {
     && l2.elements.every((e) => !('color' in e) && !('raised' in e)), l2.field);
 }
 
-/* Quién se queda sin el botón de VR: solo teléfonos y tabletas. Ante la duda, nadie. */
+/* Quién no recuerda el modo VR de una vez para otra: solo teléfonos y tabletas. */
 async function telefono() {
   const { mdcTelefono } = await modulo('src/mdc/mdc.js');
   const A = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0';
@@ -174,7 +174,7 @@ async function telefono() {
   ];
   for (const [quien, debe, userAgent, userAgentData] of casos) {
     const sale = await mdcTelefono({ userAgent, userAgentData });
-    comprobar(`VR en ${quien}: ${debe ? 'no se ofrece' : 'lo que diga el navegador'}`, sale === debe, { sale });
+    comprobar(`VR en ${quien}: ${debe ? 'solo si se pide' : 'recuerda el modo'}`, sale === debe, { sale });
   }
 }
 
@@ -418,6 +418,76 @@ async function entrada() {
       comprobar(`load.html${query} en un navegador en ${nav}${elegido ? `, con ${elegido} elegido` : ''}: ${espera || 'lo decide el simulador'}`,
         q.get('lang') === espera && q.get('map') === 'custom' && q.getAll('lang').length <= 1, destino);
     }
+  } finally {
+    await p.close();
+  }
+}
+
+/* Un teléfono vuela en su pantalla y también en VR (Cardboard): la VR solo se abre si se pide. Unas gafas recuerdan el modo. */
+async function movil() {
+  const ANTES = "localStorage.getItem('webfpv.settings.v3') || localStorage.setItem('webfpv.settings.v3', JSON.stringify({ graphics: 'low', vrMode: 'vr' }))";
+  const p = await navegador({ semilla: [ANTES, `(${pretendHeadset})()`] });
+  const soy = (userAgent, platform, mobile, formFactors) => p.cdp.send('Emulation.setUserAgentOverride', {
+    userAgent,
+    userAgentMetadata: {
+      brands: [{ brand: 'Chromium', version: '150' }], platform, platformVersion: '16', architecture: '', model: '', mobile, formFactors,
+    },
+  }, p.sessionId);
+  const pulsa = (js) => p.cdp.send('Runtime.evaluate', { expression: `void (${js})`, userGesture: true }, p.sessionId);
+  const enVr = () => p.evaluate('Boolean(window.__xr.session)');
+  const modo = () => p.evaluate('window.__ui.settings.vrMode');
+  const listo = async () => {
+    /* Que la página de antes, que ya estaba en el título, no cuente como la nueva. */
+    await p.evaluate('void (window.__vieja = true)');
+    await p.ir('/mdc/load.html?lang=ca');
+    await p.until("!window.__vieja && window.__shellReady && window.__ui && window.__ui.screen === 'title'", 60000);
+    await p.until("document.querySelector('.mdc-vr') && window.__map().ready", 60000);
+  };
+  const guarda = (m) => p.evaluate(`(() => { const k = 'webfpv.settings.v3'; window.__ui.settings.vrMode = '${m}'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), vrMode: '${m}' })); return JSON.parse(localStorage.getItem(k)).vrMode; })()`);
+  const sale = async () => {
+    await p.evaluate('void window.__xr.session.end()');
+    await p.until('!window.__xr.session && !window.__gogglesState().up', 20000);
+    await p.sleep(300);
+  };
+  try {
+    await soy('Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Mobile Safari/537.36', 'Android', true, ['Mobile']);
+    await listo();
+    comprobar('móvil: hay botón «VR», pero se empieza en la pantalla aunque quedara guardado otro modo', await modo() === 'web', await modo());
+    await pulsa("window.__ui.act('launch-go')");
+    await p.until("window.__ui.screen === 'flight'", 30000);
+    await p.sleep(3500);
+    comprobar('móvil: «Volar» no abre la VR', !(await enVr()));
+    await p.accion('pause');
+    await p.until("window.__ui.screen === 'paused'", 5000).catch(() => {});
+    await pulsa("document.querySelector('.mdc-vr').click()");
+    await p.until('window.__xr.session', 30000);
+    comprobar('móvil: el botón «VR» sí la abre', await modo() === 'vr', await modo());
+    await sale();
+    comprobar('móvil: al salir se vuelve a la pantalla, también en lo guardado', await modo() === 'web'
+      && await p.evaluate("JSON.parse(localStorage.getItem('webfpv.settings.v3')).vrMode") !== 'vr', await modo());
+    await pulsa("window.__ui.act('resume')");
+    await p.sleep(3500);
+    comprobar('móvil: y seguir volando no la abre otra vez', !(await enVr()) && await p.pantalla() === 'flight', await p.pantalla());
+    for (const m of ['fpv', 'fpv3d', 'vr']) {
+      await p.evaluate(`void (window.__ui.act('pause'), window.__ui.settings.vrMode = '${m}', window.__ui.onSettings(window.__ui.settings))`);
+      await pulsa("window.__ui.act('resume')");
+      await p.until('window.__xr.session', 30000);
+      const dentro = await modo();
+      await sale();
+      comprobar(`móvil: con «${m}» elegido en las opciones, volar abre la VR y el modo sigue elegido`, dentro === m && await modo() === m, [dentro, await modo()]);
+    }
+    await guarda('fpv');
+    await listo();
+    comprobar('móvil: al volver a cargar, otra vez en la pantalla', await modo() === 'web', await modo());
+
+    await soy('Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/43.0 Chrome/150.0.0.0 VR Safari/537.36', 'Linux', false, ['Desktop']);
+    await guarda('vr');
+    await listo();
+    await pulsa("window.__ui.act('launch-go')");
+    await p.until('window.__xr.session', 30000);
+    await sale();
+    comprobar('Quest: recuerda el modo, volar abre la VR y al salir sigue elegido', await modo() === 'vr', await modo());
+    comprobar('móvil y Quest: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 3));
   } finally {
     await p.close();
   }
@@ -741,7 +811,7 @@ async function diario() {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const PARTES = { ficheros, circuito, telefono, lints, menus, web, entrada, vuelta, gafas, diario };
+const PARTES = { ficheros, circuito, telefono, lints, menus, web, entrada, vuelta, movil, gafas, diario };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
@@ -755,7 +825,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'gafas', 'diario'];
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'movil', 'gafas', 'diario'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {
