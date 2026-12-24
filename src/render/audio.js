@@ -723,6 +723,7 @@ export class MotorAudio {
     cueOsc.start();
     this.cueOsc = cueOsc;
     this.cueGain = cueGain;
+    this.cueBus = shaper; /* MDC fork: src/mdc/pitidos.js */
 
     const crashSrc = keep(ctx.createBufferSource());
     crashSrc.buffer = buf;

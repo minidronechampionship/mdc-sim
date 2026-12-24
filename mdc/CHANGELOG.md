@@ -25,6 +25,8 @@ Novedades: no (la lista nueva se ve sola).
   tuviera guardada pasa a su mejor vuelta) y «Mensajes de apoyo» en Avanzado (los avisos de donativos no salen).
 - «Novedades», sin el recuadro con «Atrás»: la lista va primero, se sale con el «Atrás» de la barra de abajo (más grande para
   el dedo) o con Escape, y las flechas mueven la página.
+- **Rondas, la señal de salida:** tres pitidos con la cuenta y uno largo en el GO (`src/mdc/pitidos.js`), con el reloj de los
+  fantasmas. Obedece a «Sonido», «Volumen» y «Efectos». En solo no suena: el reloj arranca al cruzar la puerta.
 - Publicar pide decidir qué se cuenta al público: `mdc/PROCEDIMIENTOS.md`, «Novedades para el público», y lo comprueba
   `publicar.mjs antes`.
 

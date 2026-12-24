@@ -209,6 +209,24 @@ async function rondas() {
   const { readRoundsIndex } = await import(pathToFileURL(ruta('src/game/rounds.js')).href);
   const indice = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/index.json'), 'utf8'));
   const nombres = readRoundsIndex(indice, indice.track).heats.map((h) => h.name);
+  /* La señal de salida, con un audio de mentira: 3, 2, 1 y GO, cada uno una vez, y callada donde toca. */
+  const { salidaFrame } = await import(pathToFileURL(ruta('src/mdc/pitidos.js')).href);
+  const senal = (pasos, cambios = {}) => {
+    const tonos = [];
+    const nada = () => {};
+    const audio = { enabled: true, mix: { effects: 1 }, cueBus: {}, duckFlight: nada, music: { duckNow: nada },
+      ctx: { currentTime: 0,
+        createOscillator: () => { const f = {}; return { frequency: f, connect: nada, start: () => tonos.push(f.value), stop: nada }; },
+        createGain: () => ({ gain: { setValueAtTime: nada, exponentialRampToValueAtTime: nada }, connect: nada }) }, ...cambios };
+    const reloj = { goMs: 3000 };
+    pasos.forEach((t) => salidaFrame(audio, reloj, t));
+    return tonos;
+  };
+  const cuenta = Array.from({ length: 400 }, (_, i) => -3000 + i * 16);
+  const toca = senal(cuenta);
+  comprobar('rondas: la salida suena 3, 2, 1 y GO, el GO más agudo', toca.length === 4 && toca[0] === toca[2] && toca[3] > toca[0], toca);
+  comprobar('rondas: sin sonido, con los efectos a cero o con el GO pasado, callada', !senal(cuenta, { enabled: false }).length
+    && !senal(cuenta, { mix: { effects: 0 } }).length && !senal([900, 1000]).length);
   comprobar('rondas: las 18 carreras, y ninguna se lee «Roun»', nombres.length === 18 && nombres.includes('A Round 1') && !nombres.some((n) => /\bRoun\b/.test(n)), nombres);
 }
 

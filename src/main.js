@@ -92,6 +92,7 @@ import { GhostBook, GhostLap, GhostRecorder } from './game/ghost.js';
 import { buildGhostCraft } from './render/ghostcraft.js';
 /* MDC fork: the ghost trail setting (src/mdc/estela.js). */
 import { estelaFrame, estelaLimpia } from './mdc/estela.js';
+import { salidaFrame } from './mdc/pitidos.js';
 import { GateCourse, buildRoundPack, readRoundsGates, readRoundsIndex, roundOrderAt, roundSeatLine, roundSeatNote, roundSegAt, roundTime } from './game/rounds.js';
 import { rondaAviso, rondaNota, rondaPrueba, rondaTexto } from './mdc/rondas.js';
 import { buildPropView } from './render/propview.js';
@@ -4804,6 +4805,9 @@ export async function boot({ loading, bootStart, mapId }) {
     /* During the count the clock is below zero: a pilot the stream shows
      * leaving before the signal does so here too. */
     const t = roundClock.goMs == null ? -ROUND_COUNT_MS : Math.max(-ROUND_COUNT_MS, simNow - roundClock.goMs);
+    if (mode === 'flight') {
+      salidaFrame(audio, roundClock, t);
+    }
     for (let i = 0; i < pack.length; i += 1) {
       const g = pack[i];
       while (roundRigs.length <= i) {
