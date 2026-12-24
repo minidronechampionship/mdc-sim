@@ -1,0 +1,4 @@
+{
+  "_about": "Pilot-heats that fly a ghost rebuilt from that pilot's own video instead of the retimed reference line (tools/ROUNDS.md). Key: '<heat id>:<name as in the menu>'; value: a ghost file written by tools/make_ghost.sh. An input of tools/make_rounds.sh; the app does not read it.",
+  "h20r1:nukel": "ghosts/miquel.ghost.json"
+}

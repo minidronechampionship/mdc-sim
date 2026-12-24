@@ -1,0 +1,6 @@
+{
+ "_about": "The pilots whose ghosts ship with the track, in order: ghosts/<id>.passes.json each. The FIRST is the track's default ghost. See tools/GHOSTS.md.",
+ "pilots": [
+  "miquel"
+ ]
+}

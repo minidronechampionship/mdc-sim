@@ -90,6 +90,10 @@ import { CloseCalls, CC_EVERY, CC_HARD_DV } from './game/closecall.js';
 import { readCounterBest, writeCounterBest } from './game/counterbest.js';
 import { GhostBook, GhostLap, GhostRecorder } from './game/ghost.js';
 import { buildGhostCraft } from './render/ghostcraft.js';
+/* MDC fork: the ghost trail setting (src/mdc/estela.js). */
+import { estelaFrame, estelaLimpia } from './mdc/estela.js';
+import { GateCourse, buildRoundPack, readRoundsGates, readRoundsIndex, roundOrderAt, roundSeatLine, roundSeatNote, roundSegAt, roundTime } from './game/rounds.js';
+import { rondaAviso, rondaNota, rondaPrueba, rondaTexto } from './mdc/rondas.js';
 import { buildPropView } from './render/propview.js';
 import { warmPrograms } from './render/warm.js';
 import { decodeGhost, encodeGhost, ghostFromBase64, ghostToBase64 } from './share/ghostdata.js';
@@ -1711,6 +1715,8 @@ export async function boot({ loading, bootStart, mapId }) {
   autoScale.setFloor(autoFloorFor(ui.settings));
   ui.setShare(view.share || null);
   ui.racegowSeat = Boolean(view.racegow);
+  /* MDC fork: the track's own lap count, 0 when it sets none (lapsForRun). */
+  ui.trackLaps = view.raceLaps || 0;
   /*
    * THE CLIP KEY OF THE WORLD AS IT WAS BUILT, taken now rather than when a
    * card asks, because a card's key is read off the seat when the card is
@@ -4335,6 +4341,588 @@ export async function boot({ loading, bootStart, mapId }) {
   }
   ghostChoice = normalizeGhostChoice(ui.settings.ghost);
 
+  /*
+   * MDC fork (mdc/notes/CONTRACT.md 9): GHOSTS THAT SHIP WITH THE TRACK.
+   *
+   * A track document may carry named pilots, each with one recording a lap
+   * of their race (the wire format of src/share/ghostdata.js, made from a
+   * real flight's video by mdc/tools/make_ghost.js). They are offered on the
+   * Ghost row by name, need no board, and the first of them is what the
+   * track flies until the pilot picks something else there.
+   *
+   * THEY FLY ON THE RACE CLOCK, which is the one thing that differs from
+   * every other ghost. A session or board ghost is one lap, started again
+   * beside the pilot at every crossing of the line. A track pilot's laps
+   * are their race: they leave the line with the pilot on lap one and keep
+   * flying into lap two whether the pilot is with them or not, and the gap
+   * read at each gate is the gap in the race, laps before it included.
+   * trackClock holds when that race began and which of its laps the pilot
+   * is on; it is taken at the first crossing and dropped by anything that
+   * breaks the run (a restart, a reseat after a crash, a course change), after
+   * which the pilots join again beside the pilot at the next crossing.
+   *
+   * The pick made on such a track is remembered for that track alone, in
+   * its own key, and never written to the Ghost setting: cycling the row to
+   * a pilot passes Board top 3 on the way, and every other track would
+   * have woken up on it.
+   */
+  let trackGhosts = []; /* [{ name, note, laps: [GhostLap], cum: [ms], totalMs }] */
+  let trackClock = null; /* { anchorMs, lapIdx } */
+  const trackShown = []; /* the lap each rig is labelled for, lead first */
+  const TRACK_GHOST_KEY = 'webfpv.mdc.trackghost.v1';
+
+  function isTrackChoice(id) {
+    return id === 'track' || id.startsWith('track:');
+  }
+
+  /* The document's ghosts, decoded. A recording that does not read, or
+   * whose splits are not rising, is a pilot fewer and never a broken menu:
+   * the document is untrusted input (src/trackbuilder/model.js held its
+   * shape and its size; this is the check of what is in it). */
+  function readTrackGhosts() {
+    const out = [];
+    for (const g of (view && view.ghosts) || []) {
+      try {
+        const laps = g.laps.map((b64) => new GhostLap(decodeGhost(ghostFromBase64(b64)), {
+          label: 'Track ghost',
+          name: g.name,
+          source: 'track',
+        }));
+        const cum = [0];
+        for (const lap of laps) {
+          cum.push(cum[cum.length - 1] + lap.durationMs);
+        }
+        out.push({ name: g.name, note: g.note || '', laps, cum, totalMs: cum[cum.length - 1] });
+      } catch (e) {
+        /* One pilot fewer. */
+      }
+    }
+    return out;
+  }
+
+  /* The pilots the current choice flies, the one the gaps are read against
+   * first: every one of them in the document's order, or the one named. */
+  function trackPack() {
+    if (!trackGhosts.length || !isTrackChoice(ghostChoice)) {
+      return [];
+    }
+    if (ghostChoice === 'track') {
+      return trackGhosts;
+    }
+    const one = trackGhosts.find((g) => `track:${g.name}` === ghostChoice);
+    return one ? [one] : [];
+  }
+
+  /* Which of a pilot's laps the player's lap is flown against. */
+  function trackLapOf(g) {
+    return g.laps[Math.min(trackClock ? trackClock.lapIdx : 0, g.laps.length - 1)];
+  }
+
+  function trackTimes(g) {
+    return g.laps.map((lap) => formatTime(lap.durationMs)).join(', ');
+  }
+
+  /* The pick remembered for this track, or null. */
+  function trackChoiceKept() {
+    try {
+      const all = JSON.parse(localStorage.getItem(TRACK_GHOST_KEY) || '{}');
+      const id = all && typeof all === 'object' ? all[ghostCourseKey()] : null;
+      if (typeof id !== 'string') {
+        return null;
+      }
+      if (id === 'off' || id === 'best' || id === 'previous' || id === 'top3') {
+        return id;
+      }
+      if (id === 'track') {
+        return trackGhosts.length > 1 ? id : null;
+      }
+      return trackGhosts.some((g) => `track:${g.name}` === id) ? id : null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function keepTrackChoice(id) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(TRACK_GHOST_KEY) || '{}');
+      const all = raw && typeof raw === 'object' ? raw : {};
+      all[ghostCourseKey()] = id;
+      localStorage.setItem(TRACK_GHOST_KEY, JSON.stringify(all));
+    } catch (e) {
+      /* Private mode: the pick lasts the session. */
+    }
+  }
+
+  /* A lap just began at the line: start the pilots' race clock, or move it
+   * on to their next lap. Their race starts over with the pilot's when it
+   * has run out of laps (practice past the last one). */
+  function trackLapBegan() {
+    const pack = trackPack();
+    if (!pack.length) {
+      trackClock = null;
+      return;
+    }
+    const lead = pack[0];
+    const lapIdx = race.lap % lead.laps.length;
+    if (!trackClock || lapIdx === 0) {
+      trackClock = { anchorMs: race.lapStartMs - lead.cum[lapIdx], lapIdx };
+    } else {
+      trackClock.lapIdx = lapIdx;
+    }
+  }
+
+  /* The track's pilots, posed on the race clock: the lead on ghostRig, the
+   * others on the extra rigs, each on whichever of its own laps that clock
+   * has reached, labelled with it, and faded out past its own last finish. */
+  function trackFrame(simNow, pack) {
+    const tRace = simNow - (trackClock ? trackClock.anchorMs : race.lapStartMs);
+    for (let i = 0; i < pack.length; i += 1) {
+      const g = pack[i];
+      const rig = i === 0 ? ghostRig : ghostExtraRig(i - 1);
+      let j = 0;
+      while (j + 1 < g.laps.length && tRace >= g.cum[j + 1]) {
+        j += 1;
+      }
+      const lap = g.laps[j];
+      if (trackShown[i] !== lap) {
+        trackShown[i] = lap;
+        rig.setLabel(ghostLabelFor(lap));
+      }
+      lap.sample(tRace - g.cum[j], ghostExtraSample);
+      let p = tRace < 400 ? Math.max(0, tRace / 400) : 1;
+      const left = g.totalMs - tRace;
+      if (left < 0) {
+        p = Math.max(0, 1 + left / 400);
+      }
+      if (ghostExtraSample.cut) {
+        p = Math.min(p, 0.15);
+      }
+      rig.group.position.set(ghostExtraSample.px, ghostExtraSample.py, ghostExtraSample.pz);
+      rig.group.quaternion.set(ghostExtraSample.qx, ghostExtraSample.qy, ghostExtraSample.qz, ghostExtraSample.qw);
+      rig.setPresence(p);
+      if (p > 0 && shell.quad.parent && rig.group.parent !== shell.quad.parent) {
+        shell.quad.parent.add(rig.group);
+      }
+    }
+    for (let i = pack.length - 1; i < ghostExtraRigs.length; i += 1) {
+      ghostExtraRigs[i].setPresence(0);
+    }
+  }
+
+  /*
+   * MDC fork (mdc/notes/CONTRACT.md 10): ROUNDS, the heats of the real race.
+   *
+   * A track may name a data set that lies beside it (mdc/rounds/<set>/): every
+   * heat of the race it was built from, with each pilot's holeshot and lap
+   * times as the race timer published them. Picking a heat on the Rounds
+   * screen puts all its pilots on the pads as ghosts, or all but one, whose
+   * place the player takes. src/game/rounds.js says what such a ghost is
+   * and is not; this is the part that owns the clock and the rigs.
+   *
+   * ONE CLOCK FOR THE HEAT, FROM THE START SIGNAL. A track ghost leaves the
+   * line when the player does. A round does not wait: once the pad shot is
+   * over it counts three seconds down, and at GO every pilot leaves the pad
+   * in their own measured holeshot whether the player has moved or not, as
+   * in the race. The gap at a gate is therefore the player's time from GO
+   * against each pilot's, reaction and takeoff included. A crash reseat
+   * does not stop it; a restart puts everyone back on the pads.
+   *
+   * The pilots fly on rigs of their own, coloured by seat, so the session's
+   * ghost rigs stay mint and stay parked; no other ghost flies in a round.
+   */
+  let rounds = null; /* { index, shapes: { l1, l2, pads }, base, own } */
+  let roundPick = null; /* { heat, as, pack } */
+  let roundClock = null; /* { goMs } once a run is on the pads */
+  let roundSaid = null; /* the order read at the last gate */
+  let roundJump = false; /* the gate was crossed before GO */
+  const roundRigs = [];
+  const roundShown = []; /* the stretch each rig is labelled for */
+  const ROUND_KEY = 'webfpv.mdc.round.v1';
+  const ROUND_COUNT_MS = 3000;
+  let roundsAsked = new URLSearchParams(location.search).has('rounds');
+
+  function roundOn() {
+    return roundPick && !race.freestyle && !replayMode && !ui.dogfight && !together ? roundPick : null;
+  }
+
+  function roundTitle(heat) {
+    return `${heat.cls}, ${heat.name}${heat.rounds > 1 ? ` ${rondaTexto('roundN', heat.round)}` : ''}`;
+  }
+
+  function parkRoundRigs() {
+    for (const rig of roundRigs) {
+      rig.setPresence(0);
+    }
+  }
+
+  function roundLabel(g, seg) {
+    if (seg.kind === 'lap') {
+      return `${g.name}  ${formatTime(seg.lap.durationMs)}`;
+    }
+    return g.name;
+  }
+
+  function keepRoundPick() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(ROUND_KEY) || '{}');
+      const all = raw && typeof raw === 'object' ? raw : {};
+      if (roundPick) {
+        all[ghostCourseKey()] = { heat: roundPick.heat.id, as: roundPick.as };
+      } else {
+        delete all[ghostCourseKey()];
+      }
+      localStorage.setItem(ROUND_KEY, JSON.stringify(all));
+    } catch (e) {
+      /* Private mode: the pick lasts the session. */
+    }
+  }
+
+  /* "The other 2 fly", and its own words for one and for none. */
+  function roundTakePlace(name, others) {
+    return rondaTexto(others > 1 ? 'takePlace' : (others === 1 ? 'takePlace1' : 'takePlace0'), name, others);
+  }
+
+  /* The Rounds screen's contents, pushed whenever they move: ui.js draws
+   * the rows, this is the one place that knows the heats. */
+  function syncRoundsMenu() {
+    if (!rounds) {
+      ui.setRounds(null);
+      return;
+    }
+    const { index } = rounds;
+    const groups = [];
+    for (const h of index.heats) {
+      let g = groups[groups.length - 1];
+      if (!g || g.name !== h.cls) {
+        g = { name: h.cls, kind: h.kind, heats: [] };
+        groups.push(g);
+      }
+      const flown = h.seats.filter((s) => s.end !== 'dns');
+      g.heats.push({
+        id: h.id,
+        title: roundTitle(h),
+        label: `${h.name}${h.rounds > 1 ? `, ${rondaTexto('roundN', h.round)}` : ''}`,
+        value: h.seats.map((s) => s.name).join(', '),
+        kind: h.kind,
+        note: [
+          h.kind === 'race'
+            ? rondaTexto('heatRace', index.raceLaps, h.seats.map((s) => `${s.name} ${roundSeatLine(s, h.kind, index.raceLaps)}`).join('; '))
+            : rondaTexto('heatTimed', h.seats.map((s) => `${s.name} ${roundSeatLine(s, h.kind, index.raceLaps)}`).join('; ')),
+          h.streamAt ? rondaTexto('inStream', h.streamAt) : rondaTexto('beforeStream'),
+        ].join(' '),
+        everyone: flown.length,
+        seats: h.seats.map((s) => ({
+          pilot: s.pilot,
+          name: s.name,
+          own: Boolean(s.own) || (s.gated && s.line === 'own'),
+          value: `${s.rank ? `P${s.rank}  ` : ''}${roundSeatLine(s, h.kind, index.raceLaps)}`,
+          note: [
+            roundTakePlace(s.name, Math.max(0, flown.length - (s.end === 'dns' ? 0 : 1))),
+            ...roundSeatNote(s),
+            ...s.flags.map(rondaAviso).map((f) => `${f.charAt(0).toUpperCase()}${f.slice(1)}.`),
+          ].filter(Boolean).join(' '),
+        })),
+      });
+    }
+    const on = roundOn();
+    ui.setRounds({
+      event: rondaPrueba(index.event),
+      groups,
+      pick: on ? {
+        heat: on.heat.id,
+        as: on.as,
+        text: on.as ? rondaTexto('pickAs', on.heat.name, (on.heat.seats.find((s) => s.pilot === on.as) || {}).name) : on.heat.name,
+      } : null,
+      onPick: (heatId, as) => roundArm(heatId, as),
+      onClear: () => roundClear(),
+    });
+  }
+
+  /* Arm a heat: everyone in it, or everyone but the pilot whose place the
+   * player takes. A pilot's own line, where the set has one, is fetched the
+   * first time their heat is opened. Resolves true once the pack stands. */
+  async function roundArm(heatId, as) {
+    const set = rounds;
+    const heat = set && set.index.heats.find((h) => h.id === heatId);
+    if (!heat) {
+      return false;
+    }
+    for (const s of heat.seats) {
+      if (s.own && !(s.own in set.own)) {
+        try {
+          const r = await fetch(new URL(s.own, set.base));
+          const file = r.ok ? await r.json() : null;
+          set.own[s.own] = file.laps.map((l) => new GhostLap(decodeGhost(ghostFromBase64(l.ghost)), {
+            label: 'Round ghost', name: s.name, source: 'round',
+          }));
+        } catch (e) {
+          /* The retimed reference line flies instead. */
+          set.own[s.own] = null;
+        }
+      }
+    }
+    if (rounds !== set) {
+      return false;
+    }
+    const pilot = as && heat.seats.some((s) => s.pilot === as) ? as : null;
+    /* Gate by gate where the set has the readings; the floor a pilot who
+     * went down comes to rest on is the map's own. */
+    roundPick = {
+      heat,
+      as: pilot,
+      pack: buildRoundPack(set.index, set.shapes, heat, pilot, set.own, set.gates, {
+        floorAt: (x, y, z) => recoverGroundAt(x, z, y),
+      }),
+    };
+    roundClock = null;
+    roundSaid = null;
+    roundShown.length = 0;
+    keepRoundPick();
+    runLaps = lapsForRun();
+    armGhost();
+    syncGhostRow();
+    syncRoundsMenu();
+    return true;
+  }
+
+  function roundClear() {
+    if (!roundPick) {
+      return;
+    }
+    roundPick = null;
+    roundClock = null;
+    roundSaid = null;
+    parkRoundRigs();
+    estelaLimpia();
+    keepRoundPick();
+    runLaps = lapsForRun();
+    armGhost();
+    syncGhostRow();
+    syncRoundsMenu();
+  }
+
+  /* The set this track names, fetched from beside it. Any failure (a copy
+   * of the track somewhere the set is not, a file that does not read) is a
+   * track without a Rounds row and nothing else. */
+  function loadRounds() {
+    roundPick = null;
+    roundClock = null;
+    roundSaid = null;
+    parkRoundRigs();
+    rounds = null;
+    syncRoundsMenu();
+    const want = view && view.rounds;
+    if (!want || replayMode || race.freestyle) {
+      return;
+    }
+    /* The row is there from the first drawing of the menu, so the title
+     * is not drawn twice; the heats fill it in when they arrive. */
+    ui.setRounds({ pending: true, event: '', groups: [], pick: null, onPick: () => false, onClear: () => {} });
+    const key = ghostCourseKey();
+    /* Beside the track document, which this edition serves from mdc/. */
+    const base = new URL(`mdc/rounds/${want.set}/`, location.href);
+    (async () => {
+      try {
+        const get = async (file) => {
+          const r = await fetch(new URL(file, base));
+          if (!r.ok) {
+            throw new Error(String(r.status));
+          }
+          return r.json();
+        };
+        const [rawIndex, rawShapes] = await Promise.all([get('index.json'), get('shapes.json')]);
+        const index = readRoundsIndex(rawIndex, want.track);
+        if (ghostCourseKey() !== key || !index || rawShapes.track !== want.track) {
+          return;
+        }
+        /* The gate readings, where the set says it has them: without the
+         * file there is no set, since its times are the readings'. */
+        const gates = index.gates ? readRoundsGates(await get('gates.json'), want.track) : null;
+        if (ghostCourseKey() !== key || (index.gates && !gates)) {
+          return;
+        }
+        const lap = (b64) => new GhostLap(decodeGhost(ghostFromBase64(b64)), { label: 'Reference lap', source: 'round' });
+        const pads = (rawShapes.pads || []).filter((p) => Array.isArray(p) && p.length === 3 && p.every(Number.isFinite));
+        if (pads.length !== 3) {
+          return;
+        }
+        const set = { index, base, own: {}, gates, shapes: { l1: lap(rawShapes.l1), l2: lap(rawShapes.l2), pads } };
+        set.shapes.course = new GateCourse(set.shapes.l1, set.shapes.l2);
+        /* The files of a first load arrive with the first frame, and the
+         * new row redraws the title: not while the loading screen is going,
+         * which that redraw would hold on the picture. Five seconds at most. */
+        for (let i = 0; i < 80 && loading && loading.root && !loading.root.hidden; i += 1) {
+          await new Promise((r) => { setTimeout(r, 60); });
+        }
+        if (ghostCourseKey() !== key) {
+          return;
+        }
+        rounds = set;
+        syncRoundsMenu();
+        let kept = null;
+        try {
+          kept = (JSON.parse(localStorage.getItem(ROUND_KEY) || '{}') || {})[key] || null;
+        } catch (e) {
+          kept = null;
+        }
+        if (kept && typeof kept.heat === 'string') {
+          await roundArm(kept.heat, typeof kept.as === 'string' ? kept.as : null);
+        }
+        /* The app's start page asks for the Rounds screen with ?rounds. */
+        if (roundsAsked && rounds && ui.screen === 'title') {
+          roundsAsked = false;
+          ui.act('rounds');
+        }
+      } catch (e) {
+        /* No rounds here. */
+      } finally {
+        /* Nothing came of it: the row that was waiting goes. */
+        if (!rounds && ghostCourseKey() === key) {
+          ui.setRounds(null);
+        }
+      }
+    })();
+  }
+
+  /* The heat's pilots, posed on the race clock: on the pads until GO, then
+   * each on whichever stretch of its own race the clock has reached. */
+  function roundFrame(simNow) {
+    const { pack } = roundPick;
+    if (!(mode === 'flight' || mode === 'paused' || mode === 'results')) {
+      parkRoundRigs();
+      return;
+    }
+    if (!roundClock) {
+      roundClock = { goMs: null };
+    }
+    if (roundClock.goMs == null && mode === 'flight' && introMs < 0) {
+      roundClock.goMs = simNow + ROUND_COUNT_MS;
+    }
+    /* During the count the clock is below zero: a pilot the stream shows
+     * leaving before the signal does so here too. */
+    const t = roundClock.goMs == null ? -ROUND_COUNT_MS : Math.max(-ROUND_COUNT_MS, simNow - roundClock.goMs);
+    for (let i = 0; i < pack.length; i += 1) {
+      const g = pack[i];
+      while (roundRigs.length <= i) {
+        const made = buildGhostCraft();
+        shell.keepAcrossMaps(made.group);
+        roundRigs.push(made);
+      }
+      const rig = roundRigs[i];
+      const seg = roundSegAt(g, t);
+      if (roundShown[i] !== seg) {
+        roundShown[i] = seg;
+        rig.setColor(g.color);
+        rig.setLabel(roundLabel(g, seg));
+      }
+      seg.lap.sample(t - seg.t0, ghostExtraSample);
+      /* Past its last crossing a pilot is gone: finished, or out. */
+      const left = g.totalMs - t;
+      let p = left < 0 ? Math.max(0, 1 + left / 600) : 1;
+      if (ghostExtraSample.cut) {
+        p = Math.min(p, 0.15);
+      }
+      rig.group.position.set(ghostExtraSample.px, ghostExtraSample.py, ghostExtraSample.pz);
+      rig.group.quaternion.set(ghostExtraSample.qx, ghostExtraSample.qy, ghostExtraSample.qz, ghostExtraSample.qw);
+      rig.setPresence(p);
+      if (p > 0 && shell.quad.parent && rig.group.parent !== shell.quad.parent) {
+        shell.quad.parent.add(rig.group);
+      }
+    }
+    for (let i = pack.length; i < roundRigs.length; i += 1) {
+      roundRigs[i].setPresence(0);
+    }
+  }
+
+  /* A gate was credited, or the first crossing made: the player's race
+   * clock there against every pilot's, for the OSD and the result. */
+  function roundOnStep(nowWall, lapStartBefore, lapsBefore) {
+    if (race.lapStartMs == null && lapStartBefore == null) {
+      return;
+    }
+    if (!roundClock || roundClock.goMs == null) {
+      /* Through the gate before the count began. */
+      roundJump = true;
+      return;
+    }
+    const lapDone = race.laps.length > lapsBefore;
+    let n;
+    let k;
+    let mine;
+    if (lapStartBefore == null) {
+      n = 0;
+      k = -1;
+      mine = race.lapStartMs - roundClock.goMs;
+      if (mine < 0) {
+        roundJump = true;
+      }
+    } else if (lapDone) {
+      n = lapsBefore;
+      k = Infinity;
+      mine = lapStartBefore + race.lastLapMs - roundClock.goMs;
+    } else if (race.splits.length && (!roundSaid || roundSaid.n !== race.laps.length || roundSaid.k !== race.splits.length - 1)) {
+      n = race.laps.length;
+      k = race.splits.length - 1;
+      mine = lapStartBefore + race.splits[k] - roundClock.goMs;
+    } else {
+      return;
+    }
+    const order = roundOrderAt(roundPick.pack, n, k, mine);
+    roundSaid = {
+      n, k, mineMs: mine, pos: order.pos, of: order.of, gapMs: order.gapMs, to: order.to,
+      final: lapDone && roundPick.heat.kind === 'race' && n + 1 >= rounds.index.raceLaps,
+    };
+    ghostGap = order.gapMs == null ? null : {
+      deltaMs: order.gapMs,
+      final: lapDone,
+      untilWall: nowWall + 2800,
+      tag: `P${order.pos}/${order.of} ${order.to}`,
+    };
+  }
+
+  /* The heat as it finished with the player's own race put in its place:
+   * the results screen's line. Times are from the start signal. */
+  function roundResultText() {
+    const { heat, pack, as } = roundPick;
+    const laps = rounds.index.raceLaps;
+    const rows = pack.filter((g) => g.laps.length >= laps).map((g) => ({ name: g.name, ms: g.lapEnd[laps - 1] }));
+    rows.push({ name: rondaTexto('you'), ms: roundSaid.mineMs, me: true });
+    rows.sort((a, b) => a.ms - b.ms);
+    const out = pack.filter((g) => g.laps.length < laps).map((g) => g.name);
+    const pos = rows.findIndex((r) => r.me) + 1;
+    const seat = as ? heat.seats.find((s) => s.pilot === as) : null;
+    /* Short lines, the order first: the results card shows the top of its
+     * list and scrolls the rest, and the order is what was asked. */
+    return {
+      first: true,
+      lines: [
+        rondaTexto('finished', roundTitle(heat), pos, rows.length + out.length),
+        ...rows.map((r, i) => `${i + 1}. ${r.name}  ${roundTime(r.ms)}`),
+        out.length ? rondaTexto('dnfList', out.join(', ')) : '',
+        seat ? rondaTexto('inPlace', seat.name, roundSeatLine(seat, heat.kind, laps)) : '',
+        roundJump ? rondaTexto('jumpStart') : rondaTexto('fromSignal'),
+      ].filter(Boolean),
+    };
+  }
+
+  /* The count across the picture: the heat while the pad shot plays, three
+   * seconds, GO. Empty outside a round's start. */
+  function roundBanner() {
+    if (!roundOn() || !roundClock || mode !== 'flight' || ui.screen !== 'flight') {
+      return '';
+    }
+    if (roundClock.goMs == null) {
+      /* The pads are side by side, so from the goggles nobody else is in
+       * the picture before the start: the banner says who is there. */
+      return `${roundTitle(roundPick.heat)}\n${rondaTexto('onPads', roundPick.pack.map((g) => g.name).join(', ') || rondaTexto('nobody'))}`;
+    }
+    const t = simTimeMs - roundClock.goMs;
+    if (t < 0) {
+      return `${roundPick.pack.map((g) => g.name).join('  ') || roundPick.heat.name}\n${Math.ceil(-t / 1000)}`;
+    }
+    return t < 900 ? 'GO' : '';
+  }
+
   /* Ghosts are course-shaped, not tune-shaped: any config's lap can pace
    * any other. The book is keyed accordingly. */
   function ghostCourseKey() {
@@ -4342,7 +4930,8 @@ export async function boot({ loading, bootStart, mapId }) {
   }
 
   function ghostLabelFor(lap) {
-    if (lap.source === 'board') {
+    /* MDC fork: 'track', a ghost that ships with the track. */
+    if (lap.source === 'board' || lap.source === 'track') {
       return `${lap.name || 'Rival'}  ${formatTime(lap.durationMs)}`;
     }
     return `${lap.label === 'Session best' ? 'Best' : 'Last'}  ${formatTime(lap.durationMs)}`;
@@ -4352,11 +4941,17 @@ export async function boot({ loading, bootStart, mapId }) {
    * fill in as laps are flown, so a choice can be ahead of its data: Best
    * with no lap yet simply flies no ghost until there is one. */
   function resolveGhost() {
-    if (race.freestyle || ghostChoice === 'off') {
+    if (race.freestyle || ghostChoice === 'off' || roundOn()) {
       return null;
     }
     if (ghostChoice.startsWith('board:')) {
       return ghostBoardLap && `board:${ghostBoardLap.timeId}` === ghostChoice ? ghostBoardLap : null;
+    }
+    /* MDC fork: a pilot who ships with the track, on the lap of their race
+     * the player's lap is flown against (trackLapBegan). */
+    if (isTrackChoice(ghostChoice)) {
+      const pack = trackPack();
+      return pack.length ? trackLapOf(pack[0]) : null;
     }
     const key = ghostCourseKey();
     /* Board top 3 on a track the board has no ghosts for (the field, the
@@ -4372,10 +4967,23 @@ export async function boot({ loading, bootStart, mapId }) {
   function armGhost() {
     ghostLap = resolveGhost();
     gapLap = ghostLap || (race.freestyle ? null : ghostBook.best(ghostCourseKey()));
+    /* MDC fork: a round reads its own gaps, against the heat (roundOnStep). */
+    if (roundOn()) {
+      gapLap = null;
+    }
     if (ghostLap) {
       /* Hide label in replay clean mode */
       const label = (replayClean && replayMode) ? '' : ghostLabelFor(ghostLap);
       ghostRig.setLabel(label);
+    }
+    /* MDC fork: the track's pilots label their own rigs as they fly
+     * (trackFrame), the lead's included once its race clock runs. */
+    trackShown.length = 0;
+    if (isTrackChoice(ghostChoice)) {
+      if (trackPack().length <= 1) {
+        parkGhostExtras();
+      }
+      return;
     }
     /* The second and third of Board top 3, labelled as the first is. */
     const extras = ghostChoice === 'top3' && !replayMode ? ghostTop.length - 1 : 0;
@@ -4401,6 +5009,14 @@ export async function boot({ loading, bootStart, mapId }) {
       { id: 'previous', label: 'Your previous lap' },
       { id: 'top3', label: 'Board top 3' },
     ];
+    /* MDC fork: the pilots who ship with the track, by name, and all of
+     * them at once when there are several. */
+    if (trackGhosts.length > 1) {
+      list.push({ id: 'track', label: rondaTexto('allTrack', trackGhosts.length) });
+    }
+    for (const g of trackGhosts) {
+      list.push({ id: `track:${g.name}`, label: `${g.name}${g.note ? `, ${rondaNota(g.note)}` : ''}  ${trackTimes(g)}` });
+    }
     for (const t of ghostBoardTimes || []) {
       list.push({ id: `board:${t.id}`, label: `${t.name}  ${formatTime(t.lapMs)}` });
     }
@@ -4422,6 +5038,21 @@ export async function boot({ loading, bootStart, mapId }) {
         return 'The three fastest laps on the board fly beside you, on any track the board has laps with ghosts for. This one has none yet, or the board could not be reached, so your best lap flies instead.';
       }
       return `The ${ghostTop.length === 1 ? 'fastest lap' : `${ghostTop.length} fastest laps`} on the board fly beside you as translucent pacers. The OSD reads your gap to the fastest at every gate.`;
+    }
+    /* MDC fork: the note of the track's own ghosts. */
+    if (isTrackChoice(ghostChoice)) {
+      const pack = trackPack();
+      if (!pack.length) {
+        return rondaTexto('noSuchGhost');
+      }
+      const clock = rondaTexto(pack[0].laps.length > 1 ? 'clockRace' : 'clockLap');
+      if (pack.length > 1) {
+        return rondaTexto('packNote', pack.map((g) => g.name).join(', '), clock, pack[0].name);
+      }
+      return rondaTexto(
+        pack[0].laps.length === 1 ? 'oneNote1' : 'oneNoteN',
+        pack[0].name, pack[0].note ? ` (${rondaNota(pack[0].note)})` : '', trackTimes(pack[0]), clock, pack[0].laps.length,
+      );
     }
     if (ghostChoice.startsWith('board:')) {
       if (ghostBoardBusy) {
@@ -4453,10 +5084,14 @@ export async function boot({ loading, bootStart, mapId }) {
     }
     const choices = ghostRowChoices();
     const current = choices.find((c) => c.id === ghostChoice) || choices[1];
+    /* MDC fork: a round flies its own pilots; stepping the row leaves it. */
+    const round = roundOn();
     ui.setGhostRow({
-      value: current.label,
-      note: ghostRowNote(),
-      cycle: (dir) => pickGhostByStep(dir),
+      value: round ? rondaTexto('ghostRound', round.heat.name) : current.label,
+      note: round
+        ? rondaTexto('ghostRoundNote', roundTitle(round.heat), current.label)
+        : ghostRowNote(),
+      cycle: (dir) => (round ? roundClear() : pickGhostByStep(dir)),
     });
   }
 
@@ -4469,9 +5104,25 @@ export async function boot({ loading, bootStart, mapId }) {
 
   function pickGhost(id) {
     ghostChoice = id;
+    /* MDC fork: on a track that ships ghosts the pick is that track's own
+     * and the Ghost setting is left as it was (see trackGhosts). */
+    const ownPick = trackGhosts.length > 0;
+    if (ownPick && !id.startsWith('board:')) {
+      keepTrackChoice(id);
+    }
+    if (isTrackChoice(id)) {
+      /* Joined at the next crossing of the line when a lap is running on
+       * another ghost's clock. */
+      armGhost();
+      syncGhostRow();
+      return;
+    }
+    trackClock = null;
     if (id === 'top3') {
-      ui.settings.ghost = id;
-      ui.persistSettings();
+      if (!ownPick) { /* MDC fork */
+        ui.settings.ghost = id;
+        ui.persistSettings();
+      }
       /* Armed now: the board's laps if they are here, the pilot's best
        * until they are (resolveGhost). Laps held for the next lap start
        * are taken now only when no lap is running. */
@@ -4486,8 +5137,10 @@ export async function boot({ loading, bootStart, mapId }) {
       return;
     }
     if (id === 'off' || id === 'best' || id === 'previous') {
-      ui.settings.ghost = id;
-      ui.persistSettings();
+      if (!ownPick) { /* MDC fork */
+        ui.settings.ghost = id;
+        ui.persistSettings();
+      }
       armGhost();
       syncGhostRow();
       return;
@@ -4686,6 +5339,16 @@ export async function boot({ loading, bootStart, mapId }) {
     ghostPrev.valid = false;
     ghostRig.setPresence(0);
     ghostChoice = normalizeGhostChoice(ui.settings.ghost);
+    /* MDC fork: and the heats of its real race, from beside it. */
+    loadRounds();
+    /* MDC fork: the ghosts this track ships with. The first of them is the
+     * track's own default, until the pilot has picked anything else here. */
+    trackClock = null;
+    trackShown.length = 0;
+    trackGhosts = replayMode || race.freestyle ? [] : readTrackGhosts();
+    if (trackGhosts.length) {
+      ghostChoice = trackChoiceKept() || `track:${trackGhosts[0].name}`;
+    }
     /* Replay mode: load the specified ghost and start replay. */
     if (replayMode && replayTimeId) {
       ghostChoice = `board:${replayTimeId}`;
@@ -4757,9 +5420,23 @@ export async function boot({ loading, bootStart, mapId }) {
         mine = race.splits[k];
         theirs = gapLap.splitMs(k);
       }
+      /* MDC fork: a track pilot is read on the race clock, the laps before
+       * this one included on both sides (see trackGhosts). Still the lap
+       * that just ended here: the clock moves on below, at the lap start. */
+      if (mine != null && theirs != null && trackClock && gapLap.source === 'track') {
+        const lead = trackPack()[0];
+        if (lead && lead.laps[trackClock.lapIdx] === gapLap) {
+          mine += lapStartBefore - trackClock.anchorMs;
+          theirs += lead.cum[trackClock.lapIdx];
+        }
+      }
       if (mine != null && theirs != null) {
         ghostGap = { deltaMs: mine - theirs, final: lapDone, untilWall: nowWall + 2800 };
       }
+    }
+    /* MDC fork: in a round the gap is the race's, read against the heat. */
+    if (roundOn()) {
+      roundOnStep(nowWall, lapStartBefore, lapsBefore);
     }
     if (lapDone) {
       /* Close the finished lap. Its own clock ran up to lastLapMs; this
@@ -4791,6 +5468,7 @@ export async function boot({ loading, bootStart, mapId }) {
         qPrev.x, qPrev.y, qPrev.z, qPrev.w,
       );
       takeGhostTop();
+      trackLapBegan(); /* MDC fork */
       armGhost();
     } else if (race.lapStartMs != null) {
       ghostRecorder.push(
@@ -4840,6 +5518,13 @@ export async function boot({ loading, bootStart, mapId }) {
       }
       return;
     }
+    /* MDC fork: a round's pilots, on their own rigs and the race's clock. */
+    if (roundOn()) {
+      ghostRig.setPresence(0);
+      parkGhostExtras();
+      roundFrame(simNow);
+      return;
+    }
     /* Normal chase mode */
     const running = ghostLap && !race.freestyle && race.lapStartMs != null
       && (mode === 'flight' || mode === 'paused');
@@ -4847,6 +5532,14 @@ export async function boot({ loading, bootStart, mapId }) {
       ghostRig.setPresence(0);
       parkGhostExtras();
       return;
+    }
+    /* MDC fork: the track's pilots fly on the race clock, not the lap's. */
+    if (ghostLap.source === 'track') {
+      const pack = trackPack();
+      if (pack.length) {
+        trackFrame(simNow, pack);
+        return;
+      }
     }
     const t = simNow - race.lapStartMs;
     const tail = ghostLap.durationMs - t;
@@ -5422,6 +6115,10 @@ export async function boot({ loading, bootStart, mapId }) {
    * ghostLap: by the time results show, the finish line has re-armed the
    * chase, and a run that just set a best would be compared with itself. */
   function ghostResultNote() {
+    /* MDC fork: a round's result is the heat's order with the pilot in it. */
+    if (roundOn() && roundSaid && roundSaid.final) {
+      return roundResultText();
+    }
     if (!ghostChased) {
       return null;
     }
@@ -5429,7 +6126,8 @@ export async function boot({ loading, bootStart, mapId }) {
     if (best == null) {
       return null;
     }
-    const who = ghostChased.source === 'board'
+    /* MDC fork: 'track', a ghost that ships with the track. */
+    const who = ghostChased.source === 'board' || ghostChased.source === 'track'
       ? (ghostChased.name || 'the board lap')
       : ghostChased.label.toLowerCase();
     const d = best - ghostChased.durationMs;
@@ -7519,6 +8217,8 @@ export async function boot({ loading, bootStart, mapId }) {
      * lap: the next one records from its own first crossing. */
     ghostRecorder.abort();
     ghostGap = null;
+    /* MDC fork: the track pilots join again beside the pilot there. */
+    trackClock = null;
     return true;
   }
 
@@ -8737,6 +9437,14 @@ export async function boot({ loading, bootStart, mapId }) {
     ghostGap = null;
     ghostChased = null;
     ghostRig.setPresence(0);
+    /* MDC fork: and the track pilots' race starts again with this one. */
+    trackClock = null;
+    estelaLimpia();
+    /* And a round's: back on the pads, a new count (roundFrame). */
+    roundClock = null;
+    roundSaid = null;
+    roundJump = false;
+    roundShown.length = 0;
     runLaps = lapsForRun();
     view.setNextGate(race.nextSceneIndex(), race.followSceneIndex());
     /* Steam edition: career. A new run of the lesson under way, if any. */
@@ -8842,12 +9550,24 @@ export async function boot({ loading, bootStart, mapId }) {
     if (ui.dogfight) {
       return PRACTICE_LAPS;
     }
+    /* MDC fork (mdc/notes/CONTRACT.md 10): a round is flown as it was: a race
+     * heat over the race's laps, a timed session without end. */
+    if (roundOn()) {
+      return roundPick.heat.kind === 'race' ? rounds.index.raceLaps : PRACTICE_LAPS;
+    }
+    /* MDC fork (mdc/notes/CONTRACT.md 9): a track that sets its own race is
+     * flown over that many laps, unless the pilot picked Practice for it on
+     * the launch card. Neither settings key is read or written. */
+    if (view && view.raceLaps) {
+      return ui.trackPractice ? PRACTICE_LAPS : view.raceLaps;
+    }
     return view && view.racegow ? ui.settings.racegowLaps : ui.settings.laps;
   }
 
   function adoptLoadedView(keepPlace, stayMode, stayScreen) {
     /* Which lap setting the launch card shows: see lapsForRun. */
     ui.racegowSeat = Boolean(view.racegow);
+    ui.trackLaps = view.raceLaps || 0;
     /* A new view is a new set of solids, whether or not the place is kept. */
     uploadPlantWorld();
     applyRaceLine(ui.settings);
@@ -14411,6 +15131,8 @@ export async function boot({ loading, bootStart, mapId }) {
       ghostPrev.qw = qPrev.w;
     }
     ghostFrame(simNow);
+    /* MDC fork: the ghosts' trails, where the pilot has turned them on. */
+    estelaFrame(simNow);
     mpFrame(nowWall);
 
     /*
@@ -15545,6 +16267,12 @@ export async function boot({ loading, bootStart, mapId }) {
          * Null the rest of the time, which is how the OSD knows to clear. */
         ghostGapMs: ghostGap && nowWall < ghostGap.untilWall ? ghostGap.deltaMs : null,
         ghostFinal: Boolean(ghostGap && ghostGap.final),
+        /* MDC fork: in a round, the place at that gate and who leads. */
+        ghostTag: ghostGap && ghostGap.tag ? ghostGap.tag : '',
+        /* MDC fork: which lap of how many, on a track that sets its own
+         * lap count; zeros everywhere else, and the label is the bare word. */
+        lapNow: view.raceLaps && runLaps !== PRACTICE_LAPS ? Math.min(race.lap + 1, runLaps) : 0,
+        lapOf: view.raceLaps && runLaps !== PRACTICE_LAPS ? runLaps : 0,
       });
       const ch = input.channels;
       const vis = turtleAxes(ch.roll, ch.pitch);
@@ -15767,6 +16495,9 @@ export async function boot({ loading, bootStart, mapId }) {
        * frame, and a launch prompt printed across a results table is how
        * you find that out. */
       ui.setBanner('');
+    } else if (roundBanner()) {
+      /* MDC fork: a round counts its pilots, and this one, down to GO. */
+      ui.setBanner(roundBanner());
     } else if (launchNow === 3 && nowWall < lcGoUntil) {
       ui.setBanner('GO');
     } else if (launchNow === 1 || launchNow === 2) {
@@ -15817,6 +16548,10 @@ export async function boot({ loading, bootStart, mapId }) {
           ? '\nNon stop: best three in a row kept. The green gate starts your lap'
           : '\nPractice: no lap limit. The green gate starts your lap')
         : '\nThe green gate starts your lap';
+      /* MDC fork: a round is timed from GO, and the lap clock from the gate. */
+      if (roundOn() && roundOn().heat.kind === 'race' && runLaps !== PRACTICE_LAPS) {
+        second = `\n${rondaTexto('hintRound')}`;
+      }
       if (race.freestyle && view.filmGame && fightGame) {
         /* Drift Matsuri: the take is the game, and it starts in the air. */
         second = view.filmGame.words ? view.filmGame.words.tip : '\nYou are the camera. Film the drift battles for a minute.';
@@ -17129,6 +17864,33 @@ export async function boot({ loading, bootStart, mapId }) {
       scale: ghostRig.group.scale.x,
       gapMs: ghostGap ? ghostGap.deltaMs : null,
       boardTimes: (ghostBoardTimes || []).length,
+      /* MDC fork: the ghosts the track ships with, the race clock they fly
+       * on, and what the Ghost row offers. */
+      track: trackGhosts.map((g) => ({ name: g.name, note: g.note, lapsMs: g.laps.map((l) => l.durationMs), splits: g.laps.map((l) => l.splits.length), splitsMs: g.laps.map((l) => Array.from(l.splits)) })),
+      /* raceMs: how far into the pilots' race the clock is, on the sim clock. */
+      trackClock: trackClock ? { anchorMs: trackClock.anchorMs, lapIdx: trackClock.lapIdx, raceMs: simTimeMs - trackClock.anchorMs } : null,
+      rowChoices: ghostRowChoices(),
+      /* MDC fork: the round armed, its clock, and where its pilots are. */
+      round: roundOn() ? {
+        heat: roundPick.heat.id,
+        as: roundPick.as,
+        goMs: roundClock ? roundClock.goMs : null,
+        raceMs: roundClock && roundClock.goMs != null ? simTimeMs - roundClock.goMs : null,
+        said: roundSaid,
+        jump: roundJump,
+        banner: roundBanner(),
+        pack: roundPick.pack.map((g, i) => ({
+          name: g.name, seat: g.seat, color: g.color, end: g.end, ownLine: g.ownLine, holeshotMs: g.holeshotMs, totalMs: g.totalMs,
+          gated: Boolean(g.gated), down: g.flight && roundClock && roundClock.goMs != null ? g.flight.downAt(simTimeMs - roundClock.goMs) : false,
+          lapStart: g.lapStart.slice(), lapEnd: g.lapEnd.slice(),
+          visible: roundRigs[i] ? roundRigs[i].group.visible : false,
+          position: roundRigs[i] ? roundRigs[i].group.position.toArray() : null,
+          label: roundShown[i] ? roundLabel(g, roundShown[i]) : '',
+        })),
+      } : null,
+      label: ghostLap ? ghostLabelFor(ghostLap) : '',
+      quaternion: ghostRig.group.quaternion.toArray(),
+      extras: ghostExtraRigs.map((r) => ({ visible: r.group.visible, position: r.group.position.toArray() })),
       /* Board top 3: the laps fetched and which extra rigs are in the air. */
       top: ghostTop.map((l) => l.durationMs),
       /* Fetched while a lap ran, held for the next lap start. */
@@ -17157,6 +17919,13 @@ export async function boot({ loading, bootStart, mapId }) {
     syncGhostRow();
     return { armed: Boolean(ghostLap), durationMs: lap.durationMs, splits: lap.splits.length };
   };
+  /* MDC fork: the rounds beside the track, and arming one as the menu does. */
+  window.__rounds = () => (rounds ? { set: rounds.index.set, heats: rounds.index.heats, menu: ui.roundsModel } : null);
+  window.__roundArm = (heatId, as) => roundArm(String(heatId), as ? String(as) : null);
+  window.__roundClear = () => roundClear();
+  /* MDC fork, harness only: the armed heat's pilots themselves, so mdc/tools/fly_round.js can ask each where it is
+   * at any moment of the race without waiting for the clock. Nothing in the sim reads it. */
+  window.__roundPack = () => (roundPick ? roundPick.pack : null);
   /* Pick a ghost mode by id, as the menu row would. */
   window.__ghostPick = (id) => {
     pickGhost(String(id));

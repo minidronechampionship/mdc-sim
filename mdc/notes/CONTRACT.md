@@ -169,3 +169,126 @@ All optional; a document without them is read and drawn exactly as before.
   names, which is the side the QUAD passes on. The square's inner edge is the pole, its width
   max(0.71, 2 x clearance + 0.36) m, taken from the sequence entry's `clearance`.
 - Harness only: `window.__raceObj()`, `window.__fly.eye(t)`.
+
+Sections 9 and 10 were added with the 2-lap race, the track ghosts and the Rounds (mdc-sim 1.0.7). Paths in them are
+relative to `mdc/` unless they begin with `src/`. Every sentence the pilot reads is in `src/mdc/rondas.js`, in
+English, Spanish and Catalan; the English is quoted here.
+
+## 9. Two-lap race and track ghosts (pilot note 23)
+
+Two optional top-level fields of a micro document. A document without them behaves exactly as before; stock tracks
+have neither. Both are whitelisted in `src/trackbuilder/model.js` (`docExtras`) and written back only when present;
+they reach the game through `src/game/trackdoc.js` (`raceLaps`, `ghosts`) and `src/maps/custom.js`.
+
+- **`race: { laps: N }`**, integer 1 to 20: the lap count of a race on this track. The "Before you fly" card shows
+  `N | PRACTICE` in its Laps row instead of the stock choices (practice is still a run without end), the record is
+  filed under N laps, and the HUD label reads `Lap n/N`. Not used in dogfight; "Fly together" was not tried with it. Without the field the
+  stock lap setting applies.
+- **`ghosts: [{ name, note, laps: [base64, ...] }]`**: ghosts shipped with the track. At most 12 entries, 4 laps
+  each, 120000 characters per lap. `name` 1 to 24 characters (letters, digits, space, `.`, `_`, `-`), unique;
+  `note` at most 40 characters; each lap is one ghost in the sim's own wire format (`src/share/ghostdata.js`,
+  FPVGHST1 version 1, 30 Hz, positions in scene metres, 35 splits = the 34 stations after the start door, then the
+  finish = the lap time). An entry that does not decode is dropped, the rest are kept.
+- **Scene conversion** used by `tools/make_ghost.js`: scene x = (x - width/2) K, y = z K, z = -(y - depth/2) K with
+  K = `MICRO_SCALE` of `configs/airframes.js` (3.428853754940711); attitude in the three.js frame (nose -Z, up +Y).
+- **Picker**: the Ghost row gains `track:<name>` per entry, labelled `<name>, <note>  <lap times>`, and `track`
+  ("All N track ghosts") when there are two or more. They sit after "Board top 3", before the board's own rows.
+- **Default and memory**: on a track with ghosts the first entry is selected unless the player has chosen something
+  on this track before. The choice is kept per track in localStorage `webfpv.mdc.trackghost.v1` (key: the ghost
+  course key) and never written to the `ghost` setting, so other tracks keep their own choice.
+- **Race clock**: a track ghost is anchored when the player crosses the start door and then flies lap 1, lap 2, ...
+  of its own race without waiting for the player; after its last lap it stays where it finished. The gap at a gate
+  is the player's race time there minus the ghost's (laps before plus the split), so it carries over the lap line.
+  With `track` every pilot is drawn with a name tag; the gap is to the first.
+- The stock choices (off, your best, your previous, top 3, board rows) are unchanged, on this track too.
+- **Known limit**: the ghosts travel with the document wherever it goes (share link, publish): about 90 kB per pilot.
+- Harness only: `window.__ghost()` also reports `track` (names, lap and split times), `trackClock`, `rowChoices`,
+  `label`, `extras`; `tools/fly_ghost.js` uses it.
+- **Reference line of both laps**: `tools/route2.json` and `tools/look2.json` (same format as section 5), written by
+  `node tools/regenerar.cjs` (or `tools/make_json.sh` on macOS). Its first 203 points are `tools/route.json` value for value. The flythrough capture still
+  reads `tools/route.json` unless told otherwise.
+
+## 10. Rounds: the heats of the real race, flown again (pilot note 26)
+
+One optional top-level field of a micro document, and a data set that lies BESIDE the document, not in it. A document
+without the field behaves exactly as before; stock tracks do not have it and never ask for the files.
+
+- **`rounds: "<set>"`**, a string of 1 to 24 characters `a-z 0-9 -`: the name of a data set. Whitelisted in
+  `src/trackbuilder/model.js` (`docExtras`), passed on by `src/game/trackdoc.js` (as `{ set, track: doc.id }`) and
+  `src/maps/custom.js` (`map.rounds`); `build_track.js` sets `rounds: 'mdc26'`. It is a pointer: a copy of the document
+  somewhere the set is not (a share link, the public board) simply has no Rounds row.
+- **Where the set is read from**: `mdc/rounds/<set>/` relative to the simulator page (the repository root), i.e.
+  beside the track document. Same origin, so the edition's closed network lets it through. Two files are
+  fetched when the track is adopted, `index.json` and `shapes.json`, and a third, the file the index names in
+  `gates`, when it names one; a file named by a seat's `own` is fetched the first time that heat is armed. Any failure means no Rounds row, never a broken menu.
+- **`index.json`** (written by `tools/make_rounds.py`; held to its shape by `readRoundsIndex` in
+  `src/game/rounds.js`: at most 96 heats, 8 seats a heat, 60 laps a seat, times 1 to 600000 ms, names as in section 9):
+  `{ set, track, event, raceLaps, minLapMs, source: { times, stream }, provenance, seatColors: ['#rrggbb' x 3],
+  classes: [{ name, kind, heats, inStream }], pilots: [{ id, name }], heats: [...] }`. `track` must equal the
+  document's `id`. A heat: `{ id, class, kind: 'race' | 'timed', name, round, rounds, board, stream?: { run, startS,
+  at, clockStopS }, seats: [...] }`. A seat: `{ pilot, seat (timer node 0, 1, 2), pos (FPVScores), rank (shown),
+  holeshotMs | null, laps: [{ ms, skip? }], end: 'finished' | 'dnf' | 'dns' | 'timed' | 'nolap', totalMs?, bestMs?,
+  flags?: [text], own?: 'own/<file>.json', ownMs? }`. With gate readings (index field `gates: 'gates.json'`) a seat
+  flown from them also has `x: [ms]` (its crossings of the timing gate on the race clock: start, end of lap 1, ...;
+  `holeshotMs` and `laps` are those, and the holeshot may be negative down to -3000: a jump start), `xs` (one letter
+  per crossing: `f` FPVScores' own time, `t` read from the stream), `fpv?: { holeshotMs, laps }` (FPVScores' where
+  they differ), `ev: [down, bump, off, again, loss]` (counts of what the reading holds), `q: [tight, normal, loose,
+  inferred]` (how the gate times were read), `line: 'ref' | 'own'` (`own`: the reference line is this pilot's) and
+  `ld` (ms, 0 to 1500: how far this pilot's times run behind his picture in the stream, the median over the gates
+  read; a seat with a ghost of its own has it too; the sim does not read it, it is the record of the reading).
+  `rank` is then laps closed, the time of the last crossing, and for those who did not finish, stations passed.
+- **`gates.json`** (written by `tools/make_rounds.py` with `--gates`; held to its shape by `readRoundsGates`): `{
+  track, set, stations: 35, scale, seats: { '<heat>:<pilot>': { g, c, k, dim?, miss? } } }`. `g`: per lap, the race
+  clock in ms at each of the 35 stations (34 gates and poles in sequence order, then the timing gate), `null` where
+  the pilot did not pass. `c`: per lap, a string with one letter a station for how that time was read (`t` tight,
+  `n` normal, `l` loose, `i` inferred, `-` not passed); the sim does not read it. `k`: the knots of the motion, flat triples `ms, place, flag`: `place` is the moment (ms)
+  of the reference lap at which the reference was at that spot, lap 2 counted after lap 1, negative on the way from
+  the pad (-1000 on it); `flag` 1 = down on the floor from this knot to the next, 2 = off the line (drawn dimmed),
+  4 = held in the air. `dim`: `[[fromMs, toMs]]` without video. `miss`: `[[ms, side]]`, beside a gate at that moment
+  (`L`, `R`, `O` over, `U` under, `?` not read). No prose: what a reader wrote stays out of the repository.
+- **`shapes.json`**: `{ track, l1, l2, ref: { l1Ms, l2Ms, splits }, pads: [[x, y, z] x 3], padStep }`. `l1` and `l2`
+  are the reference pilot's two laps in the wire format of section 9, the same bytes as the document's first ghost;
+  `pads` are the three start pads in scene metres (section 9's conversion), at the height the sim seats a craft.
+- **`own/<file>.json`**: `{ name, track, source, laps: [{ durationMs, ghost }] }`, a pilot's own line for one heat
+  (wire format again), made from that pilot's video with the tools of section 9. See `tools/ROUNDS.md`. Its laps
+  are flown in the FPVScores lap times (the same constant-factor retiming, here a few hundredths in a minute).
+- **A ghost flown from gate readings** (`GateFlight` in `src/game/rounds.js`): the line is measured along itself
+  and the knots are joined with a monotone cubic in distance against time, so the ghost is at every station at its
+  time, stands still between two knots at one place and has no jump in speed. On the floor (flag 1) it drops in 0.6
+  s to the map's own floor under that spot (`floorAt` passed by `main.js`), level, and climbs back in 0.5 s from
+  the next knot; with no next knot it stays (a DNF). Flying backwards along the line (a gate flown again) it is
+  dimmed and turned nose first. A ghost that left before GO moves during the count: the round clock runs from
+  minus the count. The rest of this section holds for seats without gate readings (`--no-gates`, an override).
+- **What a round ghost is** (without gate readings): a recipe, not a recording. From the pad to the timing gate in the pilot's holeshot (a
+  straight climb: drawn, not measured; over 4 s the ghost waits on the pad and leaves 1.8 s before its crossing),
+  then lap 1 along `l1` and every later lap along `l2`, each flown at the constant factor that makes it last the
+  FPVScores lap time. Gate splits are the reference's in proportion, so only the crossings of the timing gate are
+  measured moments. A `skip` (two crossings less than `minLapMs` apart: not a lap) is waited out in the gate,
+  dimmed. After its last crossing a ghost fades out (finished, or out of the race: nothing is invented for a DNF).
+- **Clock**: one clock for the heat, zero at the start signal. The count begins when the pad shot ends: three
+  seconds, then GO, and every ghost leaves in its own holeshot whether the player has moved or not. A crash reseat
+  does not stop it; Restart puts everyone back on the pads. A race heat is flown over `raceLaps`, a timed heat as
+  practice (no end; every recorded lap of every pilot is flown once). Crossing the gate before GO is noted as a
+  jump start on the result line; the craft is not held.
+- **Menu**: screen `rounds` (`ui.setRounds`, rows built in `roundsScreenItems`): heats by class, then one heat:
+  "Fly with everyone" or "As <pilot>" (that pilot is left out, the player has the middle pad). It is reached from
+  the Rounds row on the title, on "Before you fly" and on the pause menu, and with `?rounds=1` on the address
+  (`mdc/load.html?rounds=1` passes it on), which opens the screen as soon as the set has loaded. The pick is
+  kept per track in localStorage `webfpv.mdc.round.v1`; neither the Ghost setting nor
+  `webfpv.mdc.trackghost.v1` is written. While a round is armed no other ghost flies, the Ghost row reads
+  `Round: <heat>` and stepping it leaves the round.
+- **Readouts**: the OSD ghost line reads `P<place>/<of> <leader> +gap` at every gate: the player's time from GO
+  against each pilot's at that gate (with gate readings: that pilot's own time at that gate as read from the
+  stream; without: exact at the timing gate, proportional between). The menu row of each pilot says what the reading
+  holds (times down, hits, off the line, gates flown again, video losses) and which line it is. The results screen gives the
+  heat's order with the player in it, timed from the start signal: `ghostResultNote()` returns `{ first: true,
+  lines: [...] }` for a round and `ui.showResults` puts it above the lap rows, one line each (`.results-round`); a
+  string, as before, for every other ghost. The banner names the pack while on the pads and during the count (the
+  pads are abeam, so nobody else is in the goggles before GO).
+- **Records**: a round is a normal run on this track: laps file under the same record keys as any other run.
+- **Rigs**: a pool of their own (`roundRigs`), coloured by seat through `setColor` of `src/render/ghostcraft.js`
+  (new, optional; `buildGhostCraft()` is unchanged and the session's rigs stay mint).
+- Harness only: `window.__rounds()`, `window.__roundArm(heatId, pilotId)`, `window.__roundClear()`,
+  `window.__roundPack()` (the armed pack itself, with each ghost's `flight`) and `round` in `window.__ghost()`
+  (each ghost also says `gated` and `down`); `tools/fly_round.js` uses them. `node tools/check_rounds.mjs` flies
+  every ghost without a browser and measures its station crossings against `gates.json`.

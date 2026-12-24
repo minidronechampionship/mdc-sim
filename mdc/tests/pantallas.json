@@ -1,6 +1,7 @@
 {
  "title": [
   "fly",
+  "rounds",
   "quad",
   "pilot",
   "credits",
@@ -97,6 +98,8 @@
   "launch:flight-model",
   "launch:radio-link",
   "launch:ghost",
+  "rounds",
+  "launch:ghost-trail",
   "launch-go",
   "back"
  ],
@@ -104,6 +107,8 @@
   "resume",
   "restart",
   "paused:ghost",
+  "rounds",
+  "paused:ghost-trail",
   "paused:s-does-it-feel-wrong",
   "pids",
   "paused:flight-mode",

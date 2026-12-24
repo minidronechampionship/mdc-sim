@@ -346,7 +346,7 @@ function plantImportedHeights(doc) {
       el.position.z = 0;
     }
     if ((el.type === 'flag' || el.type === 'cone')
-        /* MDC fork: a piece that says it is raised keeps its base (notes/CONTRACT.md 3). */
+        /* MDC fork: a piece that says it is raised keeps its base (mdc/notes/CONTRACT.md 3). */
         && el.raised !== true
         && el.position.z > 0
         && el.position.z < (el.dims.height || 2.5)) {
@@ -531,7 +531,7 @@ function buildCourse(raw) {
       s.flagPoleR = GATE_FLAG_POLE_R * (kind === KIND.APERTURE ? gateScale : SCALE);
     }
     /*
-     * MDC fork (notes/CONTRACT.md): the colour a piece was given and what a block is. Colours travel as numbers,
+     * MDC fork (mdc/notes/CONTRACT.md): the colour a piece was given and what a block is. Colours travel as numbers,
      * the LED tube as a length in scene metres like every other, and nothing is written for a piece that has
      * none, so a stock course is the object it always was.
      */
@@ -1156,6 +1156,20 @@ function buildCourse(raw) {
     }
     if (doc.ambient !== undefined) {
       out.ambient = doc.ambient;
+    }
+    /* MDC fork (mdc/notes/CONTRACT.md 9): the track's own lap count and the ghosts it
+     * ships with. A ghost is recorded in scene space already, so nothing of
+     * it passes through toScene. */
+    if (doc.race) {
+      out.raceLaps = doc.race.laps;
+    }
+    if (doc.ghosts) {
+      out.ghosts = doc.ghosts;
+    }
+    /* MDC fork (mdc/notes/CONTRACT.md 10): the set of real heats beside the track,
+     * and the track it was made for. */
+    if (doc.rounds) {
+      out.rounds = { set: doc.rounds, track: doc.id };
     }
   }
   out.samples = corridorSamples(out);

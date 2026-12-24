@@ -19,24 +19,23 @@
 //            Four rows are documented corrections of the plan (PLAN_FIX below: honeycomb pass 2, the white cell, and
 //            slalom poles 2 and 4, which the pilot's note 16 of 20 Dec puts in a zig zag);
 //            those pieces are held to 0.2 m of the corrected place instead, and are listed in the output.
-function checkMdc(out, truth, plan) {
-  var R = out.route, doc = out.doc, els = doc.elements, seq = doc.sequence, passes = out.passes || [];
-  var lines = [], notes = [], M = 0.15;
-  var bad = function (tag, s) { lines.push(tag + ' ' + s); };
-  var f2 = function (v) { return v.toFixed(2); }, f3 = function (v) { return v.toFixed(3); };
-  var N = R.length, i, j, k;
-  var FW = doc.field.width, FD = doc.field.depth, FH = doc.field.height || 4;
-  if (FW !== 22 || FD !== 34 || doc.field.exact !== true) bad('FIELD', 'field is ' + FW + ' x ' + FD + ', exact ' + doc.field.exact + ' (must be exactly 22 x 34, exact)');
-  for (i = 0; i < N; i++) for (k = 0; k < 4; k++) if (typeof R[i][k] !== 'number' || !isFinite(R[i][k])) { bad('ROUTE', 'point ' + i + ' is not four numbers'); return { lines: lines.concat(['NOT CLEAR: route unreadable']), bad: 1 }; }
-  var timeOk = true;
-  for (i = 1; i < N; i++) if (!(R[i][3] > R[i - 1][3])) { bad('TIME', 'route time not increasing at point ' + i + ' (t ' + R[i - 1][3] + ' then ' + R[i][3] + ')'); timeOk = false; }
-  if (!timeOk) return { lines: lines.concat(['NOT CLEAR: ' + lines.length + ' problem(s) above']), bad: lines.length };
-
-  // ---- the line, as flythrough.js builds it ----
-  var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; };
-  var addv = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
-  var mul = function (a, q) { return [a[0] * q, a[1] * q, a[2] * q]; };
-  var len = function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); };
+// ---- shared by checkMdc, checkMdcLaps and tools/make_ghost.js (which loads this file) ----
+var mdcV = {
+  sub: function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; },
+  addv: function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; },
+  mul: function (a, q) { return [a[0] * q, a[1] * q, a[2] * q]; },
+  len: function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); }
+};
+mdcV.segDist = function (p, a, b) {
+  var ab = mdcV.sub(b, a), ap = mdcV.sub(p, a), q = ab[0] * ab[0] + ab[1] * ab[1] + ab[2] * ab[2];
+  var u = q > 1e-12 ? Math.max(0, Math.min(1, (ap[0] * ab[0] + ap[1] * ab[1] + ap[2] * ab[2]) / q)) : 0;
+  return mdcV.len(mdcV.sub(p, mdcV.addv(a, mdcV.mul(ab, u))));
+};
+// The racing line through route points R = [[x, y, z, t, ...], ...], exactly as sim-fork/src/flythrough.js builds it:
+// sAt(t) = distance along it at time t, atS(s) = the point at that distance.
+function mdcLine(R) {
+  var N = R.length, i, k;
+  var sub = mdcV.sub, addv = mdcV.addv, mul = mdcV.mul, len = mdcV.len;
   function catmull(p0, p1, p2, p3, u) {
     var knot = function (a, b) { return Math.max(1e-4, Math.sqrt(len(sub(b, a)))); };
     var t0 = 0, t1 = t0 + knot(p0, p1), t2 = t1 + knot(p1, p2), t3 = t2 + knot(p2, p3), t = t1 + (t2 - t1) * u;
@@ -80,6 +79,110 @@ function checkMdc(out, truth, plan) {
     var span = dist[hi] - dist[lo], u = span > 1e-9 ? (s - dist[lo]) / span : 0;
     return addv(mul(pts[lo], 1 - u), mul(pts[hi], u));
   }
+  return { N: N, P: P, T: T, pts: pts, dist: dist, knotS: knotS, total: total, sAt: sAt, atS: atS };
+}
+// The sim's scoring stations of a document, in sequence order (see the SCORE comment in checkMdc for what is ported).
+function mdcStations(doc) {
+  var els = doc.elements, seq = doc.sequence, byId = {}, k, j;
+  for (j = 0; j < els.length; j++) byId[els[j].id] = els[j];
+  var sub = mdcV.sub, mul = mdcV.mul, len = mdcV.len, POLE_MIN = 14 * 0.0254;
+  var stations = [], knotsS = [];
+  var startEl = els.filter(function (q) { return q.type === 'startPads'; })[0];
+  var hyp = function (x, y) { return Math.sqrt(x * x + y * y); };
+  var raw = [];
+  for (k = 0; k < seq.length; k++) {
+    var e = byId[seq[k].elementId];
+    if (!e) continue;
+    var isAp = e.dims && e.dims.clearW !== undefined && e.type !== 'pole' && e.type !== 'flag' && e.type !== 'cone' && e.type !== 'waypoint';
+    var pos;
+    if (isAp) { var lv = Math.max(1, Math.round(e.dims.levels || 1)), ai = Math.min(Math.max(0, seq[k].apertureIndex || 0), lv - 1); pos = [e.position.x, e.position.y, (e.position.z || 0) + e.dims.sillH + ai * e.dims.levelPitch + e.dims.clearH / 2]; }
+    else pos = [e.position.x, e.position.y, e.position.z || 0];
+    raw.push({ pos: pos, sq: seq[k], el: e, ap: isAp, k: k });
+  }
+  for (var q = 0; q < raw.length; q++) {
+    var rw = raw[q], e2 = rw.el, s2 = rw.sq;
+    var before = raw[Math.max(0, q - 1)].pos, after = raw[Math.min(raw.length - 1, q + 1)].pos, cd = sub(after, before), cl = len(cd);
+    var chainDir = cl > 1e-9 ? mul(cd, 1 / cl) : [1, 0, 0];
+    if (rw.ap) {
+      var nrm = [Math.cos(e2.yaw), Math.sin(e2.yaw), 0];
+      var sgn = s2.entry === 0 || s2.entry == null ? ((nrm[0] * chainDir[0] + nrm[1] * chainDir[1]) >= 0 ? 1 : -1) : s2.entry;
+      var kn = { pos: rw.pos, tan: mul(nrm, sgn) };
+      knotsS.push(kn);
+      var shape = e2.type === 'hoop' ? 'circle' : (e2.type === 'hexGate' ? 'hex' : 'square'), hw = e2.dims.clearW / 2, hh = e2.dims.clearH / 2, poly;
+      if (e2.type === 'hoop' && e2.arch) {
+        var rise = Math.min(hw, hh * 2), spring = hh - rise; poly = [[-hw, -hh], [hw, -hh]];
+        for (var a8 = 0; a8 <= 16; a8++) poly.push([hw * Math.cos(Math.PI * a8 / 16), spring + rise * Math.sin(Math.PI * a8 / 16)]);
+        shape = 'arch';
+      } else if (shape === 'circle') { poly = []; for (var c8 = 0; c8 < 64; c8++) poly.push([hw * Math.cos(2 * Math.PI * c8 / 64), hh * Math.sin(2 * Math.PI * c8 / 64)]); }
+      else if (shape === 'hex') poly = [[hw, 0], [hw / 2, hh], [-hw / 2, hh], [-hw, 0], [-hw / 2, -hh], [hw / 2, -hh]];
+      else poly = [[hw, hh], [-hw, hh], [-hw, -hh], [hw, -hh]];
+      stations.push({ k: rw.k, el: e2, virtual: false, C: rw.pos, n: [kn.tan[0], kn.tan[1]], poly: poly, shape: shape, w: e2.dims.clearW, h: e2.dims.clearH });
+      continue;
+    }
+    var prev = knotsS.length ? knotsS[knotsS.length - 1] : (startEl ? { pos: [startEl.position.x, startEl.position.y, startEl.position.z || 0], tan: [Math.cos(startEl.yaw || 0), Math.sin(startEl.yaw || 0), 0] } : null);
+    var clr = Math.max(0, s2.clearance != null ? s2.clearance : ((e2.dims && e2.dims.clearance) || 0)), travel = null, passDir;
+    if (e2.yawOverridden) {
+      passDir = [Math.cos(e2.yaw), Math.sin(e2.yaw)];
+      if (prev) {
+        var along = [-passDir[1], passDir[0]], pl = hyp(prev.tan[0], prev.tan[1]), pt2 = pl > 1e-9 ? [prev.tan[0] / pl, prev.tan[1] / pl] : [1, 0], stp = Math.max(0.05, clr);
+        var sgn2 = along[0] * (e2.position.x - (prev.pos[0] + pt2[0] * stp)) + along[1] * (e2.position.y - (prev.pos[1] + pt2[1] * stp));
+        if (Math.abs(sgn2) >= 1e-6) travel = sgn2 >= 0 ? along : [-along[0], -along[1]];
+      }
+      if (!travel) travel = [chainDir[0], chainDir[1]];
+    } else {
+      travel = [chainDir[0], chainDir[1]];
+      var tl0 = hyp(travel[0], travel[1]), fl = tl0 > 1e-9 ? [travel[0] / tl0, travel[1] / tl0] : [1, 0], ps = s2.passSide === 'right' ? -1 : 1;
+      passDir = [-fl[1] * ps, fl[0] * ps];
+    }
+    var tl = hyp(travel[0], travel[1]); travel = tl > 1e-9 ? [travel[0] / tl, travel[1] / tl] : [1, 0];
+    knotsS.push({ pos: [e2.position.x + passDir[0] * clr, e2.position.y + passDir[1] * clr, rw.pos[2]], tan: [travel[0], travel[1], 0] });
+    if (e2.type === 'waypoint' || clr < 0.05) { stations.push({ k: rw.k, el: e2, none: true }); continue; }
+    var cw = Math.max(POLE_MIN * 2, clr * 2 + POLE_MIN), ch = Math.max(cw, (e2.dims && e2.dims.height) || 0);
+    stations.push({ k: rw.k, el: e2, virtual: true, C: [e2.position.x + passDir[0] * cw / 2, e2.position.y + passDir[1] * cw / 2, rw.pos[2] + ch / 2], n: travel,
+      poly: [[cw / 2, ch / 2], [-cw / 2, ch / 2], [-cw / 2, -ch / 2], [cw / 2, -ch / 2]], shape: 'square', w: cw, h: ch, passDir: passDir, clr: clr });
+  }
+  return { stations: stations, knots: knotsS };
+}
+// The line in FT-second steps, and the crossings of a station's plane by it.
+function mdcFine(LN, FT) {
+  var sub = mdcV.sub, len = mdcV.len, segDist = mdcV.segDist, T = LN.T, N = LN.N, sAt = LN.sAt, atS = LN.atS, i;
+  var F = [], cumF = [0];
+  for (var tf = T[0]; tf <= T[N - 1] + 1e-9; tf += FT) F.push({ t: tf, p: atS(sAt(tf)) });
+  for (i = 1; i < F.length; i++) cumF.push(cumF[i - 1] + len(sub(F[i].p, F[i - 1].p)));
+  function inside(poly, x, y) { var c = false; for (var a = 0, b = poly.length - 1; a < poly.length; b = a++) { if (((poly[a][1] > y) !== (poly[b][1] > y)) && (x < (poly[b][0] - poly[a][0]) * (y - poly[a][1]) / (poly[b][1] - poly[a][1]) + poly[a][0])) c = !c; } return c; }
+  function edgeDist(poly, x, y) { var m = 1e9; for (var a = 0, b = poly.length - 1; a < poly.length; b = a++) { var d0 = segDist([x, y, 0], [poly[a][0], poly[a][1], 0], [poly[b][0], poly[b][1], 0]); if (d0 < m) m = d0; } return m; }
+  function loc(st, p) { var dx = p[0] - st.C[0], dy = p[1] - st.C[1]; return [-dx * st.n[1] + dy * st.n[0], p[2] - st.C[2], dx * st.n[0] + dy * st.n[1]]; }
+  // Crossings of a station's plane by the fine line from index i0 on: { i, t, x, y, fwd, in, edge }.
+  function crossings(st, from, to) {
+    var out2 = [], a = loc(st, F[from].p);
+    for (var q = from + 1; q <= to; q++) {
+      var b = loc(st, F[q].p);
+      if ((a[2] < 0 && b[2] >= 0) || (a[2] > 0 && b[2] <= 0)) {
+        var u = a[2] / (a[2] - b[2]), x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, isIn = inside(st.poly, x, y), ed = edgeDist(st.poly, x, y);
+        out2.push({ i: q, t: F[q - 1].t + FT * u, x: x, y: y, fwd: b[2] > a[2], isIn: isIn, edge: isIn ? ed : -ed });
+      }
+      a = b;
+    }
+    return out2;
+  }
+  return { F: F, FT: FT, cumF: cumF, crossings: crossings };
+}
+function checkMdc(out, truth, plan) {
+  var R = out.route, doc = out.doc, els = doc.elements, seq = doc.sequence, passes = out.passes || [];
+  var lines = [], notes = [], M = 0.15;
+  var bad = function (tag, s) { lines.push(tag + ' ' + s); };
+  var f2 = function (v) { return v.toFixed(2); }, f3 = function (v) { return v.toFixed(3); };
+  var N = R.length, i, j, k;
+  var FW = doc.field.width, FD = doc.field.depth, FH = doc.field.height || 4;
+  if (FW !== 22 || FD !== 34 || doc.field.exact !== true) bad('FIELD', 'field is ' + FW + ' x ' + FD + ', exact ' + doc.field.exact + ' (must be exactly 22 x 34, exact)');
+  for (i = 0; i < N; i++) for (k = 0; k < 4; k++) if (typeof R[i][k] !== 'number' || !isFinite(R[i][k])) { bad('ROUTE', 'point ' + i + ' is not four numbers'); return { lines: lines.concat(['NOT CLEAR: route unreadable']), bad: 1 }; }
+  var timeOk = true;
+  for (i = 1; i < N; i++) if (!(R[i][3] > R[i - 1][3])) { bad('TIME', 'route time not increasing at point ' + i + ' (t ' + R[i - 1][3] + ' then ' + R[i][3] + ')'); timeOk = false; }
+  if (!timeOk) return { lines: lines.concat(['NOT CLEAR: ' + lines.length + ' problem(s) above']), bad: lines.length };
+
+  // ---- the line, as flythrough.js builds it (mdcLine above) ----
+  var sub = mdcV.sub, addv = mdcV.addv, mul = mdcV.mul, len = mdcV.len;
+  var LN = mdcLine(R), T = LN.T, total = LN.total, sAt = LN.sAt, atS = LN.atS;
   var DT = 0.01, S = [];   // samples: { t, p, v (unit tangent), sp (speed) }
   for (var t = T[0]; t <= T[N - 1] + 1e-9; t += DT) S.push({ t: t, p: atS(sAt(t)) });
   for (i = 0; i < S.length; i++) {
@@ -344,80 +447,9 @@ function checkMdc(out, truth, plan) {
   var POLE_MIN = 14 * 0.0254, PASS_MARGIN = 0.008, PASS_DEPTH = 0.045, EDGE = 0.15;
   var stations = [], knotsS = [], scoreNotes = [], scoredN = 0, minEdge = 1e9, minPoleEdge = 1e9;
   (function () {
-    var startEl = els.filter(function (q) { return q.type === 'startPads'; })[0];
-    var hyp = function (x, y) { return Math.sqrt(x * x + y * y); };
-    var raw = [];
-    for (k = 0; k < seq.length; k++) {
-      var e = byId[seq[k].elementId];
-      if (!e) continue;
-      var isAp = e.dims && e.dims.clearW !== undefined && e.type !== 'pole' && e.type !== 'flag' && e.type !== 'cone' && e.type !== 'waypoint';
-      var pos;
-      if (isAp) { var lv = Math.max(1, Math.round(e.dims.levels || 1)), ai = Math.min(Math.max(0, seq[k].apertureIndex || 0), lv - 1); pos = [e.position.x, e.position.y, (e.position.z || 0) + e.dims.sillH + ai * e.dims.levelPitch + e.dims.clearH / 2]; }
-      else pos = [e.position.x, e.position.y, e.position.z || 0];
-      raw.push({ pos: pos, sq: seq[k], el: e, ap: isAp, k: k });
-    }
-    for (var q = 0; q < raw.length; q++) {
-      var rw = raw[q], e2 = rw.el, s2 = rw.sq;
-      var before = raw[Math.max(0, q - 1)].pos, after = raw[Math.min(raw.length - 1, q + 1)].pos, cd = sub(after, before), cl = len(cd);
-      var chainDir = cl > 1e-9 ? mul(cd, 1 / cl) : [1, 0, 0];
-      if (rw.ap) {
-        var nrm = [Math.cos(e2.yaw), Math.sin(e2.yaw), 0];
-        var sgn = s2.entry === 0 || s2.entry == null ? ((nrm[0] * chainDir[0] + nrm[1] * chainDir[1]) >= 0 ? 1 : -1) : s2.entry;
-        var kn = { pos: rw.pos, tan: mul(nrm, sgn) };
-        knotsS.push(kn);
-        var shape = e2.type === 'hoop' ? 'circle' : (e2.type === 'hexGate' ? 'hex' : 'square'), hw = e2.dims.clearW / 2, hh = e2.dims.clearH / 2, poly;
-        if (e2.type === 'hoop' && e2.arch) {
-          var rise = Math.min(hw, hh * 2), spring = hh - rise; poly = [[-hw, -hh], [hw, -hh]];
-          for (var a8 = 0; a8 <= 16; a8++) poly.push([hw * Math.cos(Math.PI * a8 / 16), spring + rise * Math.sin(Math.PI * a8 / 16)]);
-          shape = 'arch';
-        } else if (shape === 'circle') { poly = []; for (var c8 = 0; c8 < 64; c8++) poly.push([hw * Math.cos(2 * Math.PI * c8 / 64), hh * Math.sin(2 * Math.PI * c8 / 64)]); }
-        else if (shape === 'hex') poly = [[hw, 0], [hw / 2, hh], [-hw / 2, hh], [-hw, 0], [-hw / 2, -hh], [hw / 2, -hh]];
-        else poly = [[hw, hh], [-hw, hh], [-hw, -hh], [hw, -hh]];
-        stations.push({ k: rw.k, el: e2, virtual: false, C: rw.pos, n: [kn.tan[0], kn.tan[1]], poly: poly, shape: shape, w: e2.dims.clearW, h: e2.dims.clearH });
-        continue;
-      }
-      var prev = knotsS.length ? knotsS[knotsS.length - 1] : (startEl ? { pos: [startEl.position.x, startEl.position.y, startEl.position.z || 0], tan: [Math.cos(startEl.yaw || 0), Math.sin(startEl.yaw || 0), 0] } : null);
-      var clr = Math.max(0, s2.clearance != null ? s2.clearance : ((e2.dims && e2.dims.clearance) || 0)), travel = null, passDir;
-      if (e2.yawOverridden) {
-        passDir = [Math.cos(e2.yaw), Math.sin(e2.yaw)];
-        if (prev) {
-          var along = [-passDir[1], passDir[0]], pl = hyp(prev.tan[0], prev.tan[1]), pt2 = pl > 1e-9 ? [prev.tan[0] / pl, prev.tan[1] / pl] : [1, 0], stp = Math.max(0.05, clr);
-          var sgn2 = along[0] * (e2.position.x - (prev.pos[0] + pt2[0] * stp)) + along[1] * (e2.position.y - (prev.pos[1] + pt2[1] * stp));
-          if (Math.abs(sgn2) >= 1e-6) travel = sgn2 >= 0 ? along : [-along[0], -along[1]];
-        }
-        if (!travel) travel = [chainDir[0], chainDir[1]];
-      } else {
-        travel = [chainDir[0], chainDir[1]];
-        var tl0 = hyp(travel[0], travel[1]), fl = tl0 > 1e-9 ? [travel[0] / tl0, travel[1] / tl0] : [1, 0], ps = s2.passSide === 'right' ? -1 : 1;
-        passDir = [-fl[1] * ps, fl[0] * ps];
-      }
-      var tl = hyp(travel[0], travel[1]); travel = tl > 1e-9 ? [travel[0] / tl, travel[1] / tl] : [1, 0];
-      knotsS.push({ pos: [e2.position.x + passDir[0] * clr, e2.position.y + passDir[1] * clr, rw.pos[2]], tan: [travel[0], travel[1], 0] });
-      if (e2.type === 'waypoint' || clr < 0.05) { stations.push({ k: rw.k, el: e2, none: true }); continue; }
-      var cw = Math.max(POLE_MIN * 2, clr * 2 + POLE_MIN), ch = Math.max(cw, (e2.dims && e2.dims.height) || 0);
-      stations.push({ k: rw.k, el: e2, virtual: true, C: [e2.position.x + passDir[0] * cw / 2, e2.position.y + passDir[1] * cw / 2, rw.pos[2] + ch / 2], n: travel,
-        poly: [[cw / 2, ch / 2], [-cw / 2, ch / 2], [-cw / 2, -ch / 2], [cw / 2, -ch / 2]], shape: 'square', w: cw, h: ch, passDir: passDir, clr: clr });
-    }
+    var SB = mdcStations(doc); stations = SB.stations; knotsS = SB.knots;
     // the fine line: 2 ms steps
-    var F = [], FT = 0.002, cumF = [0];
-    for (var tf = T[0]; tf <= T[N - 1] + 1e-9; tf += FT) F.push({ t: tf, p: atS(sAt(tf)) });
-    for (i = 1; i < F.length; i++) cumF.push(cumF[i - 1] + len(sub(F[i].p, F[i - 1].p)));
-    function inside(poly, x, y) { var c = false; for (var a = 0, b = poly.length - 1; a < poly.length; b = a++) { if (((poly[a][1] > y) !== (poly[b][1] > y)) && (x < (poly[b][0] - poly[a][0]) * (y - poly[a][1]) / (poly[b][1] - poly[a][1]) + poly[a][0])) c = !c; } return c; }
-    function edgeDist(poly, x, y) { var m = 1e9; for (var a = 0, b = poly.length - 1; a < poly.length; b = a++) { var d0 = segDist([x, y, 0], [poly[a][0], poly[a][1], 0], [poly[b][0], poly[b][1], 0]); if (d0 < m) m = d0; } return m; }
-    function loc(st, p) { var dx = p[0] - st.C[0], dy = p[1] - st.C[1]; return [-dx * st.n[1] + dy * st.n[0], p[2] - st.C[2], dx * st.n[0] + dy * st.n[1]]; }
-    // Crossings of a station's plane by the fine line from index i0 on: { i, t, x, y, fwd, in, edge }.
-    function crossings(st, from, to) {
-      var out2 = [], a = loc(st, F[from].p);
-      for (var q = from + 1; q <= to; q++) {
-        var b = loc(st, F[q].p);
-        if ((a[2] < 0 && b[2] >= 0) || (a[2] > 0 && b[2] <= 0)) {
-          var u = a[2] / (a[2] - b[2]), x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, isIn = inside(st.poly, x, y), ed = edgeDist(st.poly, x, y);
-          out2.push({ i: q, t: F[q - 1].t + FT * u, x: x, y: y, fwd: b[2] > a[2], isIn: isIn, edge: isIn ? ed : -ed });
-        }
-        a = b;
-      }
-      return out2;
-    }
+    var FN = mdcFine(LN, 0.002), F = FN.F, FT = FN.FT, cumF = FN.cumF, crossings = FN.crossings;
     var cur = 1, order = [], lastS = -1;
     for (k = 0; k < stations.length; k++) if (!stations[k].none) order.push({ st: stations[k], close: false });
     if (order.length) order.push({ st: order[0].st, close: true });
@@ -462,7 +494,9 @@ function checkMdc(out, truth, plan) {
     var sm = sampleAt(w.t), q = len(sub(sm.p, [decl.x, decl.y, decl.z]));
     if (q > 0.3) bad('TIME', tag + ': at the audited time the line is ' + f2(q) + ' m from the declared point');
     var lr = lapRow[w.n], pd = lr ? Math.sqrt(Math.pow(decl.x - lr.x, 2) + Math.pow(decl.y - lr.y, 2)) : 99;
-    if (pd > 0.75) bad('PLAN', tag + ': ' + f2(pd) + ' m from its place in plan.json'); else if (pd > 0.2) notes.push('  row ' + w.n + ' ' + decl.name + ': ' + f2(pd) + ' m from the plan point (' + lr.x + ', ' + lr.y + ') -> (' + decl.x + ', ' + decl.y + ')');
+    // out.lapOnly (the lap-2 check): a funnel or fly-over row is a point of THAT lap's line, not a piece; the plan is not asked
+    if (out.lapOnly) { if (pd > 0.75) notes.push('  row ' + w.n + ' ' + decl.name + ': this lap\'s point is ' + f2(pd) + ' m from the plan point (' + lr.x + ', ' + lr.y + ') -> (' + decl.x + ', ' + decl.y + '); not a piece, so not held to the plan'); }
+    else if (pd > 0.75) bad('PLAN', tag + ': ' + f2(pd) + ' m from its place in plan.json'); else if (pd > 0.2) notes.push('  row ' + w.n + ' ' + decl.name + ': ' + f2(pd) + ' m from the plan point (' + lr.x + ', ' + lr.y + ') -> (' + decl.x + ', ' + decl.y + ')');
     othersOk++;
   });
   if (passes.length !== rows.length) bad('COUNT', 'the generator declares ' + passes.length + ' rows, the audit has ' + rows.length);
@@ -488,8 +522,107 @@ function checkMdc(out, truth, plan) {
   return { lines: lines, bad: nbad };
 }
 
+// ---- the two-lap line (pilot note 23: the race is two laps) ----
+// checkMdcLaps(out, truth, plan, pilot) -> { lines, bad }. out = buildMdc() result (route2, laps), pilot =
+// ghosts/miquel.passes.json (the pilot's pass times of both laps, read from the DVR). It runs
+//   LAP 1     checkMdc as it always was, on tools/route.json's line (out.route),
+//   LAP1KEPT  the two-lap line begins with lap 1's points unchanged, and flies lap 1 exactly where the lap-1 line does
+//             (sampled every 0.01 s up to the first finish),
+//   LAP 2     the same checkMdc on the lap-2 part of the two-lap line (out.route2 from out.laps[1].from on), against a
+//             copy of gate_truth whose times are the pilot file's lap-2 times: solids, 0.3 m offset, centres,
+//             directions, every pass within 0.1 s, pole sides, speed, and all 35 stations plus the closing pass,
+//   TWOLAP    the whole line from the pad scores the 35 stations in order TWICE and then the start door a third time
+//             (71 credits), every one 0.15 m inside its edge, and the three door crossings give the two lap times of
+//             the pilot file within 0.1 s; the generator's lap-2 times equal the pilot file's.
+function checkMdcLaps(out, truth, plan, pilot) {
+  var lines = [], bad = 0, i, k;
+  var say = function (s) { lines.push(s); };
+  var fail = function (tag, s) { lines.push(tag + ' ' + s); bad++; };
+  var f2 = function (v) { return v.toFixed(2); }, f3 = function (v) { return v.toFixed(3); };
+  var r1 = checkMdc(out, truth, plan);
+  lines = lines.concat(r1.lines); bad += r1.bad;
+  say('');
+  say('==== TWO LAPS (tools/route2.json) ====');
+  var R1 = out.route, R2 = out.route2, laps = out.laps;
+  if (!R2 || !laps || laps.length !== 2) { fail('TWOLAP', 'the generator gives no two-lap line (route2, laps)'); say('TWO LAPS NOT CLEAR: ' + bad + ' problem(s) above'); return { lines: lines, bad: bad }; }
+  // LAP1KEPT
+  var kept = R2.length > R1.length;
+  for (i = 0; kept && i < R1.length; i++) for (k = 0; k < R1[i].length; k++) if (R2[i][k] !== R1[i][k]) kept = false;
+  if (!kept) fail('LAP1KEPT', 'the two-lap line does not begin with the lap-1 points of tools/route.json, value for value');
+  for (i = 1; i < R2.length; i++) if (!(R2[i][3] > R2[i - 1][3])) { fail('TIME', 'two-lap route time not increasing at point ' + i + ' (t ' + R2[i - 1][3] + ' then ' + R2[i][3] + ')'); say('TWO LAPS NOT CLEAR: ' + bad + ' problem(s) above'); return { lines: lines, bad: bad }; }
+  var LA = mdcLine(R1), LB = mdcLine(R2), worst = 0, wt = 0;
+  for (var t = R1[0][3]; t <= truth.lapEnd + 1e-9; t += 0.01) { var d = mdcV.len(mdcV.sub(LA.atS(LA.sAt(t)), LB.atS(LB.sAt(t)))); if (d > worst) { worst = d; wt = t; } }
+  if (worst > 0.001) fail('LAP1KEPT', 'the two-lap line leaves the lap-1 line by ' + f3(worst) + ' m at t ' + f2(wt) + ' s (lap 1 must be flown exactly as tools/route.json has it)');
+  say('lap 1 kept: the first ' + R1.length + ' of ' + R2.length + ' points are tools/route.json value for value; greatest distance between the two lines from ' + R1[0][3] + ' to ' + truth.lapEnd + ' s: ' + f3(worst) + ' m');
+  // the pilot file against the audit and the generator
+  var pl = pilot && pilot.laps, L2 = laps[1];
+  if (!pl || pl.length !== 2) { fail('TWOLAP', 'ghosts/miquel.passes.json does not list two laps'); say('TWO LAPS NOT CLEAR: ' + bad + ' problem(s) above'); return { lines: lines, bad: bad }; }
+  if (Math.abs(pl[0].start - truth.lapStart) > 1e-6 || Math.abs(pl[0].finish - truth.lapEnd) > 1e-6) fail('TIME', 'the pilot file\'s lap 1 (' + pl[0].start + ' to ' + pl[0].finish + ') is not the audit\'s (' + truth.lapStart + ' to ' + truth.lapEnd + ')');
+  truth.truth.forEach(function (w) { if (w.n > 1 && Math.abs(pl[0].passes[w.n] - w.t) > 1e-6) fail('TIME', 'row ' + w.n + ': the pilot file\'s lap-1 time ' + pl[0].passes[w.n] + ' is not the audit\'s ' + w.t); });
+  if (Math.abs(pl[1].start - pl[0].finish) > 1e-6) fail('TIME', 'lap 2 of the pilot file starts at ' + pl[1].start + ', lap 1 ends at ' + pl[0].finish);
+  if (Math.abs(L2.start - pl[1].start) > 1e-6 || Math.abs(L2.finish - pl[1].finish) > 1e-6) fail('TIME', 'the generator\'s lap 2 (' + L2.start + ' to ' + L2.finish + ') is not the pilot file\'s (' + pl[1].start + ' to ' + pl[1].finish + ')');
+  // LAP 2: the same checker on the lap-2 part of the line, with the lap-2 times as the audit
+  var truth2 = JSON.parse(JSON.stringify(truth));
+  truth2.lapStart = pl[1].start; truth2.lapEnd = pl[1].finish;
+  truth2.truth.forEach(function (w) { w.t = w.n === 1 ? pl[1].start : pl[1].passes[w.n]; if (typeof w.t !== 'number') fail('TIME', 'row ' + w.n + ' has no lap-2 time in the pilot file'); });
+  var o2 = { doc: out.doc, route: R2.slice(L2.from), passes: L2.passes, hover: L2.hover, lapOnly: true };
+  var r2 = checkMdc(o2, truth2, plan);
+  say('');
+  say('---- lap 2 alone (' + pl[1].start + ' to ' + pl[1].finish + ' s; route2 from point ' + L2.from + '), checked as lap 1 is ----');
+  r2.lines.forEach(function (l) {
+    l = l.replace('; the slow place is the declared hover at the stand, 27.0-27.8)', ')');
+    if (/^ROUTE CLEAR: /.test(l)) l = 'LAP 2 CLEAR: ' + l.slice(13);
+    if (/^NOT CLEAR: /.test(l)) l = 'LAP 2 NOT CLEAR: ' + l.slice(11);
+    say(l);
+  });
+  bad += r2.bad;
+  // TWOLAP: the whole line through the sim's scoring, twice round
+  say('');
+  say('---- both laps in one flight ----');
+  var SC = mdcScoreLaps(out.doc, R2, 2), credit = SC.credits, missed = credit.filter(function (c) { return c.miss; });
+  missed.forEach(function (c) { fail('TWOLAP', 'lap ' + c.lap + ', station ' + (c.k + 1) + ' (' + c.name + ') never scores on the two-lap line'); });
+  var minE = 1e9; credit.forEach(function (c) { if (!c.miss && c.edge < minE) minE = c.edge; if (!c.miss && c.edge < 0.15) fail('TWOLAP', 'lap ' + c.lap + ', station ' + (c.k + 1) + ' (' + c.name + '): only ' + f3(c.edge) + ' m inside the edge at t ' + f2(c.t) + ' s'); });
+  if (credit.length !== 2 * out.doc.sequence.length + 1) fail('TWOLAP', credit.length + ' credits wanted, not ' + (2 * out.doc.sequence.length + 1));
+  var want = truth.truth.filter(function (q) { return q.counted === 'gate' || q.counted === 'pole'; }), worstS = 0;
+  credit.forEach(function (c, q) {
+    if (c.miss || q === 0) return;
+    var lapI = c.lap - 1, wn = want[c.k], ta = c.k === 0 ? pl[lapI].finish : pl[lapI].passes[wn.n];
+    if (typeof ta === 'number') { var e = Math.abs(c.t - ta); if (e > worstS) worstS = e; if (e > 0.5) fail('TWOLAP', 'lap ' + c.lap + ', station ' + (c.k + 1) + ' (' + c.name + ') scores at ' + f2(c.t) + ' s, ' + f2(e) + ' s from the pilot file\'s ' + ta); }
+  });
+  var doors = credit.filter(function (c) { return c.k === 0 && !c.miss; });
+  if (doors.length === 3) {
+    var l1 = doors[1].t - doors[0].t, l2 = doors[2].t - doors[1].t;
+    if (Math.abs(doors[1].t - pl[0].finish) > 0.1) fail('TWOLAP', 'the first finish is crossed at ' + f3(doors[1].t) + ' s, the pilot file says ' + pl[0].finish);
+    if (Math.abs(doors[2].t - pl[1].finish) > 0.1) fail('TWOLAP', 'the second finish is crossed at ' + f3(doors[2].t) + ' s, the pilot file says ' + pl[1].finish);
+    say(credit.length - missed.length + ' of ' + (2 * out.doc.sequence.length + 1) + ' credits in order on one flight of the two-lap line (start door, 35 stations, door, 35 stations, door); least distance inside an edge ' + f3(minE) + ' m; greatest distance of a credit from the pilot file\'s pass time ' + f3(worstS) + ' s');
+    say('start door crossed at ' + f3(doors[0].t) + ', ' + f3(doors[1].t) + ' and ' + f3(doors[2].t) + ' s: the line\'s lap 1 = ' + f2(l1) + ' s, lap 2 = ' + f2(l2) + ' s (the DVR: ' + f2(pl[0].finish - pl[0].start) + ' and ' + f2(pl[1].finish - pl[1].start) + ' s; the lap-1 line is in the door ' + f2(doors[0].t - pl[0].start) + ' s after the audited start)');
+  } else fail('TWOLAP', 'the start door is credited ' + doors.length + ' times, not 3');
+  say(bad ? ('TWO LAPS NOT CLEAR: ' + bad + ' problem(s) above') : 'TWO LAPS CLEAR: lap 1 as it was; lap 2 clear of every solid, every pass within 0.1 s of the pilot\'s lap-2 times; 71 credits in order on one flight');
+  return { lines: lines, bad: bad };
+}
+// Fly the line R through the sim's scoring nLaps times: the start door, then every station in order, the door again,
+// and so on. -> { credits: [{ lap, k (sequence index), name, t, edge, x, y } or { miss: true, ... }], line, stations }.
+// The first credit (lap 1, k 0) starts the clock; a lap's last credit is the door that closes it (lap n, k 0 of the
+// next round is stored as lap n's closing credit with close: true).
+function mdcScoreLaps(doc, R, nLaps) {
+  var LN = mdcLine(R), FN = mdcFine(LN, 0.002), st = mdcStations(doc).stations.filter(function (q) { return !q.none; });
+  var PASS_MARGIN = 0.008, PASS_DEPTH = 0.045, order = [], credits = [], cur = 1, lastS = -1, lap, k;
+  for (lap = 1; lap <= nLaps; lap++) for (k = 0; k < st.length; k++) order.push({ st: st[k], lap: (k === 0 && lap > 1) ? lap - 1 : lap, close: k === 0 && lap > 1, begin: k === 0 && lap === 1 });
+  if (st.length) order.push({ st: st[0], lap: nLaps, close: true });
+  for (var o = 0; o < order.length; o++) {
+    var cs = FN.crossings(order[o].st, cur, FN.F.length - 1), hit = null;
+    for (var c = 0; c < cs.length && !hit; c++) if (cs[c].fwd && cs[c].edge >= PASS_MARGIN && FN.cumF[cs[c].i] - lastS >= PASS_DEPTH) hit = cs[c];
+    var rec = { lap: order[o].lap, k: order[o].st.k, name: order[o].st.el.name || order[o].st.el.type, close: !!order[o].close, begin: !!order[o].begin };
+    if (!hit) { rec.miss = true; credits.push(rec); continue; }
+    rec.t = hit.t; rec.edge = hit.edge; rec.x = hit.x; rec.y = hit.y;
+    credits.push(rec);
+    cur = hit.i; lastS = FN.cumF[hit.i];
+  }
+  return { credits: credits, line: LN, stations: st };
+}
+
 // ---- self-test: inject one fault at a time; every one must be reported with its tag ----
-function selfTestMdc(build, truth, plan) {
+function selfTestMdc(build, truth, plan, pilot, onlyTwo) {
   var clone = function (o) { return JSON.parse(JSON.stringify(o)); };
   var el = function (o, k) { var id = o.doc.sequence[k].elementId; return o.doc.elements.filter(function (e) { return e.id === id; })[0]; };
   var rowIdx = function (o, n) { var p = o.passes.filter(function (q) { return q.n === n; })[0]; for (var i = 0; i < o.route.length; i++) if (Math.abs(o.route[i][3] - p.t) < 1e-6) return i; return -1; };
@@ -547,6 +680,7 @@ function selfTestMdc(build, truth, plan) {
   var out = [], miss = 0;
   var base = checkMdc(build(), truth, plan);
   out.push('self-test: the unmodified track gives ' + (base.bad ? 'NOT CLEAR (' + base.bad + ' problems): fault detection below is still valid, but the track itself fails' : 'ROUTE CLEAR'));
+  if (onlyTwo) faults = [];
   for (var f = 0; f < faults.length; f++) {
     var o = clone(build()); faults[f][2](o);
     var res = checkMdc(o, truth, plan), hit = res.lines.filter(function (l) { return l.indexOf(faults[f][1] + ' ') === 0; });
@@ -554,6 +688,36 @@ function selfTestMdc(build, truth, plan) {
     if (!ok) miss++;
     out.push((ok ? 'caught  ' : 'MISSED  ') + faults[f][1] + ': ' + faults[f][0] + (ok ? '  -> ' + hit[0].slice(0, 150) : '  -> ' + res.lines[res.lines.length - 1].slice(0, 120)));
   }
-  out.push(miss ? ('SELF-TEST FAILED: ' + miss + ' of ' + faults.length + ' injected faults were not reported') : ('SELF-TEST PASSED: all ' + faults.length + ' injected faults were reported with the right tag'));
+  // The second lap (pilot note 23): faults in the lap-2 part of tools/route2.json and in the pilot's pass file, each
+  // through checkMdcLaps. A fault here leaves lap 1 alone, so its tag can only come from the lap-2 or two-lap section.
+  var total = faults.length;
+  if (pilot) {
+    var row2 = function (o, n) { var L = o.laps[1], p = L.passes.filter(function (q) { return q.n === n; })[0]; for (var i = L.from; i < o.route2.length; i++) if (Math.abs(o.route2[i][3] - p.t) < 1e-6) return i; return -1; };
+    var faults2 = [
+      ['lap 2: route point pushed into the bridge-2 parapet board', 'SOLID', function (o) { o.route2[row2(o, 6)][1] += 1.1; }],
+      ['lap 2: a gate knot 0.3 s late', 'TIME', function (o) { var i = row2(o, 28); o.route2[i][3] += 0.3; o.route2[i + 1][3] += 0.2; }],
+      ['lap 2: a pass time in the pilot file moved 0.3 s (line no longer on the pilot\'s time)', 'TIME', function (o, p) { p.laps[1].passes[20] += 0.3; }],
+      ['lap 2: a leg squeezed to more than 11 m/s', 'SPEED', function (o) { var i = row2(o, 6); o.route2[i - 1][3] = o.route2[i][3] - 0.02; }],
+      ['lap 2: line 0.33 m high in the green ring', 'SCORE', function (o) { o.route2[row2(o, 8)][2] += 0.33; }],
+      ['lap 2: a pole passed on the wrong side (line moved across slalom pole 1)', 'SIDE', function (o) { var i = row2(o, 16); o.route2[i][0] += 1.3; }],
+      ['a lap-1 point moved 0.2 m in the two-lap line', 'LAP1KEPT', function (o) { o.route2[50][0] += 0.2; }],
+      ['a lap-1 time changed in the two-lap line', 'LAP1KEPT', function (o) { o.route2[50][3] += 0.01; }],
+      ['lap 2 never closes: the two-lap line stops short of the start door', 'TWOLAP', function (o) { while (o.route2[o.route2.length - 1][3] > 133.3) o.route2.pop(); }],
+      ['the pilot file\'s lap 2 does not start where lap 1 ends', 'TIME', function (o, p) { p.laps[1].start += 0.5; }],
+      ['the generator gives no second lap', 'TWOLAP', function (o) { delete o.route2; }]
+    ];
+    var base2 = checkMdcLaps(build(), truth, plan, pilot);
+    out.push('self-test, two laps: the unmodified line gives ' + (base2.bad ? 'NOT CLEAR (' + base2.bad + ' problems)' : 'TWO LAPS CLEAR'));
+    if (base2.bad) miss++;
+    for (f = 0; f < faults2.length; f++) {
+      var o2 = clone(build()), p2 = clone(pilot); faults2[f][2](o2, p2);
+      var res2 = checkMdcLaps(o2, truth, plan, p2), hit2 = res2.lines.filter(function (l) { return l.indexOf(faults2[f][1] + ' ') === 0; });
+      var ok2 = res2.bad > 0 && hit2.length > 0;
+      if (!ok2) miss++;
+      out.push((ok2 ? 'caught  ' : 'MISSED  ') + faults2[f][1] + ': ' + faults2[f][0] + (ok2 ? '  -> ' + hit2[0].slice(0, 150) : '  -> ' + res2.lines[res2.lines.length - 1].slice(0, 120)));
+    }
+    total += faults2.length;
+  }
+  out.push(miss ? ('SELF-TEST FAILED: ' + miss + ' of ' + total + ' injected faults were not reported') : ('SELF-TEST PASSED: all ' + total + ' injected faults were reported with the right tag'));
   return { lines: out, bad: miss + (base.bad ? 1 : 0) };
 }

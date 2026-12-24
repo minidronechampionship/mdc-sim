@@ -1,8 +1,12 @@
 #!/bin/sh
 # Runs build_track.js with macOS's built-in JavaScript (no Node needed) and writes:
 #   mdc-2026-final-manresa.json  the track document (fork extensions, see notes/CONTRACT.md)
-#   tools/route.json             the racing line as [x, y, z, t] (t = DVR seconds)
+#                                incl. race.laps (2) and the pilots' ghosts (doc.ghosts), see notes/CONTRACT.md section 9
+#   tools/route.json             the racing line of lap 1 as [x, y, z, t] (t = DVR seconds)
 #   tools/look.json              look keys: runs of [t, yawDeg, elevDeg] where the lens does not face along the line
+#   tools/route2.json            both laps in one line (lap 1 as in route.json, then lap 2), tools/look2.json its look keys
+#   ghosts/<id>.ghost.json       one per pilot of ghosts/index.json: the ghost laps as shipped, with times and splits
+#   ghosts/<id>.lapN.route.json  the line each ghost lap was sampled from (+ .look.json), for a fly-through of it
 #   notes/sim_passes.json        one row per row of notes/gate_truth.json: what the generator built for it
 #   tools/load.html              loader: open http://localhost:8765/tools/load.html (tools/serve.py)
 # The public WebFPV site cannot render the fork's fields, so no link to it is generated any more.
@@ -13,9 +17,16 @@ ObjC.import("Foundation");
 function rd(p){return ObjC.unwrap($.NSString.stringWithContentsOfFileEncodingError(p,$.NSUTF8StringEncoding,null));}
 function wr(p,s){$(s).writeToFileAtomicallyEncodingError(p,true,$.NSUTF8StringEncoding,null);}
 var out=(0,eval)(rd("build_track.js")+"\n;buildMdc();");
+// The ghosts of the pilots (tools/make_ghost.js, tools/GHOSTS.md), made from the line just built and put into the document.
+(0,eval)(rd("tools/check_route.js"));(0,eval)(rd("tools/make_ghost.js"));
+var bundle=mdcBundle({doc:out.doc,out:out},function(p){return JSON.parse(rd(p));});
+if(bundle.ghosts.length)out.doc.ghosts=bundle.ghosts;
+Object.keys(bundle.files).forEach(function(p){wr(p,bundle.files[p]);});
 wr("mdc-2026-final-manresa.json",JSON.stringify(out.doc,null,1));
 wr("tools/route.json",JSON.stringify(out.route));
 wr("tools/look.json",JSON.stringify(out.looks||[]));
+wr("tools/route2.json",JSON.stringify(out.route2));
+wr("tools/look2.json",JSON.stringify(out.looks2||[]));
 wr("notes/sim_passes.json",JSON.stringify(out.passes,null,1));
 var html="<!doctype html><meta charset=utf-8><title>Load the MDC 2026 final into the local sim</title>"
 +"<body style=\"font:16px system-ui;margin:3em\"><p id=s>Loading the track...</p><script>\n"
@@ -31,5 +42,5 @@ var html="<!doctype html><meta charset=utf-8><title>Load the MDC 2026 final into
 +"</scr"+"ipt>";
 wr("tools/load.html",html);
 var c={};out.doc.elements.forEach(function(e){c[e.type]=(c[e.type]||0)+1;});
-out.doc.elements.length+" elements ("+Object.keys(c).map(function(k){return c[k]+" "+k;}).join(", ")+"), "+out.doc.sequence.length+" sequence entries, "+out.route.length+" route points, "+(out.doc.lights||[]).length+" lights";
+bundle.lines.join("\n")+"\n"+out.doc.elements.length+" elements ("+Object.keys(c).map(function(k){return c[k]+" "+k;}).join(", ")+"), "+out.doc.sequence.length+" sequence entries, "+out.route.length+" route points, "+(out.doc.lights||[]).length+" lights; race "+out.doc.race.laps+" laps, "+out.route2.length+" points in the two-lap line, "+(out.doc.ghosts||[]).length+" ghost pilot(s)";
 '

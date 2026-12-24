@@ -1092,7 +1092,7 @@ export function sequenceRefCount(doc, elementId) {
 /* ------------------------------------------------------------------ */
 
 /*
- * THE FORK'S OPTIONAL FIELDS (notes/CONTRACT.md in the fork's project): a
+ * THE FORK'S OPTIONAL FIELDS (MDC fork; mdc/notes/CONTRACT.md in the fork's project): a
  * hall with a height, colours and lights of its own, a `block` to build
  * with, and a colour on the stock pieces. Each is read here ONCE, for
  * normalize and for toPlain alike, so what is kept on the way in is what is
@@ -1125,6 +1125,19 @@ export const BLOCK_SIZE_MAX = 60;
 export const HALL_HEIGHT_MIN = 2.5;
 export const HALL_HEIGHT_MAX = 16;
 export const LIGHTS_MAX = 12;
+/*
+ * MDC fork (mdc/notes/CONTRACT.md 9): a track that says how many laps its race is, and
+ * ghosts that ship with it. A ghost lap is the wire recording of
+ * src/share/ghostdata.js as base64, so nothing here decodes one: the shape
+ * and the size are held, and src/main.js refuses a blob that does not read.
+ * A lap of two minutes at 30 Hz is 96 thousand characters.
+ */
+export const TRACK_LAPS_MAX = 20;
+export const TRACK_GHOSTS_MAX = 12;
+export const TRACK_GHOST_LAPS_MAX = 4;
+export const TRACK_GHOST_CHARS_MAX = 120000;
+export const TRACK_GHOST_NAME = /^[A-Za-z0-9][A-Za-z0-9 ._-]{0,23}$/;
+const GHOST_BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 /* Which stock pieces a `color` is an LED colour on, and which it repaints. */
 const LED_TYPES = ['gate', 'hoop', 'hexGate', 'doubleStack', 'pole', 'horizontalPole', 'startPads'];
 const TINT_TYPES = ['table', 'chair', 'banner', 'barrier'];
@@ -1157,7 +1170,7 @@ function fieldExtras(rawField) {
   return out;
 }
 
-/* The document's own: lights and ambient. */
+/* The document's own: lights, ambient, and (MDC fork) the fork's race and ghosts. */
 function docExtras(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const out = {};
@@ -1185,6 +1198,45 @@ function docExtras(raw) {
   }
   if (typeof src.ambient === 'number' && Number.isFinite(src.ambient)) {
     out.ambient = held(src.ambient, 0, 2, 1);
+  }
+  /* MDC fork: the fork's race, how many laps a run on this track lasts. */
+  const laps = src.race && typeof src.race === 'object' ? Number(src.race.laps) : NaN;
+  if (Number.isInteger(laps) && laps >= 1 && laps <= TRACK_LAPS_MAX) {
+    out.race = { laps };
+  }
+  /* Its rounds (mdc/notes/CONTRACT.md 10): the name of a data set beside the track,
+   * rounds/<name>/, holding the heats of the real race. A pointer only. */
+  if (typeof src.rounds === 'string' && /^[a-z0-9-]{1,24}$/.test(src.rounds)) {
+    out.rounds = src.rounds;
+  }
+  /* And its ghosts: a name, a note, one recording a lap. */
+  if (Array.isArray(src.ghosts)) {
+    const ghosts = [];
+    const taken = new Set();
+    for (const g of src.ghosts) {
+      if (ghosts.length >= TRACK_GHOSTS_MAX) {
+        break;
+      }
+      if (!g || typeof g !== 'object' || typeof g.name !== 'string' || !Array.isArray(g.laps)) {
+        continue;
+      }
+      const name = g.name.trim();
+      if (!TRACK_GHOST_NAME.test(name) || taken.has(name.toLowerCase())) {
+        continue;
+      }
+      const recorded = g.laps
+        .slice(0, TRACK_GHOST_LAPS_MAX)
+        .filter((b) => typeof b === 'string' && b.length <= TRACK_GHOST_CHARS_MAX && GHOST_BASE64.test(b));
+      if (!recorded.length || recorded.length !== Math.min(g.laps.length, TRACK_GHOST_LAPS_MAX)) {
+        continue;
+      }
+      taken.add(name.toLowerCase());
+      const note = typeof g.note === 'string' ? g.note.replace(/[^A-Za-z0-9 ._,-]/g, '').trim().slice(0, 40) : '';
+      ghosts.push({ name, ...(note ? { note } : {}), laps: recorded });
+    }
+    if (ghosts.length) {
+      out.ghosts = ghosts;
+    }
   }
   return out;
 }

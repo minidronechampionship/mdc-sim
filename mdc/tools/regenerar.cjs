@@ -2,8 +2,13 @@
 // macOS). Hace lo mismo que se ha hecho a mano en cada cambio de la 1.0:
 //   1. build_track.js -> documento nuevo;
 //   2. tools/pilotos_sentados.py pone los pilotos sentados (necesita Python 3);
-//   3. tools/check_route.js comprueba la vuelta («bad: 0» es lo bueno);
-//   4. conserva id y createdUtc del JSON que había, pone modifiedUtc y respeta su fin de línea.
+//   3. tools/check_route.js comprueba la vuelta («bad: 0» es lo bueno), y también la línea de las dos vueltas
+//      (tools/route2.json) contra los tiempos de paso del piloto (ghosts/<id>.passes.json);
+//   4. tools/make_ghost.js hace los fantasmas del circuito (ghosts/index.json) y los mete en el documento
+//      (doc.ghosts); escribe ghosts/<id>.ghost.json, las líneas de cada vuelta y tools/route2.json y look2.json;
+//   5. conserva id y createdUtc del JSON que había, pone modifiedUtc y respeta su fin de línea.
+//
+// Si cambian las dos vueltas de referencia hay que rehacer también las rondas: tools/make_rounds.sh (tools/ROUNDS.md).
 //
 //   node mdc/tools/regenerar.cjs           (desde la raíz del repositorio o desde mdc/)
 //
@@ -34,6 +39,28 @@ if (res.bad !== 0) {
   console.error('La vuelta no está limpia: no se ha tocado', path.basename(target));
   process.exit(1);
 }
+
+// Las dos vueltas (la carrera es a 2) y los fantasmas que lleva el circuito: tools/GHOSTS.md.
+const rj = (p) => JSON.parse(rd(p));
+const indice = rj('ghosts/index.json');
+const laps = globalThis.checkMdcLaps(out, rj('notes/gate_truth.json'), rj('notes/plan.json'), rj('ghosts/' + indice.pilots[0] + '.passes.json'));
+console.log(laps.lines[laps.lines.length - 1]);
+if (laps.bad !== 0) {
+  console.log(laps.lines.filter((l) => /CLEAR|FAIL|BAD|ERROR/.test(l)).slice(0, 15).join('\n'));
+  console.error('Las dos vueltas no están limpias: no se ha tocado', path.basename(target));
+  process.exit(1);
+}
+(0, eval)(rd('tools/make_ghost.js'));
+const lote = globalThis.mdcBundle({ doc: out.doc, out }, rj);
+if (lote.ghosts.length) out.doc.ghosts = lote.ghosts;
+console.log(lote.lines.join('\n'));
+const escribe = (rel, texto) => {
+  const p = path.join(dir, rel);
+  if (!fs.existsSync(p) || fs.readFileSync(p, 'utf8') !== texto) fs.writeFileSync(p, texto);
+};
+for (const rel of Object.keys(lote.files)) escribe(rel, lote.files[rel]);
+escribe('tools/route2.json', JSON.stringify(out.route2));
+escribe('tools/look2.json', JSON.stringify(out.looks2 || []));
 
 const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'mdc-')), 'nuevo.json');
 fs.writeFileSync(tmp, JSON.stringify(out.doc, null, 1));
