@@ -216,7 +216,7 @@ html.mdc .mdc-entra-vr:hover, html.mdc .mdc-entra-vr:focus-visible { background:
 .screen-rounds .row-label { white-space: normal; flex: 0 1 auto; }
 /* «Ver retransmisión» lleva una tele amarilla al lado: es la única fila que se mira en vez de volarse. */
 .screen-rounds .row[data-row-id*="rounds-tele:"] .row-label::after {
-  content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-left: 0.5em; vertical-align: -0.2em; background: var(--amber, #fdde34);
+  content: ''; display: inline-block; width: 1.15em; height: 1.15em; margin-left: 0.5em; vertical-align: -0.12em; background: var(--amber, #fdde34);
   --tele: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='2' y='7.5' width='20' height='13.5' rx='2.5'/%3E%3Cpath d='M7.5 2.5 12 7.3l4.5-4.8'/%3E%3Cpath d='M10 11.4v5.8l5-2.9z' fill='%23000' stroke-width='1.2'/%3E%3C/svg%3E");
   -webkit-mask: var(--tele) center / contain no-repeat; mask: var(--tele) center / contain no-repeat;
 }
