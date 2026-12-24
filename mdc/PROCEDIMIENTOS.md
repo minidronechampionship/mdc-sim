@@ -162,7 +162,8 @@ comentarios. Hasta que pase el filtro:
    Si suben otro commit, se vuelve al paso 1.
 5. **Leerlo entero y, solo entonces, pasar los tests en GitHub.** Es lo primero de la evaluación. En la página del pull
    request, «Approve and run»: `.github/workflows/tests.yml` corre `funcional.mjs` en una máquina de usar y tirar, sin
-   nuestras claves y con permiso de solo lectura, en un minuto y medio. El resultado queda unido a ese commit.
+   nuestras claves y con permiso de solo lectura, en unos tres minutos, menos lo de las
+   gafas VR: eso se pasa aquí, entero y después de leerlo, con `funcional.mjs`. El resultado queda unido a ese commit.
    - Verde: nada roto. Si hay un aviso, abrir el resumen: hay algo por revisar, con fotos si es el aspecto.
    - Rojo: hay algo roto. Se le dice qué línea falla.
    - Si el pull request cambia `mdc/tests/` o `tests/`, el verde **no vale** por sí solo: puede haber cambiado la vara

@@ -24,7 +24,7 @@ jobs:
   funcional:
     if: github.repository == 'minidronechampionship/mdc-sim'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4
         with:
@@ -37,7 +37,7 @@ jobs:
           MDC_FOTOS: ${{ runner.temp }}/fotos
         run: |
           set +e
-          node mdc/tests/funcional.mjs --todo > "$RUNNER_TEMP/resultado.txt" 2>&1
+          node mdc/tests/funcional.mjs --github --todo > "$RUNNER_TEMP/resultado.txt" 2>&1
           codigo=$?
           cat "$RUNNER_TEMP/resultado.txt"
           {

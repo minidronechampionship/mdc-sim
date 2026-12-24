@@ -719,10 +719,12 @@ async function gafas() {
       window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
     await graficaLibre(p);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-vr').click()", userGesture: true }, p.sessionId);
-    await p.until('window.__xr.session && window.__gogglesState().shown > 45', 120000).catch(async (e) => {
+    await p.until('window.__xr.session && window.__gogglesState().shown > 2 && window.__pasos.some((x) => x[0] === "settled")', ABRIR).catch(async (e) => {
       throw new Error(`${e.message} ${await p.evaluate('JSON.stringify([window.__pasos, window.__gogglesState(), window.__ui.settings.graphics, window.__map().graphics, window.__xr.error])')}`);
     });
-    await p.sleep(500);
+    /* Que pasen imágenes, no un rato: en GitHub cada una puede tardar segundos. */
+    const imagenes = async (n) => p.until(`window.__gogglesState().shown >= ${await p.evaluate('window.__gogglesState().shown') + n}`, ABRIR);
+    await imagenes(3);
     const pasos = await p.evaluate("(window.__ui.renderMenu = window.__pinta, window.__pasos)");
     const de = pasos.findIndex((x) => x[0] === 'ask');
     const a = pasos.findIndex((x) => x[0] === 'settled');
@@ -731,18 +733,18 @@ async function gafas() {
     comprobar('gafas: del título se entra en VR, sin las filas que piden el navegador', dentro.modo === 'vr' && dentro.filas.join() === 'fly,quad,pilot,mdc-sal-vr,host-back', dentro);
     const gatillo = async () => {
       await p.evaluate('void (window.__mando.gamepad.buttons[0].pressed = true)');
-      await p.sleep(120);
+      await imagenes(3);
       await p.evaluate('void (window.__mando.gamepad.buttons[0].pressed = false)');
-      await p.sleep(400);
+      await imagenes(4);
     };
     await p.evaluate('window.__apunta(300, 214 + 66 * 2 + 33)');
-    await p.sleep(200);
+    await imagenes(4);
     comprobar('gafas: apuntar a una fila la elige', await p.evaluate("window.__ui.items()[window.__ui.cursor].action") === 'pilot');
     await foto('titulo');
     await gatillo();
     comprobar('gafas: y el gatillo la abre, sin salir', await p.evaluate("window.__ui.screen === 'pilot' && Boolean(window.__xr.session)"));
     await p.evaluate("void (window.__ui.act('vr'), window.__apunta(1100, 214 + 66 + 33))");
-    await p.sleep(200);
+    await imagenes(4);
     await gatillo();
     comprobar('gafas: una fila con valor cambia al pulsarla', await p.evaluate('window.__ui.settings.vrSharp') === 'high');
     const modos = [];
@@ -938,7 +940,14 @@ async function diario() {
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const PARTES = { ficheros, circuito, telefono, rondas, lints, menus, web, entrada, vuelta, movil, prestada, gafas, diario };
-const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
+/*
+ * Las que dibujan dentro de unas gafas simuladas solo valen en un ordenador con tarjeta gráfica. En las máquinas de GitHub, que no
+ * tienen, una imagen puede tardar segundos y se cortan por tiempo sin que haya nada roto. Allí se corre con --github, que las
+ * salta y lo dice; antes de publicar y de mandar un pull request se pasan aquí, y publicar.mjs y pr.mjs lo exigen.
+ */
+const SOLO_LOCAL = ['movil', 'prestada', 'gafas'];
+const EN_GITHUB = process.argv.includes('--github');
+const elegidas = Object.entries(PARTES).filter(([n]) => (!SOLO || SOLO.split(',').includes(n)) && !(EN_GITHUB && SOLO_LOCAL.includes(n)));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
   process.exit(1);
@@ -962,5 +971,8 @@ await Promise.all([
 ]);
 const rotas = notas.filter((n) => !n.ok && n.tipo === 'ROTURA').length;
 const dudas = notas.filter((n) => !n.ok && n.tipo === 'REVISAR').length;
+if (EN_GITHUB) {
+  console.log(`No se pasan aquí, solo en un ordenador con tarjeta gráfica: ${SOLO_LOCAL.join(', ')} (mdc/GUIA.md, «Tests»)`);
+}
 console.log(`funcional: ${notas.length - rotas - dudas} de ${notas.length} bien, ${rotas} rotas, ${dudas} por revisar (${((Date.now() - t0) / 1000).toFixed(0)} s: ${tiempos.join(', ')})`);
 process.exit(rotas ? 1 : dudas ? 3 : 0);

@@ -156,7 +156,7 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
 | Orden | Qué responde | Tarda |
 |---|---|---|
 | `node mdc/tests/compat.mjs` | ¿Lo último de Mathew es compatible con nuestra edición? | 40 s |
-| `node mdc/tests/funcional.mjs` | ¿Nuestra edición hace lo que tiene que hacer? | 30 s |
+| `node mdc/tests/funcional.mjs` | ¿Nuestra edición hace lo que tiene que hacer? | 3 min |
 
 - **`compat.mjs`** pide lo último a GitHub, lo fusiona con lo commiteado en una carpeta temporal (no toca la rama),
   enseña los commits nuevos, los ficheros que hemos tocado los dos, los conflictos con su línea y las frases por
@@ -174,6 +174,16 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
   fuera cuando alguien los aprueba (`.github/workflows/tests.yml`). Se ve en la pestaña Actions, en «Tests»: el resumen
   dice lo que falla, y las fotos de lo que se ve distinto se descargan abajo. No publica nada. Para lanzarlos a mano:
   Actions, «Tests», «Run workflow», elegir la rama y confirmar (o `gh workflow run tests.yml --ref staging`).
+- **Qué se pasa en cada sitio:**
+
+  | Partes | GitHub | En tu ordenador |
+  |---|---|---|
+  | `ficheros`, `circuito`, `telefono`, `rondas`, `lints`, `menus`, `web`, `entrada`, `vuelta`, `diario` | siempre | sí |
+  | `movil`, `prestada`, `gafas` (todo lo que dibuja dentro de unas gafas) | no: sin tarjeta gráfica se cortan por tiempo | **obligatorio** antes de publicar y de mandar un pull request |
+
+  Un verde en GitHub **no dice nada de la VR**. Lo exigen `publicar.mjs antes`, que lo pasa todo y no deja seguir si falla, y
+  `pr.mjs`, que mira que la línea pegada lleve esas partes. Del 22 al 24 de diciembre de 2026 las gafas fallaron en GitHub en 14
+  de 27 pasadas, siempre por tiempo: un rojo que sale a menudo sin motivo acaba por no mirarse.
 
 ### Leer el resultado
 

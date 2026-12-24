@@ -107,7 +107,7 @@ async function probar(dir) {
 
   /* 5. Los tests funcionales, sobre el resultado. */
   console.log('\nTests funcionales sobre la fusión:');
-  const f = await correr(process.execPath, ['mdc/tests/funcional.mjs'], { cwd: dir, limite: 240000, eco: true });
+  const f = await correr(process.execPath, ['mdc/tests/funcional.mjs'], { cwd: dir, limite: 480000, eco: true });
   if (![0, 1, 3].includes(f.codigo)) {
     console.log(f.salida.slice(-400));
     return 1;

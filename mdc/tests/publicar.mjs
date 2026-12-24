@@ -89,7 +89,7 @@ async function antes() {
   comprobar('no se publica ninguna clave', secretos.length === 0, secretos);
 
   console.log('\nTests funcionales:');
-  const f = await correr(process.execPath, ['mdc/tests/funcional.mjs'], { limite: 240000, eco: true });
+  const f = await correr(process.execPath, ['mdc/tests/funcional.mjs'], { limite: 480000, eco: true });
   comprobar('tests funcionales sin nada roto', f.codigo === 0 || f.codigo === 3);
   revisar('tests funcionales sin nada por revisar', f.codigo !== 3);
 

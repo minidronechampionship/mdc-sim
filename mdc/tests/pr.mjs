@@ -16,7 +16,7 @@ const REPO = 'minidronechampionship/mdc-sim';
 const MAX_FICHEROS = 40;
 const MAX_LINEAS = 1500;
 /* Las partes de funcional.mjs. */
-const PARTES = ['ficheros', 'circuito', 'lints', 'menus', 'web', 'entrada', 'vuelta'];
+const PARTES = ['ficheros', 'circuito', 'lints', 'menus', 'web', 'entrada', 'vuelta', 'movil', 'prestada', 'gafas'];
 
 export const SECRETOS = [
   ['clave privada', /-----BEGIN [A-Z ]*PRIVATE KEY-----/],
@@ -154,7 +154,7 @@ export function filtrar(pr, ficheros) {
 /* ------------------------------------------------------------------ */
 
 function autotest() {
-  const cuerpo = '## Qué cambia y por qué\nCorrige el texto de la salida a la web.\n## Cómo lo has probado\nCon los tests, en Chrome.\nfuncional: 86 de 86 bien, 0 rotas, 0 por revisar (30 s: ficheros 0, circuito 0, menus 11, lints 14, web 10, entrada 2, vuelta 6)\n## De dónde sale\nLo he escrito yo, sin nada de otros.\n- [x] Acepto que se publique con licencia GPLv3';
+  const cuerpo = '## Qué cambia y por qué\nCorrige el texto de la salida a la web.\n## Cómo lo has probado\nCon los tests, en Chrome.\nfuncional: 86 de 86 bien, 0 rotas, 0 por revisar (30 s: ficheros 0, circuito 0, menus 11, lints 14, web 10, entrada 2, vuelta 6, movil 47, prestada 27, gafas 57)\n## De dónde sale\nLo he escrito yo, sin nada de otros.\n- [x] Acepto que se publique con licencia GPLv3';
   const pr = { state: 'open', draft: false, base: { ref: 'staging' }, mergeable: true, body: cuerpo, author_association: 'NONE' };
   const f = (filename, patch = '@@ -1 +1 @@\n+const a = 1;', mas = {}) => ({ filename, patch, status: 'modified', additions: 1, deletions: 0, changes: 1, ...mas });
   const bueno = f('src/mdc/mdc.js');
@@ -169,6 +169,7 @@ function autotest() {
     ['sin pasar los tests', { ...pr, body: cuerpo.replace(/funcional:.*\n/, '') }, [bueno], 1, /falta el resultado de los tests/],
     ['con los tests rotos', { ...pr, body: cuerpo.replace('0 rotas', '2 rotas') }, [bueno], 1, /2 cosas rotas/],
     ['con media prueba', { ...pr, body: cuerpo.replace(/\(30 s.*\)/, '(1 s: entrada 1)') }, [bueno], 1, /una parte/],
+    ['sin lo de las gafas, que en GitHub no se pasa', { ...pr, body: cuerpo.replace(', movil 47, prestada 27, gafas 57', '') }, [bueno], 1, /una parte/],
     ['con cosas por revisar', { ...pr, body: cuerpo.replace('0 por revisar', '1 por revisar') }, [bueno], 3, /por revisar/],
     ['solo documentos, sin tests', { ...pr, body: cuerpo.replace(/funcional:.*\n/, '') }, [f('mdc/README.md')], 0, null],
     ['un workflow', pr, [f('.github/workflows/x.yml')], 1, /automatismos/],
