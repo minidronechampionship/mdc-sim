@@ -250,6 +250,10 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
 .mdc-tv-cabeza b { font-style: italic; text-transform: uppercase; }
 .mdc-tv-cabeza span { font-size: 17px; }
 .mdc-tv-orden span { margin-left: auto; color: #a8b7fd; }
+.mdc-tv button.mdc-tv-fila { width: calc(100% + 12px); min-height: 0; margin: 0 -6px; padding: 0 6px; text-align: left; pointer-events: auto; }
+.mdc-tv button.mdc-tv-fila:hover { background: #2a2a3a; }
+.mdc-tv button.mdc-tv-fila[aria-pressed="true"] { background: #ff2bd6; }
+.mdc-tv .mdc-tv-fila[aria-pressed="true"] span { color: #fff; }
 .mdc-tv-fila i { width: 4px; height: 20px; }
 .mdc-tv-fila em { font-style: normal; min-width: 0.5em; }
 .mdc-tv-cara { display: block; width: 30px; height: 30px; }

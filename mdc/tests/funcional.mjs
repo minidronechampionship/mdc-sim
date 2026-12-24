@@ -338,6 +338,25 @@ async function tele() {
       const boton = [...document.querySelectorAll('.mdc-tv-lista button')].filter((b) => /^Dron \\d · ./.test(b.textContent));
       const camaras = [];
       for (const b of boton) { b.click(); await pausa(80); camaras.push(tele.estado().camara); }
+      /* Tocar a un piloto en la clasificación, con cada tipo de cámara: 0 la automática, 3 una fija, 11 el dron 1. */
+      const camara = async (i) => { document.querySelectorAll('.mdc-tv-lista button')[i].click(); await pausa(80); };
+      const toca = async (i) => {
+        const q = document.querySelectorAll('.mdc-tv-fila')[i].getBoundingClientRect();
+        const da = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
+        (da.closest('button') || da).click(); await pausa(80);
+        const e = tele.estado();
+        const marca = [...document.querySelectorAll('.mdc-tv-fila[aria-pressed="true"] b')].map((b) => b.textContent).join();
+        return { ...e, bien: marca === (e.foco || ''), quien: document.querySelectorAll('.mdc-tv-fila b')[i].textContent };
+      };
+      const pilotos = [];
+      await camara(0);
+      for (const i of [0, 1, 2]) { const e = await toca(i); pilotos.push(e.bien && e.foco === e.quien && e.fija === -1); }
+      await camara(3); pilotos.push(tele.estado().foco === null);
+      let e = await toca(1); pilotos.push(e.bien && e.foco === e.quien && e.camara === 'panal');
+      e = await toca(1); pilotos.push(e.bien && e.foco === null && e.camara === 'panal');
+      await camara(11);
+      for (const i of [0, 1, 2]) { e = await toca(i); pilotos.push(e.bien && e.foco === e.quien && document.querySelector('.mdc-tv-sitio').textContent === e.quien); }
+      await camara(0); pilotos.push(tele.estado().foco === null);
       const ve = (s) => getComputedStyle(document.querySelector(s)).visibility === 'visible';
       const paneles = ['.mdc-tv-orden', '.mdc-tv-lado', '.mdc-tv-barra'];
       document.querySelector('.mdc-tv-oculta').click(); await pausa(80);
@@ -345,10 +364,14 @@ async function tele() {
       const parado = tele.estado().parado;
       document.querySelector('.mdc-tv-capa').click(); await pausa(80);
       const vuelve = paneles.every(ve) && !tele.estado().limpia && tele.estado().parado === parado;
-      return { camaras: camaras.join(), detras: tele.detras(), oculto, vuelve };
+      return { camaras: camaras.join(), detras: tele.detras(), siguiendo: tele.siguiendo(), pilotos, oculto, vuelve };
     })()`);
     comprobar('retransmisión: una cámara detrás de cada dron, que lo ve, no se le echa encima y no da tirones',
       dron.camaras === 'dron1,dron2,dron3' && dron.detras.every((q) => q.ve > 0.95 && q.cerca > 0.2 && q.picado < 0.7 && q.tiron < 30), dron);
+    comprobar('retransmisión: tocar a un piloto en la clasificación lo sigue con la cámara que haya, y elegir una cámara vuelve a la general',
+      dron.pilotos.length === 10 && dron.pilotos.every(Boolean), dron.pilotos);
+    comprobar('retransmisión: siguiendo a un piloto en automático, se le ve casi siempre, dentro del cuadro y sin cortar a cada momento',
+      dron.siguiendo.every((q) => q.visto > 0.88 && q.aparta < 1 && q.cortes < 20), dron.siguiendo);
     comprobar('retransmisión: «Ocultar» deja solo la carrera y al tocar la pantalla vuelve todo, sin pararla ni arrancarla', dron.oculto && dron.vuelve, dron);
     /* De pie: que se vea la carrera, que el mapa crezca al tocarlo y que todo quepa. */
     const pie = [];

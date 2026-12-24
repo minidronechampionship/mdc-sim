@@ -226,29 +226,7 @@ function calcula({ pack, course, segAt, libre }) {
       nota[q][k] = suma + (ve[q][k] ? 0.4 : 0) + (CAMARAS[q].id === 'salida' && t < 1500 ? 9 : 0);
     }
   }
-  /* El realizador: de todas las sucesiones de planos, la que mejor enseña la
-   * carrera cobrando CORTE por cada cambio, que es lo que evita los saltos. */
-  const CORTE = 2.6;
-  const mejor = nota.map((v) => v[0]);
-  const viene = nota.map(() => new Uint8Array(m));
-  for (let k = 1; k < m; k += 1) {
-    let top = 0;
-    for (let q = 1; q < mejor.length; q += 1) {
-      if (mejor[q] > mejor[top]) {
-        top = q;
-      }
-    }
-    const tope = mejor[top] - CORTE;
-    for (let q = 0; q < mejor.length; q += 1) {
-      viene[q][k] = mejor[q] >= tope ? q : top;
-      mejor[q] = Math.max(mejor[q], tope) + nota[q][k];
-    }
-  }
-  const auto = new Uint8Array(m);
-  auto[m - 1] = mejor.indexOf(Math.max(...mejor));
-  for (let k = m - 1; k > 0; k -= 1) {
-    auto[k - 1] = viene[auto[k]][k];
-  }
+  const auto = realiza(nota);
   return Object.assign(c, { ve, auto, m });
 }
 
@@ -331,6 +309,69 @@ function detrasDe(p, t, libre) {
   return { pos: v.slice(0, 3), mira: v.slice(3) };
 }
 
+/*
+ * El realizador: de todas las sucesiones de planos, la que mejor enseña la
+ * carrera cobrando CORTE por cada cambio, que es lo que evita los saltos.
+ * `nota[q][k]`: lo que vale la cámara q en el momento k.
+ */
+function realiza(nota) {
+  const m = nota[0].length;
+  const CORTE = 2.6;
+  const mejor = nota.map((v) => v[0]);
+  const viene = nota.map(() => new Uint8Array(m));
+  for (let k = 1; k < m; k += 1) {
+    let top = 0;
+    for (let q = 1; q < mejor.length; q += 1) {
+      if (mejor[q] > mejor[top]) {
+        top = q;
+      }
+    }
+    const tope = mejor[top] - CORTE;
+    for (let q = 0; q < mejor.length; q += 1) {
+      viene[q][k] = mejor[q] >= tope ? q : top;
+      mejor[q] = Math.max(mejor[q], tope) + nota[q][k];
+    }
+  }
+  const auto = new Uint8Array(m);
+  auto[m - 1] = mejor.indexOf(Math.max(...mejor));
+  for (let k = m - 1; k > 0; k -= 1) {
+    auto[k - 1] = viene[auto[k]][k];
+  }
+  return auto;
+}
+
+/*
+ * La carrera de un solo piloto: por dónde gira la cámara para seguirlo, sin
+ * temblar, y qué cámara lo enseña mejor en cada momento. Donde no lo ve
+ * ninguna, detrás de su dron (el plano que va después de las CAMARAS).
+ */
+function soloPara(c, p, libre) {
+  const en = (k, i) => p.sitio[k * 3 + i];
+  const xyz = [0, 1, 2].map((i) => suaviza(Array.from({ length: c.n }, (_, k) => en(k, i)), 90));
+  const nota = CAMARAS.map((x) => {
+    const { de } = ejes(x);
+    return Float32Array.from({ length: c.m }, (_, k) => {
+      const j = Math.min(c.n - 1, Math.round((k * PASO_CAM) / PASO));
+      const lejos = Math.hypot(en(j, 0) - de[0], en(j, 1) - de[1], en(j, 2) - de[2]);
+      const seVe = lejos > 1.2 * K && libre(de[0], de[1], de[2], en(j, 0), en(j, 1), en(j, 2));
+      return seVe ? 0.4 + 1 / Math.sqrt(1 + (lejos / (6 * K)) ** 2) : 0;
+    });
+  });
+  nota.push(new Float32Array(c.m).fill(0.6));
+  return { xyz, auto: realiza(nota) };
+}
+
+/* Una cámara fija que gira para seguir a un piloto, y se acerca con el zoom cuando lo tiene lejos. */
+function girada(cam, solo, t) {
+  const x = Math.max(0, Math.min(solo.xyz[0].length - 1.001, (t - ANTES) / PASO));
+  const i = Math.floor(x);
+  const mira = solo.xyz.map((v) => v[i] + (v[i + 1] - v[i]) * (x - i));
+  const { de } = ejes(cam);
+  const lejos = Math.hypot(...mira.map((v, k) => v - de[k]));
+  const fov = Math.max(20, Math.min(FOV, (Math.atan((1.5 * K) / lejos) * 360) / Math.PI));
+  return { pos: [...de], mira, fov };
+}
+
 function ejes(c) {
   if (!c.f) {
     c.pos = c.pos || aEscena(c.de);
@@ -404,6 +445,7 @@ export function teleAbre(d) {
   let parado = false;
   let vel = 1;
   let fija = -1; /* -1: la elige el realizador; después de las CAMARAS, detrás de cada dron */
+  let foco = null; /* el piloto que se sigue, o nadie: la carrera entera */
   let limpia = false;
   let antes = null;
   let presenta = 0; /* ms de presentación que llevamos; -1: ya pasó */
@@ -421,7 +463,20 @@ export function teleAbre(d) {
   cabeza.append(el('b', '', d.titulo), vuelta);
   cuadro.append(cabeza);
   const filas = c.pilotos.map((_, i) => {
-    const f = el('div', 'mdc-tv-fila');
+    /* Tocar a un piloto es seguirlo con la cámara que haya, y tocarlo otra vez, dejarlo. Vale el que había al apoyar el dedo, por si justo entonces lo adelantan. */
+    let tocado = null;
+    const f = boton('mdc-tv-fila', '', '', () => {
+      const p = tocado || filas[i].p;
+      tocado = null;
+      if (fija >= CAMARAS.length) {
+        ponCam(CAMARAS.length + drones.indexOf(p));
+      } else {
+        foco = foco === p ? null : p;
+      }
+      lista.hidden = true;
+    });
+    f.addEventListener('pointerdown', () => { tocado = filas[i].p; });
+    f.addEventListener('pointerleave', () => { tocado = null; });
     const color = el('i');
     const cara = el('div');
     const n = el('b');
@@ -532,8 +587,10 @@ export function teleAbre(d) {
     bVel.forEach((b, i) => b.setAttribute('aria-pressed', String(VELOCIDADES[i][0] === v)));
     ponTexto(gira, VELOCIDADES.find(([x]) => x === v)[1]);
   }
+  /* Elegir una cámara vuelve a la carrera entera; las de los drones, a la de cada uno. */
   function ponCam(q) {
     fija = q;
+    foco = drones[q - CAMARAS.length] || null;
     bCams.forEach((b, i) => b.setAttribute('aria-pressed', String(i - 1 === q)));
   }
   /* Solo la carrera, sin paneles ni nombres, hasta que se toca la pantalla. */
@@ -853,12 +910,31 @@ export function teleAbre(d) {
       }
       ponTexto(v.v, txt);
       v.f.classList.toggle('uno', i === 0);
+      v.f.setAttribute('aria-pressed', String(foco === f.p));
     });
     ponTexto(tiempo, `${t < 0 ? `−${reloj(-t + 999)}` : reloj(t)} / ${reloj(c.fin)}`);
     hecho.style.width = enLinea(t);
     bola.style.left = enLinea(t);
     linea.setAttribute('aria-valuenow', String(Math.max(0, Math.round(t / 1000))));
     linea.setAttribute('aria-valuetext', reloj(t));
+  }
+
+  /* Qué cámara toca en `ms`: cuál es, si va detrás de alguien, y dónde está y a dónde mira. */
+  function planoEn(ms) {
+    const k = Math.min(c.m - 1, Math.max(0, Math.round((ms - ANTES) / PASO_CAM)));
+    if (presenta >= 0) {
+      return { q: 0, cam: CAMARAS[0] };
+    }
+    if (foco && !foco.solo) {
+      foco.solo = soloPara(c, foco, d.libre);
+    }
+    let q = fija >= 0 ? fija : (foco ? foco.solo.auto : c.auto)[k];
+    if (q >= CAMARAS.length) {
+      const sigue = foco;
+      q = CAMARAS.length + drones.indexOf(sigue);
+      return { q, sigue, cam: detrasDe(sigue, ms, d.libre) };
+    }
+    return { q, cam: foco ? girada(CAMARAS[q], foco.solo, ms) : CAMARAS[q] };
   }
 
   /*
@@ -885,15 +961,14 @@ export function teleAbre(d) {
       }
       dicho = n;
     }
-    const q = presenta >= 0 ? 0 : (fija >= 0 ? fija : c.auto[Math.min(c.m - 1, Math.round((t - ANTES) / PASO_CAM))]);
+    const { q, sigue, cam } = planoEn(t);
     ahora = q;
     /* De pie, el teléfono ve menos a los lados: se abre el plano. */
-    const sigue = drones[q - CAMARAS.length];
-    const fov = Math.max(sigue ? FOV_DETRAS : FOV, Math.min(96, (Math.atan(Math.tan(Math.PI / 5.6) / (W / H)) * 360) / Math.PI));
+    const base = sigue ? FOV_DETRAS : (cam.fov || FOV);
+    const fov = Math.max(base, Math.min(96, (Math.atan((Math.tan((base * Math.PI) / 360) * 1.18) / (W / H)) * 360) / Math.PI));
     const o = clasifica(c, t);
     pintaDatos(o);
     pintaMapa(o);
-    const cam = sigue ? detrasDe(sigue, t, d.libre) : CAMARAS[q];
     pintaCapa(o, cam, fov, sigue);
     /* De pie, el modo va en su línea, encima del sitio. */
     let modo = T('auto');
@@ -938,8 +1013,32 @@ export function teleAbre(d) {
       }
       return { ve: ve1 / n, cerca, picado, tiron };
     }),
+    /* Lo mismo siguiendo a alguien en automático: cuánto se le ve, lo que se aparta del centro (1: el borde) y los cortes por minuto. */
+    siguiendo: () => drones.map((p) => {
+      const era = [fija, foco];
+      [fija, foco] = [-1, p];
+      let visto = 0;
+      let n = 0;
+      let aparta = 0;
+      let cortes = 0;
+      let otra = null;
+      for (let ms = 0; ms < p.fin; ms += 50) {
+        const plano = planoEn(ms);
+        const cam = ejes(plano.cam);
+        const s = sitioEn(p, ms);
+        const v = s.slice(0, 3).map((x, i) => x - cam.de[i]);
+        const l = Math.hypot(...v);
+        visto += d.libre(...cam.de, s[0], s[1], s[2]) ? 1 : 0;
+        aparta = Math.max(aparta, plano.sigue ? 0 : (Math.acos(Math.min(1, v.reduce((a, x, i) => a + (x / l) * cam.f[i], 0))) * 360) / Math.PI / plano.cam.fov);
+        cortes += otra != null && otra !== plano.q ? 1 : 0;
+        otra = plano.q;
+        n += 1;
+      }
+      [fija, foco] = era;
+      return { visto: visto / n, aparta, cortes: (cortes * 60000) / p.fin };
+    }),
     estado: () => ({
-      t, parado: Boolean(parado), vel, fija, limpia, camara: CAMARAS[ahora] ? CAMARAS[ahora].id : `dron${ahora - CAMARAS.length + 1}`, presenta: presenta >= 0, fin: c.fin,
+      t, parado: Boolean(parado), vel, fija, limpia, foco: foco && nombre(foco.g), camara: CAMARAS[ahora] ? CAMARAS[ahora].id : `dron${ahora - CAMARAS.length + 1}`, presenta: presenta >= 0, fin: c.fin,
       orden: clasifica(c, t).map((f) => ({ nombre: nombre(f.p.g), dif: Math.round(f.dif), meta: f.meta, fuera: f.fuera })),
       planos: [...c.auto].reduce((r, q, k) => (k && q === c.auto[k - 1] ? r : [...r, [ANTES + k * PASO_CAM, CAMARAS[q].id]]), []),
       aCiegas: [...c.auto].filter((q, k) => !c.ve[q][k]).length / c.m,
