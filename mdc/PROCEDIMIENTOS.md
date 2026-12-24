@@ -217,12 +217,30 @@ jugar, o que pasa de unos 40 ficheros o 1.500 líneas.
 
 1. Los tests, otra vez y en otro ordenador. Si el pull request cambia `mdc/tests/`, mirar primero qué cambia ahí.
 2. Rehacer lo generado con sus programas: tiene que salir idéntico.
-3. Las pantallas nuevas, en el móvil y con la consola abierta.
+3. Las pantallas nuevas, en el móvil y con la consola abierta. Y **ninguna opción rara**: [abajo](#opciones-raras-que-parecen-del-desarrollo).
 4. Que se junta con `staging`, y con lo que venga de Mathew: `node mdc/tests/compat.mjs`.
 5. Contestar con lo que hay que cambiar, dónde y por qué, separando lo que impide aceptarlo de lo que son sugerencias.
 6. **La MDC decide** si entra. Luego va a sim-staging, y a producción por el [2](#2-publicar-a-producción).
 
 Un test rojo en GitHub se lee antes de culpar a nadie: qué línea falla, y si ya fallaba en `staging` sin este cambio.
+
+### Opciones raras que parecen del desarrollo
+
+Al hacer algo se añaden opciones que sirven para probarlo y luego se quedan. Quien vuela no las entiende, y a veces salen
+elegidas de serie. Ejemplo: el fantasma «Miquel, carrera», un modo para ver a un solo piloto, llegó a producción en la 1.1; los
+tests pasaban y nadie preguntó qué hacía ahí.
+
+Se leen **todas las filas, valores y opciones nuevas, como las ve alguien que entra por primera vez**, al revisar un pull
+request, al fusionar con Mathew y antes de publicar. Es sospechosa la que:
+
+- vale para una sola persona, carrera o caso, cuando los demás no la tienen;
+- se llama como un fichero, una clave o una prueba, o sale sin traducir;
+- hace lo mismo que otra que ya está, o depende de algo que esta edición no tiene (el board, las salas, los donativos);
+- solo sirve para comprobar que algo funciona;
+- viene elegida de serie sin que nadie lo haya decidido.
+
+Una sospechosa **no se da por buena porque funcione**: se enseña a la MDC con lo que hace y una propuesta (quitarla, esconderla
+o cambiarle el nombre), y decide ella. Lo que se quita del menú puede seguir en `mdc/tools/` o en un parámetro de la dirección.
 
 ## 5. Datos reconstruidos de una carrera
 

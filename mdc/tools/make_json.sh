@@ -20,7 +20,7 @@ var out=(0,eval)(rd("build_track.js")+"\n;buildMdc();");
 // The ghosts of the pilots (tools/make_ghost.js, tools/GHOSTS.md), made from the line just built and put into the document.
 (0,eval)(rd("tools/check_route.js"));(0,eval)(rd("tools/make_ghost.js"));
 var bundle=mdcBundle({doc:out.doc,out:out},function(p){return JSON.parse(rd(p));});
-if(bundle.ghosts.length)out.doc.ghosts=bundle.ghosts;
+if(bundle.ghosts.length&&JSON.parse(rd("ghosts/index.json")).inTrack!==false)out.doc.ghosts=bundle.ghosts;
 Object.keys(bundle.files).forEach(function(p){wr(p,bundle.files[p]);});
 wr("mdc-2026-final-manresa.json",JSON.stringify(out.doc,null,1));
 wr("tools/route.json",JSON.stringify(out.route));

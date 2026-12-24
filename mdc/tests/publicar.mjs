@@ -106,6 +106,7 @@ Lo que tiene que mirar una persona en ${SITIO.staging}/mdc/load.html:
   [ ] que suene la música y los motores
   [ ] abrirlo y volar en un móvil
   [ ] en catalán, castellano e inglés, sin textos cortados
+  [ ] leer las filas y opciones nuevas: ninguna que parezca del desarrollo (PROCEDIMIENTOS.md, 4)
   [ ] entrar desde la web de la MDC y volver
   [ ] lo que diga el CHANGELOG de esta versión
   [ ] el texto para el público: ${cuenta.texto || cuenta.fallo}

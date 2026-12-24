@@ -52,7 +52,8 @@ if (laps.bad !== 0) {
 }
 (0, eval)(rd('tools/make_ghost.js'));
 const lote = globalThis.mdcBundle({ doc: out.doc, out }, rj);
-if (lote.ghosts.length) out.doc.ghosts = lote.ghosts;
+// Con «inTrack: false» en ghosts/index.json se hacen, porque las rondas salen del primero, pero el circuito no los ofrece.
+if (lote.ghosts.length && indice.inTrack !== false) out.doc.ghosts = lote.ghosts;
 console.log(lote.lines.join('\n'));
 const escribe = (rel, texto) => {
   const p = path.join(dir, rel);

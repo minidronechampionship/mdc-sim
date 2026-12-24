@@ -1,5 +1,7 @@
 {
  "_about": "The pilots whose ghosts ship with the track, in order: ghosts/<id>.passes.json each. The FIRST is the track's default ghost. See tools/GHOSTS.md.",
+ "_inTrack": "false: the ghosts are made (the Rounds are cut from the first) but the track does not offer them on the Ghost row.",
+ "inTrack": false,
  "pilots": [
   "miquel"
  ]

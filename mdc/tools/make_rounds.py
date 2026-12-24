@@ -20,7 +20,7 @@ Reads (no network, standard library only), under the data directory:
   fpvscores_2026/rounds.json                     the class of each heat
   stream/index.json                              the start moment of each run in the live stream
 and in the repository (mdc/):
-  mdc-2026-final-manresa.json                    the reference pilot's two laps (doc.ghosts[0]) = the two SHAPES
+  mdc-2026-final-manresa.json                    the pads and the scored sequence
   rounds/mdc26/overrides.json                    optional: pilot-heats that have a ghost of their own (see tools/ROUNDS.md)
 
 What a ghost is here: a RECIPE, not a recording. With --gates every pilot has the moment of each of the 35
@@ -132,7 +132,11 @@ def clean_name(s):
 def build():
     notes = []
     doc = rj(os.path.join(ROOT, 'mdc-2026-final-manresa.json'))
-    ref = doc['ghosts'][0]
+    # The first pilot of ghosts/index.json, from the generated file: the track document itself may not carry the
+    # ghosts ("inTrack": false).
+    first = rj(os.path.join(ROOT, 'ghosts', 'index.json'))['pilots'][0]
+    made = rj(os.path.join(ROOT, 'ghosts', first + '.ghost.json'))
+    ref = {'name': made['name'], 'note': made['note'], 'laps': [lap['ghost'] for lap in made['laps']]}
     if len(ref['laps']) < 2:
         raise SystemExit('the track document has no two-lap reference ghost')
     l1, l2 = ghost_header(ref['laps'][0]), ghost_header(ref['laps'][1])

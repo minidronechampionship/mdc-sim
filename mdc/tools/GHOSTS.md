@@ -11,7 +11,7 @@ reference line (`tools/route2.json`) are written.
 
 | File | What it is |
 |---|---|
-| `ghosts/index.json` | The pilots that ship with the track, in order. The FIRST is the default ghost. |
+| `ghosts/index.json` | The pilots whose ghosts are made, in order. The FIRST is the default ghost, and the reference line of the Rounds. With `inTrack: false` (so since 1.2) the track does not carry or offer them: the Ghost row has only the player's own laps. |
 | `ghosts/<id>.passes.json` | One pilot: name, and for each lap the start, the finish and the pass times read from the DVR. Hand-written. |
 | `ghosts/TEMPLATE.passes.json` | A filled-in example to copy (Miquel's times, flown in retime mode). |
 | `ghosts/<id>.ghost.json`, `ghosts/<id>.lapN.route.json`, `ghosts/<id>.lapN.look.json` | Generated: the ghost as shipped, and each lap's timed line and camera keys (for a side-by-side capture). |

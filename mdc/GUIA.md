@@ -105,8 +105,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - entrada: **`mdc/load.html`**, que carga el circuito y abre el simulador;
   - si cambia el mapa, hay que copiar el JSON a la web (`public/menu/sim/`, la maqueta de la transición).
 - **Carrera a 2 vueltas, fantasmas del circuito y rondas** (1.0.7, de Miquel):
-  - El documento del circuito lleva tres campos opcionales: `race: { laps: 2 }`, `ghosts` (el vuelo real de Miquel,
-    sus dos vueltas) y `rounds: "mdc26"` (un puntero a `mdc/rounds/mdc26/`). Un circuito sin ellos se comporta como
+  - El documento del circuito lleva tres campos opcionales: `race: { laps: 2 }`, `ghosts` (vuelos de pilotos; hoy no
+    lleva ninguno) y `rounds: "mdc26"` (un puntero a `mdc/rounds/mdc26/`). Un circuito sin ellos se comporta como
     antes. El formato y lo que hace el simulador: `mdc/notes/CONTRACT.md`, secciones 9 y 10.
   - **Rondas:** `mdc/rounds/mdc26/` tiene las 18 carreras de la final (Round 1, Round 2 y Final Round) con los tiempos
     de FPVScores de cada piloto y, en `gates.json`, a qué hora pasó cada uno por cada puerta, leído del directo, con
@@ -125,7 +125,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
     los tiempos: el simulador no lee `startS`, `ld` ni `c`, no enseña el vídeo y no pide nada a YouTube. No se
     descarga, graba ni captura nada del vídeo.
   - **Fantasmas del circuito:** `mdc/ghosts/` (`<id>.passes.json` son los tiempos de paso leídos del vídeo; lo demás
-    lo genera `regenerar.cjs`). Cómo añadir el de otro piloto: `mdc/tools/GHOSTS.md`.
+    lo genera `regenerar.cjs`). Desde la 1.2 el circuito no los ofrece (`inTrack: false` en `index.json`): solo son la trazada
+    de referencia de las rondas. Cómo añadir el de otro piloto: `mdc/tools/GHOSTS.md`.
   - **Ganchos:** en `src/main.js` y `src/ui/ui.js` van marcados `MDC fork` (son más de una línea: el reloj de la
     carrera y los fantasmas viven dentro de `boot()`); también `src/trackbuilder/model.js`, `src/game/trackdoc.js`,
     `src/maps/custom.js` y `src/render/ghostcraft.js`. Al fusionar con Mathew, conservarlos. La estela entra por tres:

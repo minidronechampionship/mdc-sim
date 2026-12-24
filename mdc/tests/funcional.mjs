@@ -308,6 +308,9 @@ async function menus() {
       await p.until("window.__ui.screen === 'title'", 5000);
       comprobar(`«Atrás» desde ${pantalla} vuelve al título, no a las cartas de modos`, await p.evaluate('window.__ui.craftGate !== true'));
     }
+    /* El circuito no ofrece el vuelo de un piloto suelto (1.2): los pilotos están en las rondas. */
+    const fant = await p.evaluate("(() => { const g = window.__ghost(); return { suyos: g.track.length, filas: g.rowChoices.map((c) => c.id) }; })()");
+    comprobar('la fila Fantasma no ofrece a ningún piloto del circuito', fant.suyos === 0 && fant.filas.includes('best') && !fant.filas.some((x) => /^track/.test(x)), fant);
     /* «Novedades»: en su sitio, en el idioma del simulador, y sin pedirse hasta abrirla. */
     const leidas = () => p.red.filter((u) => /novedades\.json/.test(u)).length;
     const antesDeAbrir = leidas();

@@ -18,6 +18,9 @@ Novedades: no (la lista nueva se ve sola).
 
 - **«Novedades»** en el título, encima de «Acerca de»: lo que ha cambiado, contado a quien vuela, en catalán, castellano e
   inglés. Los textos, en `mdc/novedades.json`; la web de la MDC lee el mismo fichero. No sale dentro de las gafas.
+- **Fuera el fantasma del circuito** («Miquel, carrera»), que salía elegido de serie en la fila Fantasma: era un modo aparte
+  para un solo piloto. De serie se vuela contra tu mejor vuelta. En las rondas no cambia nada: nukel sigue siendo uno más, y
+  la trazada de referencia es la misma. Para volver a ofrecerlo, `inTrack` en `mdc/ghosts/index.json` y `regenerar.cjs`.
 - Publicar pide decidir qué se cuenta al público: `mdc/PROCEDIMIENTOS.md`, «Novedades para el público», y lo comprueba
   `publicar.mjs antes`.
 
