@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.0.7 — en preparación (staging)
+## 1.0.7 — 2026-12-24
 
 - El botón «VR», y entrar en VR desde la web, valen solo para esa vez: al salir vuelve el modo de las opciones de VR, que es
   el que dice qué pasa al volar. Antes se quedaba guardado y «Volar» abría la VR sin haberlo elegido.
