@@ -53,7 +53,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - `node mdc/tools/regenerar.cjs` comprueba ahora también las dos vueltas y mete el fantasma en el JSON. Las piezas del
     circuito no cambian: el JSON solo gana `race`, `rounds` y `ghosts` (unos 90 kB).
 
-## 1.0.7 — en preparación (staging)
+## 1.0.7 — 2026-12-24
 
 - El botón «VR», y entrar en VR desde la web, valen solo para esa vez: al salir vuelve el modo de las opciones de VR, que es
   el que dice qué pasa al volar. Antes se quedaba guardado y «Volar» abría la VR sin haberlo elegido.

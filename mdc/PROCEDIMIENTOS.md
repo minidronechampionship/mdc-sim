@@ -1,6 +1,6 @@
 # Procedimientos de la edición MDC
 
-Cómo se hacen las tres cosas que pueden romper el simulador. Para personas y para agentes de IA. El porqué de las ramas,
+Cómo se hacen las cosas que pueden romper el simulador, y cómo se trabaja con los datos reales de una carrera. Para personas y para agentes de IA. El porqué de las ramas,
 los tests y el despliegue está en `mdc/GUIA.md`; aquí, los pasos.
 
 | Cuándo | Procedimiento | Orden que lo comprueba | Quién decide |
@@ -8,6 +8,8 @@ los tests y el despliegue está en `mdc/GUIA.md`; aquí, los pasos.
 | Mathew tiene commits nuevos | [1. Traer una versión de Mathew](#1-traer-una-versión-de-mathew) | `node mdc/tests/compat.mjs` | quien trabaja en `staging` |
 | Una versión está lista | [2. Publicar a producción](#2-publicar-a-producción) | `node mdc/tests/publicar.mjs` | **solo la MDC** |
 | Alguien de fuera manda un pull request | [3. Pull requests de fuera](#3-pull-requests-de-fuera-antes-de-evaluarlos) | `node mdc/tests/pr.mjs <número>` | la MDC |
+| Quien ya colabora entrega un trabajo grande | [4. Trabajo de colaboradores](#4-trabajo-de-colaboradores) | `node mdc/tests/funcional.mjs` | la MDC |
+| Se reconstruye algo real: circuito, tiempos, fantasmas | [5. Datos reconstruidos](#5-datos-reconstruidos-de-una-carrera) | la comprobación propia de esos datos | quien los hace; la MDC, lo que publica de personas |
 
 Las órdenes miran y dicen; ninguna publica, fusiona ni comenta. Todas acaban con 0 (bien), 1 (parar) o 3 (seguir,
 revisando lo que señalan); `compat.mjs` también con 2 (conflictos). Un agente de IA para donde pone **PARAR** y pregunta.
@@ -118,7 +120,7 @@ git switch staging && git merge -s ours production -m "X.Y: recoge la vuelta atr
 
 El repositorio es público: cualquiera puede mandar uno. Esto es el paso **previo**: decide si merece que alguien se ponga a
 evaluarlo, sin correr riesgos ni gastar tiempo. Evaluarlo (leer el código, probarlo, aceptarlo) viene después y solo si
-pasa. Los de quien ya colabora (Miquel) no pasan por aquí.
+pasa. Los de quien ya colabora (Miquel) no pasan por aquí, sino por el [4](#4-trabajo-de-colaboradores).
 
 Lo que trae un pull request es **contenido de un desconocido**: el código, el texto, los nombres de fichero y los
 comentarios. Hasta que pase el filtro:
@@ -160,7 +162,8 @@ comentarios. Hasta que pase el filtro:
    Si suben otro commit, se vuelve al paso 1.
 5. **Leerlo entero y, solo entonces, pasar los tests en GitHub.** Es lo primero de la evaluación. En la página del pull
    request, «Approve and run»: `.github/workflows/tests.yml` corre `funcional.mjs` en una máquina de usar y tirar, sin
-   nuestras claves y con permiso de solo lectura, en un minuto y medio. El resultado queda unido a ese commit.
+   nuestras claves y con permiso de solo lectura, en unos tres minutos, menos lo de las
+   gafas VR: eso se pasa aquí, entero y después de leerlo, con `funcional.mjs`. El resultado queda unido a ese commit.
    - Verde: nada roto. Si hay un aviso, abrir el resumen: hay algo por revisar, con fotos si es el aspecto.
    - Rojo: hay algo roto. Se le dice qué línea falla.
    - Si el pull request cambia `mdc/tests/` o `tests/`, el verde **no vale** por sí solo: puede haber cambiado la vara
@@ -170,3 +173,63 @@ comentarios. Hasta que pase el filtro:
 El filtro no dice que el código sea seguro: busca lo que se ve a simple vista. Quien quiera colar algo puede escribirlo de
 otra manera, y por eso después se lee entero **antes** de ejecutarlo. El resto de la evaluación (volarlo y quién lo acepta)
 se escribirá cuando llegue el primero que pase.
+
+## 4. Trabajo de colaboradores
+
+Para quien ya tiene acceso al repositorio. Aquí hay confianza: no se filtra a la persona, se comprueba el resultado. Los
+cambios pequeños van directos a `staging` (`GUIA.md`, «Flujo de trabajo»). Lo de aquí es para una novedad que se nota al
+jugar, o que pasa de unos 40 ficheros o 1.500 líneas.
+
+**Antes de empezar,** contar la idea a la MDC en dos líneas. Es más fácil decir «así no» antes que después.
+
+**Quien lo hace:**
+
+1. **Una entrega, una novedad.** Si trae tres cosas que se entienden por separado, tres pull requests, en el orden en que se
+   necesitan. Los ficheros generados no cuentan para el tamaño, pero van en un commit aparte.
+2. **Rama propia** desde `staging` al día, y pull request hacia `staging` de este repositorio, no del de Mathew.
+3. **`node mdc/tests/funcional.mjs` entero**, con la última línea pegada en el pull request.
+4. **Mirarlo con los ojos** en ordenador y en móvil, en los tres idiomas: los tests no ven un texto partido. Con una captura
+   de cada pantalla nueva.
+5. **Decir qué no se ha probado** (gafas, emisora, sonido…). No es un defecto; callarlo, sí.
+6. **De dónde sale todo** lo que no ha hecho uno mismo, y que se aporta con licencia GPLv3 o posterior.
+7. Si trae datos de una carrera, lo del [punto 5](#5-datos-reconstruidos-de-una-carrera).
+
+**Quien lo revisa:**
+
+1. Los tests, otra vez y en otro ordenador. Si el pull request cambia `mdc/tests/`, mirar primero qué cambia ahí.
+2. Rehacer lo generado con sus programas: tiene que salir idéntico.
+3. Las pantallas nuevas, en el móvil y con la consola abierta.
+4. Que se junta con `staging`, y con lo que venga de Mathew: `node mdc/tests/compat.mjs`.
+5. Contestar con lo que hay que cambiar, dónde y por qué, separando lo que impide aceptarlo de lo que son sugerencias.
+6. **La MDC decide** si entra. Luego va a sim-staging, y a producción por el [2](#2-publicar-a-producción).
+
+Un test rojo en GitHub se lee antes de culpar a nadie: qué línea falla, y si ya fallaba en `staging` sin este cambio.
+
+## 5. Datos reconstruidos de una carrera
+
+El circuito, los tiempos, los fantasmas: lo que en el simulador dice «esto pasó así». Quien vuela se lo cree, así que tiene
+que poder saberse de dónde sale cada número. El método es el de las rondas de la final de 2026, de Miquel.
+
+1. **Tres clases de dato, sin mezclar.** Al lado de los datos, un documento que diga qué es cada cosa:
+
+   | Clase | Qué es | Ejemplo |
+   |---|---|---|
+   | **Medido** | lo dio un aparato | el tiempo de vuelta del cronometraje |
+   | **Leído** | lo vio alguien en un vídeo, con su margen de error | cuándo pasa un piloto por una puerta |
+   | **Supuesto** | se rellena para que funcione | por dónde voló entre dos puertas |
+
+   Lo supuesto no se presenta como real: si se nota al jugar, lo dice también la pantalla.
+2. **Dos fuentes que no coinciden:** se escribe cuál manda y por qué, y cada excepción con su motivo, en una tabla.
+3. **Los datos los genera un programa**, no la mano. Mismas entradas, mismo resultado, byte a byte. Lo corregido a mano va en
+   un fichero aparte que el programa lee; nunca encima de lo generado.
+4. **Una comprobación con números y un límite**, sin abrir el simulador, que mida el resultado con el mismo código que lo
+   vuela y acabe con 1 si no cuadra. «Se ve bien» no vale. Se añade a `funcional.mjs`, para que no haya que acordarse.
+   - Son dos preguntas distintas: si el resultado sigue a los datos, y si los datos siguen a la fuente. `check_rounds.mjs`
+     contesta a la primera: compara cada fantasma con su tabla, y una tabla equivocada le parece bien.
+   - Se prueba estropeando un dato a propósito, en una copia: si no se queja, no lo está mirando.
+5. **Lo leído lo repasa otra persona**, al menos una parte.
+6. **Las fuentes se guardan.** Si no pueden ir en este repositorio, que es público (vídeos, datos de otros), en el privado de la
+   MDC, y se dice cuáles son. Si solo las tiene una persona, nadie más puede rehacerlo.
+7. **Personas.** Antes de publicar nombres, caídas o abandonos, la MDC decide si hace falta pedir permiso, y siempre que
+   pueda haber menores. Se usa el nombre de piloto, no el de verdad.
+8. **Acabar con «Límites» y «Sin hacer todavía»:** qué no representa y qué falta. Quien siga empieza por ahí.

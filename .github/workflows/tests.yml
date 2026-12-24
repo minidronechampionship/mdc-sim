@@ -37,7 +37,7 @@ jobs:
           MDC_FOTOS: ${{ runner.temp }}/fotos
         run: |
           set +e
-          node mdc/tests/funcional.mjs --todo > "$RUNNER_TEMP/resultado.txt" 2>&1
+          node mdc/tests/funcional.mjs --github --todo > "$RUNNER_TEMP/resultado.txt" 2>&1
           codigo=$?
           cat "$RUNNER_TEMP/resultado.txt"
           {

@@ -3,7 +3,7 @@
 Para personas y para agentes de IA. Es el estado actual (2026-12-22). `mdc/README.md` y `mdc/HANDOVER.md` son
 del zip de la primera entrega y quedan como histórico.
 
-Los pasos para traer cambios de Mathew, publicar a producción y recibir pull requests de fuera están en
+Los pasos para traer cambios de Mathew, publicar a producción, recibir pull requests y trabajar con datos de una carrera están en
 **`mdc/PROCEDIMIENTOS.md`**.
 
 **La relación con la web de la MDC** (cómo se pasa de una a otra, qué comparten y qué se rompe si cambia) está en `mdc/WEB.md`.
@@ -49,7 +49,7 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 `staging` y pueden publicar en sim-staging. Nadie necesita la cuenta de Cloudflare.
 
 1. **Trabajar:** en `staging` (o en una rama tuya que sale de `staging`). Commit y push cuando quieras: no publica
-   nada, solo comparte.
+   nada, solo comparte. Una novedad grande va en su rama y con pull request: `mdc/PROCEDIMIENTOS.md`, 4.
 2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el
    circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
@@ -68,6 +68,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
 
 ## Dónde está cada cosa
 
+- **`mdc/VISUALIZACION.md`:** pantalla o VR: qué se ofrece según el aparato, en qué momentos y qué se recuerda. Léelo antes de
+  tocar la VR. **`mdc/WEB.md`:** cómo se relacionan la web y el simulador.
 - **`mdc/tests/`:** los tests (ver «Tests»).
 - **`src/mdc/`:**
   - `mdc.js`: ganchos de menús. `mdcItems` reordena y recorta filas; `mdcAction`, `mdcCredits` y `mdcCraftItem`
@@ -191,7 +193,7 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
 | Orden | Qué responde | Tarda |
 |---|---|---|
 | `node mdc/tests/compat.mjs` | ¿Lo último de Mathew es compatible con nuestra edición? | 40 s |
-| `node mdc/tests/funcional.mjs` | ¿Nuestra edición hace lo que tiene que hacer? | 30 s |
+| `node mdc/tests/funcional.mjs` | ¿Nuestra edición hace lo que tiene que hacer? | 3 min |
 
 - **`compat.mjs`** pide lo último a GitHub, lo fusiona con lo commiteado en una carpeta temporal (no toca la rama),
   enseña los commits nuevos, los ficheros que hemos tocado los dos, los conflictos con su línea y las frases por
@@ -209,6 +211,16 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
   fuera cuando alguien los aprueba (`.github/workflows/tests.yml`). Se ve en la pestaña Actions, en «Tests»: el resumen
   dice lo que falla, y las fotos de lo que se ve distinto se descargan abajo. No publica nada. Para lanzarlos a mano:
   Actions, «Tests», «Run workflow», elegir la rama y confirmar (o `gh workflow run tests.yml --ref staging`).
+- **Qué se pasa en cada sitio:**
+
+  | Partes | GitHub | En tu ordenador |
+  |---|---|---|
+  | `ficheros`, `circuito`, `telefono`, `rondas`, `lints`, `menus`, `web`, `entrada`, `vuelta`, `diario` | siempre | sí |
+  | `movil`, `prestada`, `gafas` (todo lo que dibuja dentro de unas gafas) | no: sin tarjeta gráfica se cortan por tiempo | **obligatorio** antes de publicar y de mandar un pull request |
+
+  Un verde en GitHub **no dice nada de la VR**. Lo exigen `publicar.mjs antes`, que lo pasa todo y no deja seguir si falla, y
+  `pr.mjs`, que mira que la línea pegada lleve esas partes. Del 22 al 24 de diciembre de 2026 las gafas fallaron en GitHub en 14
+  de 27 pasadas, siempre por tiempo: un rojo que sale a menudo sin motivo acaba por no mirarse.
 
 ### Leer el resultado
 

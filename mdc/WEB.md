@@ -19,6 +19,8 @@ del piloto.
 
 ## Los dos caminos de «Vola-hi»
 
+Qué se le ofrece a cada aparato, y qué se recuerda para la próxima vez: `VISUALIZACION.md`.
+
 **Con pantalla (ordenador, móvil).** Son dos páginas, una detrás de otra:
 
 ```
