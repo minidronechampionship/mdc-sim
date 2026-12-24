@@ -4337,6 +4337,9 @@ export async function boot({ loading, bootStart, mapId }) {
   const ghostPrev = { valid: false, simMs: 0, x: 0, y: 0, z: 0, qx: 0, qy: 0, qz: 0, qw: 1 };
 
   function normalizeGhostChoice(raw) {
+    if (MDC_EDITION && raw === 'top3') { /* MDC fork: saved before the row went */
+      return 'best';
+    }
     return raw === 'off' || raw === 'previous' || raw === 'top3' ? raw : 'best';
   }
   ghostChoice = normalizeGhostChoice(ui.settings.ghost);
@@ -5007,7 +5010,7 @@ export async function boot({ loading, bootStart, mapId }) {
       { id: 'off', label: 'Off' },
       { id: 'best', label: 'Your best lap' },
       { id: 'previous', label: 'Your previous lap' },
-      { id: 'top3', label: 'Board top 3' },
+      ...(MDC_EDITION ? [] : [{ id: 'top3', label: 'Board top 3' }]), /* MDC fork: no board here */
     ];
     /* MDC fork: the pilots who ship with the track, by name, and all of
      * them at once when there are several. */

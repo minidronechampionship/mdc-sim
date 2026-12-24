@@ -21,6 +21,8 @@ Novedades: no (la lista nueva se ve sola).
 - **Fuera el fantasma del circuito** («Miquel, carrera»), que salía elegido de serie en la fila Fantasma: era un modo aparte
   para un solo piloto. De serie se vuela contra tu mejor vuelta. En las rondas no cambia nada: nukel sigue siendo uno más, y
   la trazada de referencia es la misma. Para volver a ofrecerlo, `inTrack` en `mdc/ghosts/index.json` y `regenerar.cjs`.
+- Fuera dos opciones de WebFPV que aquí no hacían nada: «Board top 3» en la fila Fantasma (el board está cerrado; quien la
+  tuviera guardada pasa a su mejor vuelta) y «Mensajes de apoyo» en Avanzado (los avisos de donativos no salen).
 - Publicar pide decidir qué se cuenta al público: `mdc/PROCEDIMIENTOS.md`, «Novedades para el público», y lo comprueba
   `publicar.mjs antes`.
 

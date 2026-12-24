@@ -53,6 +53,10 @@ export const MDC_HIDDEN_ACTIONS = new Set([
   'feel',
 ]);
 
+/* Y las que no tienen `action`, por su nombre en inglés: «Support prompts» enciende unos avisos de donativos que aquí no salen
+ * nunca (mdcAction, 'support-prompt'). */
+const MDC_HIDDEN_LABELS = new Set(['Support prompts']);
+
 /*
  * WebFPV, la versión completa: una fila fija en el título y en la pausa,
  * justo antes de «‹ Mini Drone Championship» (o al final si no se vino de la
@@ -87,7 +91,7 @@ export function mdcItems(rows, screen) {
     }
     fotoAjustes(screen);
   }
-  const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
+  const out = rows.filter((r) => !(r && (MDC_HIDDEN_ACTIONS.has(r.action) || MDC_HIDDEN_LABELS.has(r.label) || (gafas.dentro && FUERA_DE_GAFAS.has(r.action)))))
     /* Un apartado que se ha quedado sin filas. */
     .filter((r, i, all) => !(gafas.dentro && r && r.section && (!all[i + 1] || all[i + 1].section)));
   if (screen === 'vr' && gafas.ui) {

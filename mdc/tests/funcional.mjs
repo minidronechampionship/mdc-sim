@@ -311,6 +311,13 @@ async function menus() {
     /* El circuito no ofrece el vuelo de un piloto suelto (1.2): los pilotos están en las rondas. */
     const fant = await p.evaluate("(() => { const g = window.__ghost(); return { suyos: g.track.length, filas: g.rowChoices.map((c) => c.id) }; })()");
     comprobar('la fila Fantasma no ofrece a ningún piloto del circuito', fant.suyos === 0 && fant.filas.includes('best') && !fant.filas.some((x) => /^track/.test(x)), fant);
+    comprobar('ni las vueltas del board, que aquí está cerrado', !fant.filas.some((x) => /^top3|^board/.test(x)), fant);
+    await p.accion('advanced');
+    await p.until("window.__ui.screen === 'advanced'", 5000);
+    const avanzado = await p.evaluate('window.__ui.items().map((r) => r.label)');
+    comprobar('Avanzado, sin los avisos de donativos', avanzado.includes('Flight log') && !avanzado.includes('Support prompts'), avanzado);
+    await p.accion('back');
+    await p.until("window.__ui.screen === 'title'", 5000);
     /* «Novedades»: en su sitio, en el idioma del simulador, y sin pedirse hasta abrirla. */
     const leidas = () => p.red.filter((u) => /novedades\.json/.test(u)).length;
     const antesDeAbrir = leidas();
