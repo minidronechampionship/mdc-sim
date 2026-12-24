@@ -13,6 +13,7 @@ Los pasos para traer cambios de Mathew, publicar a producción y recibir pull re
 - **mdc-sim** es la edición de la Mini Drone Championship de **WebFPV**, de Mathew Harvey (GPLv3). Es un fork
   público: github.com/minidronechampionship/mdc-sim.
 - Contenido: el circuito de la final MDC 2026, en la Biblioteca UPC de Manresa (lo hizo Miquel, miquelferrarons).
+  Desde la 1.0.7 lleva también, en primer borrador, las otras tres pruebas de 2026 (ver «Pruebas»).
   Tiene menús recortados, piel MDC, sin online y solo whoop.
 - La web de la MDC (repo privado `minidronechampionship-web`) solo enlaza al simulador y da los créditos. Su sección
   «FPV sim» hace una transición en 3D hasta la salida y abre el simulador en la misma pestaña.
@@ -92,6 +93,8 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
     castellano y catalán).
   - `estela.js`: la estela de los fantasmas, el ajuste «Ghost trail» (apagado de fábrica). Pone su fila en los
     menús desde `mdcItems` y dibuja la estela y la etiqueta de cada fantasma; para las pruebas, `window.__ghostTrail()`.
+  - `eventos.js` y `eventos-menu.js`: las pruebas del campeonato que lleva la edición y la fila «Prueba» del título
+    (ver «Pruebas»). `eventos.js` no importa nada, porque `mdc/load.html` también lo carga.
   - `version.js` y `fonts/` (Barlow).
 - **`src/steam/edition.js`:** el mecanismo de ediciones de Mathew; la nuestra es `mdc`. Corta red, socios, caras,
   board, Patreon y música sin licencia.
@@ -100,7 +103,7 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - `mdc/mdc-2026-final-manresa.json`, generado por `mdc/build_track.js` con `node mdc/tools/regenerar.cjs`
     (`tools/make_json.sh` y `tools/check_route.sh` son los de la primera entrega y piden macOS);
   - el formato está en `mdc/notes/CONTRACT.md`; el porqué de cada pieza, en `mdc/notes/BUILD.md`;
-  - entrada: **`mdc/load.html`**, que carga el circuito y abre el simulador;
+  - entrada: **`mdc/load.html`**, que carga el circuito de la prueba que toca (ver «Pruebas») y abre el simulador;
   - si cambia el mapa, hay que copiar el JSON a la web (`public/menu/sim/`, la maqueta de la transición).
 - **Carrera a 2 vueltas, fantasmas del circuito y rondas** (1.0.7, de Miquel):
   - El documento del circuito lleva tres campos opcionales: `race: { laps: 2 }`, `ghosts` (el vuelo real de Miquel,
@@ -152,6 +155,123 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
 - **Créditos y licencias:** `NOTICE`, `LICENSE` y «Acerca de» (Mathew/WebFPV, Betaflight solo con el nombre, sin
   logo, y la música).
 
+## Pruebas: elegir qué prueba del campeonato se vuela
+
+La edición puede llevar varias pruebas (la final de Manresa y las que se vayan construyendo). La lista es un fichero de
+datos, **`mdc/events.json`**; el código está en `src/mdc/eventos.js` (qué es una prueba, cuál toca, sentarla) y
+`src/mdc/eventos-menu.js` (la fila del menú).
+
+- **En el simulador:** fila «Prueba» («Prova», «Event») en el título, detrás de «Volar». Se abre una lista y se elige;
+  la sala se rehace con el circuito de esa prueba sin recargar la página. La elección se guarda
+  (`localStorage`, `webfpv.mdc.event.v1`, que `mdc/puente.html` comparte con la web como las demás claves `webfpv`) y la
+  próxima visita empieza en ella. Dentro de las gafas VR la fila no sale: rehacer la sala con unas gafas abiertas no
+  vuelve.
+- **Por dirección:** `mdc/load.html?event=<id>` abre esa prueba y la deja elegida. Un id que no está en la lista se
+  ignora (manda la última elegida, y si no la de por defecto). El parámetro no pasa al simulador.
+- **Cómo funciona:** elegir una prueba es sentar su documento de circuito en el asiento del whoop
+  (`sientaEvento`), igual que hace `load.html` al entrar. `main.js` ve que el mundo construido ya no es el del asiento
+  y lo rehace (`syncWorld`, el camino por el que WebFPV cambia de circuito). **El documento manda:** sus vueltas
+  (`race.laps`), sus fantasmas (`ghosts`) y su conjunto de rondas (`rounds`) vienen con él (`mdc/notes/CONTRACT.md`, 9
+  y 10). Los tiempos se guardan por circuito, como siempre.
+- **Nada deja la edición sin circuito:** si `events.json` no llega o no se lee, se vuela la final; una entrada mal
+  escrita se salta; una prueba cuyo circuito no está no sale en la fila, y pedida por dirección deja paso a la de por
+  defecto; unas rondas que no están son un circuito sin fila «Rondas».
+
+### Dar de alta una prueba
+
+Sin tocar código:
+
+1. **El circuito:** su documento en `mdc/` (por ejemplo `mdc/mdc-2026-r3-alguaire.json`), con un `id` propio (dos
+   pruebas en la misma sala son dos documentos con dos `id`: por el `id` se separan los tiempos, la ronda elegida y el
+   fantasma elegido), `trackClass: "micro"` y, si tiene carrera, `race: { "laps": N }`.
+2. **Sus rondas, si las tiene:** una carpeta `mdc/rounds/<conjunto>/` y `rounds: "<conjunto>"` en el documento.
+3. **La entrada en `mdc/events.json`**, en el orden en que debe salir en la lista:
+
+   ```json
+   {
+    "id": "r3",
+    "title": { "en": "Round 3 · Alguaire", "es": "Prueba 3 · Alguaire", "ca": "Prova 3 · Alguaire" },
+    "date": "2026-10-03",
+    "venue": { "en": "Lleida-Alguaire airport", "es": "Aeropuerto de Lleida-Alguaire", "ca": "Aeroport de Lleida-Alguaire" },
+    "laps": 2,
+    "track": "mdc-2026-r3-alguaire.json",
+    "rounds": "mdc26r3",
+    "note": { "en": "…", "es": "…", "ca": "…" }
+   }
+   ```
+
+   - `id`: `a-z`, `0-9` y `-`, hasta 24. `title`: lo que se lee en la fila, corto (cabe bien hasta unas 28 letras); en
+     castellano y catalán mejor «Prueba 3» / «Prova 3» que «Ronda 3», porque «Rondas» ya son las mangas.
+   - `track`: el documento, como ruta dentro de `mdc/`. Es lo único obligatorio junto a `id` y `title`.
+   - `date` (`AAAA-MM-DD`) y `venue` salen en la nota de la fila. `title`, `venue` y `note` admiten un texto solo en
+     vez de los tres idiomas.
+   - `laps` y `rounds` dicen lo mismo que el documento. Solo se usan si el documento los calla (entonces se le ponen
+     al sentarlo); si los dos hablan y no coinciden, manda el documento y el test lo marca.
+   - `note`, opcional: una frase que la fila añade a su nota, en los tres idiomas. Es el sitio para decir lo que
+     tenga de particular la prueba (por ejemplo, que el orden de las puertas no está confirmado).
+   - `default`, arriba del fichero: la prueba de quien no ha elegido ninguna. Es la final y así debe seguir mientras
+     la web enlace a `load.html` sin `event`.
+4. `node mdc/tests/funcional.mjs --solo=pruebas` (medio segundo, sin navegador): comprueba de cada entrada que su
+   circuito está, se lee y tiene `id` propio, que vueltas y rondas coinciden con la lista, y que sus rondas son de ese
+   circuito y se montan todas. Luego mirarla en local: `mdc/load.html?event=<id>`.
+5. Si se añade un fichero `.js`, `node scripts/gen-preload.js`; con solo datos no hace falta. Ese guion solo ve
+   los ficheros que git conoce: a uno nuevo, antes, `git add -N <fichero>` (o añadirlo ya para el commit).
+
+### Rondas de solo tiempos de vuelta
+
+De la final hay directo y sus rondas llevan las lecturas puerta a puerta (`gates.json`). De una prueba sin directo solo
+se sabe cuándo pasó cada piloto por la puerta de cronometraje (FPVScores), y su conjunto es el formato anterior, que
+`src/game/rounds.js` sigue volando (`WarpedLap`): del pad a la puerta en el tiempo de salida, y cada vuelta sobre la
+línea de referencia al ritmo que la hace durar lo que dijo el cronometraje. El simulador lo dice con sus propias
+frases (las claves `…:laps` de `src/mdc/rondas.js`, que `main.js` activa al cargar un conjunto sin `gates`).
+
+Lo que tiene que haber en `mdc/rounds/<conjunto>/` (formato completo: `mdc/notes/CONTRACT.md`, 10):
+
+- **`index.json`**: `track` igual al `id` del documento; `set`; `event` (el nombre de la prueba y, al final, la fecha
+  como `3 Oct 2026`, que el simulador traduce); `raceLaps` (2 o 3: las vueltas de la carrera); `seatColors` (tres
+  colores `#rrggbb`); `pilots: [{ id, name }]` (nombres de hasta 24 letras, cifras, espacio, punto, guion y guion
+  bajo); `heats`, hasta 96, cada una con `id` (`a-z0-9`, hasta 16), `class`, `kind: "race"`, `name`, `round`, `rounds`
+  y `seats`. Un asiento: `pilot`, `seat` (0, 1 o 2), `rank`, `holeshotMs` (o `null`: se suponen 1,9 s), `laps: [{ ms
+  }]` (con `skip: true` en un paso que no es una vuelta), `end` (`finished`, `dnf`, `dns` o `nolap`) y `flags`.
+  **Sin** el campo `gates` y sin `x`, `xs`, `ev`, `q` ni `stream`: con ellos el simulador esperaría lecturas.
+- **`shapes.json`**: `track` igual al `id` del documento; `l1` y `l2`, la vuelta de referencia desde parado y la
+  lanzada, en el formato de fantasma del simulador (base64, las mismas del primer fantasma del documento), las dos de
+  puerta de cronometraje a puerta de cronometraje y con un parcial por estación del circuito (de ellos sale la
+  diferencia que el OSD da en cada puerta); y `pads`, las tres plataformas en metros de escena. Sin las tres no hay
+  rondas.
+- Nada más: ni `gates.json` ni `own/`.
+
+Se hacen y se miden con las herramientas de las rondas (`mdc/tools/ROUNDS.md`, «Lap-time-only sets»):
+
+- `mdc/tools/make_rounds.sh --heats <mangas.json>` escribe `index.json` y `shapes.json` del conjunto que nombran las
+  mangas, con el circuito de `mdc/` cuyo `rounds` es ese conjunto (`--track` para decir otro; `--check` compara con el
+  disco y no escribe). Las mangas limpias (las clases oficiales de FPVScores, ya sin rellenos ni pasos falsos) las
+  guarda quien construye el conjunto y no van al repositorio. Hay que rehacerlo cada vez que cambie la línea de
+  referencia del circuito. Sin `--heats` la orden sigue haciendo solo la final, como siempre.
+- `node mdc/tools/check_rounds.mjs --set <conjunto>[,<otro>]` monta cada manga con todos y en el lugar de cada piloto
+  y mide cuándo cruza cada fantasma la puerta de cronometraje. Sin `--set` mide las lecturas de `mdc26`, como antes.
+- `funcional.mjs --solo=pruebas` vuelve a mirar cada conjunto dado de alta.
+
+### Las pruebas de la temporada 2026
+
+| Prueba (`id`) | Documento | Rondas | Carrera | Qué tiene |
+|---|---|---|---|---|
+| Prueba 1, Drift Monkeys BCN, 25 abr (`r1`) | `mdc/mdc-2026-r1-driftmonkeys.json` | `mdc26r1`, 30 carreras | 2 vueltas | 25 puertas. **Orden de puertas sin confirmar** |
+| Prueba 2, Drift Monkeys BCN de noche, 4 jul (`r2`) | `mdc/mdc-2026-r2-driftmonkeys.json` | `mdc26r2`, 20 carreras | 3 vueltas | 21 puertas, la misma nave de noche |
+| Prueba 3, hangar de Lleida-Alguaire, 3 oct (`r3`) | `mdc/mdc-2026-r3-alguaire.json` | `mdc26r3`, 28 carreras | 2 vueltas | 23 puertas |
+| Final, Biblioteca UPC Manresa, 12 dic (`final`) | `mdc/mdc-2026-final-manresa.json` | `mdc26`, 18 carreras | 2 vueltas | 35 puertas, lecturas puerta a puerta del directo |
+
+- **Las tres primeras son un primer borrador.** No hay directo completo de ninguna: salas y circuitos salen de los
+  vídeos públicos que hay (un resumen, un vídeo corto de a bordo, un paseo grabado), con partes puestas a ojo. Lo que
+  cada una tiene de dudoso lo dice su `note` en `mdc/events.json`, que es lo que se lee en la fila «Prueba».
+- **Sus rondas son de solo tiempos de vuelta** (arriba), y solo las clases oficiales.
+- **Su fantasma del circuito es la línea de referencia**, dibujada por las puertas y puesta al ritmo de vueltas
+  reales: no es el vuelo grabado de nadie, y la fila Fantasma lo dice (`oneNote…:laps` en `src/mdc/rondas.js`).
+- **Cada circuito trae su generador en su carpeta:** `mdc/<documento sin .json>/build_track.js` y, en `tools/`,
+  `regenerar.cjs` (genera, comprueba la línea y escribe el JSON), `check_route.js` y `mirar.mjs` (lo mira en el
+  simulador de verdad). Las pruebas 1 y 2 comparten la nave: `mdc/driftmonkeys/hall.js`. Como en la final, el JSON no
+  se edita a mano. Después de `regenerar.cjs`, rehacer sus rondas.
+
 ## Idiomas: el catalán
 
 Desde la 1.0.3 el simulador va en catalán, además de los idiomas de Mathew (castellano, inglés…).
@@ -198,10 +318,14 @@ Dos órdenes, desde la raíz. Piden Node 22 y Chrome o Edge; no instalan ni publ
   traducir, y pasa los tests funcionales sobre el resultado. Acepta otro commit (`compat.mjs <commit>`), `--sin-red` y
   `--conservar` (deja la carpeta para mirarla).
 - **`funcional.mjs`** va por partes (`--solo=menus,web`): `ficheros` (versión, música, licencias), `circuito` (la línea
-  de carrera, el JSON y el formato), `lints` (traducciones y lista de módulos), `menus` (filas, piel, «Acerca de», red
-  cerrada, volar, pausa y salida), `web` (`?back=`, `?title=`, `?piel=off`), `entrada` (con qué idioma abre `load.html`)
+  de carrera, el JSON y el formato), `pruebas` (cada entrada de `mdc/events.json` con su circuito y sus rondas, y unas
+  rondas de solo tiempos de vuelta), `lints` (traducciones y lista de módulos), `menus` (filas, piel, «Acerca de», red
+  cerrada, volar, pausa y salida), `web` (`?back=`, `?title=`, `?piel=off`), `entrada` (con qué idioma abre `load.html`),
+  `eventos` (qué prueba sienta `load.html`, la fila «Prueba» y el cambio de prueba, con una lista de mentira)
   y `vuelta` (la vuelta de carrera grabada por el contador de puertas de verdad, y el aspecto en siete sitios).
-  `--todo` enseña también lo que va bien.
+  `--todo` enseña también lo que va bien. Los perfiles de sus navegadores (unos 160 MB cada uno) van a una carpeta
+  temporal propia, que borra al acabar; lo mismo hacen las herramientas `mirar.mjs` de cada circuito. `compat.mjs` y
+  los tests de Mathew los dejan en la carpeta temporal del sistema (`sim-page-…`): si el disco se llena, es eso.
 - **`publicar.mjs`** y **`pr.mjs`**, en la misma carpeta, comprueban una publicación y un pull request de fuera: ver
   `mdc/PROCEDIMIENTOS.md`.
 

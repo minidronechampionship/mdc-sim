@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada, gafas, diario
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, pruebas, lints, menus, web, vuelta, entrada, eventos, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -27,6 +27,21 @@ const opcion = (n) => (process.argv.find((a) => a.startsWith(`--${n}=`)) || '').
 const ACTUALIZAR = process.argv.includes('--actualizar');
 const SOLO = opcion('solo');
 const { notas, comprobar, revisar } = libreta();
+
+/* La carpeta temporal de esta pasada. Cada navegador que abre tests/lib/page.js deja en la carpeta temporal un perfil
+ * de unos 160 MB que nadie borra, y unas cuantas pasadas llenan el disco: aquí van todos a una carpeta propia, que se
+ * borra al acabar (también con Ctrl+C). Lo que es para mirarlo después (las fotos de «aspecto») va a la de siempre. */
+const TEMPORAL_DE_SIEMPRE = os.tmpdir();
+const TEMPORAL = fs.mkdtempSync(path.join(TEMPORAL_DE_SIEMPRE, 'mdc-funcional-'));
+process.env.TMPDIR = TEMPORAL;
+process.on('exit', () => {
+  try {
+    fs.rmSync(TEMPORAL, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
+  } catch (e) { /* Un navegador que aún no ha soltado su perfil: queda una carpeta, no un fallo. */ }
+});
+for (const aviso of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(aviso, () => process.exit(130));
+}
 
 const F_PANTALLAS = 'mdc/tests/pantallas.json';
 const F_ASPECTO = 'mdc/tests/aspecto.json';
@@ -149,6 +164,133 @@ async function circuito() {
   const l2 = model.toPlain(model.normalize(llano).doc);
   comprobar('un circuito sin nada nuestro sale sin nada nuestro', !('lights' in l2) && !('ambient' in l2) && !('room' in l2.field)
     && l2.elements.every((e) => !('color' in e) && !('raised' in e)), l2.field);
+}
+
+/* Las pruebas del campeonato (mdc/events.json): cada una con su circuito y, si las nombra, sus rondas. Sin navegador. */
+async function pruebas() {
+  const ev = await modulo('src/mdc/eventos.js');
+  const cruda = JSON.parse(leer('mdc/events.json'));
+  const eventos = ev.leeEventos(cruda);
+  comprobar('events.json: todas sus entradas valen', eventos && eventos.lista.length === cruda.events.length,
+    { escritas: cruda.events.map((e) => e.id), leidas: eventos && eventos.lista.map((e) => e.id) });
+  comprobar('events.json: la prueba por defecto es la final de Manresa', eventos && eventos.defecto === 'final'
+    && ev.eventoPorDefecto(eventos).track === CIRCUITO.replace(/^mdc\//, '') && ev.eventosDeCasa().lista[0].track === ev.eventoPorDefecto(eventos).track, eventos && eventos.defecto);
+  comprobar('events.json: qué prueba toca (la pedida, la guardada, la de por defecto)', eventos && ev.eligeEvento(eventos, 'no-existe', '').id === 'final'
+    && ev.eligeEvento(eventos, '', 'no-existe').id === 'final' && ev.eligeEvento(eventos, 'final', 'otra').id === 'final');
+  comprobar('events.json: una entrada mal escrita se salta y una lista sin pruebas no es una lista', ev.leeEventos({ events: [
+    { id: 'MAL', title: 'x', track: 'x.json' }, { id: 'sin-circuito', title: 'x' }, { id: 'fuera', title: 'x', track: '../x.json' },
+    { id: 'sin-titulo', track: 'x.json' }, { id: 'bien', title: 'x', track: 'a/x.json' }, { id: 'bien', title: 'repetida', track: 'y.json' }] }).lista.map((e) => e.id).join() === 'bien'
+    && ev.leeEventos({ events: [] }) === null && ev.leeEventos(null) === null);
+
+  const model = await modulo('src/trackbuilder/model.js');
+  const { courseFromDocument } = await modulo('src/game/trackdoc.js');
+  const rondas = await modulo('src/game/rounds.js');
+  const { GhostLap } = await modulo('src/game/ghost.js');
+  const { decodeGhost, ghostFromBase64 } = await modulo('src/share/ghostdata.js');
+  const vuelta = (b64) => new GhostLap(decodeGhost(ghostFromBase64(b64)), { source: 'round' });
+  /* Monta todas las mangas de un conjunto y mira que cada fantasma sin lecturas esté en la puerta de cronometraje a su
+   * hora: la salida y, después, cada vuelta de FPVScores. Devuelve lo que no cuadra. */
+  const vuela = (index, shapes, gates) => {
+    const mal = [];
+    let fantasmas = 0;
+    for (const heat of index.heats) {
+      for (const g of rondas.buildRoundPack(index, shapes, heat, null, {}, gates, {})) {
+        fantasmas += 1;
+        if (g.gated) {
+          continue;
+        }
+        const s = heat.seats.find((x) => x.pilot === g.pilot);
+        let t = s.holeshotMs == null ? rondas.HOLESHOT_GUESS_MS : s.holeshotMs;
+        const fin = s.laps.map((l) => { t += l.ms; return l.skip ? null : t; }).filter((x) => x != null);
+        const o = {};
+        if (g.lapEnd.join() !== fin.join() || g.laps.some((l, n) => !(l.sample(0, o) && Number.isFinite(o.px) && l.sample(l.durationMs, o) && Number.isFinite(o.px)) || rondas.roundTimeAt(g, n, Infinity) !== fin[n])) {
+          mal.push(`${heat.id}:${g.name}`);
+        }
+      }
+    }
+    return { mal, fantasmas };
+  };
+  const ids = new Set();
+  for (const e of (eventos ? eventos.lista : [])) {
+    const f = `mdc/${e.track}`;
+    if (!comprobar(`prueba ${e.id}: está su circuito (${f})`, fs.existsSync(ruta(f)))) {
+      continue;
+    }
+    const doc = JSON.parse(leer(f));
+    comprobar(`prueba ${e.id}: su circuito tiene un id propio`, typeof doc.id === 'string' && doc.id && !ids.has(doc.id), doc.id);
+    ids.add(doc.id);
+    let curso = null;
+    try {
+      curso = courseFromDocument(model.normalize(doc).doc);
+    } catch (x) {
+      curso = null;
+    }
+    comprobar(`prueba ${e.id}: el simulador lee su circuito, que es de whoop y tiene puertas`, curso && curso.trackClass === 'micro' && curso.stations.length > 0,
+      curso && { clase: curso.trackClass, estaciones: curso.stations.length });
+    comprobar(`prueba ${e.id}: las vueltas de la lista son las del circuito`, !e.laps || !doc.race || doc.race.laps === e.laps, { lista: e.laps, circuito: doc.race });
+    comprobar(`prueba ${e.id}: las rondas de la lista son las del circuito`, !e.rounds || !doc.rounds || doc.rounds === e.rounds, { lista: e.rounds, circuito: doc.rounds });
+    const set = doc.rounds || e.rounds;
+    if (!set) {
+      continue;
+    }
+    const dir = `mdc/rounds/${set}`;
+    if (!comprobar(`prueba ${e.id}: están sus rondas (${dir}/index.json y shapes.json)`, ['index.json', 'shapes.json'].every((x) => fs.existsSync(ruta(`${dir}/${x}`))))) {
+      continue;
+    }
+    const index = rondas.readRoundsIndex(JSON.parse(leer(`${dir}/index.json`)), doc.id);
+    const formas = JSON.parse(leer(`${dir}/shapes.json`));
+    const bien = index && formas.track === doc.id && Array.isArray(formas.pads) && formas.pads.length === 3
+      && formas.pads.every((x) => Array.isArray(x) && x.length === 3 && x.every(Number.isFinite));
+    if (!comprobar(`prueba ${e.id}: sus rondas son de este circuito, con sus tres plataformas`, bien, { index: Boolean(index), circuito: formas.track, plataformas: formas.pads })) {
+      continue;
+    }
+    comprobar(`prueba ${e.id}: las rondas son a las vueltas de la carrera`, index.raceLaps === ((doc.race && doc.race.laps) || e.laps || index.raceLaps), { rondas: index.raceLaps, circuito: doc.race, lista: e.laps });
+    const shapes = { l1: vuelta(formas.l1), l2: vuelta(formas.l2), pads: formas.pads };
+    shapes.course = new rondas.GateCourse(shapes.l1, shapes.l2);
+    const gates = index.gates && fs.existsSync(ruta(`${dir}/gates.json`)) ? rondas.readRoundsGates(JSON.parse(leer(`${dir}/gates.json`)), doc.id) : null;
+    comprobar(`prueba ${e.id}: si las rondas dicen tener lecturas de puertas, están`, !index.gates || Boolean(gates));
+    const r = vuela(index, shapes, gates);
+    comprobar(`prueba ${e.id}: todas sus mangas se montan y cada fantasma cruza la puerta de cronometraje a su hora`, r.fantasmas > 0 && r.mal.length === 0, r);
+    /* Antes de la salida no hay dos fantasmas en el mismo sitio, ni con todos ni en el lugar de cada piloto. Con tres
+     * pilotos y «con todos», el del asiento central cede su plataforma al jugador y espera un paso más allá en la
+     * fila, vaya la fila en la dirección que vaya en esa sala (0.6 m de escena son unos 17 cm). */
+    const juntos = [];
+    for (const heat of index.heats) {
+      for (const como of [null, ...heat.seats.map((x) => x.pilot)]) {
+        const sitios = rondas.buildRoundPack(index, shapes, heat, como, {}, gates, {})
+          .map((g) => ({ g, o: g.segs[0].lap.sample(-5000, { px: 0, py: 0, pz: 0, qx: 0, qy: 0, qz: 0, qw: 1, cut: false }) }));
+        sitios.forEach((a, i) => sitios.slice(i + 1).forEach((c) => {
+          if (Math.hypot(a.o.px - c.o.px, a.o.py - c.o.py, a.o.pz - c.o.pz) < 0.6) {
+            juntos.push(`${heat.id} ${a.g.name} y ${c.g.name}${como ? ` (en el lugar de ${como})` : ''}`);
+          }
+        }));
+      }
+    }
+    comprobar(`prueba ${e.id}: en la salida de cada manga no hay dos fantasmas en el mismo sitio`, juntos.length === 0, juntos.slice(0, 6));
+  }
+
+  /* Un conjunto con solo tiempos de vuelta (sin gates.json), que es lo que tendrán las pruebas sin directo: el de la
+   * final, sin sus lecturas y con una vuelta más por piloto, como una carrera a tres. */
+  const crudo = JSON.parse(leer('mdc/rounds/mdc26/index.json'));
+  delete crudo.gates;
+  crudo.raceLaps = 3;
+  for (const h of crudo.heats) {
+    delete h.stream;
+    for (const s of h.seats) {
+      for (const k of ['x', 'xs', 'ev', 'q', 'ld', 'line', 'fpv', 'own']) {
+        delete s[k];
+      }
+      if (s.laps.length) {
+        s.laps.push({ ms: s.laps[s.laps.length - 1].ms + 111 });
+      }
+    }
+  }
+  const index = rondas.readRoundsIndex(crudo, crudo.track);
+  const formas = JSON.parse(leer('mdc/rounds/mdc26/shapes.json'));
+  const r = index && vuela(index, { l1: vuelta(formas.l1), l2: vuelta(formas.l2), pads: formas.pads }, null);
+  comprobar('rondas con solo tiempos de vuelta: se leen sin gates.json, a tres vueltas, y cada fantasma cruza la puerta a su hora',
+    index && index.gates === false && index.raceLaps === 3 && index.heats.length === crudo.heats.length && r.fantasmas > 30 && r.mal.length === 0
+    && index.heats.every((h) => h.seats.every((s) => !s.gated)), r);
 }
 
 async function lints() {
@@ -384,13 +526,153 @@ async function entrada() {
     for (const [nav, query, elegido, espera] of casos) {
       destino = '';
       await p.ir(`/mdc/load.html${query || `?caso=${casos.findIndex((c) => c[0] === nav)}`}#${nav},${elegido}`);
-      for (let i = 0; i < 80 && !destino; i += 1) {
+      /* Hasta que lo pida, sin rato fijo: load.html trae antes la lista de pruebas y el circuito. */
+      for (let i = 0; i < 900 && !destino; i += 1) {
         await p.sleep(50);
       }
       const q = destino ? new URL(destino).searchParams : new URLSearchParams('lang=nada');
       comprobar(`load.html${query} en un navegador en ${nav}${elegido ? `, con ${elegido} elegido` : ''}: ${espera || 'lo decide el simulador'}`,
         q.get('lang') === espera && q.get('map') === 'custom' && q.getAll('lang').length <= 1, destino);
     }
+  } finally {
+    await p.close();
+  }
+}
+
+/*
+ * Elegir la prueba. Aquí la página recibe una lista de mentira (su fetch, envuelto), para que la prueba no dependa de
+ * las que haya dadas de alta: delante de la final, una copia de su circuito con otro id, a tres vueltas y con rondas de
+ * solo tiempos de vuelta; detrás, una prueba cuyo circuito no existe y tres entradas mal escritas. Nada de eso está en
+ * el repositorio.
+ */
+const LISTA_DE_MENTIRA = `{
+  const de = window.fetch.bind(window);
+  const json = (o) => new Response(JSON.stringify(o), { status: 200, headers: { 'content-type': 'application/json' } });
+  const trae = (f) => de(new URL(f, location.origin + '/mdc/'), { cache: 'no-store' }).then((r) => r.json());
+  window.fetch = async (u, o) => {
+    const p = new URL(typeof u === 'string' ? u : (u.url || String(u)), location.href).pathname;
+    if (p.endsWith('/mdc/events.json')) {
+      const l = await trae('events.json');
+      /* De la lista de verdad solo se queda la final: lo que se dé de alta después no cambia esta prueba. */
+      l.events = l.events.filter((e) => e.id === 'final');
+      l.events.unshift({ id: 'copia', title: { en: 'Copy', es: 'Copia', ca: 'Còpia' }, date: '2026-07-04', venue: 'Nave de prueba', laps: 3,
+        track: 'copia-de-prueba.json', rounds: 'copia', note: { en: 'Lap time ghosts.', es: 'Fantasmas de tiempos de vuelta.', ca: 'Fantasmes de temps de volta.' } });
+      l.events.push({ id: 'falta', title: 'Falta', track: 'no-existe.json' }, { id: 'MAL ID', title: 'x', track: 'x.json' },
+        { id: 'sin-circuito', title: 'x' }, { id: 'fuera', title: 'x', track: '../index.json' });
+      return json(l);
+    }
+    if (p.endsWith('/mdc/copia-de-prueba.json')) {
+      if (o && o.method === 'HEAD') { return new Response(null, { status: 200 }); }
+      const d = await trae('mdc-2026-final-manresa.json');
+      d.id = 'trk-copia'; d.name = 'Copia de prueba'; delete d.race; delete d.rounds;
+      return json(d);
+    }
+    if (p.endsWith('/mdc/rounds/copia/index.json')) {
+      const i = await trae('rounds/mdc26/index.json');
+      i.track = 'trk-copia'; i.set = 'copia'; i.raceLaps = 3; delete i.gates; i.event = 'Copia de prueba, 4 Jul 2026';
+      for (const h of i.heats) { delete h.stream; for (const s of h.seats) { for (const k of ['x', 'xs', 'ev', 'q', 'ld', 'line', 'fpv', 'own', 'flags']) { delete s[k]; }
+        if (s.laps.length) { s.laps.push({ ms: s.laps[s.laps.length - 1].ms }); } } }
+      return json(i);
+    }
+    if (p.endsWith('/mdc/rounds/copia/shapes.json')) {
+      const s = await trae('rounds/mdc26/shapes.json');
+      s.track = 'trk-copia';
+      return json(s);
+    }
+    return de(u, o);
+  };
+}`;
+
+async function eventos() {
+  const p = await navegador({ semilla: [BAJA, LISTA_DE_MENTIRA] });
+  let destino = '';
+  p.cdp.onEvent((m) => {
+    if (m.method === 'Network.requestWillBeSent' && m.params.type === 'Document' && /index\.html/.test(m.params.request.url)) {
+      destino = m.params.request.url;
+    }
+  });
+  try {
+    /* Qué sienta load.html: en cuanto pide el simulador se va a otra página, y desde ella se leen el asiento y la elección.
+     * Se espera a que lo pida, no un rato fijo: con el ordenador ocupado load.html tarda más de 6 s en traer la lista
+     * y el circuito, y la comprobación daba por no abierto un simulador que se abría bien. */
+    const entra = async (query) => {
+      destino = '';
+      await p.ir(`/mdc/load.html${query}`);
+      for (let i = 0; i < 900 && !destino; i += 1) {
+        await p.sleep(50);
+      }
+      await p.ir('/LICENSE');
+      await p.sleep(150);
+      const q = destino ? new URL(destino).searchParams : new URLSearchParams();
+      return { ...(await p.evaluate(`(() => { const d = JSON.parse(localStorage.getItem('webfpv.trackbuilder.autosave.micro.v1') || '{}');
+        return { elegida: localStorage.getItem('webfpv.mdc.event.v1'), circuito: d.id, vueltas: d.race && d.race.laps, rondas: d.rounds }; })()`)),
+      abre: destino ? `${q.get('map')},${q.get('craft')},${q.get('lang')},${q.has('event')}` : '' };
+    };
+    const FINAL = { elegida: 'final', circuito: 'trk-mdc26r5a', vueltas: 2, rondas: 'mdc26' };
+    const COPIA = { elegida: 'copia', circuito: 'trk-copia', vueltas: 3, rondas: 'copia' };
+    const es = (a, b, abre = 'custom,whoop65,en,false') => same(a, { ...b, abre });
+    let v = await entra('?lang=en');
+    comprobar('load.html: quien no ha elegido nada vuela la final de Manresa', es(v, FINAL), v);
+    v = await entra('?lang=en&event=no-existe');
+    comprobar('load.html: ?event= con un id que no existe se ignora', es(v, FINAL), v);
+    v = await entra('?event=copia&lang=es&title=start');
+    comprobar('load.html: ?event= sienta esa prueba, con las vueltas y las rondas de la lista si el circuito las calla, y no pasa el parámetro',
+      es(v, COPIA, 'custom,whoop65,es,false'), v);
+    v = await entra('?lang=en');
+    comprobar('load.html: la prueba elegida se recuerda', es(v, COPIA), v);
+    v = await entra('?lang=en&event=no-existe');
+    comprobar('load.html: y un id que no existe tampoco la cambia', es(v, COPIA), v);
+    v = await entra('?lang=en&event=falta');
+    comprobar('load.html: una prueba cuyo circuito no llega deja paso a la de por defecto', es(v, FINAL), v);
+
+    /* En el simulador: la fila del título, y cambiar de prueba sin recargar la página. */
+    const fila = () => p.evaluate("(() => { const r = window.__ui.items().find((x) => x.id === 'title:event'); return r ? { rotulo: r.label, valor: r.value, nota: r.note, lista: r.options.map((o) => o.value).join(), es: r.current } : null; })()");
+    await p.titulo('/mdc/load.html?lang=es');
+    await p.until("document.getElementById('loading').hidden", 8000).catch(() => {});
+    let f = await fila();
+    comprobar('fila «Prueba»: en el título, detrás de «Volar», con la final elegida', f && f.rotulo === 'Prueba' && f.valor === 'Final · Manresa' && f.es === 'final'
+      && /Biblioteca UPC Manresa, 12 de diciembre de 2026\. Su carrera es a 2 vueltas\./.test(f.nota)
+      && (await p.filas()).map((r) => r.id).slice(0, 2).join() === 'fly,title:event', f);
+    await p.until("import('/src/mdc/eventos-menu.js').then((m) => m.eventosEstado().faltan.includes('falta'))", 8000).catch(() => {});
+    f = await fila();
+    comprobar('fila «Prueba»: salen las pruebas que están; la que no tiene circuito y las mal escritas, no', f && f.lista === 'copia,final', f);
+    comprobar('fila «Prueba»: ni en «Antes de volar» ni en la pausa', await p.evaluate(`(() => { const u = window.__ui; const o = u.screen; const hay = [];
+      for (const s of ['launch', 'paused']) { u.screen = s; try { hay.push(u.items().some((r) => r.id === 'title:event')); } finally { u.screen = o; } } return hay.join(); })()`) === 'false,false');
+    /* Quien aún no ha volado tiene «Primer vuelo» en lugar de «Volar»: la fila va detrás igual, no encima de todo. */
+    const primera = await p.evaluate(`(() => { const u = window.__ui; const o = u.firstRun; u.firstRun = true;
+      try { return u.items().map((r) => r.action || r.id).slice(0, 2).join(); } finally { u.firstRun = o; } })()`);
+    comprobar('fila «Prueba»: detrás de «Primer vuelo» en la primera visita', primera === 'firstflight,title:event', primera);
+    /* Se abre la lista y se elige, como con el ratón. */
+    await p.evaluate("(() => { const u = window.__ui; u.setCursor(u.items().findIndex((x) => x.id === 'title:event')); u.select(); })()");
+    await p.until("document.querySelectorAll('.drop-opt').length === 2", 3000).catch(() => {});
+    comprobar('fila «Prueba»: se abre una lista con las pruebas', await p.evaluate("[...document.querySelectorAll('.drop-opt')].map((o) => o.textContent + (o.classList.contains('on') ? '*' : '')).join()") === 'Copia,Final · Manresa*');
+    await p.evaluate("void [...document.querySelectorAll('.drop-opt')].find((o) => o.textContent === 'Copia').click()");
+    await p.until("window.__map().ready && window.__map().name === 'Copia de prueba' && window.__ui.screen === 'title'", 90000);
+    await p.until("document.getElementById('loading').hidden", 8000).catch(() => {});
+    f = await fila();
+    const m = await p.evaluate("(() => { const m = window.__map(); return { id: m.id, name: m.name, gates: m.gates, vueltas: window.__ui.trackLaps, elegida: localStorage.getItem('webfpv.mdc.event.v1'), pagina: location.pathname }; })()");
+    comprobar('elegir otra prueba rehace la sala con su circuito, sin recargar la página', m.name === 'Copia de prueba' && m.gates === 35 && /index\.html$/.test(m.pagina) && f && f.es === 'copia' && f.valor === 'Copia', { m, f });
+    comprobar('y con sus vueltas, y la elección queda guardada', m.vueltas === 3 && m.elegida === 'copia' && /Su carrera es a 3 vueltas\. Fantasmas de tiempos de vuelta\./.test(f.nota), { m, f });
+    await p.until('window.__ui.roundsModel && !window.__ui.roundsModel.pending', 15000).catch(() => {});
+    const r = await p.evaluate(`(() => { const u = window.__ui; const r = u.roundsModel; if (!r || r.pending) { return null; }
+      u.act('rounds'); const lede = u.roundsLede.textContent; u.act('back');
+      return { prueba: r.event, mangas: r.groups.reduce((n, g) => n + g.heats.length, 0), nota: r.groups[0].heats[0].note, lede }; })()`);
+    comprobar('sus rondas, de solo tiempos de vuelta, cargan sin gates.json y a tres vueltas', r && r.mangas === 18 && /^Copia de prueba, 4 de julio de 2026$/.test(r.prueba) && /Una carrera a 3 vueltas/.test(r.nota), r);
+    comprobar('y dicen lo que son: fantasmas de tiempos de vuelta, sin directo', r && /no hay directo completo/.test(r.lede) && /fantasmas de tiempos de vuelta/.test(r.lede)
+      && !/leído del directo/.test(r.lede) && !/directo/.test(r.nota), r);
+    const armada = await p.evaluate("window.__roundArm('h13r1', null).then(() => { const k = window.__roundPack(); return { n: k.length, vueltas: k.map((g) => g.laps.length).join(), lecturas: k.some((g) => g.gated) }; })");
+    comprobar('y una manga suya se arma con sus pilotos, a tres vueltas y sin lecturas', armada.n === 2 && armada.vueltas === '3,3' && armada.lecturas === false, armada);
+    await p.evaluate('void window.__roundClear()');
+    /* De vuelta a la final, por la fila: sus rondas vuelven a decir que son lecturas del directo. */
+    await p.evaluate("void window.__ui.items().find((x) => x.id === 'title:event').pick('final')");
+    await p.until("window.__map().ready && /^MDC 2026 Final/.test(window.__map().name) && window.__ui.screen === 'title'", 90000);
+    await p.until('window.__ui.roundsModel && !window.__ui.roundsModel.pending', 15000).catch(() => {});
+    const vuelve = await p.evaluate("(() => { const u = window.__ui; u.act('rounds'); const lede = u.roundsLede.textContent; u.act('back'); return { lede, vueltas: u.trackLaps, elegida: localStorage.getItem('webfpv.mdc.event.v1') }; })()");
+    comprobar('de vuelta a la final: sus dos vueltas y sus rondas leídas del directo', vuelve.vueltas === 2 && vuelve.elegida === 'final' && /leído del directo/.test(vuelve.lede), vuelve);
+    /* Fuera lo que no es de la edición: el circuito que falta a propósito, y las peticiones a three.js que quedaron a
+     * medias cada vez que `entra` se fue de la página del simulador nada más abrirse. */
+    const errores = p.fallos().filter((e) => !/no-existe\.json/.test(e) && !/^cdn proxy failed .*Invalid InterceptionId/.test(e));
+    comprobar('sin errores en la consola (pruebas), salvo el circuito que falta', errores.length === 0, errores.slice(0, 5));
   } finally {
     await p.close();
   }
@@ -618,7 +900,7 @@ async function vuelta() {
       const lejos = Object.keys(dif).filter((t) => !(dif[t] < 6));
       let donde = '';
       if (lejos.length) {
-        const dir = process.env.MDC_FOTOS || fs.mkdtempSync(path.join(os.tmpdir(), 'mdc-aspecto-'));
+        const dir = process.env.MDC_FOTOS || fs.mkdtempSync(path.join(TEMPORAL_DE_SIEMPRE, 'mdc-aspecto-'));
         fs.mkdirSync(dir, { recursive: true });
         for (const t of lejos) {
           fs.writeFileSync(path.join(dir, `segundo-${t}.jpg`), Buffer.from(fotos[t].split(',')[1], 'base64'));
@@ -714,7 +996,7 @@ async function diario() {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta, gafas, diario };
+const PARTES = { ficheros, circuito, pruebas, lints, menus, web, entrada, eventos, vuelta, gafas, diario };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
@@ -728,7 +1010,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'gafas', 'diario'];
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'eventos', 'vuelta', 'gafas', 'diario'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {

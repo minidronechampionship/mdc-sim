@@ -1,0 +1,57 @@
+{
+ "_about": "The events of the championship this edition can fly, in menu order (the season's calendar). One entry each: id (a-z 0-9 -), title (en, es, ca), date (YYYY-MM-DD), venue, laps of its race, track (the track document, a path inside mdc/), rounds (the set under mdc/rounds/ that the document names), and an optional note (en, es, ca) shown on the Event row. default is the event flown by whoever never chose one. Read by src/mdc/eventos.js; how to add an event: mdc/GUIA.md, Pruebas.",
+ "default": "final",
+ "events": [
+  {
+   "id": "r1",
+   "title": { "en": "Round 1 · Drift Monkeys", "es": "Prueba 1 · Drift Monkeys", "ca": "Prova 1 · Drift Monkeys" },
+   "date": "2026-04-25",
+   "venue": { "en": "Drift Monkeys BCN, Palau-solità i Plegamans", "es": "Drift Monkeys BCN, Palau-solità i Plegamans", "ca": "Drift Monkeys BCN, Palau-solità i Plegamans" },
+   "laps": 2,
+   "track": "mdc-2026-r1-driftmonkeys.json",
+   "rounds": "mdc26r1",
+   "note": {
+    "en": "First draft. The gate order is not confirmed: no video shows a whole lap, so parts of the track are guesses. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Primera versión. El orden de las puertas no está confirmado: ningún vídeo enseña una vuelta entera y hay tramos supuestos. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Primera versió. L'ordre de les portes no està confirmat: cap vídeo ensenya una volta sencera i hi ha trams suposats. No hi ha directe complet: els fantasmes són de temps de volta."
+   }
+  },
+  {
+   "id": "r2",
+   "title": { "en": "Round 2 · Drift Monkeys", "es": "Prueba 2 · Drift Monkeys", "ca": "Prova 2 · Drift Monkeys" },
+   "date": "2026-07-04",
+   "venue": { "en": "Drift Monkeys BCN, at night", "es": "Drift Monkeys BCN, de noche", "ca": "Drift Monkeys BCN, de nit" },
+   "laps": 3,
+   "track": "mdc-2026-r2-driftmonkeys.json",
+   "rounds": "mdc26r2",
+   "note": {
+    "en": "First draft from one short onboard video: the hall and the hung rings are placed by eye. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Primera versión, de un solo vídeo corto de a bordo: la nave y los aros colgados están puestos a ojo. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Primera versió, d'un sol vídeo curt de bord: la nau i els anells penjats són posats a ull. No hi ha directe complet: els fantasmes són de temps de volta."
+   }
+  },
+  {
+   "id": "r3",
+   "title": { "en": "Round 3 · Alguaire", "es": "Prueba 3 · Alguaire", "ca": "Prova 3 · Alguaire" },
+   "date": "2026-10-03",
+   "venue": { "en": "Lleida-Alguaire airport, hangar", "es": "Aeropuerto de Lleida-Alguaire, hangar", "ca": "Aeroport de Lleida-Alguaire, hangar" },
+   "laps": 2,
+   "track": "mdc-2026-r3-alguaire.json",
+   "rounds": "mdc26r3",
+   "note": {
+    "en": "First draft from one onboard video and a walk round the hangar: where the timing gate stood and the heights are guesses. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Primera versión, de un vídeo de a bordo y un paseo grabado por el hangar: dónde estaba la puerta de cronometraje y las alturas son supuestos. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Primera versió, d'un vídeo de bord i una passejada gravada per l'hangar: on era la porta de cronometratge i les alçades són suposats. No hi ha directe complet: els fantasmes són de temps de volta."
+   }
+  },
+  {
+   "id": "final",
+   "title": { "en": "Final · Manresa", "es": "Final · Manresa", "ca": "Final · Manresa" },
+   "date": "2026-12-12",
+   "venue": { "en": "Biblioteca UPC Manresa", "es": "Biblioteca UPC Manresa", "ca": "Biblioteca UPC Manresa" },
+   "laps": 2,
+   "track": "mdc-2026-final-manresa.json",
+   "rounds": "mdc26"
+  }
+ ]
+}

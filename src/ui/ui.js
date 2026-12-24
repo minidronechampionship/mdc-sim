@@ -11141,7 +11141,7 @@ export class Ui {
    * repeated section headings and Back, which do.
    */
   items() {
-    return stampIds(mdcItems(this.buildItems(), this.screen), this.screen);
+    return stampIds(mdcItems(this.buildItems(), this.screen, this), this.screen); /* MDC fork: `this`, for the Event row */
   }
 
   buildItems() {
@@ -21075,6 +21075,7 @@ export class Ui {
         /* A summary failure must not hide the times. */
       }
     }
+    if (MDC_EDITION) { this.resultsNote.textContent = ''; } /* MDC fork: no board in the edition, so no word about publishing a track or a time to it */
     this.timePosted = null;
     this.coursePublished = null;
     this.resultsFastest = fastest;

@@ -6,8 +6,9 @@
  * Fuera de la edición MDC no hace nada: mdcItems devuelve las filas tal cual.
  *
  * Cómo se engancha: ui.js pasa todas las filas de todas las pantallas por
- * items() -> stampIds(mdcItems(this.buildItems()), ...). Quitar una fila de
- * aquí la quita del título, de la pausa y de cualquier otra pantalla.
+ * items() -> stampIds(mdcItems(this.buildItems(), this.screen, this), ...).
+ * Quitar una fila de aquí la quita del título, de la pausa y de cualquier otra
+ * pantalla.
  *
  * This file is part of the MDC edition of WebFPV.
  *
@@ -24,6 +25,7 @@ import { MDC_EDITION } from '../steam/edition.js';
 import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
 import { currentLanguage } from '../i18n/i18n.js';
 import { estelaFila } from './estela.js';
+import { eventoFila } from './eventos-menu.js';
 
 export { MDC_EDITION };
 
@@ -75,7 +77,7 @@ const WEBFPV_ROW_CA = Object.freeze({
 /* El único aparato de la edición. */
 export const MDC_CRAFT = 'whoop65';
 
-export function mdcItems(rows, screen) {
+export function mdcItems(rows, screen, ui) {
   if (!MDC_EDITION || !Array.isArray(rows)) {
     return rows;
   }
@@ -123,6 +125,20 @@ export function mdcItems(rows, screen) {
     }
   } else if (screen === 'rounds' && out.length > 1) {
     out.splice(out.length - 1, 0, estelaFila(screen));
+  }
+  /* La prueba del campeonato que se vuela (eventos-menu.js): en el título,
+   * detrás de «Volar», o de «Primer vuelo», que es la misma fila para quien
+   * aún no ha volado. Dentro de las gafas no: cambiar de prueba rehace la
+   * sala, y con unas gafas abiertas eso no vuelve (syncWorld en main.js). */
+  if (screen === 'title' && !gafas.dentro) {
+    const fila = eventoFila(ui);
+    if (fila) {
+      let at = out.findIndex((r) => r && (r.action === 'fly' || r.action === 'firstflight'));
+      if (at < 0) {
+        at = out.findIndex((r) => r && r.primary);
+      }
+      out.splice(at < 0 ? out.length : at + 1, 0, fila);
+    }
   }
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de

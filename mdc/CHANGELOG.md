@@ -14,6 +14,47 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.7 — en preparación (staging)
 
+- **Elegir la prueba:** fila «Prueba» en el título, detrás de «Volar» (o de «Primer vuelo», que es la misma fila para
+  quien aún no ha volado), para volar otra prueba del campeonato: se
+  rehace la sala con su circuito, su carrera, sus fantasmas y sus rondas, sin recargar, y la elección se recuerda. La
+  lista (`mdc/events.json`) lleva las cuatro pruebas de 2026; la final de Manresa sigue siendo la de quien no elige
+  nada, y una prueba nueva se da de alta ahí, sin código (`mdc/GUIA.md`, «Pruebas»). `mdc/load.html?event=<id>` abre
+  una directamente. Los tiempos siguen guardándose por circuito.
+- **Temporada 2026, las otras tres pruebas (primer borrador):** además de la final, se pueden volar
+  - **Prueba 1, Drift Monkeys BCN** (25 de abril, de día): 25 puertas, carrera a 2 vueltas, 30 carreras oficiales de
+    13 pilotos. **El orden de las puertas no está confirmado:** ningún vídeo enseña una vuelta entera;
+  - **Prueba 2, Drift Monkeys BCN de noche** (4 de julio): la misma nave con otro circuito, 21 puertas, carrera a 3
+    vueltas, 20 carreras oficiales de 15 pilotos;
+  - **Prueba 3, hangar del aeropuerto de Lleida-Alguaire** (3 de octubre): 23 puertas, carrera a 2 vueltas, 28
+    carreras oficiales de 12 pilotos.
+
+  Las salas y los circuitos están hechos de los vídeos públicos que hay (ninguno es un directo completo) y tienen
+  partes puestas a ojo; la fila «Prueba» lo dice de cada una. Solo las clases oficiales: entrenos y clasificación, fuera.
+- **Rondas de esas tres pruebas, de solo tiempos de vuelta:** de ellas no hay directo, así que cada fantasma está en
+  la puerta de cronometraje en los tiempos de salida y de vuelta de FPVScores y entre paso y paso sigue la línea de
+  referencia del circuito a un ritmo por vuelta. No hay caídas, paradas ni la línea de cada piloto, y la pantalla de
+  Rondas lo dice. En las pruebas 2 y 3 se puede volar en el lugar de nukel en sus mangas (4 y 7), como en la final.
+  La fila Fantasma de esos circuitos dice que su fantasma es una línea dibujada, no el vuelo de nadie, y se llama
+  «Reference line» en las tres. La de la prueba 3 lleva los tiempos de paso de un piloto en una manga, leídos de su
+  vídeo de a bordo, y lo dice su nota; la línea es dibujada igual.
+  - Se hacen con `mdc/tools/make_rounds.sh --heats <mangas.json>` (las mangas limpias no van al repositorio) y se
+    miden con `node mdc/tools/check_rounds.mjs --set mdc26r1,mdc26r2,mdc26r3` (`mdc/tools/ROUNDS.md`, «Lap-time-only
+    sets»). El conjunto de la final no cambia: se hace y se comprueba como antes.
+- **Las salas, sin dibujos:** los carteles y lonas van en letras lisas. En Drift Monkeys el mural de la pared es solo
+  el nombre en letras: la cara pintada no se reproduce ni se sustituye por otra forma.
+- **Resultados, sin el board:** al acabar una carrera ya no sale la frase de WebFPV que invita a publicar el circuito
+  o el tiempo en su board, que esta edición no tiene (en todas las pruebas, también en la final).
+- **Tests:** `funcional.mjs` lleva los perfiles de sus navegadores a una carpeta temporal propia y la borra al acabar
+  (cada pasada dejaba más de 1 GB en la carpeta temporal del sistema, hasta llenar el disco), y espera a que
+  `load.html` abra el simulador lo que tarde, sin dar por roto lo que solo va lento. `mdc/tools/fly_round.js` vuela
+  también las mangas de las otras pruebas (`route:`, la línea de su circuito).
+- **Rondas, cuatro en la salida:** con tres pilotos y «volar con todos», el fantasma del asiento central espera en
+  el suelo un paso más allá en la fila de plataformas, vaya la fila en la dirección que vaya. Antes solo acertaba en
+  una sala con la fila orientada como la de Manresa; en las otras quedaba encima de otro fantasma. En Manresa queda
+  donde estaba.
+- **Rondas de solo tiempos de vuelta:** un conjunto de rondas sin lecturas del directo (las pruebas de las que no hay
+  directo completo) se vuela con los tiempos de salida y de vuelta de FPVScores, y lo dice: la pantalla de Rondas
+  explica que son fantasmas de tiempos de vuelta sobre una línea de referencia, sin caídas ni paradas.
 - **Carrera a 2 vueltas** en el circuito de Manresa, como la final: «Antes de volar» enseña Vueltas 2 (o Práctica) y el
   HUD dice «Vuelta 1/2». Lo fija el circuito (`race.laps` en el documento); los demás circuitos siguen igual.
 - **Fantasma del circuito:** el vuelo real de Miquel (nukel) en la carrera, sus dos vueltas (55.55 y 54.57 s),

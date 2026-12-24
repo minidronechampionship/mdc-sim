@@ -15,6 +15,11 @@
  * prueba llegan en inglés con los datos y se traducen aquí: rondaAviso y
  * rondaPrueba, al final.
  *
+ * Un conjunto de rondas sin lecturas del directo (solo los tiempos de salida
+ * y de vuelta de FPVScores) lo dice con sus propias frases: son las claves
+ * acabadas en «:laps», que rondaTexto prefiere mientras rondaModo('laps')
+ * esté puesto. main.js lo pone al cargar cada conjunto.
+ *
  * Vocabulario, el del catálogo: puerta / porta, vuelta / volta, plataformas
  * / plataformes (los pads), liebre / llebre (el fantasma que marca el
  * ritmo), manga / mànega (heat).
@@ -214,6 +219,23 @@ const TEXTOS = {
   },
   /* La nota de un fantasma del circuito (ghosts/<id>.passes.json, "note"). */
   'note:race': { en: 'race', es: 'carrera', ca: 'cursa' },
+  'note:drawn line, gate order unconfirmed': {
+    en: 'drawn line, gate order unconfirmed',
+    es: 'línea dibujada, orden de las puertas sin confirmar',
+    ca: 'línia dibuixada, ordre de les portes sense confirmar',
+  },
+  'note:drawn line at the pace of real laps': {
+    en: 'drawn line at the pace of real laps',
+    es: 'línea dibujada al ritmo de vueltas reales',
+    ca: 'línia dibuixada al ritme de voltes reals',
+  },
+  /* La de la prueba 3: los tiempos de paso por cada puerta son los de un
+   * piloto en una manga (leídos de su vídeo de a bordo); la línea, no. */
+  'note:drawn line, pace of Drwhoop in A Ronda 5': {
+    en: 'drawn line, pace of Drwhoop in A Ronda 5',
+    es: 'línea dibujada, al ritmo de Drwhoop en A Ronda 5',
+    ca: "línia dibuixada, al ritme d'en Drwhoop a la A Ronda 5",
+  },
 
   /* La fila Vueltas de «Antes de volar», en un circuito con su carrera. */
   lapsNote1: {
@@ -255,12 +277,76 @@ const TEXTOS = {
     es: 'Tu tiempo de carrera corre desde el YA. La puerta verde empieza cada vuelta',
     ca: 'El teu temps de cursa corre des del JA. La porta verda comença cada volta',
   },
+
+  /* Las mismas frases para un conjunto sin lecturas del directo: de cada
+   * piloto solo se sabe cuándo pasó por la puerta de cronometraje. */
+  'lede:laps': {
+    en: "{0}. Pick a heat, then fly with all its pilots or in the place of one. No full stream of this event exists, so these are lap time ghosts: each one is in the timing gate at the start and lap times of the race timer (FPVScores), and between those moments it follows a reference line at one pace for the whole lap. Crashes, stops and each pilot's own line are not shown.",
+    es: '{0}. Elige una manga y vuela con todos sus pilotos o en el lugar de uno. De esta prueba no hay directo completo, así que son fantasmas de tiempos de vuelta: cada uno está en la puerta de cronometraje en los tiempos de salida y de vuelta del cronometraje (FPVScores), y entre esos instantes sigue una línea de referencia a un solo ritmo en toda la vuelta. No se ven las caídas, las paradas ni la línea de cada piloto.',
+    ca: "{0}. Tria una mànega i vola amb tots els seus pilots o al lloc d'un. D'aquesta prova no hi ha directe complet, de manera que són fantasmes de temps de volta: cadascun és a la porta de cronometratge en els temps de sortida i de volta del cronometratge (FPVScores), i entre aquests instants segueix una línia de referència a un sol ritme en tota la volta. No es veuen les caigudes, les aturades ni la línia de cada pilot.",
+  },
+  'honest:laps': {
+    en: 'Timing gate: the times of the race timer (FPVScores). Between crossings: a reference line at one pace a lap, not what each pilot flew.',
+    es: 'Puerta de cronometraje: los tiempos del cronometraje (FPVScores). Entre paso y paso: una línea de referencia a un ritmo por vuelta, no lo que voló cada piloto.',
+    ca: 'Porta de cronometratge: els temps del cronometratge (FPVScores). Entre pas i pas: una línia de referència a un ritme per volta, no el que va volar cada pilot.',
+  },
+  'roundsRowOn:laps': {
+    en: 'You are flying {0} of {1}: its pilots leave the pads on the start signal and cross the timing gate when the race timer says they did. Between crossings they follow a reference line. Open to pick another heat or to leave the round.',
+    es: 'Estás volando {0} de {1}: sus pilotos salen de las plataformas con la señal de salida y cruzan la puerta de cronometraje cuando dice el cronometraje. Entre paso y paso siguen una línea de referencia. Abre para elegir otra manga o para dejar la ronda.',
+    ca: 'Estàs volant {0} de {1}: els seus pilots surten de les plataformes amb el senyal de sortida i creuen la porta de cronometratge quan diu el cronometratge. Entre pas i pas segueixen una línia de referència. Obre per triar una altra mànega o per deixar la ronda.',
+  },
+  'goRace:laps': {
+    en: 'GO comes three seconds after the pad shot and each pilot is in the timing gate in the start time the race timer has; your time runs from GO.',
+    es: 'El YA llega tres segundos después del plano de las plataformas y cada piloto está en la puerta de cronometraje en el tiempo de salida que tiene el cronometraje; tu tiempo corre desde el YA.',
+    ca: 'El JA arriba tres segons després del pla de les plataformes i cada pilot és a la porta de cronometratge en el temps de sortida que té el cronometratge; el teu temps corre des del JA.',
+  },
+  /* Sin directo no hay nada que decir de dónde cae cada manga en él. */
+  'beforeStream:laps': { en: '', es: '', ca: '' },
+  /* El fantasma de un circuito así es su línea de referencia: una línea
+   * dibujada por las puertas, no el vuelo de nadie reconstruido de un vídeo.
+   * Es una sola, así que la frase del reloj ({3}, escrita para varias
+   * vueltas o varios pilotos: «Salen de la línea contigo») va aquí en
+   * singular y no se usa. */
+  'oneNote1:laps': {
+    en: "{0}{1}, {2}: this track's reference line, shipped with the track and flown beside you as a translucent pacer. It is a line drawn through the gates at the pace of a real lap, not a recording of anyone's flight. {3}",
+    es: '{0}{1}, {2}: la línea de referencia de este circuito, incluida en él, vuela a tu lado como una liebre translúcida. Es una línea dibujada por las puertas al ritmo de una vuelta real, no la grabación del vuelo de nadie. {3}',
+    ca: "{0}{1}, {2}: la línia de referència d'aquest circuit, inclosa en ell, vola al teu costat com una llebre translúcida. És una línia dibuixada per les portes al ritme d'una volta real, no la gravació del vol de ningú. {3}",
+  },
+  'oneNoteN:laps': {
+    en: "{0}{1}, {2}: this track's reference line over {4} laps, shipped with the track and flown beside you as a translucent pacer. It is a line drawn through the gates at the pace of real laps, not a recording of anyone's flight. It leaves the line with you and keeps going into the next lap, and the OSD reads your gap in the race at every gate.",
+    es: '{0}{1}, {2}: la línea de referencia de este circuito, {4} vueltas, incluida en él, vuela a tu lado como una liebre translúcida. Es una línea dibujada por las puertas al ritmo de vueltas reales, no la grabación del vuelo de nadie. Sale de la línea contigo y sigue hacia la vuelta siguiente, y el OSD muestra tu diferencia en la carrera en cada puerta.',
+    ca: "{0}{1}, {2}: la línia de referència d'aquest circuit, {4} voltes, inclosa en ell, vola al teu costat com una llebre translúcida. És una línia dibuixada per les portes al ritme de voltes reals, no la gravació del vol de ningú. Surt de la línia amb tu i continua cap a la volta següent, i l'OSD mostra la teva diferència a la cursa a cada porta.",
+  },
+
+  /* La fila «Prueba» del título (eventos-menu.js). Los nombres de las pruebas
+   * y sus notas son datos (mdc/events.json) y llegan ya en los tres idiomas. */
+  event: { en: 'Event', es: 'Prueba', ca: 'Prova' },
+  eventLaps1: { en: 'Its race is 1 lap.', es: 'Su carrera es a 1 vuelta.', ca: 'La seva cursa és a 1 volta.' },
+  eventLapsN: { en: 'Its race is {0} laps.', es: 'Su carrera es a {0} vueltas.', ca: 'La seva cursa és a {0} voltes.' },
+  eventPick: {
+    en: 'Open to fly another event of the championship: its hall, its track, its race and its Rounds load in place of these. Your times are kept for each track.',
+    es: 'Abre para volar otra prueba del campeonato: se cargan su sala, su circuito, su carrera y sus Rondas en lugar de estos. Tus tiempos se guardan por circuito.',
+    ca: "Obre per volar una altra prova del campionat: es carreguen la seva sala, el seu circuit, la seva cursa i les seves Rondes en lloc d'aquests. Els teus temps es guarden per circuit.",
+  },
+  eventOnly: {
+    en: 'It is the only event in this edition so far.',
+    es: 'Por ahora es la única prueba de esta edición.',
+    ca: "De moment és l'única prova d'aquesta edició.",
+  },
+  eventLoading: { en: 'Loading {0}…', es: 'Cargando {0}…', ca: 'Carregant {0}…' },
+  eventFailed: {
+    en: '{0} could not be loaded: nothing has changed.',
+    es: 'No se ha podido cargar {0}: no ha cambiado nada.',
+    ca: "No s'ha pogut carregar {0}: no ha canviat res.",
+  },
 };
 
 /* Los avisos de un asiento. mdc/tools/make_rounds.py los escribe en inglés
  * en index.json (flags); aquí se reconoce cada frase y se dice en el idioma
  * del simulador, con sus números. Si make_rounds.py gana un aviso nuevo, va
- * también aquí; mientras no esté, sale en inglés. */
+ * también aquí; mientras no esté, sale en inglés. Los avisos de las pruebas
+ * sin directo vienen de las mangas ya limpias (make_rounds.py --heats) y son
+ * estas mismas frases. */
 const AVISOS = [
   [/^no start entry on FPVScores: holeshot estimated$/, {
     es: 'FPVScores no tiene entrada de salida: el tiempo de salida es estimado',
@@ -338,6 +424,10 @@ const AVISOS = [
     es: 'no acabó: en el suelo en la vuelta {0}, después de {1} de {2} puertas',
     ca: 'no va acabar: a terra a la volta {0}, després de {1} de {2} portes',
   }],
+  [/^doubtful entry on FPVScores: lap (\d+) is faster than the fastest lap of the day; flown as published$/, {
+    es: 'entrada dudosa en FPVScores: la vuelta {0} es más rápida que la vuelta rápida del día; se vuela tal como está publicada',
+    ca: 'entrada dubtosa a FPVScores: la volta {0} és més ràpida que la volta ràpida del dia; es vola tal com està publicada',
+  }],
   [/^doubtful entry on FPVScores: the start time equals another pilot's lap in this heat and the lap is faster than the fastest lap of the day; flown as published$/, {
     es: 'entrada dudosa en FPVScores: el tiempo de salida es igual a la vuelta de otro piloto en esta manga, y la vuelta es más rápida que la vuelta rápida del día; se vuela tal como está publicada',
     ca: "entrada dubtosa a FPVScores: el temps de sortida és igual a la volta d'un altre pilot en aquesta mànega, i la volta és més ràpida que la volta ràpida del dia; es vola tal com està publicada",
@@ -361,15 +451,22 @@ function rellena(frase, partes, idioma) {
   return frase.replace(/(\b[Dd]e )?\{(\d)\}/g, (m, de, i) => conDe(de, partes[i] == null ? '' : String(partes[i]), idioma));
 }
 
+/* De qué están hechos los fantasmas del conjunto de rondas cargado: 'laps'
+ * si solo hay tiempos de salida y de vuelta, '' si hay lecturas del directo. */
+let modo = '';
+export function rondaModo(cual) {
+  modo = cual === 'laps' ? 'laps' : '';
+}
+
 /* La frase de la clave en el idioma del simulador, con sus huecos rellenos.
  * Una clave que no existe se devuelve tal cual: se ve y se arregla. */
 export function rondaTexto(clave, ...partes) {
-  const fila = TEXTOS[clave];
+  const fila = (modo && TEXTOS[`${clave}:${modo}`]) || TEXTOS[clave];
   if (!fila) {
     return clave;
   }
   const idioma = currentLanguage();
-  return rellena(fila[idioma] || fila.en, partes, idioma);
+  return rellena(fila[idioma] ?? fila.en, partes, idioma);
 }
 
 /* El aviso de un asiento en el idioma del simulador. Uno que no se reconoce

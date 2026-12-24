@@ -1,12 +1,12 @@
 <!doctype html><meta charset=utf-8><title>Mini Drone Championship · FPV sim</title><link rel=stylesheet href="../src/mdc/luz.css"><script src="../src/mdc/dentro.js"></script><script src="../src/mdc/luz.js"></script><body style="font:16px system-ui;margin:3em;background:#05060a;color:#ccc"><p id=s>Carregant el circuit…</p><script>
-// Edición MDC: mete el circuito de la final de Manresa en el asiento de autoguardado de whoop, borra el asiento
-// compartido que lo taparía y abre el simulador con él. Pasa la query que reciba (load.html?back=…&title=start).
+// Edición MDC: sienta en el asiento de autoguardado de whoop el circuito de la prueba que toca, borra el asiento
+// compartido que lo taparía y abre el simulador con él. Qué prueba toca lo dice src/mdc/eventos.js: la pedida con
+// ?event=<id>, si no la última que eligió el piloto, si no la de por defecto de mdc/events.json (la final de Manresa).
+// Un id que no existe se ignora, y una prueba cuyo circuito no llega deja paso a la de por defecto.
+// Pasa la query que reciba (load.html?back=…&title=start), menos event, que ya está atendido.
 // Es la versión para este repositorio de mdc/tools/load.html (que espera la carpeta sim-fork/).
-fetch("mdc-2026-final-manresa.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(function(t){
- JSON.parse(t);
- localStorage.setItem("webfpv.trackbuilder.autosave.micro.v1",t);
- localStorage.removeItem("webfpv.share.import.micro.v1");
- var extra=location.search.replace(/^\?/,"");
+function abre(){
+ var extra=location.search.replace(/^\?/,"").split("&").filter(function(p){return p&&!/^event(=|$)/.test(p);}).join("&");
  // Idioma: si nadie lo ha elegido (ni la web con &lang=, ni el piloto en Configuración), un navegador en catalán
  // vuela en catalán, y uno en euskera o gallego en castellano (el simulador no los tiene y se pondría en inglés).
  try{
@@ -14,5 +14,25 @@ fetch("mdc-2026-final-manresa.json",{cache:"no-store"}).then(function(r){if(!r.o
   if(!q.get("lang")&&!localStorage.getItem("webfpv.lang.v1")&&["ca","es","eu","gl"].indexOf(first)>=0)extra=(extra?extra+"&":"")+"lang="+(first==="ca"?"ca":"es");
  }catch(e){}
  location.replace("../index.html?map=custom&craft=whoop65"+(extra?"&"+extra:""));
-}).catch(function(e){document.documentElement.classList.remove("mdc-llum");document.getElementById("s").textContent="No s'ha pogut carregar el circuit: "+e.message;});
+}
+// Si el módulo de las pruebas no carga: la final de Manresa, como antes de que hubiera lista.
+function deCasa(){
+ return fetch("mdc-2026-final-manresa.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.text();}).then(function(t){
+  JSON.parse(t);
+  localStorage.setItem("webfpv.trackbuilder.autosave.micro.v1",t);
+  localStorage.removeItem("webfpv.share.import.micro.v1");
+  localStorage.removeItem("webfpv.mdc.event.v1");
+ });
+}
+import("../src/mdc/eventos.js").then(function(m){
+ return m.traeEventos().then(function(eventos){
+  m.recuerdaEventos(eventos);
+  var pedido=new URLSearchParams(location.search).get("event")||"",toca=m.eligeEvento(eventos,pedido);
+  return m.sientaEvento(toca).catch(function(e){
+   var defecto=m.eventoPorDefecto(eventos);
+   if(defecto.id===toca.id)throw e;
+   return m.sientaEvento(defecto);
+  });
+ });
+},deCasa).then(abre).catch(function(e){document.documentElement.classList.remove("mdc-llum");document.getElementById("s").textContent="No s'ha pogut carregar el circuit: "+e.message;});
 </script>

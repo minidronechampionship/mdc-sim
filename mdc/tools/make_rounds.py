@@ -14,6 +14,11 @@
                                   race classes, "Round 1,Round 2,Final Round" (18 two-lap races). Qualifying and
                                   training ("Quali", "Trainnings") are left out on the pilot's word; naming them
                                   here brings them back as timed sessions.
+  --heats <heats.json>            ANOTHER EVENT, lap times only: writes rounds/<set>/index.json and shapes.json from
+                                  the cleaned official heats of an event that has no stream (see "Lap-time-only
+                                  sets" in tools/ROUNDS.md). Nothing above applies and rounds/mdc26/ is not touched.
+                                  --track <doc.json> names the track document; without it, the one in mdc/ whose
+                                  `rounds` field is that set. --check compares with the disk as above.
 
 Reads (no network, standard library only), under the data directory:
   fpvscores_2026/raw/round_h<H>_r<R>.json        FPVScores event HBHZG6pplU, as cached by the stream study
@@ -34,6 +39,7 @@ This file is part of the MDC edition of WebFPV (GPLv3 or later).
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import struct
@@ -516,11 +522,300 @@ def apply_gates(course, heat_id, pid, name, seat, gp, fpv_cross, holeshot, full,
                       '/'.join(str(v) for v in g['quality']), g['pace'], g['reg'][0], g['reg'][1]))
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# Another event, lap times only (--heats). The events without a stream: of each pilot only the holeshot and the lap
+# times are known (FPVScores). The heats arrive already cleaned, in the shape of index.json, in a private file made
+# from FPVScores' public pages by whoever builds the set; here they are checked against what the sim will accept
+# (src/game/rounds.js, readRoundsIndex, drops silently what does not fit: this stops instead), cut down to what the
+# menu shows, and given their shapes: the two reference laps of the track document and its three pads.
+
+# What the reference line of each set is, for its provenance line. One not listed gets the plain sentence.
+LAP_SET_LINES = {
+    'mdc26r1': 'a drawn reference line at the pace of real laps, gate order unconfirmed',
+    'mdc26r2': 'a drawn reference line at the pace of real laps',
+    'mdc26r3': "a drawn reference line timed at one pilot's gate passes in his onboard video",
+}
+SET_OK = re.compile(r'^[a-z0-9-]{1,24}$')
+HEAT_OK = re.compile(r'^[a-z0-9]{1,16}$')
+ENDS = ('finished', 'dnf', 'dns')
+SEAT_KEYS = ('pilot', 'seat', 'pos', 'holeshotMs', 'laps', 'end', 'totalMs', 'bestMs', 'flags', 'rank')
+K_SCENE = 3.428853754940711  # document metres to scene metres (notes/CONTRACT.md, 9)
+PAD_REST = 0.033             # from the pad's top to where the sim seats a whoop
+
+
+def find_track(set_id):
+    """The track document in mdc/ that names this rounds set."""
+    found = []
+    for fn in sorted(os.listdir(ROOT)):
+        if fn.endswith('.json'):
+            try:
+                doc = rj(os.path.join(ROOT, fn))
+            except ValueError:
+                continue
+            if isinstance(doc, dict) and doc.get('rounds') == set_id and isinstance(doc.get('elements'), list):
+                found.append(fn)
+    if len(found) != 1:
+        raise SystemExit('%d track documents in mdc/ name the rounds set %s: give --track <doc.json>' % (len(found), set_id))
+    return os.path.join(ROOT, found[0])
+
+
+def build_from_heats(heats_path, track_path):
+    h = rj(heats_path)
+    set_id = h.get('set')
+    if not isinstance(set_id, str) or not SET_OK.match(set_id):
+        raise SystemExit('the heats file names no usable set')
+    if set_id == SET:
+        raise SystemExit('%s is the final: it is built from its own sources, not from --heats' % SET)
+    doc = rj(track_path or find_track(set_id))
+    if doc.get('rounds') != set_id:
+        raise SystemExit('the track document %s names the rounds set %r, not %s' % (doc.get('id'), doc.get('rounds'), set_id))
+    race_laps = h.get('raceLaps')
+    if not isinstance(race_laps, int) or (doc.get('race') or {}).get('laps') != race_laps:
+        raise SystemExit('the heats are %r lap races and the track says %r' % (race_laps, doc.get('race')))
+    min_lap = h.get('minLapMs')
+    if not isinstance(min_lap, int) or not 1000 <= min_lap < MAX_LAP_MS:
+        raise SystemExit('the heats file gives no minimum lap')
+
+    # Shapes: lap 1 from the stand and the flying lap, the same bytes as the track document's first ghost. A race
+    # of three laps flies the flying lap twice.
+    ref = (doc.get('ghosts') or [None])[0]
+    if not ref or len(ref['laps']) < 2:
+        raise SystemExit('the track document has no reference ghost of two laps (doc.ghosts[0])')
+    l1, l2 = ghost_header(ref['laps'][0]), ghost_header(ref['laps'][1])
+    n_seq = len(doc['sequence'])
+    for g in (l1, l2):
+        if len(g['splits']) != n_seq or g['splits'][-1] != g['durationMs']:
+            raise SystemExit('a reference lap does not carry one split per scored item with the finish last')
+    pads_el = [e for e in doc['elements'] if e['type'] == 'startPads']
+    if len(pads_el) != 1:
+        raise SystemExit('the track document has %d start pad pieces, not one' % len(pads_el))
+    pad = pads_el[0]
+    W, D = doc['field']['width'], doc['field']['depth']
+    yaw = float(pad.get('yaw') or 0)
+    spacing = pad['dims']['spacing']
+    # The three stands in a row across the piece. Seat 0 (the timer's first node) is on the LEFT of a pilot looking
+    # where the piece faces, as in the final, where the stream's DRONE 1 tile is that stand. Which node sat on which
+    # stand at these events is not known.
+    left = (-math.sin(yaw), math.cos(yaw))
+    pads = []
+    for i in (1, 0, -1):
+        x = pad['position']['x'] + i * spacing * left[0]
+        y = pad['position']['y'] + i * spacing * left[1]
+        z = (pad['position'].get('z') or 0) + PAD_REST
+        pads.append([round((x - W / 2) * K_SCENE, 4), round(z * K_SCENE, 4), round(-(y - D / 2) * K_SCENE, 4) + 0.0])
+    line = LAP_SET_LINES.get(set_id, "the track's reference line")
+    shapes = {
+        '_about': 'Shapes for the Rounds replay of %s (tools/make_rounds.py --heats). l1, l2: the reference line\'s '
+                  'lap 1 (standing start) and flying lap, the same bytes as the track document\'s first ghost; a race '
+                  'of more than two laps flies l2 again. The line is %s: nobody\'s recorded flight. pads: where the '
+                  'three seats sit before the start, scene metres.' % (doc['id'], line),
+        'track': doc['id'],
+        'l1': ref['laps'][0],
+        'l2': ref['laps'][1],
+        'ref': {'l1Ms': l1['durationMs'], 'l2Ms': l2['durationMs'], 'splits': n_seq},
+        'pads': pads,
+        'padStep': round(spacing * K_SCENE, 4),
+    }
+
+    # The heats, held to what the sim reads.
+    bad = []
+    pilots = {}
+    for p in h.get('pilots') or []:
+        if not isinstance(p.get('id'), str) or not isinstance(p.get('name'), str) or not NAME_OK.match(p['name']) or p['id'] in pilots:
+            bad.append('pilot not usable: %r' % (p,))
+            continue
+        pilots[p['id']] = p['name']
+    if len(set(n.lower() for n in pilots.values())) != len(pilots):
+        bad.append('two pilots share a name')
+    class_names = [c['name'] for c in h.get('classes') or []]
+    heats = []
+    seen = set()
+    used = set()
+    stats = {'laps': 0, 'skips': 0, 'ghosts': 0, 'noLap': 0, 'seats': 0, 'finished': 0, 'dnf': 0, 'dns': 0}
+    for x in h.get('heats') or []:
+        hid = x.get('id')
+        if not isinstance(hid, str) or not HEAT_OK.match(hid) or hid in seen:
+            bad.append('heat id not usable or repeated: %r' % (hid,))
+            continue
+        seen.add(hid)
+        if x.get('kind') != 'race' or x.get('class') not in class_names:
+            bad.append('%s: not a race of a listed class' % hid)
+        seats = []
+        nodes = set()
+        for s in x.get('seats') or []:
+            name = pilots.get(s.get('pilot'))
+            who = '%s:%s' % (hid, name or s.get('pilot'))
+            if name is None:
+                bad.append('%s: pilot not in the list' % who)
+                continue
+            if s.get('seat') not in (0, 1, 2) or s['seat'] in nodes:
+                bad.append('%s: seat %r is not a free one of 0, 1, 2' % (who, s.get('seat')))
+            nodes.add(s.get('seat'))
+            hs = s.get('holeshotMs')
+            if hs is not None and not (isinstance(hs, int) and 1 <= hs <= MAX_LAP_MS):
+                bad.append('%s: holeshot %r' % (who, hs))
+            laps = []
+            for l in s.get('laps') or []:
+                ms = l.get('ms')
+                if not (isinstance(ms, int) and 1 <= ms <= MAX_LAP_MS):
+                    bad.append('%s: lap %r' % (who, ms))
+                    continue
+                skip = l.get('skip') is True
+                if skip != (ms < min_lap):
+                    bad.append('%s: %d ms is %s but the minimum lap is %d ms' % (who, ms, 'a skip' if skip else 'a lap', min_lap))
+                laps.append({'ms': ms, 'skip': True} if skip else {'ms': ms})
+            if laps and laps[-1].get('skip'):
+                bad.append('%s: ends in a crossing that is not a lap (nothing to wait for)' % who)
+            full = [l['ms'] for l in laps if not l.get('skip')]
+            end = s.get('end')
+            want = 'finished' if len(full) >= race_laps else ('dnf' if (hs is not None or full) else 'dns')
+            if end not in ENDS or end != want:
+                bad.append('%s: end %r with %d of %d laps (expected %s)' % (who, end, len(full), race_laps, want))
+            if len(full) > race_laps:
+                bad.append('%s: %d laps in a %d lap race' % (who, len(full), race_laps))
+            seat = {'pilot': s['pilot'], 'seat': s.get('seat'), 'pos': s.get('pos'), 'holeshotMs': hs, 'laps': laps, 'end': end}
+            if full:
+                # The total is FPVScores' own where it is this flight (it adds the timer's unrounded values, so it
+                # can be 1 or 2 ms off the sum of the laps as shown), as in the final's set.
+                summed = (hs or 0) + sum(l['ms'] for l in laps)
+                seat['totalMs'] = s.get('totalMs')
+                seat['bestMs'] = min(full)
+                if not isinstance(seat['totalMs'], int) or abs(seat['totalMs'] - summed) > 2 or s.get('bestMs') != seat['bestMs']:
+                    bad.append('%s: total %r against %d from the laps, or the best lap is not theirs' % (who, s.get('totalMs'), summed))
+            flags = [f for f in (s.get('flags') or []) if isinstance(f, str) and f]
+            if len(flags) > 6 or any(len(f) > 280 for f in flags):
+                bad.append('%s: more flags, or longer, than the sim reads' % who)
+            if flags:
+                seat['flags'] = flags
+            seat['rank'] = s.get('rank')
+            seats.append(seat)
+            used.add(s['pilot'])
+            stats['seats'] += 1
+            stats[end if end in ENDS else 'dnf'] += 1
+            stats['laps'] += len(full)
+            stats['skips'] += len(laps) - len(full)
+            stats['ghosts'] += 0 if end == 'dns' else 1
+            stats['noLap'] += 0 if full else 1
+        if not 1 <= len(seats) <= 3:
+            bad.append('%s: %d seats (the pads and the menu take one to three)' % (hid, len(seats)))
+        # The order shown: full laps, then the time from the start signal; the file's own order between seats
+        # with no lap. It must be the rank the file gives.
+        mine = sorted(seats, key=lambda s: (-min(race_laps, sum(1 for l in s['laps'] if not l.get('skip'))),
+                                            s.get('totalMs') or 0, s['rank'] or 0))
+        if [s['rank'] for s in seats] != list(range(1, len(seats) + 1)) or [s['pilot'] for s in mine] != [s['pilot'] for s in seats]:
+            bad.append('%s: the seats are not in rank order (laps, then time)' % hid)
+        heats.append({'id': hid, 'class': x['class'], 'kind': 'race', 'name': x.get('name') or hid,
+                      'round': x.get('round') or 1, 'rounds': x.get('rounds') or 1, 'board': x.get('board') or 'race_time',
+                      'seats': seats})
+    if not heats or len(heats) > 96:
+        bad.append('%d heats (the sim reads 1 to 96)' % len(heats))
+    order = [x['class'] for x in heats]
+    if any(c not in class_names for c in order) or sorted(order, key=class_names.index) != order:
+        bad.append('the heats are not in the order of their classes')
+    classes = [{'name': c, 'kind': 'race', 'heats': order.count(c)} for c in class_names if order.count(c)]
+    event = h.get('event') or ''
+    if not re.search(r'\d{1,2} [A-Z][a-z]{2} \d{4}$', event) or len(event) > 80:
+        bad.append('the event name must end in its date, like "3 Oct 2026", and fit in 80 characters')
+    colors = h.get('seatColors') or SEAT_COLORS
+    if bad:
+        raise SystemExit('the heats file does not fit:\n  ' + '\n  '.join(bad[:40]))
+    index = {
+        '_about': 'Rounds replay data for track %s: the official heats of the real race with each pilot\'s times at the '
+                  'timing gate, and nothing else: there is no full stream of this event, so there are no gate readings '
+                  'and nothing inside a lap is known. Written by tools/make_rounds.py --heats; see tools/ROUNDS.md, '
+                  '"Lap-time-only sets". Times in ms. holeshotMs = start signal to the first crossing of the timing gate '
+                  '(null: none usable); laps = the intervals between crossings after it, in order (skip: under %d s, '
+                  'not a lap). pos, laps and holeshot are FPVScores\'; seat is the timer node (0, 1, 2); rank is the '
+                  'order shown in the sim: full laps completed, then the time from the start signal.' % (doc['id'], min_lap // 1000),
+        'set': set_id,
+        'track': doc['id'],
+        'event': event,
+        'raceLaps': race_laps,
+        'minLapMs': min_lap,
+        'source': {'times': (h.get('source') or {}).get('times') or ''},
+        'provenance': 'lap times: FPVScores; line: %s (not this pilot\'s real line)' % line,
+        'seatColors': colors,
+        'classes': classes,
+        'pilots': sorted(({'id': k, 'name': v} for k, v in pilots.items() if k in used), key=lambda p: p['name'].lower()),
+        'heats': heats,
+    }
+    files = {
+        'index.json': json.dumps(index, ensure_ascii=True, separators=(',', ':')),
+        'shapes.json': json.dumps(shapes, ensure_ascii=True, separators=(',', ':')),
+    }
+    return set_id, index, shapes, files, stats, (l1, l2)
+
+
+def main_heats():
+    check = '--check' in sys.argv
+    heats_path = arg('--heats', '')
+    if not heats_path or not os.path.isfile(heats_path):
+        raise SystemExit('--heats <heats.json>: the cleaned heats of the event (not in the repository; tools/ROUNDS.md)')
+    track = arg('--track', '')
+    set_id, index, shapes, files, stats, (l1, l2) = build_from_heats(heats_path, os.path.abspath(track) if track else '')
+    out = os.path.join(ROOT, 'rounds', set_id)
+    names = {p['id']: p['name'] for p in index['pilots']}
+    ref_ms = (l1['durationMs'], l2['durationMs'])
+    lines = []
+    quick = []
+    cls = None
+    for h in index['heats']:
+        if h['class'] != cls:
+            cls = h['class']
+            lines.append('== %s (%d lap race) ==' % (cls, index['raceLaps']))
+        lines.append('%-7s %s' % (h['id'], h['name']))
+        for s in h['seats']:
+            laps = ' + '.join(('(%s)' if l.get('skip') else '%s') % fmt(l['ms']) for l in s['laps']) or '-'
+            lines.append('   P%d seat %d %-13s start %-7s laps %-40s %s%s' % (
+                s['rank'], s['seat'] + 1, names[s['pilot']], fmt(s['holeshotMs']) if s['holeshotMs'] is not None else '?', laps,
+                ('total ' + fmt(s['totalMs']) + '  ') if 'totalMs' in s else '', s['end']))
+            for f in s.get('flags', []):
+                lines.append('        ! ' + f)
+            for i, l in enumerate([l for l in s['laps'] if not l.get('skip')]):
+                k = ref_ms[min(i, 1)] / l['ms']
+                if k > 1.0:
+                    quick.append('%s %s lap %d: %s is the reference lap (%s) flown %.0f %% faster' % (
+                        h['id'], names[s['pilot']], i + 1, fmt(l['ms']), fmt(ref_ms[min(i, 1)]), (k - 1) * 100))
+    lines.append('')
+    lines.append('track %s; reference shapes: lap 1 %d ms (%d samples, sha256 %s), flying lap %d ms (%d samples, sha256 %s); pads %s' % (
+        index['track'], l1['durationMs'], l1['count'], l1['sha256'][:12], l2['durationMs'], l2['count'], l2['sha256'][:12], shapes['pads']))
+    lines.append('%d heats (%s), %d pilots, %d seats: %d finished, %d dnf, %d dns; %d ghosts, %d full laps, %d short crossings '
+                 'waited out, %d seats without a full lap' % (
+                     len(index['heats']), ', '.join('%s %d' % (c['name'], c['heats']) for c in index['classes']), len(index['pilots']),
+                     stats['seats'], stats['finished'], stats['dnf'], stats['dns'], stats['ghosts'], stats['laps'], stats['skips'], stats['noLap']))
+    for q in quick:
+        lines.append('FAST ' + q)
+    bad = 0
+    for rel, text in sorted(files.items()):
+        path = os.path.join(out, rel)
+        if check:
+            old = open(path, encoding='utf-8').read() if os.path.exists(path) else None
+            if old != text:
+                bad += 1
+                lines.append('DIFFERS from disk: rounds/%s/%s' % (set_id, rel))
+        else:
+            os.makedirs(out, exist_ok=True)
+            if not os.path.exists(path) or open(path, encoding='utf-8').read() != text:
+                with open(path, 'w', encoding='utf-8') as f:
+                    f.write(text)
+        lines.append('rounds/%s/%s  %d bytes' % (set_id, rel, len(text.encode('utf-8'))))
+    stray = [fn for fn in (os.listdir(out) if os.path.isdir(out) else []) if fn not in files]
+    if stray:
+        bad += 1
+        lines.append('NOT of a lap-time-only set, remove by hand: rounds/%s/%s' % (set_id, ', '.join(sorted(stray))))
+    lines.append(('ROUNDS CHECK FAILED: %d problem(s)' % bad) if bad else
+                 ('ROUNDS OK: %s, lap times only: %s' % (set_id, 'disk matches the heats' if check else 'written')))
+    print('\n'.join(lines))
+    return 1 if bad else 0
+
+
 def fmt(ms):
     return '%d:%06.3f' % (ms // 60000, (ms % 60000) / 1000) if ms >= 60000 else '%.3f' % (ms / 1000)
 
 
 def main():
+    if '--heats' in sys.argv:
+        return main_heats()
     check = '--check' in sys.argv
     if not os.path.isdir(RAW):
         raise SystemExit('the cached FPVScores pages are not at %s: give --data <dir> (tools/ROUNDS.md)' % RAW)

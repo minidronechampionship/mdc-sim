@@ -585,11 +585,13 @@ function padFor(seat, taken, shapes, env = {}, rest = 0) {
     at = [0, 2].find((i) => !taken.has(i));
     if (at == null) {
       /* Four craft and three stands: this one waits on the floor beside
-       * them, not in the air at stand height. */
+       * them, not in the air at stand height. One step further along the
+       * row, whichever way the row runs in this hall. */
       const p = pads[2];
+      const x = p[0] + (p[0] - pads[1][0]);
       const z = p[2] + (p[2] - pads[1][2]);
-      const floor = typeof env.floorAt === 'function' ? env.floorAt(p[0], p[1], z) : null;
-      return [p[0], Number.isFinite(floor) && floor < p[1] ? floor + rest : p[1], z];
+      const floor = typeof env.floorAt === 'function' ? env.floorAt(x, p[1], z) : null;
+      return [x, Number.isFinite(floor) && floor < p[1] ? floor + rest : p[1], z];
     }
   }
   taken.add(at);

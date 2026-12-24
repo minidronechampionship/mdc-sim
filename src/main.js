@@ -93,7 +93,7 @@ import { buildGhostCraft } from './render/ghostcraft.js';
 /* MDC fork: the ghost trail setting (src/mdc/estela.js). */
 import { estelaFrame, estelaLimpia } from './mdc/estela.js';
 import { GateCourse, buildRoundPack, readRoundsGates, readRoundsIndex, roundOrderAt, roundSeatLine, roundSeatNote, roundSegAt, roundTime } from './game/rounds.js';
-import { rondaAviso, rondaNota, rondaPrueba, rondaTexto } from './mdc/rondas.js';
+import { rondaAviso, rondaModo, rondaNota, rondaPrueba, rondaTexto } from './mdc/rondas.js';
 import { buildPropView } from './render/propview.js';
 import { warmPrograms } from './render/warm.js';
 import { decodeGhost, encodeGhost, ghostFromBase64, ghostToBase64 } from './share/ghostdata.js';
@@ -4710,6 +4710,7 @@ export async function boot({ loading, bootStart, mapId }) {
     roundSaid = null;
     parkRoundRigs();
     rounds = null;
+    rondaModo(''); /* MDC fork: no set loaded, so none of its own words */
     syncRoundsMenu();
     const want = view && view.rounds;
     if (!want || replayMode || race.freestyle) {
@@ -4758,6 +4759,8 @@ export async function boot({ loading, bootStart, mapId }) {
           return;
         }
         rounds = set;
+        rondaModo(index.gates ? '' : 'laps'); /* MDC fork: a set of lap times only says so in its own words */
+        if (!index.gates) { syncGhostRow(); } /* MDC fork: and so does the Ghost row's note, written before the set came */
         syncRoundsMenu();
         let kept = null;
         try {
