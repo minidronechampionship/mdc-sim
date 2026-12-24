@@ -22,6 +22,7 @@ function buildMdc() {
   var DOORS = [2.4, 7.3, 12.1, 17.0, 26.8, 31.6];   // lattice doors, both sides
   var ST0 = 21.2, ST1 = 22.6;   // both staircases lie between these y
   var els = [], seq = [], route = [], passes = [], looks = [], n = 0, i, k;
+  var ridx = {};                // audit row -> index of its point in `route` (read by the lap-2 line at the end)
   // Look keys (fix round 2): where the race DVR shows the quad NOT looking where it is going (backing off a gate,
   // sliding through a hairpin, looking at the tree while it circles it). One call = one run of [t, yawDeg, elevDeg]
   // keys: yaw in plan axes (0 = +x east, 90 = +y north, -90 = south, 180 = west), elev = lens axis above the horizon.
@@ -137,7 +138,7 @@ function buildMdc() {
     o = o || {};
     seq.push({ id: 'sq-' + (seq.length + 1), elementId: el.id, apertureIndex: o.ap || 0, entry: entry, passSide: null, clearance: null, overridden: true });
     var z = centreZ(el, o.ap) + (o.dz || 0);
-    pt(el.position.x, el.position.y, z, t + (o.dt || 0));   // o.dt: the line is in the opening this much after the audited time
+    ridx[nRow] = pt(el.position.x, el.position.y, z, t + (o.dt || 0));   // o.dt: the line is in the opening this much after the audited time
     passes.push({ n: nRow, t: t, kind: kind, colour: colour, counted: 'gate', x: el.position.x, y: el.position.y, z: r(z), seq: seq.length - 1, name: el.name });
   }
   // Round an LED pole: the pole stands at (px, py), the line passes it at (x, y, z) at time t with the pole on `side`
@@ -157,12 +158,12 @@ function buildMdc() {
     el.yaw = r(Math.atan2(dy, dx));
     el.dims.clearance = clr;
     seq.push({ id: 'sq-' + (seq.length + 1), elementId: el.id, apertureIndex: null, entry: null, passSide: side === 'right' ? 'left' : 'right', clearance: clr, overridden: true });
-    pt(x, y, z, t);
+    ridx[nRow] = pt(x, y, z, t);
     passes.push({ n: nRow, t: t, kind: 'pole', colour: colour, counted: 'pole', x: r(x), y: r(y), z: r(z), seq: seq.length - 1, side: side, name: el.name });
   }
   // A timed route point that is a row of the audit but not a gate (bridge funnel, fly-over).
   function mark(nRow, counted, x, y, z, t, colour, name) {
-    pt(x, y, z, t);
+    ridx[nRow] = pt(x, y, z, t);
     passes.push({ n: nRow, t: t, kind: 'other', colour: colour, counted: counted, x: r(x), y: r(y), z: r(z), seq: null, name: name });
   }
   function ledPole(name, x, y, z, h, c, extra) {
@@ -170,7 +171,7 @@ function buildMdc() {
   }
   // Times for the untimed route points: constant speed between timed points, then each free time is moved so the
   // speeds of neighbouring legs differ as little as possible (least squares on the log of the speed ratio).
-  function smoothTimes() {
+  function smoothTimes(route) {   // `route` shadows the lap-1 list on purpose: the lap-2 list is smoothed by the same code
     var N = route.length, i, k, a, d = [], free = [];
     if (route[0][3] === null || route[N - 1][3] === null) throw new Error('route ends need a time');
     for (i = 1; i < N; i++) d[i] = Math.max(0.05, Math.sqrt(Math.pow(route[i][0] - route[i - 1][0], 2) + Math.pow(route[i][1] - route[i - 1][1], 2) + Math.pow(route[i][2] - route[i - 1][2], 2)));
@@ -1437,7 +1438,7 @@ function buildMdc() {
   pt(8.5, 17.0, 5.15);
   pt(6.0, 17.0, Z1, 79.3);
   pt(5.0, 17.2, 4.9, 79.48);
-  smoothTimes();
+  smoothTimes(route);
 
   var now = '2026-12-18T23:30:00Z';
   var doc = {
@@ -1445,6 +1446,10 @@ function buildMdc() {
     field: { width: FW, depth: FD, gridSize: 0.0254, height: FH, exact: true, room: { wall: '#f4f4f1', floor: CARPET, ceiling: '#fbfbf8', bare: true } },
     settings: { tangentScale: 1.1, minCurveRadius: 0.45, samplesPerSegment: 48 },
     branding: { logos: [] },
+    // Pilot note 23: "make the race 2 laps". Read by the fork (CONTRACT section 9); the pilots' ghosts (doc.ghosts) are
+    // added by tools/make_json.sh from ghosts/*.passes.json.
+    race: { laps: 2 },
+    rounds: 'mdc26', /* the heats of the real race, rounds/mdc26/ (notes/CONTRACT.md 10, tools/ROUNDS.md) */
     // DAYTIME look, as in the race DVR: a bright white hall; the coloured lights are local accents only.
     ambient: TARDE ? 0.4 : 1.0,
     lights: [
@@ -1477,5 +1482,133 @@ function buildMdc() {
     [37.2, 37.75, 0.3, 'hanging south-west of the honeycomb before pass 1 (race DVR 37.3-37.6)'],
     [39.8, 40.4, 0.3, 'hanging 2 m south of the honeycomb before pass 3 (race DVR 39.8-40.3)']
   ];
-  return { doc: doc, route: route, passes: passes, hover: hover, looks: looks };
+  // =====================================================================================
+  // LAP 2 of the race DVR (DJIG0381.mp4, 79.30 to 133.87 s; pilot note 23: the race is two laps and the ghost flies both).
+  // route2 = the lap-1 list above, untouched, followed by lap 2: one continuous line from the pad to the second
+  // finish. Lap 2 is the same course, so every leg starts from lap 1's own points; a leg is one of
+  //   same(a, b)      lap 1's points between audit rows a and b, their times scaled onto the lap-2 leg,
+  //   same(a, b, 1)   the same points at an even speed (where lap 1 had a slow phase that lap 2 has not),
+  //   put([...])      new points, where the lap-2 frames show another line (each with the frames that say so).
+  // T2 = the lap-2 pass times, read from the DVR at 0.05 s by matching each lap-1 pass frame; the same numbers are
+  // in ghosts/miquel.passes.json, which tools/check_route.sh holds this line to. Distances in the reshaped legs are
+  // estimates from the apparent size of things in a fisheye picture.
+  var T2 = { 1: 79.3, 2: 80.05, 3: 81.75, 4: 83.5, 5: 84.2, 6: 85.5, 7: 85.9, 8: 87.7, 9: 89.2, 10: 89.5, 11: 90.75, 12: 93.1, 13: 94.45,
+    14: 95.7, 15: 97.3, 16: 99.1, 17: 100.4, 18: 101.6, 19: 102.5, 20: 103.8, 21: 106.05, 22: 107.9, 23: 109.85, 24: 110.1, 25: 111.4,
+    26: 111.85, 27: 112.55, 28: 114.15, 29: 114.9, 30: 115.85, 31: 118.05, 32: 118.85, 33: 120.45, 34: 123.4, 35: 124.85, 36: 125.6,
+    37: 126.45, 38: 128.05, 39: 131.0, 40: 132.8, 41: 133.5 }, FIN2 = 133.87;
+  // The line is in the opening this much after the pass time: lap 1's own offsets (rows 5, 14, 35: the same frames
+  // define the pass in both laps), and row 24, where the jamb sweeps past from 110.00 to 110.20.
+  var DT2 = { 5: 0.095, 14: 0.05, 24: 0.08, 35: 0.07 };
+  var route2 = route.slice(), looks2 = [], passes2 = [], warp = [];   // warp: [lap-1 time, lap-2 time] at every row
+  (function () {
+    var iFin = route.length - 2;                                       // lap 1's finish point (6, 17) at 79.3
+    var a2 = function (nRow) { return T2[nRow] + (DT2[nRow] || 0); };
+    function put(list) { for (var q = 0; q < list.length; q++) { var p = list[q]; route2.push([r(p[0]), r(p[1]), r(p[2]), p[3] === undefined ? null : p[3]]); } }
+    function row(nRow) { var p = route[ridx[nRow]]; route2.push([p[0], p[1], p[2], a2(nRow)]); }
+    function same(a, b, even) {
+      var i0 = ridx[a], i1 = b === 'fin' ? iFin : ridx[b], ta = route[i0][3], tb = route[i1][3], ua = a2(a), ub = b === 'fin' ? FIN2 : a2(b);
+      for (var q = i0 + 1; q < i1; q++) route2.push([route[q][0], route[q][1], route[q][2], even ? null : Math.round((ua + (route[q][3] - ta) * (ub - ua) / (tb - ta)) * 1000) / 1000]);
+    }
+    var go = function (a, b, even) { same(a, b, even); row(b); };
+    // 78.7 to 80.05: lap 2 comes off bridge 1 at race speed (lap 1 lifted off the pad and went in slowly), crosses the
+    // door at 79.30 already rolling right and wraps the pole a little wider: the pole sits mid-frame 79.45-79.90 and
+    // leaves the right edge at 80.05. The first point is lap 1's own run-out point (already in route2).
+    put([[4.25, 17.55, 5.0]]);
+    row(2);
+    go(2, 3);                 // 80.05-81.75: the same line along the long room, 0.3 s slower
+    // 81.75 to 83.5: THE BIGGEST DIFFERENCE. Lap 1 took 3.37 s here, with a 2 s back-off facing the lattice wall;
+    // lap 2 takes 1.75 s in one compact left turn: post still on the left at 81.8-81.9, 82.0-82.5 heading back down
+    // the room west of the stand (stand on the left, windows on the right, about upper-square height), 82.6-83.0 yawing
+    // left onto the lattice wall while coming down, 83.1-83.4 square on to the lower square, through at 83.5.
+    put([[3.55, 27.75, 6.0], [3.05, 28.3, 6.05], [2.5, 28.05, 5.95], [2.25, 27.45, 5.7, 82.4], [2.05, 27.0, 5.3], [2.0, 26.8, 4.85, 82.9], [2.7, 26.8, 4.5, 83.22]]);
+    looks2.push([[81.85, 130, 0], [81.95, 190, -4], [82.05, 250, -8], [82.2, 275, -8], [82.5, 285, -6], [82.65, 315, -2], [82.8, 345, 2], [82.95, 360, 4], [83.3, 360, 2]]);
+    row(4);
+    go(4, 5); go(5, 6); go(6, 7); go(7, 8);   // square, door, bridge 2, rope frame, green ring: the same line (0.17 and 0.1 s slower)
+    go(8, 9); go(9, 10); go(10, 11);          // dive under bridge 2 and down the hall: the same, 0.2 s quicker each
+    // 90.75 to 93.1: after the 180 (90.8-91.15) the quad stops much closer to the rack than in lap 1 (cells fill half
+    // the frame 91.25-91.75, facing the tree end), pitches back and balloons 91.8-92.35 (looking up at bridge 1 and its
+    // TV, the rack's top bar along the bottom of the frame), comes down 92.4-92.75 and goes through at 93.1.
+    put([[11.3, 14.35, 2.95], [11.15, 13.8, 2.8, 91.0], [10.9, 13.72, 2.62, 91.25], [10.85, 13.95, 2.55, 91.6], [10.9, 13.6, 2.8, 92.0], [10.95, 13.45, 2.95, 92.3], [10.98, 13.75, 2.6, 92.65]]);
+    looks2.push([[90.72, -75, -6], [90.85, 0, -10], [91.0, 60, -10], [91.15, 86, -6], [91.5, 88, -2], [91.8, 90, 16], [92.1, 90, 22], [92.35, 90, 16], [92.6, 90, 6], [92.9, 90, 4]]);
+    row(12);
+    // 93.1 to 94.45: the U-turn after pass 1 runs about a metre further past the rack (cells small at 93.6) and comes
+    // back on a longer straight run-in (93.6-94.35). 1.35 s (lap 1 1.07 s).
+    put([[10.95, 16.1, 2.0], [11.05, 17.2, 1.95], [11.45, 17.95, 1.85], [11.82, 17.3, 1.7], [11.88, 16.1, 1.55]]);
+    row(13);
+    // 94.45 to 95.7: a tighter turn, then hanging about 1 m south of the rack (cells fill the frame 94.8-95.5; lap 1
+    // hung about 2 m off), camera pitched back with the TV at the top of the frame.
+    put([[11.9, 14.25, 1.55], [12.1, 13.75, 1.75], [12.42, 13.55, 1.9], [12.68, 13.7, 1.95, 95.0], [12.72, 13.95, 1.97, 95.45]]);
+    row(14);
+    // 95.7 to 97.3: a fast U-turn (95.8-96.1), then a longer, straighter run-in from further back (white cell small
+    // at 96.6), level and centred through the white cell. 1.6 s (lap 1 1.33 s).
+    put([[12.78, 16.1, 2.1], [12.8, 17.3, 2.15], [12.55, 18.15, 2.05], [12.2, 18.05, 1.75], [12.25, 17.3, 1.35, 96.6], [12.6, 16.2, 1.08], [12.7, 15.6, 1.02]]);
+    row(15);
+    // 97.3 to 99.1: turns left earlier and tighter than lap 1 (banking at 97.45; lap 1 flew on to about 42.3) and
+    // lower, skimming an orange chair and a table edge 97.55-97.95, then along the shelves as lap 1. 1.8 s (2.07 s).
+    put([[13.15, 14.4, 0.95], [13.95, 13.85, 1.0], [14.5, 13.25, 1.12], [14.62, 12.6, 1.25], [14.63, 12.05, 1.32]]);
+    row(16);
+    go(16, 17); go(17, 18); go(18, 19);       // slalom: same sides, same shape, a little quicker
+    go(19, 20);                               // the hairpin exit: pole 5 comes 0.3 s sooner (1.3 s, lap 1 1.57 s)
+    go(20, 21);                               // flag, wall clock, climb over GEMFAN: the same plan, 0.47 s slower
+    go(21, 22); go(22, 23); go(23, 24);       // gallery 180, box gate upper, the 360, box gate lower, wall opening: the same
+    go(24, 25); go(25, 26); go(26, 27);       // ring room (0.3 s slower to ring 1), LED door
+    go(27, 28); go(28, 29); go(29, 30);       // atrium crossing 1, east-room pole, LED door
+    // 115.85 to 118.05: pitched back and slow over the first railing just outside the door (ceiling fills the frame
+    // 115.95-116.35), then crosses as lap 1. 2.2 s (lap 1 2.04 s).
+    put([[14.6, 12.1, 5.0, 116.32], [13.2, 12.1, 5.25, 116.66], [11.0, 12.1, 5.3], [8.8, 12.1, 5.25], [7.4, 12.1, 5.0]]);
+    row(31);
+    go(31, 32); go(32, 33); go(33, 34);       // hexagon, aisle (0.27 s slower), glass corridor
+    go(34, 35); go(35, 36); go(36, 37);       // stairwell, arch, tree hexagon: the same line, 0.4 s quicker out of the stairwell
+    go(37, 38, 1);                            // round the back of the tree in 1.6 s (lap 1 2.31 s): same orbit, no slow phase
+    // 128.05 to 131.0: banks hard left straight after the hexagon (128.1-128.3; lap 1 ran on for 0.3 s first) and cuts
+    // inside lap 1's line, low past the armchairs (128.5-128.65); at the stair foot at 129.2, then up the stairs a
+    // little slower, close over the treads.
+    put([[10.8, 24.4, 1.9], [12.3, 24.0, 1.45], [13.7, 23.65, 1.22], [14.65, 23.0, 1.2], [15.3, 22.35, 1.3], [16.0, 21.9, 1.45, 129.2], [17.3, 21.9, 2.25], [18.6, 21.9, 3.15], [19.7, 21.9, 4.05]]);
+    row(39);
+    // 131.0 to 132.8: a tighter right turn after the square, close past the white table and a chair (131.45-131.8).
+    put([[21.52, 21.2, 4.82], [21.38, 20.5, 4.9], [20.1, 19.25, 4.9], [18.95, 18.0, 4.85], [17.6, 17.2, 4.8]]);
+    row(40);
+    // 132.8 to 133.87: bridge 1 at about 9.3 m/s, 10 m in 1.07 s (lap 1 took 1.45 s). The frame that times row 41 (the
+    // parapet boards leaving the picture, 133.50) is the quad leaving the WEST end of the funnel in this lap: a line
+    // that put it mid-bridge at 133.5 (lap 1's point, x 11) would need 13.5 m/s to the door. So lap 2's row-41
+    // point is at x 9.6, and the mid-bridge point carries no time.
+    put([[13.5, 17.0, 5.15], [11.0, 17.0, 5.25], [9.6, 17.0, 5.2, T2[41]], [8.0, 17.0, 5.08]]);
+    route2.push([route[iFin][0], route[iFin][1], route[iFin][2], FIN2]);   // FINISH: the second crossing of the start door, 133.87
+    // After the finish the DVR flies on as if into a third lap (start-room pole on the right at about 134.55) before
+    // it turns back and lands; the line runs out the same way so the ghost crosses the line at speed.
+    put([[5.0, 17.2, 4.9, 134.05], [4.25, 17.55, 5.0], [3.75, 18.15, 5.1, 134.6]]);
+    smoothTimes(route2);
+    for (var q = 0; q < route.length; q++) if (route2[q] !== route[q]) throw new Error('lap 1 changed');
+    // Look keys: lap 1's runs carried onto lap 2 by the same leg-by-leg time scaling, except where the leg was
+    // rebuilt above (those have their own keys, or none: the lens then faces along the line).
+    warp.push([route[ridx[1]][3], T2[1]]);
+    for (var n2 = 2; n2 <= 40; n2++) warp.push([route[ridx[n2]][3], a2(n2)]);   // not row 41: its lap-2 time is another place on the bridge
+    warp.push([route[iFin][3], FIN2]);
+    var wt = function (t) { for (var q = 1; q < warp.length; q++) if (t <= warp[q][0] || q === warp.length - 1) return warp[q - 1][1] + (t - warp[q - 1][0]) * (warp[q][1] - warp[q - 1][1]) / (warp[q][0] - warp[q - 1][0]); };
+    var REBUILT = [[25.85, 29.22], [36.65, 38.2]];                     // lap-1 windows whose look runs are replaced above
+    looks.forEach(function (run) {
+      var t0 = run[0][0], t1 = run[run.length - 1][0];
+      for (var q = 0; q < REBUILT.length; q++) if (t0 >= REBUILT[q][0] && t1 <= REBUILT[q][1]) return;
+      looks2.push(run.map(function (kq) { return [Math.round(wt(kq[0]) * 1000) / 1000, kq[1], kq[2]]; }));
+    });
+    looks2.sort(function (x, y) { return x[0][0] - y[0][0]; });
+    passes.forEach(function (p) {
+      var c = {}; for (var kq in p) c[kq] = p[kq];
+      c.t = T2[p.n];
+      if (p.n === 41) { c.x = 9.6; c.z = 5.2; c.name = 'Bridge 1 funnel, west end'; }
+      passes2.push(c);
+    });
+  })();
+  var hover2 = [
+    [91.2, 92.75, 0.3, 'stopped close in front of the honeycomb, then the pitch-back and balloon before pass 1 (race DVR 91.25-92.75)'],
+    [94.9, 95.55, 0.3, 'hanging about 1 m south of the honeycomb before pass 3 (race DVR 94.8-95.5)']
+  ];
+  // The two laps as the tools read them: tools/route2.json (route2), tools/look2.json (lap-1 runs + looks2), and one
+  // entry per lap for tools/check_route.js and tools/make_ghost.js. `from` = index of the lap's first point in route2
+  // for a check of that lap alone (the last three points before its start door, so the spline is the two-lap one).
+  var laps = [
+    { lap: 1, start: 23.75, finish: 79.3, from: 0, passes: passes, hover: hover },
+    { lap: 2, start: T2[1], finish: FIN2, from: route.length - 5, passes: passes2, hover: hover2, lapOnly: true }
+  ];
+  return { doc: doc, route: route, passes: passes, hover: hover, looks: looks, route2: route2, looks2: looks.concat(looks2), laps: laps, warp: warp };
 }

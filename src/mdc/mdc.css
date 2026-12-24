@@ -198,3 +198,22 @@ html.mdc .mdc-entra-vr {
   font: italic 800 30px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.12em; text-transform: uppercase;
 }
 html.mdc .mdc-entra-vr:hover, html.mdc .mdc-entra-vr:focus-visible { background: #fdde34; color: #09090f; }
+
+/* Rondas (src/mdc/rondas.js): los valores de la pantalla son nombres de
+ * pilotos y tiempos, que se tienen que leer enteros: más pequeños y partidos
+ * en líneas en vez de cortados. */
+.screen-rounds .row-value {
+  max-width: 68%; font-size: 0.74em; white-space: normal;
+  overflow: visible; text-overflow: clip; overflow-wrap: anywhere;
+}
+.screen-rounds .row-label { white-space: nowrap; flex: 0 0 auto; }
+.screen-rounds .rates-lede { font-size: 13px; line-height: 1.4; max-width: 46em; }
+/* Un móvil tumbado: sin el título de la página y con las filas más juntas,
+ * para que quepan cuatro filas y el principio de la nota. */
+@media (max-height: 520px) {
+  .screen-rounds > h2 { display: none; }
+  .screen-rounds .row { padding-top: 7px; padding-bottom: 7px; min-height: 0; }
+}
+/* El resultado de una ronda: el orden de la manga, un piloto por línea. */
+.results-round span { display: block; }
+.results-round { margin: 0 0 8px; }

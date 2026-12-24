@@ -135,6 +135,18 @@ export async function buildMap(shell, onProgress, options) {
      * pilot picked a lap count for them (racegowLaps in src/ui/ui.js). */
     map.racegow = true;
   }
+  /* MDC fork (mdc/notes/CONTRACT.md 9): a track that prescribes its laps and
+   * ships its ghosts hands both to the shell. Absent on every other track. */
+  if (course.raceLaps) {
+    map.raceLaps = course.raceLaps;
+  }
+  if (course.ghosts) {
+    map.ghosts = course.ghosts;
+  }
+  /* And (10) the heats of its real race, read by the shell from beside it. */
+  if (course.rounds) {
+    map.rounds = course.rounds;
+  }
   map.share = share
     ? { id: share.id, name: share.name || doc.name, author: share.author, board: share.board }
     : null;

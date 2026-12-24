@@ -14,6 +14,45 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.7 — en preparación (staging)
 
+- **Carrera a 2 vueltas** en el circuito de Manresa, como la final: «Antes de volar» enseña Vueltas 2 (o Práctica) y el
+  HUD dice «Vuelta 1/2». Lo fija el circuito (`race.laps` en el documento); los demás circuitos siguen igual.
+- **Fantasma del circuito:** el vuelo real de Miquel (nukel) en la carrera, sus dos vueltas (55.55 y 54.57 s),
+  reconstruido de su vídeo a bordo. Va dentro del documento del circuito y sale elegido en la fila Fantasma. Vuela con el
+  reloj de la carrera: sale contigo de la línea y sigue hacia la segunda vuelta.
+- **Rondas:** las 18 carreras a 2 vueltas de la final (Round 1, Round 2 y Final Round) se pueden volver a volar con todos
+  sus pilotos como fantasmas, o en el lugar de uno de ellos. Fila «Rondas» en el título, en «Antes de volar» y en la pausa.
+  Los tiempos de salida y de vuelta son los de FPVScores; la línea de cada fantasma es la del piloto de referencia, no
+  la suya (solo nukel vuela la suya). Clasificación y entrenos, fuera.
+- **Rondas, la salida:** con los soportes de salida en alto, el fantasma del asiento central ya no espera en el aire
+  cuando vuelas con los tres pilotos: espera en el suelo junto a los soportes (el del medio es el tuyo).
+- **Rondas, puerta a puerta:** cada piloto pasa ahora por cada puerta a la hora a la que pasó de verdad, leída del
+  directo, y hace lo que hizo: se cae y se queda en el suelo hasta que despega, vuelve atrás a por la puerta que
+  falló, repite el panal, se queda en el suelo si no acabó. En «B Final» accifpv sale antes de la señal, como en el
+  directo, y Tuckie vuela sus dos vueltas (el cronometraje no se las contó): el orden es Bladebreaker, Tuckie, accifpv.
+  - Todo va en el reloj de carrera de FPVScores. Donde el cronometraje falló (ocho pasos por la puerta de
+    cronometraje en las 18 carreras: los que señaló el piloto) manda el directo y la fila del piloto lo dice; la
+    lista y la regla, en `mdc/tools/ROUNDS.md`. La salida es siempre la de FPVScores salvo en esos pilotos: la de
+    Tuckie en «B Round 2» vuelve a ser la del cronometraje (2,34 s y vuelta de 1:02.80).
+  - La imagen de cada piloto en el directo va por delante del cronometraje lo suyo, de 0,31 a 0,74 s, no «unos
+    0,35 s»: cada asiento lleva ahora ese número (`ld` en `index.json`) y la tabla está en `ROUNDS.md`.
+  - El fantasma ya no multiplica la velocidad del piloto de referencia: va de puerta a puerta sin tirones (punta
+    13,7 m/s; antes hasta 18,5). Medido en las 50 reconstrucciones: 3248 pasos por puerta, el peor a 5 ms de su hora
+    (`node mdc/tools/check_rounds.mjs`).
+  - La fila de cada piloto cuenta lo que tiene su lectura (caídas, toques, salidas de la línea, puertas repetidas,
+    pérdidas de vídeo) y de quién es la línea. Lo que NO es suyo sigue siendo la línea: el sitio exacto de una caída
+    es por su ritmo, y por dónde volvió a una puerta no está leído.
+  - Datos nuevos: `mdc/rounds/mdc26/gates.json` (81 kB, solo números y letras de un carácter). Se rehace con `mdc/tools/make_rounds.sh --data
+    <dir> --gates <dir>`; las lecturas del directo no están en el repositorio.
+  - **Estela de los fantasmas** («Ghost trail», apagada de fábrica): una fila nueva detrás de «Ghost» y «Rondas» en la
+    tarjeta de salida y en la pausa, y en la pantalla de rondas. Encendida, cada fantasma (los de una ronda, el del
+    circuito y los de la sesión) deja unos cinco segundos de su camino, de su color, y lleva una etiqueta con su nombre
+    que no encoge con la distancia; las dos se ven a través del edificio, y un fantasma caído conserva la etiqueta. Se
+    recuerda en `localStorage` (`webfpv.mdc.ghosttrail.v1`). Código en `src/mdc/estela.js`.
+  - Datos en `mdc/rounds/mdc26/` y `mdc/ghosts/`; cómo se rehacen, en `mdc/tools/ROUNDS.md` y `mdc/tools/GHOSTS.md`;
+    el formato, en `mdc/notes/CONTRACT.md` (9 y 10); los textos, en `src/mdc/rondas.js` (inglés, castellano y catalán).
+  - `node mdc/tools/regenerar.cjs` comprueba ahora también las dos vueltas y mete el fantasma en el JSON. Las piezas del
+    circuito no cambian: el JSON solo gana `race`, `rounds` y `ghosts` (unos 90 kB).
+
 ## 1.0.6 — 2026-12-23
 
 - Modo fácil con los mandos de las gafas: sube y baja un poco más rápido (2,1 y 1,9 m/s; antes 1,6 y 1,3).

@@ -53,7 +53,8 @@ Quién: la MDC (tsenre) decide qué se publica en producción. Miquel (miquelfer
 2. **Probar en local** (ver «Probar en local») y pasar `node mdc/tests/funcional.mjs`. Si cambia el
    circuito, se edita `mdc/build_track.js` (nunca el JSON
    a mano) y se regenera con `node mdc/tools/regenerar.cjs`: genera el JSON, pone los pilotos sentados (Python 3) y
-   comprueba la vuelta; si no sale `bad: 0`, no escribe nada. Luego, mirarlo volando en local.
+   comprueba la vuelta (y las dos vueltas de la carrera, con el fantasma del circuito); si no sale `bad: 0`, no
+   escribe nada. Luego, mirarlo volando en local.
 3. **Enseñarlo en sim-staging:** `git push origin staging:staging_deploy`. En un par de minutos está en
    https://sim-staging.minidronechampionship.com; el resultado se ve en la pestaña Actions de GitHub. Bajo el logo sale qué
    versión es («En pruebas: c8d8467 · 22/12 19:05»); si no es la última, recargar la página. Si el push se
@@ -87,6 +88,10 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - `gafas-menu.js`: el menú que flota dentro de las gafas VR. Lee las filas de la página; `src/xr/goggles.js` lo cuelga
     en la habitación y le dice dónde apunta el mando. Las filas que no salen dentro, en `FUERA_DE_GAFAS` (`mdc.js`).
   - `mdc.css` y `mdc-boot.css`: la piel (`html.mdc-piel`; `?piel=off` la quita).
+  - `rondas.js`: los textos de las rondas, de los fantasmas del circuito y de la carrera a 2 vueltas (inglés,
+    castellano y catalán).
+  - `estela.js`: la estela de los fantasmas, el ajuste «Ghost trail» (apagado de fábrica). Pone su fila en los
+    menús desde `mdcItems` y dibuja la estela y la etiqueta de cada fantasma; para las pruebas, `window.__ghostTrail()`.
   - `version.js` y `fonts/` (Barlow).
 - **`src/steam/edition.js`:** el mecanismo de ediciones de Mathew; la nuestra es `mdc`. Corta red, socios, caras,
   board, Patreon y música sin licencia.
@@ -97,6 +102,37 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - el formato está en `mdc/notes/CONTRACT.md`; el porqué de cada pieza, en `mdc/notes/BUILD.md`;
   - entrada: **`mdc/load.html`**, que carga el circuito y abre el simulador;
   - si cambia el mapa, hay que copiar el JSON a la web (`public/menu/sim/`, la maqueta de la transición).
+- **Carrera a 2 vueltas, fantasmas del circuito y rondas** (1.0.7, de Miquel):
+  - El documento del circuito lleva tres campos opcionales: `race: { laps: 2 }`, `ghosts` (el vuelo real de Miquel,
+    sus dos vueltas) y `rounds: "mdc26"` (un puntero a `mdc/rounds/mdc26/`). Un circuito sin ellos se comporta como
+    antes. El formato y lo que hace el simulador: `mdc/notes/CONTRACT.md`, secciones 9 y 10.
+  - **Rondas:** `mdc/rounds/mdc26/` tiene las 18 carreras de la final (Round 1, Round 2 y Final Round) con los tiempos
+    de FPVScores de cada piloto y, en `gates.json`, a qué hora pasó cada uno por cada puerta, leído del directo, con
+    sus caídas, paradas y puertas repetidas. El simulador los lee al abrir el circuito (mismo origen: la red cerrada
+    los deja pasar) y los vuela en `src/game/rounds.js`. Se rehacen con `mdc/tools/make_rounds.sh --data <dir> --gates
+    <dir>` y se miden sin navegador con `node mdc/tools/check_rounds.mjs` (`mdc/tools/ROUNDS.md`); las páginas de
+    FPVScores y las lecturas del directo de las que salen no están en el repositorio (las guarda Miquel).
+  - **Lo que es medido y lo que no:** la salida y cada vuelta son las del cronometraje (las pocas que el
+    cronometraje dio mal, las del directo: lista en `ROUNDS.md`). La hora de cada puerta, cada caída y cada despegue
+    están leídos del directo (0,1 a 0,5 s). La LÍNEA no: cada fantasma sigue la del piloto de referencia, no la suya,
+    y el sitio exacto de una caída es por su ritmo; el menú lo dice en cada fila. Solo nukel vuela su propia línea
+    (en «B Round 2», la de su vídeo; en sus otras dos mangas, la de referencia, que es la suya).
+  - **Del directo** solo va en el repositorio lo que se leyó de él: las horas de paso (`gates.json`), el segundo en
+    que empieza cada manga (`stream.startS` en `mdc/rounds/mdc26/index.json`) y lo que la imagen de cada piloto se
+    adelanta al cronometraje, de 0,31 a 0,74 s (`ld` de cada asiento; tabla en `ROUNDS.md`). Son la procedencia de
+    los tiempos: el simulador no lee `startS`, `ld` ni `c`, no enseña el vídeo y no pide nada a YouTube. No se
+    descarga, graba ni captura nada del vídeo.
+  - **Fantasmas del circuito:** `mdc/ghosts/` (`<id>.passes.json` son los tiempos de paso leídos del vídeo; lo demás
+    lo genera `regenerar.cjs`). Cómo añadir el de otro piloto: `mdc/tools/GHOSTS.md`.
+  - **Ganchos:** en `src/main.js` y `src/ui/ui.js` van marcados `MDC fork` (son más de una línea: el reloj de la
+    carrera y los fantasmas viven dentro de `boot()`); también `src/trackbuilder/model.js`, `src/game/trackdoc.js`,
+    `src/maps/custom.js` y `src/render/ghostcraft.js`. Al fusionar con Mathew, conservarlos. La estela entra por tres:
+    `estelaAdopta` en `ghostcraft.js`, y `estelaFrame` y `estelaLimpia` en `main.js`.
+  - Lo que elige el piloto se guarda por circuito en `localStorage`: `webfpv.mdc.trackghost.v1` (fantasma) y
+    `webfpv.mdc.round.v1` (ronda). La estela de los fantasmas, en `webfpv.mdc.ghosttrail.v1` (vale para todos los
+    circuitos). `mdc/load.html?rounds=1` abre directamente la pantalla de rondas.
+  - Los nombres son los apodos de FPVScores, que son públicos allí. Las clases y mangas salen como están escritas
+    en FPVScores («A Roun 1»).
 - **Parámetros de URL:**
 
   | Parámetro | Qué hace |
@@ -104,6 +140,7 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   | `?back=<url>&backLabel=<texto>` | Fila lila «Salir y volver a la web» en el título y la pausa. Sin él, va a minidronechampionship.com. |
   | `?title=start` | El título enseña la vista FPV desde los pads. |
   | `?piel=off` | Quita la piel MDC. |
+  | `?rounds=1` | Abre la pantalla «Rondas» al cargar. |
 - **Idiomas:** ver «Idiomas: el catalán».
 - **Música** (`src/render/tracks.js`):
   - 5 pistas para volar (Camilla North x Jens East y Sascha Ende/ende.app) y «Chill House Vol. 3» (Sascha Ende) en los menús.

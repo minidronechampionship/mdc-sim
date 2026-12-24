@@ -23,6 +23,7 @@
 import { MDC_EDITION } from '../steam/edition.js';
 import { MDC_SOURCE, WEBFPV_SOURCE, versionLine } from './version.js';
 import { currentLanguage } from '../i18n/i18n.js';
+import { estelaFila } from './estela.js';
 
 export { MDC_EDITION };
 
@@ -107,6 +108,22 @@ export function mdcItems(rows, screen) {
       });
     }
   }
+  /* La estela de los fantasmas (estela.js), donde se eligen los fantasmas:
+   * detrás de las filas «Ghost» y «Rondas» de la tarjeta de salida y de la
+   * pausa, y en la pantalla de rondas. */
+  if (screen === 'launch' || screen === 'paused') {
+    let at = -1;
+    out.forEach((r, i) => {
+      if (r && (r.action === 'rounds' || (r.label === 'Ghost' && r.adjust))) {
+        at = i;
+      }
+    });
+    if (at >= 0) {
+      out.splice(at + 1, 0, estelaFila(screen));
+    }
+  } else if (screen === 'rounds' && out.length > 1) {
+    out.splice(out.length - 1, 0, estelaFila(screen));
+  }
   if (WEBFPV_SCREENS.has(screen)) {
     /* La salida a la web (?back=, fila host-back) va la última, después de
      * «WebFPV, la versión completa», y mdc.css la separa del resto: es la
@@ -132,6 +149,7 @@ const gafas = { dentro: false, hay: false };
 const FUERA_DE_GAFAS = new Set([
   'credits', 'mdc-webfpv', 'setname', 'choosepad', 'calibrate', 'calibrate-check', 'stickhelp',
   'fc', 'tune-share', 'tune-load', 'downloadflightlog',
+  'rounds',  /* la pantalla de rondas (ui.js) no está entre las que dibujan las gafas */
 ]);
 /* El modo fácil: facil.js. */
 const FACIL_VR = {

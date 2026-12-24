@@ -303,6 +303,7 @@ import {
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
 import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems } from '../mdc/mdc.js';
+import { rondaTexto } from '../mdc/rondas.js'; /* MDC fork */
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -363,7 +364,7 @@ const SCREEN_ACTIONS = new Set([
   'courses', 'race', 'freestyle', 'pilot', 'quad', 'launch', 'standings', 'rates', 'pids', 'fc',
   'howto', 'tricks', 'credits', 'trackbuilder', 'trackbuilder-new', 'mapbuilder', 'builder', 'remix', 'editown',
   'choosepad', 'calibrate', 'calibrate-check', 'stickhelp', 'stickhelp-calibrate', 'stickhelp-check',
-  'advanced', 'vr', 'card-launch', 'mytimes', 'clubs',
+  'advanced', 'vr', 'card-launch', 'mytimes', 'clubs', 'rounds', /* MDC fork: 'rounds' */
 ]);
 
 /*
@@ -489,7 +490,7 @@ function dayWords(utc) {
 
 /* The rooms whose list is their content, sized to the window by
  * fitMenuHeight. */
-const FIT_SCREENS = new Set(['pilot', 'advanced', 'vr', 'quad', 'rates', 'pids', 'launch', 'stickhelp', 'standings', 'paused', 'mytimes', 'clubs', 'club']);
+const FIT_SCREENS = new Set(['pilot', 'advanced', 'vr', 'quad', 'rates', 'pids', 'launch', 'stickhelp', 'standings', 'paused', 'mytimes', 'clubs', 'club', 'rounds']); /* MDC fork: 'rounds' */
 
 /*
  * ONE NAME PER ROOM, and it is the name of what the room holds
@@ -524,6 +525,8 @@ const SCREEN_TITLES = {
   pilot: 'Settings',
   quad: 'Quad',
   launch: 'Before you fly',
+  /* MDC fork: read when shown, in the simulator's language. */
+  get rounds() { return rondaTexto('rounds'); },
   standings: 'Standings',
   rates: 'Rates',
   pids: 'Tune',
@@ -551,6 +554,7 @@ const CRUMBS = {
   pilot: ['Settings'],
   quad: ['Quad'],
   launch: ['Before you fly'],
+  get rounds() { return [rondaTexto('rounds')]; }, /* MDC fork */
   standings: ['Tracks', 'Standings'],
   rates: ['Settings', 'Rates'],
   pids: ['Quad', 'Tune'],
@@ -4064,8 +4068,9 @@ function seatIsRace(s) {
  * help column under the Fly button, which is the last thing read before a
  * run and the only place it can still change anything.
  */
-function recordSentence(s, trackName, racegow = false) {
-  const laps = s[lapsKey(racegow)];
+function recordSentence(s, trackName, racegow = false, trackLaps = null) {
+  /* MDC fork: a track that sets its own lap count (Ui.trackLapsNow). */
+  const laps = trackLaps != null ? trackLaps : s[lapsKey(racegow)];
   const style = s.flightStyle === 'arcade' ? 'Arcade' : 'Expert';
   const link = s.link === 'perfect' ? 'a perfect link' : LINK_PRESETS[s.link].label;
   /* Practice is not in the list, because it is not a different best: a
@@ -6513,6 +6518,12 @@ export class Ui {
     /* Whether the seated world is a RaceGOW room, set by src/main.js when
      * it adopts one: the launch card's Laps row is then racegowLaps. */
     this.racegowSeat = false;
+    /* MDC fork (mdc/notes/CONTRACT.md 9): the lap count the seated track sets
+     * for its own race, 0 when it sets none, also from src/main.js; and the
+     * pilot's pick of Practice on such a track, kept for the session and
+     * never in the settings, so no other track's lap count moves. */
+    this.trackLaps = 0;
+    this.trackPractice = false;
     this.firstRun = detectFirstRun();
     /*
      * WHAT THIS SESSION IS FOR, which is half of the one question the front
@@ -6687,6 +6698,11 @@ export class Ui {
      * because the shell is the side that knows what can be chased. Null
      * hides the row, which is every freestyle map. */
     this.ghostRow = null;
+    /* MDC fork (mdc/notes/CONTRACT.md 10): the heats of the track's real race, pushed
+     * by the shell through setRounds; null on every track without them. */
+    this.roundsModel = null;
+    this.roundsHeat = null;
+    this.roundsFrom = null;
     /* The goat map is up: its row on the pause menu (goatItems). */
     this.goatsOn = false;
     this.boardLoading = false;
@@ -7999,6 +8015,21 @@ export class Ui {
     launch.append(launchBlock.stage);
     this.screens.launch = launch;
 
+    /* MDC fork (mdc/notes/CONTRACT.md 10): ROUNDS, the heats of the real race this
+     * track was built from. Rows, as My times is: each heat is a thing to
+     * press, and inside it each pilot is. */
+    const roundsPage = el('div', 'screen screen-page screen-rounds');
+    this.roundsHeading = el('h2', null, '');
+    roundsPage.append(this.roundsHeading);
+    this.roundsLede = el('p', 'rates-lede', '');
+    roundsPage.append(this.roundsLede);
+    const roundsBlock = wrapMenu();
+    this.roundsMenu = roundsBlock.menu;
+    this.roundsMenu.classList.add('menu-scroll');
+    this.roundsHelp = roundsBlock.help;
+    roundsPage.append(roundsBlock.stage);
+    this.screens.rounds = roundsPage;
+
     /*
      * Rates.
      *
@@ -8525,11 +8556,111 @@ export class Ui {
     }
   }
 
+  /* MDC fork: how many laps a run lasts on a track that sets its own race
+   * (PRACTICE_LAPS when the pilot picked Practice there), or null on every
+   * other track, which reads the settings as it always did. */
+  trackLapsNow() {
+    if (!(this.trackLaps > 0)) {
+      return null;
+    }
+    return this.trackPractice ? PRACTICE_LAPS : this.trackLaps;
+  }
+
   setGhostRow(row) {
     this.ghostRow = row || null;
     if (this.screen === 'title' || this.screen === 'paused') {
       this.renderMenu();
     }
+  }
+
+  /*
+   * MDC fork (mdc/notes/CONTRACT.md 10): the Rounds screen's contents, from the shell,
+   * which is the side that read the heats: { event, groups: [{ name, kind,
+   * heats: [{ id, title, label, value, note, everyone, seats: [{ pilot,
+   * name, own, value, note }] }] }], pick, onPick(heatId, pilot), onClear() }.
+   * Null on a track that has none, and then no row leads here.
+   */
+  setRounds(model) {
+    const was = this.roundsModel;
+    this.roundsModel = model || null;
+    if (!model && this.screen === 'rounds') {
+      this.show('title');
+      return;
+    }
+    /* The title's row reads the same while the heats are on their way and
+     * once they are in, unless a round is armed: no second drawing of it. */
+    if (this.screen === 'title' && was && was.pending && model && !model.pick) {
+      return;
+    }
+    if (this.screen === 'rounds' || this.screen === 'launch' || this.screen === 'paused' || this.screen === 'title') {
+      this.renderMenu();
+    }
+  }
+
+  /* The row that opens Rounds, where the track has them: on the launch card
+   * and on the pause menu, beside the Ghost row it replaces while armed. */
+  roundsItems() {
+    if (!this.roundsModel) {
+      return [];
+    }
+    const { pick } = this.roundsModel;
+    return [{
+      label: rondaTexto('rounds'),
+      value: pick ? pick.text : rondaTexto('roundsOff'),
+      action: 'rounds',
+      note: pick
+        ? rondaTexto('roundsRowOn', pick.text, this.roundsModel.event)
+        : (this.roundsModel.pending ? rondaTexto('roundsRowSoon') : rondaTexto('roundsRowOff', this.roundsModel.event)),
+    }];
+  }
+
+  /* The Rounds screen: every heat by class, or one heat's pilots. */
+  roundsScreenItems() {
+    const model = this.roundsModel;
+    if (!model) {
+      return [{ label: 'Back', action: 'back' }];
+    }
+    /* Said once in the page's lede (act 'rounds'), which stays on screen;
+     * the rows repeat it in a few words, last, so a short help panel on a
+     * phone shows what is particular to the row first. */
+    const honest = rondaTexto('honest');
+    const heat = this.roundsHeat && model.groups.flatMap((g) => g.heats).find((h) => h.id === this.roundsHeat);
+    if (heat) {
+      return [
+        { label: heat.title, section: true },
+        {
+          label: rondaTexto('everyone', heat.everyone),
+          action: `rounds-go:${heat.id}:all`,
+          primary: true,
+          note: `${honest} ${rondaTexto(heat.kind === 'race' ? 'goRace' : 'goTimed')} ${heat.note}`,
+        },
+        { label: rondaTexto('inPlaceOf'), section: true },
+        ...heat.seats.map((s) => ({
+          label: rondaTexto('as', s.name),
+          value: s.value,
+          action: `rounds-go:${heat.id}:${s.pilot}`,
+          note: s.own ? s.note : `${honest} ${s.note}`,
+        })),
+        { label: 'Back', action: 'back' },
+      ];
+    }
+    const out = [];
+    if (model.pick) {
+      out.push({
+        label: rondaTexto('leave'),
+        value: model.pick.text,
+        action: 'rounds-off',
+        note: rondaTexto('leaveNote'),
+      });
+    }
+    for (const g of model.groups) {
+      out.push({ label: g.kind === 'race' ? g.name : rondaTexto('timed', g.name), section: true });
+      for (const h of g.heats) {
+        out.push({ label: h.label, value: h.value, action: `rounds-heat:${h.id}`, note: `${honest} ${h.note}` });
+      }
+    }
+    out.push({ label: 'Back', action: 'back' });
+    return out;
   }
 
   /*
@@ -11368,6 +11499,8 @@ export class Ui {
       return [
         ...(trouble ? [trouble] : []),
         flyRow,
+        /* MDC fork: the heats of the real race, on a track that has them. */
+        ...this.roundsItems(),
         ...roomsRow,
         modeRow,
         /*
@@ -11692,7 +11825,8 @@ export class Ui {
               uploadAction(listing, {
                 row: this.liveBoardRow ? this.liveBoardRow() : null,
                 timePosted: this.timePosted,
-                practice: !this.racegowSeat && s.laps === PRACTICE_LAPS,
+                /* MDC fork: trackLapsNow, a track that sets its own lap count. */
+                practice: !this.racegowSeat && (this.trackLapsNow() ?? s.laps) === PRACTICE_LAPS,
               }),
               publishAction(listing, this.coursePublished),
             ]),
@@ -12675,6 +12809,10 @@ export class Ui {
     if (this.screen === 'club') {
       return this.clubItems();
     }
+    /* MDC fork: the Rounds screen. */
+    if (this.screen === 'rounds') {
+      return this.roundsScreenItems();
+    }
     if (this.screen === 'mytimes') {
       const cls = airframeById(this.settings.airframe).trackClass;
       const rows = listMyTimes(cls);
@@ -12805,7 +12943,17 @@ export class Ui {
          */
         tuneItem(s, false),
         { label: 'What this run counts as', section: true },
-        this.racegowSeat ? choice(
+        /* MDC fork: the track's own race first, where it sets one. */
+        this.trackLaps > 0 ? choice(
+          'Laps',
+          this.trackPractice
+            ? 'Practice has no end: fly as many laps as you like, each one called out with its time as you cross the line, and stop from the pause menu. Latched when you launch, so changing it mid-run does nothing until the next one.'
+            : rondaTexto(this.trackLaps === 1 ? 'lapsNote1' : 'lapsNoteN', this.trackLaps),
+          [this.trackLaps, PRACTICE_LAPS],
+          this.trackPractice ? PRACTICE_LAPS : this.trackLaps,
+          lapsLabel,
+          (n) => { this.trackPractice = n === PRACTICE_LAPS; },
+        ) : this.racegowSeat ? choice(
           'Laps',
           s.racegowLaps === PRACTICE_LAPS
             ? racegowNonStopNote(airframeById(s.airframe).trackClass === 'micro')
@@ -12856,11 +13004,12 @@ export class Ui {
          * launch and it is what you are racing. It was on the title, which
          * is the one screen with no run in front of it. */
         ...this.ghostItems(),
+        ...this.roundsItems(), /* MDC fork; and trackLapsNow in the Fly row's note */
         {
           label: 'Fly',
           action: 'launch-go',
           primary: true,
-          note: recordSentence(s, trackName, this.racegowSeat),
+          note: recordSentence(s, trackName, this.racegowSeat, this.trackLapsNow()),
         },
         { label: 'Back', action: 'back' },
       ];
@@ -12991,6 +13140,7 @@ export class Ui {
         ...(this.changeMapItem() ? [this.changeMapItem()] : []),
         ...(builder ? [builder] : []),
         ...this.ghostItems(),
+        ...this.roundsItems(), /* MDC fork */
         ...(trouble ? [trouble] : []),
         ...this.goatItems(),
         { label: 'Does it feel wrong?', section: true },
@@ -13718,6 +13868,7 @@ export class Ui {
       vr: this.vrMenu,
       quad: this.quadMenu,
       launch: this.launchMenu,
+      rounds: this.roundsMenu, /* MDC fork */
       standings: this.standingsMenu,
       mytimes: this.myTimesMenu,
       clubs: this.clubsMenu,
@@ -14142,6 +14293,7 @@ export class Ui {
       vr: this.vrHelp,
       quad: this.quadHelp,
       launch: this.launchHelp,
+      rounds: this.roundsHelp, /* MDC fork */
       standings: this.standingsHelp,
       mytimes: this.myTimesHelp,
       clubs: this.clubsHelp,
@@ -20867,7 +21019,19 @@ export class Ui {
     }
     /* How the run went against the ghost that was being chased, one line,
      * written by the shell because only it knows who the ghost was. */
-    if (ghostNote) {
+    if (ghostNote && typeof ghostNote === 'object') {
+      /* MDC fork: a round's result is several short lines and goes first,
+       * above the lap rows, so the heat's order is never under the fold. */
+      const note = el('p', 'results-ghost results-round');
+      for (const line of ghostNote.lines || []) {
+        note.append(el('span', null, line));
+      }
+      if (ghostNote.first) {
+        this.resultsBody.prepend(note);
+      } else {
+        this.resultsBody.append(note);
+      }
+    } else if (ghostNote) {
       this.resultsBody.append(el('p', 'results-ghost', ghostNote));
     }
     this.paintGateStrip(gateBreakdown(log));
@@ -21311,7 +21475,8 @@ export class Ui {
     }
   }
 
-  setOsd({ mode, lapMs, lastLapMs, gate, gateCount, gateCue, volts, packFrac, altitude, speedKph, throttle, flightMode, bounces, launchState, launchPitch, ghostGapMs, ghostFinal, runState, runRemainMs, runTimed, runScored }) {
+  /* MDC fork: ghostTag, lapNow and lapOf are the fork's. */
+  setOsd({ mode, lapMs, lastLapMs, gate, gateCount, gateCue, volts, packFrac, altitude, speedKph, throttle, flightMode, bounces, launchState, launchPitch, ghostGapMs, ghostFinal, ghostTag, runState, runRemainMs, runTimed, runScored, lapNow, lapOf }) {
     const freestyle = mode === 'freestyle';
     const W = OSD_WORDS;
     /* Whether the continuous readouts are due this frame: see
@@ -21383,7 +21548,20 @@ export class Ui {
           : (left <= 10_000 ? 'osd-timer is-late' : 'osd-timer'));
       }
     } else {
-      Ui.text(this.osdClockLabel, W ? W.lap : 'Lap');
+      /* MDC fork: "Lap 1/2" where the track sets its own lap count and the
+       * shell says which lap this is; the bare word everywhere else. Made
+       * when the lap moves, not every frame. */
+      const lapWord = W ? W.lap : 'Lap';
+      if (lapOf > 0) {
+        if (this.osdLapN !== lapNow || this.osdLapOf !== lapOf) {
+          this.osdLapN = lapNow;
+          this.osdLapOf = lapOf;
+          this.osdLapSaid = `${lapWord} ${lapNow}/${lapOf}`;
+        }
+        Ui.text(this.osdClockLabel, this.osdLapSaid);
+      } else {
+        Ui.text(this.osdClockLabel, lapWord);
+      }
       this.osdClock(running ? formatTime(lapMs) : '0.00', running);
       Ui.klass(this.osdTimer, running ? 'osd-timer' : 'osd-timer waiting');
     }
@@ -21432,9 +21610,10 @@ export class Ui {
          * the readout cannot be mistaken for a lap time. */
         const ahead = ghostGapMs <= 0;
         const gap = `${ahead ? '-' : '+'}${(Math.abs(ghostGapMs) / 1000).toFixed(2)}`;
-        Ui.text(this.osdGhost, W
+        /* MDC fork: a round names the place and the leader instead. */
+        Ui.text(this.osdGhost, ghostTag ? `${ghostTag} ${gap}` : (W
           ? `${ghostFinal ? W.ghostLap : W.ghost} ${gap}`
-          : `${ghostFinal ? 'Ghost lap' : 'Ghost'} ${gap}`);
+          : `${ghostFinal ? 'Ghost lap' : 'Ghost'} ${gap}`));
         Ui.klass(this.osdGhost, `osd-ghost ${ahead ? 'ahead' : 'behind'}`);
       }
     }
@@ -25501,6 +25680,19 @@ export class Ui {
       this.show(from);
       return;
     }
+    /* MDC fork: a heat goes back to the list of heats, the list to where
+     * Rounds was opened from. */
+    if (this.screen === 'rounds' && this.roundsHeat) {
+      this.roundsHeat = null;
+      this.renderMenu();
+      return;
+    }
+    if (this.screen === 'rounds' && this.roundsFrom) {
+      const from = this.roundsFrom;
+      this.roundsFrom = null;
+      this.show(from);
+      return;
+    }
     if (this.screen === 'pids' && this.pidsFrom) {
       /* Same contract as Rates above. */
       const from = this.pidsFrom;
@@ -26009,6 +26201,48 @@ export class Ui {
     }
     if (action === 'mytimes') {
       this.showMyTimes();
+      return;
+    }
+    /* MDC fork (mdc/notes/CONTRACT.md 10): the Rounds screen and its rows. */
+    if (action === 'rounds') {
+      if (!this.roundsModel || this.roundsModel.pending) {
+        return;
+      }
+      this.roundsFrom = this.screen === 'paused' || this.screen === 'launch' ? this.screen : null;
+      if (this.screen !== 'launch') {
+        this.returnTo = this.screen === 'paused' ? 'paused' : 'title';
+      }
+      this.roundsHeat = null;
+      this.show('rounds');
+      if (this.roundsLede) {
+        this.roundsHeading.textContent = rondaTexto('rounds');
+        this.roundsLede.textContent = rondaTexto('lede', this.roundsModel.event);
+      }
+      return;
+    }
+    if (typeof action === 'string' && action.startsWith('rounds-heat:')) {
+      this.roundsHeat = action.slice(12);
+      this.renderMenu();
+      return;
+    }
+    if (action === 'rounds-off') {
+      if (this.roundsModel) {
+        this.roundsModel.onClear();
+      }
+      return;
+    }
+    if (typeof action === 'string' && action.startsWith('rounds-go:')) {
+      const [, heatId, who] = action.split(':');
+      const model = this.roundsModel;
+      if (!model) {
+        return;
+      }
+      Promise.resolve(model.onPick(heatId, who === 'all' ? null : who)).then((ok) => {
+        if (ok && this.screen === 'rounds') {
+          this.roundsHeat = null;
+          this.act('launch-go');
+        }
+      });
       return;
     }
     if (typeof action === 'string' && (action === 'clubs' || action.startsWith('club-')) && this.clubAct(action)) {

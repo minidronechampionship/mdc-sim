@@ -37,6 +37,8 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { buildHeroCraft } from './herocraft.js';
+/* MDC fork: the ghost trail setting of the MDC edition (off unless turned on there). */
+import { estelaAdopta } from '../mdc/estela.js';
 
 const GHOST_MINT = 0x7dffb4;
 /* Body opacity at full presence. The discs sit far lower, as they do on
@@ -192,10 +194,11 @@ export function buildGhostCraft() {
   tag.renderOrder = 3;
   group.add(tag);
   let tagText = '';
+  let tagInk = '#7dffb4'; /* MDC fork: the tag takes the ghost's colour (setLabel, redraw) */
 
-  function setLabel(text) {
+  function setLabel(text, redraw = false) {
     const next = String(text || '').slice(0, 32);
-    if (next === tagText) {
+    if (next === tagText && !redraw) {
       return;
     }
     tagText = next;
@@ -209,7 +212,7 @@ export function buildGhostCraft() {
        * and over the cream field markings alike. */
       ctx.fillStyle = 'rgba(12, 18, 14, 0.85)';
       ctx.fillText(next, tagCanvas.width / 2 + 3, tagCanvas.height / 2 + 3);
-      ctx.fillStyle = '#7dffb4';
+      ctx.fillStyle = tagInk; /* MDC fork */
       ctx.fillText(next, tagCanvas.width / 2, tagCanvas.height / 2);
     }
     tag.visible = Boolean(next);
@@ -232,9 +235,27 @@ export function buildGhostCraft() {
   }
   setPresence(0);
 
-  return {
+  /* MDC fork: a rig in another colour than mint, for the pilots of a round
+   * (src/game/rounds.js), who are told apart by it. '#rrggbb'. Never called
+   * on the session's own ghost rigs, which stay the colour of a record. */
+  function setColor(hex) {
+    if (hex === tagInk) {
+      return;
+    }
+    tagInk = hex;
+    bodyMat.color.set(hex);
+    discMat.color.set(hex);
+    setLabel(tagText, true);
+  }
+
+  /* MDC fork: the rig is made known to the edition's ghost trail, which
+   * reads its colour and its label (src/mdc/estela.js). */
+  return estelaAdopta({
     group,
     setLabel,
     setPresence,
-  };
+    setColor,
+    ink: () => tagInk,
+    label: () => tagText,
+  });
 }
