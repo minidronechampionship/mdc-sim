@@ -14,6 +14,9 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.7 — en preparación (staging)
 
+- Teléfonos y tabletas Android: ya no se ofrece la VR ni se abre sola al volar. Chrome dice que hay gafas en cualquier
+  teléfono (Cardboard) y, tras pulsar «VR» una vez, «Volar» partía la pantalla. En las gafas y en el ordenador, igual.
+
 ## 1.0.6 — 2026-12-23
 
 - Modo fácil con los mandos de las gafas: sube y baja un poco más rápido (2,1 y 1,9 m/s; antes 1,6 y 1,3).

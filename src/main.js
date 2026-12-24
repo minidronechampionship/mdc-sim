@@ -72,7 +72,7 @@ import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from '
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
 import { creaFacil, avisoFacil, FACIL } from './mdc/facil.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
-import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta } from './mdc/mdc.js';
+import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta, mdcTelefono } from './mdc/mdc.js';
 import { mdcBolas } from './mdc/bolas.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
@@ -12996,7 +12996,8 @@ export async function boot({ loading, bootStart, mapId }) {
     return 'in';
   }
   if (!replayMode) {
-    goggles.supported().then((yes) => {
+    /* MDC: a phone says it has a headset (Cardboard); see mdcTelefono. */
+    goggles.supported().then(async (yes) => yes && !(MDC_EDITION && await mdcTelefono())).then((yes) => {
       ui.offerGoggles(yes);
       mdcGafas({
         ui,

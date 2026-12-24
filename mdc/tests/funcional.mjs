@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, lints, menus, web, vuelta, entrada, gafas, diario
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, lints, menus, web, vuelta, entrada, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -149,6 +149,33 @@ async function circuito() {
   const l2 = model.toPlain(model.normalize(llano).doc);
   comprobar('un circuito sin nada nuestro sale sin nada nuestro', !('lights' in l2) && !('ambient' in l2) && !('room' in l2.field)
     && l2.elements.every((e) => !('color' in e) && !('raised' in e)), l2.field);
+}
+
+/* Quién se queda sin el botón de VR: solo teléfonos y tabletas. Ante la duda, nadie. */
+async function telefono() {
+  const { mdcTelefono } = await modulo('src/mdc/mdc.js');
+  const A = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0';
+  const X = 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/43.0 Chrome/150.0.0.0 VR Safari/537.36';
+  const pistas = (platform, mobile, formFactors) => ({ platform, mobile, getHighEntropyValues: async () => (formFactors ? { formFactors } : {}) });
+  const casos = [
+    ['Pixel, Chrome', true, `${A} Mobile Safari/537.36`, pistas('Android', true, ['Mobile'])],
+    ['teléfono sin formFactors', true, `${A} Mobile Safari/537.36`, pistas('Android', true)],
+    ['teléfono sin pistas del navegador', true, `${A} Mobile Safari/537.36`],
+    ['tableta Android', true, `${A} Safari/537.36`, pistas('Android', false, ['Tablet'])],
+    ['Quest', false, X, pistas('Linux', false)],
+    ['Quest en modo móvil', false, X.replace('X11; Linux x86_64', 'Linux; Android 14').replace(' VR ', ' Mobile VR '), pistas('Android', true, ['Mobile'])],
+    ['Pico', false, `${A.replace('K)', 'A8110)')} PicoBrowser/4.0 Mobile Safari/537.36`, pistas('Android', true)],
+    ['Wolvic', false, 'Mozilla/5.0 (Android 12; Mobile VR; rv:121.0) Gecko/121.0 Firefox/121.0 Wolvic/1.6'],
+    ['Android XR', false, `${A} Safari/537.36`, pistas('Android', false, ['Desktop', 'XR'])],
+    ['Android que no se sabe qué es', false, `${A} Safari/537.36`, pistas('Android', false)],
+    ['Windows con unas gafas conectadas', false, 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/150.0.0.0 Safari/537.36', pistas('Windows', false, ['Desktop'])],
+    ['Vision Pro', false, 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15'],
+    ['iPhone', false, 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 Version/26.0 Mobile/15E148 Safari/604.1'],
+  ];
+  for (const [quien, debe, userAgent, userAgentData] of casos) {
+    const sale = await mdcTelefono({ userAgent, userAgentData });
+    comprobar(`VR en ${quien}: ${debe ? 'no se ofrece' : 'lo que diga el navegador'}`, sale === debe, { sale });
+  }
 }
 
 async function lints() {
@@ -714,7 +741,7 @@ async function diario() {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const PARTES = { ficheros, circuito, lints, menus, web, entrada, vuelta, gafas, diario };
+const PARTES = { ficheros, circuito, telefono, lints, menus, web, entrada, vuelta, gafas, diario };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);

@@ -129,6 +129,38 @@ export function mdcItems(rows, screen) {
  * que solo existen en el navegador y se añade «Salir de VR».
  */
 const gafas = { dentro: false, hay: false };
+
+/*
+ * TELÉFONOS. Chrome en Android dice que hay VR en cualquier teléfono, por si se
+ * mete en unas gafas de cartón (Cardboard): con el botón «VR» se quedaba elegido
+ * ese modo y desde entonces «Volar» partía la pantalla en dos. En un teléfono o
+ * una tableta no se ofrece, ni se usa el modo que quedara guardado. Las gafas de
+ * verdad también son Android (Quest, Pico, Android XR): si se nombran como tales,
+ * o si no se sabe qué es, todo sigue como estaba. La web tiene la misma regla
+ * (public/vr.js).
+ */
+export async function mdcTelefono(nav = navigator) {
+  const ua = nav.userAgent || '';
+  const d = nav.userAgentData;
+  if (/OculusBrowser|Quest|Pico|Wolvic|\b[VX]R\b/i.test(ua)) {
+    return false;
+  }
+  if (!/Android/i.test(ua) && !(d && d.platform === 'Android')) {
+    return false;
+  }
+  try {
+    const { formFactors = [] } = await d.getHighEntropyValues(['formFactors']);
+    if (formFactors.includes('XR')) {
+      return false;
+    }
+    if (formFactors.includes('Mobile') || formFactors.includes('Tablet')) {
+      return true;
+    }
+  } catch (e) {
+    /* Un navegador que no lo dice: por el nombre. */
+  }
+  return d ? d.mobile === true : /\bMobile\b/.test(ua);
+}
 const FUERA_DE_GAFAS = new Set([
   'credits', 'mdc-webfpv', 'setname', 'choosepad', 'calibrate', 'calibrate-check', 'stickhelp',
   'fc', 'tune-share', 'tune-load', 'downloadflightlog',
