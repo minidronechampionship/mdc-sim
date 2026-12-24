@@ -245,13 +245,14 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
 .mdc-tv-orden, .mdc-tv-mapa, .mdc-tv-barra, .mdc-tv-lista {
   position: relative; background: rgba(11, 11, 15, 0.9); border: 1.6px solid #00ffb3; border-radius: var(--hoja);
 }
-.mdc-tv-orden { float: left; width: 236px; padding: 6px 12px 8px; box-sizing: border-box; pointer-events: none; }
+.mdc-tv-orden { float: left; width: 262px; padding: 6px 12px 8px; box-sizing: border-box; pointer-events: none; }
 .mdc-tv-cabeza, .mdc-tv-fila { display: flex; align-items: center; gap: 8px; height: 34px; font-variant-numeric: tabular-nums; }
 .mdc-tv-cabeza b { font-style: italic; text-transform: uppercase; }
 .mdc-tv-cabeza span { font-size: 17px; }
 .mdc-tv-orden span { margin-left: auto; color: #a8b7fd; }
 .mdc-tv-fila i { width: 4px; height: 20px; }
 .mdc-tv-fila em { font-style: normal; min-width: 0.5em; }
+.mdc-tv-cara { display: block; width: 30px; height: 30px; }
 .mdc-tv-fila b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mdc-tv-fila.uno span { color: #fdde34; }
 .mdc-tv-lado { position: relative; float: right; width: 340px; pointer-events: none; }
@@ -311,10 +312,11 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
 /* Teléfono tumbado. */
 @media (max-height: 560px) {
   .mdc-tv { font-size: 16px; padding-top: 12px; padding-bottom: 8px; }
-  .mdc-tv-orden { width: 172px; padding: 3px 10px 4px; }
+  .mdc-tv-orden { width: 196px; padding: 3px 10px 4px; }
   .mdc-tv-cabeza, .mdc-tv-fila { height: 24px; }
   .mdc-tv-cabeza span { font-size: 13px; }
   .mdc-tv-fila i { height: 15px; }
+  .mdc-tv-cara { width: 22px; height: 22px; }
   .mdc-tv-lado { width: 232px; }
   .mdc-tv-lado p { display: none; }
   .mdc-tv-barra { bottom: max(8px, env(safe-area-inset-bottom)); padding: 0 16px; }

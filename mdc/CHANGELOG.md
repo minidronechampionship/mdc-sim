@@ -15,7 +15,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 ## 1.3 — en preparación
 
 - **Ver retransmisión**, debajo de «Volar con todos» en cada manga de las rondas: la carrera vista desde diez cámaras fijas, que
-  cambian solas o se eligen, con un mapa, la clasificación con las diferencias y el nombre y el rastro de cada piloto. Se para,
+  cambian solas o se eligen, con un mapa, la clasificación con las diferencias y el nombre, la foto y el rastro de cada piloto. Se para,
   va a ¼ o a ½ y salta adelante y atrás. Empieza presentando a los pilotos: su foto de la web, la temporada antes de esa
   carrera y su mejor vuelta del día hasta entonces, para no contar el final. En el ordenador y en el móvil; en las gafas,
   no. En `src/mdc/tele.js`; los datos de los pilotos se rehacen con `mdc/tools/pilotos_tv.py`,

@@ -315,6 +315,15 @@ async function tele() {
     await p.sleep(300);
     const salto = await mira();
     comprobar('retransmisión: corre, se para y salta de 5 en 5 segundos', !corre.presenta && corre.t > -3000 && !corre.parado && para.parado && Math.abs(salto.t - para.t - 10000) < 1, { corre: corre.t, para: para.t, salto: salto.t });
+    /* La cara de cada uno, con su nombre, antes y después de que cambie el orden. */
+    const caras = [];
+    for (const ms of [1500, 11000, 26000, 60000]) {
+      await p.evaluate(`window.__tele().ve(${ms})`);
+      await p.sleep(200);
+      caras.push(await p.evaluate("[...document.querySelectorAll('.mdc-tv-fila')].map((f) => `${f.querySelector('b').textContent}=${f.querySelector('.mdc-tv-cara')?.dataset.de}`).join()"));
+    }
+    comprobar('retransmisión: en la clasificación, cada cara con su piloto aunque cambie el orden',
+      new Set(caras).size > 1 && caras.every((l) => l.split(',').length === 3 && l.split(',').every((q) => q.split('=')[0] === q.split('=')[1])), caras);
     await tecla('3');
     await p.sleep(200);
     const fija = await mira();

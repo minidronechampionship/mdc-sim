@@ -328,12 +328,14 @@ export function teleAbre(d) {
   const filas = c.pilotos.map((_, i) => {
     const f = el('div', 'mdc-tv-fila');
     const color = el('i');
+    const cara = el('div');
     const n = el('b');
     const v = el('span');
-    f.append(color, el('em', '', String(i + 1)), n, v);
+    f.append(color, el('em', '', String(i + 1)), cara, n, v);
     cuadro.append(f);
-    return { f, color, n, v };
+    return { f, color, cara, n, v };
   });
+  const caras = new Map(c.pilotos.map((p) => [p, pintaCara(ficha(p.g), p.g.color)]));
   const lado = el('div', 'mdc-tv-lado');
   const mapa = el('canvas', 'mdc-tv-mapa');
   lado.append(mapa, el('p', '', T('aviso')));
@@ -649,8 +651,8 @@ export function teleAbre(d) {
       }
       x.globalAlpha = tapado ? 0.45 : 1;
       x.font = `700 ${letra}px "Barlow Condensed", system-ui, sans-serif`;
-      const ancho = x.measureText(nombre(p.g)).width + 20;
-      const alto = letra * 1.45;
+      const alto = letra * 1.75;
+      const ancho = x.measureText(nombre(p.g)).width + alto + 16;
       const cx = Math.max(ancho / 2 + 4, Math.min(W - ancho / 2 - 4, ult[0]));
       let y = ult[1] - (letra < 19 ? 34 : 46);
       while (puestos.some((o) => Math.abs(o[0] - cx) < (o[2] + ancho) / 2 + 4 && Math.abs(o[1] - y) < alto + 4)) {
@@ -668,9 +670,10 @@ export function teleAbre(d) {
       x.fill();
       x.stroke();
       x.fillStyle = '#fff';
-      x.textAlign = 'center';
+      x.textAlign = 'left';
       x.textBaseline = 'middle';
-      x.fillText(nombre(p.g), cx, y + 1);
+      x.drawImage(caras.get(p), cx - ancho / 2 + 3, y - alto / 2 + 2, alto - 4, alto - 4);
+      x.fillText(nombre(p.g), cx - ancho / 2 + alto + 5, y + 1);
     }
     x.globalAlpha = 1;
     /* La cuenta de la salida. */
@@ -699,6 +702,9 @@ export function teleAbre(d) {
         v.color.style.background = f.p.g.color;
       }
       ponTexto(v.n, nombre(f.p.g));
+      if (v.cara.firstChild !== caras.get(f.p)) {
+        v.cara.replaceChildren(caras.get(f.p));
+      }
       let txt = `+${(f.dif / 1000).toFixed(1)}`;
       if (f.fuera) {
         txt = T('fuera');
@@ -786,6 +792,51 @@ function ponTexto(e, s) {
 
 /* Las fotos son las de la web, y se le piden a la web: aquí no se guardan. */
 const FOTO = 'https://minidronechampionship.com/api/avatar?f=';
+
+/* La cara de cada piloto en redondo, con el borde de su color: la foto, o su inicial mientras llega o si no tiene. */
+function pintaCara(f, color) {
+  const L = 96;
+  const lienzo = el('canvas', 'mdc-tv-cara');
+  lienzo.dataset.de = f.nombre;
+  lienzo.width = L;
+  lienzo.height = L;
+  const x = lienzo.getContext('2d');
+  const pinta = (img) => {
+    x.clearRect(0, 0, L, L);
+    x.save();
+    x.beginPath();
+    x.arc(L / 2, L / 2, L / 2 - 3, 0, 7);
+    x.fillStyle = '#0b0b0f';
+    x.fill();
+    x.clip();
+    if (img) {
+      const e = L / Math.min(img.naturalWidth, img.naturalHeight);
+      const w = img.naturalWidth * e;
+      const h = img.naturalHeight * e;
+      x.drawImage(img, (L - w) / 2, (L - h) / 2, w, h);
+    } else {
+      x.fillStyle = color;
+      x.font = 'italic 800 62px "Barlow Condensed", system-ui, sans-serif';
+      x.textAlign = 'center';
+      x.textBaseline = 'middle';
+      x.fillText(f.nombre[0].toUpperCase(), L / 2 - 2, L / 2 + 4);
+    }
+    x.restore();
+    x.lineWidth = 6;
+    x.strokeStyle = color;
+    x.beginPath();
+    x.arc(L / 2, L / 2, L / 2 - 3, 0, 7);
+    x.stroke();
+  };
+  pinta(null);
+  if (f.foto) {
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.onload = () => pinta(img);
+    img.src = FOTO + encodeURIComponent(f.foto);
+  }
+  return lienzo;
+}
 
 function pintaPresentacion(d, c, ficha) {
   const intro = el('div', 'mdc-tv-intro');
