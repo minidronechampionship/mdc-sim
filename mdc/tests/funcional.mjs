@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, rondas, lints, menus, web, vuelta, entrada, movil, prestada, gafas, diario
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, rondas, lints, menus, tele, web, vuelta, entrada, movil, prestada, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -279,6 +279,71 @@ async function navegador({ ancho = 960, alto = 540, semilla = [] } = {}) {
   return p;
 }
 const BAJA = "localStorage.getItem('webfpv.settings.v3') || localStorage.setItem('webfpv.settings.v3', JSON.stringify({ graphics: 'low', vrSharp: 'normal' }))";
+
+/* La retransmisión de una manga (src/mdc/tele.js): las 18 se abren, acaban como la carrera y enseñan a alguien casi siempre. */
+async function tele() {
+  const p = await navegador({ semilla: [BAJA] });
+  try {
+    /* Las fotos son de la web: aquí se cortan, y tiene que salir la inicial. */
+    await p.cdp.send('Network.setBlockedURLs', { urls: ['*minidronechampionship.com*'] }, p.sessionId);
+    await p.titulo('/mdc/load.html?lang=es');
+    await p.until('window.__ui.roundsModel && !window.__ui.roundsModel.pending', 20000);
+    const abre = async (id) => {
+      await p.accion(`rounds-tele:${id}`);
+      await p.until('window.__tele()', 15000);
+    };
+    const mira = () => p.evaluate('window.__tele().estado()');
+    const tecla = (key) => p.evaluate(`void window.dispatchEvent(new KeyboardEvent('keydown', { key: ${JSON.stringify(key)}, bubbles: true, cancelable: true }))`);
+    await p.accion('rounds');
+    await p.accion('rounds-heat:h30r1');
+    const filas = (await p.filas()).map((f) => f.id);
+    comprobar('retransmisión: su fila, justo debajo de «Volar con todos»', filas.indexOf('rounds-tele:h30r1') === filas.indexOf('rounds-go:h30r1:all') + 1, filas);
+    await abre('h30r1');
+    await p.sleep(500);
+    const cartas = await p.evaluate(`({ cartas: [...document.querySelectorAll('.mdc-tv-carta')].map((c) => [c.querySelector('h3').textContent, c.querySelector('.mdc-tv-foto').textContent,
+      ...[...c.querySelectorAll('dd')].map((d) => d.textContent)].join('|')), menu: getComputedStyle(document.querySelector('#ui')).visibility })`);
+    comprobar('retransmisión: la presentación, con lo de antes de la carrera, y la inicial si no llega la foto', cartas.cartas.join() === [
+      'Blessed|B|8º · 156 puntos|33.78 s · 1ª|Ganó la 1ª ronda', 'Jaume|J|3º · 188 puntos|42.22 s · 6ª|Ganó la 3ª ronda',
+      'Dr. Whoop|D|2º · 212 puntos|34.06 s · 2ª|3º en dos rondas'].join() && cartas.menu === 'hidden', cartas);
+    await tecla('Enter');
+    await p.sleep(400);
+    const corre = await mira();
+    await tecla(' ');
+    const para = await mira();
+    await tecla('ArrowRight');
+    await tecla('ArrowRight');
+    await p.sleep(300);
+    const salto = await mira();
+    comprobar('retransmisión: corre, se para y salta de 5 en 5 segundos', !corre.presenta && corre.t > -3000 && !corre.parado && para.parado && Math.abs(salto.t - para.t - 10000) < 1, { corre: corre.t, para: para.t, salto: salto.t });
+    await tecla('3');
+    await p.sleep(200);
+    const fija = await mira();
+    await tecla('0');
+    await p.sleep(200);
+    comprobar('retransmisión: una cámara fija, y otra vez la automática', fija.camara === 'panal' && fija.fija === 2 && (await mira()).fija === -1, fija);
+    await tecla('Escape');
+    await p.sleep(300);
+    comprobar('retransmisión: al salir, el menú de la manga y ninguna ronda armada', await p.evaluate("!window.__tele() && !document.querySelector('.mdc-tv') && window.__ui.screen === 'rounds' && window.__ui.roundsHeat === 'h30r1' && !window.__roundPack()"));
+    const indice = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/index.json'), 'utf8'));
+    const datos = JSON.parse(fs.readFileSync(ruta('mdc/rounds/mdc26/pilotos.json'), 'utf8'));
+    const malas = [];
+    for (const h of indice.heats) {
+      await abre(h.id);
+      await p.evaluate('window.__tele().ve(1e9)');
+      const e = await mira();
+      const van = h.seats.filter((s) => s.end !== 'dns').sort((a, b) => a.rank - b.rank).map((s) => `${datos[s.pilot].nombre}${s.end === 'finished' ? '' : ' (fuera)'}`).join();
+      const salen = e.orden.map((o) => `${o.nombre}${o.fuera ? ' (fuera)' : ''}`).join();
+      if (van !== salen || e.aCiegas > 0.1) {
+        malas.push({ id: h.id, van, salen, aCiegas: e.aCiegas });
+      }
+      await p.evaluate('window.__tele().cierra()');
+    }
+    comprobar('retransmisión: las 18 acaban en el orden de la carrera, y menos de un 10 % del tiempo sin nadie en imagen', !malas.length, malas);
+    comprobar('retransmisión: sin errores en la página', !p.fallos().filter((x) => !/avatar|ERR_BLOCKED/.test(x)).length, p.fallos().slice(0, 4));
+  } finally {
+    await p.close();
+  }
+}
 
 async function menus() {
   const p = await navegador({ semilla: [BAJA] });
@@ -1006,7 +1071,7 @@ async function diario() {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const PARTES = { ficheros, circuito, telefono, rondas, lints, menus, web, entrada, vuelta, movil, prestada, gafas, diario };
+const PARTES = { ficheros, circuito, telefono, rondas, lints, menus, tele, web, entrada, vuelta, movil, prestada, gafas, diario };
 /*
  * Las que dibujan dentro de unas gafas simuladas solo valen en un ordenador con tarjeta gráfica. En las máquinas de GitHub, que no
  * tienen, una imagen puede tardar segundos y se cortan por tiempo sin que haya nada roto. Allí se corre con --github, que las
@@ -1027,7 +1092,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['telefono', 'menus', 'web', 'entrada', 'vuelta', 'movil', 'prestada', 'gafas', 'diario'];
+const CON_NAVEGADOR = ['telefono', 'menus', 'tele', 'web', 'entrada', 'vuelta', 'movil', 'prestada', 'gafas', 'diario'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {

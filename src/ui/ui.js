@@ -304,6 +304,7 @@ import {
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
 import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems, mdcParaGuardar } from '../mdc/mdc.js';
 import { rondaTexto } from '../mdc/rondas.js'; /* MDC fork */
+import { teleTexto } from '../mdc/tele.js'; /* MDC fork */
 import { novedadesPinta, novedadesTexto } from '../mdc/novedades.js'; /* MDC fork */
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
@@ -8649,6 +8650,8 @@ export class Ui {
           primary: true,
           note: `${honest} ${rondaTexto(heat.kind === 'race' ? 'goRace' : 'goTimed')} ${heat.note}`,
         },
+        /* MDC fork: the heat, watched instead of flown (src/mdc/tele.js). */
+        { label: teleTexto('ver'), action: `rounds-tele:${heat.id}`, note: `${teleTexto('verNota')} ${honest}` },
         { label: rondaTexto('inPlaceOf'), section: true },
         ...heat.seats.map((s) => ({
           label: rondaTexto('as', s.name),
@@ -26264,6 +26267,12 @@ export class Ui {
     if (action === 'rounds-off') {
       if (this.roundsModel) {
         this.roundsModel.onClear();
+      }
+      return;
+    }
+    if (typeof action === 'string' && action.startsWith('rounds-tele:')) { /* MDC fork */
+      if (this.roundsModel) {
+        this.roundsModel.onWatch(action.slice(12));
       }
       return;
     }

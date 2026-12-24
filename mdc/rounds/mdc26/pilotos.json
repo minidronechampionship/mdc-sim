@@ -1,0 +1,179 @@
+{
+ "p8": {
+  "nombre": "7s3nr3",
+  "foto": "tsenre639619.webp",
+  "pos": 11,
+  "puntos": 116,
+  "mejor": {
+   "puesto": 5,
+   "rondas": [
+    2
+   ]
+  }
+ },
+ "p24": {
+  "nombre": "ACCI FPV",
+  "foto": "acci-fpv290645.jpg",
+  "pos": 14,
+  "puntos": 76,
+  "mejor": {
+   "puesto": 12,
+   "rondas": [
+    1,
+    2
+   ]
+  }
+ },
+ "p5": {
+  "nombre": "Bladebreaker",
+  "foto": "bladecinematics603540.jpg",
+  "pos": 9,
+  "puntos": 148,
+  "mejor": {
+   "puesto": 8,
+   "rondas": [
+    2,
+    3
+   ]
+  }
+ },
+ "p21": {
+  "nombre": "Blessed",
+  "pos": 8,
+  "puntos": 156,
+  "mejor": {
+   "puesto": 1,
+   "rondas": [
+    1
+   ]
+  }
+ },
+ "p13": {
+  "nombre": "Dr. Whoop",
+  "foto": "drwhoop863154.jpg",
+  "pos": 2,
+  "puntos": 212,
+  "mejor": {
+   "puesto": 3,
+   "rondas": [
+    2,
+    3
+   ]
+  }
+ },
+ "p44": {
+  "nombre": "FERRAN"
+ },
+ "p17": {
+  "nombre": "Girino",
+  "foto": "girino305136.jpg",
+  "pos": 6,
+  "puntos": 176,
+  "mejor": {
+   "puesto": 4,
+   "rondas": [
+    3
+   ]
+  }
+ },
+ "p3": {
+  "nombre": "Guima",
+  "foto": "guima919040.jpeg",
+  "pos": 4,
+  "puntos": 184,
+  "mejor": {
+   "puesto": 4,
+   "rondas": [
+    2
+   ]
+  }
+ },
+ "p22": {
+  "nombre": "Ixaaqui",
+  "foto": "ixaaqui445529.jpg"
+ },
+ "p41": {
+  "nombre": "Jaume",
+  "foto": "jayce-avatar-9304b04a.jpg",
+  "pos": 3,
+  "puntos": 188,
+  "mejor": {
+   "puesto": 1,
+   "rondas": [
+    3
+   ]
+  }
+ },
+ "p43": {
+  "nombre": "Laia",
+  "pos": 12,
+  "puntos": 110,
+  "mejor": {
+   "puesto": 11,
+   "rondas": [
+    3
+   ]
+  }
+ },
+ "p29": {
+  "nombre": "Markytus",
+  "pos": 10,
+  "puntos": 132,
+  "mejor": {
+   "puesto": 7,
+   "rondas": [
+    3
+   ]
+  }
+ },
+ "p4": {
+  "nombre": "Naitinain",
+  "foto": "naitinain413422.jpg",
+  "pos": 4,
+  "puntos": 184,
+  "mejor": {
+   "puesto": 5,
+   "rondas": [
+    1,
+    3
+   ]
+  }
+ },
+ "p10": {
+  "nombre": "Nukel",
+  "pos": 13,
+  "puntos": 88,
+  "mejor": {
+   "puesto": 9,
+   "rondas": [
+    3
+   ]
+  }
+ },
+ "p1": {
+  "nombre": "Nykus",
+  "foto": "nykus723672.jpg",
+  "pos": 1,
+  "puntos": 228,
+  "mejor": {
+   "puesto": 1,
+   "rondas": [
+    2
+   ]
+  }
+ },
+ "p40": {
+  "nombre": "Rojas"
+ },
+ "p45": {
+  "nombre": "Tuckie",
+  "pos": 16,
+  "puntos": 30,
+  "mejor": {
+   "puesto": 16,
+   "rondas": [
+    2
+   ]
+  }
+ }
+}

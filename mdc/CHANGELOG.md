@@ -12,6 +12,15 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.3 — en preparación
+
+- **Ver retransmisión**, debajo de «Volar con todos» en cada manga de las rondas: la carrera vista desde diez cámaras fijas, que
+  cambian solas o se eligen, con un mapa, la clasificación con las diferencias y el nombre y el rastro de cada piloto. Se para,
+  va a ¼ o a ½ y salta adelante y atrás. Empieza presentando a los pilotos: su foto de la web, la temporada antes de esa
+  carrera y su mejor vuelta del día hasta entonces, para no contar el final. En el ordenador y en el móvil; en las gafas,
+  no. En `src/mdc/tele.js`; los datos de los pilotos se rehacen con `mdc/tools/pilotos_tv.py`.
+- **Los pilotos de las rondas, en whoop** con los aros de su color, y no en el quad de 5 pulgadas (`src/mdc/fantasma-whoop.js`).
+
 ## 1.2 — en preparación
 
 Novedades: no (la lista nueva se ve sola).

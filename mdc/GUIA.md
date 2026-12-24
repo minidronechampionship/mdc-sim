@@ -94,6 +94,10 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
     castellano y catalán).
   - `estela.js`: la estela de los fantasmas, el ajuste «Ghost trail» (apagado de fábrica). Pone su fila en los
     menús desde `mdcItems` y dibuja la estela y la etiqueta de cada fantasma; para las pruebas, `window.__ghostTrail()`.
+  - `tele.js`: la retransmisión de una manga (pantalla, reloj, cámaras y presentación). `main.js` le da la carrera en `teleVe` y
+    pone a los pilotos en `teleFrame`. Los sitios de las cámaras son de la biblioteca de Manresa: otro circuito pide los suyos.
+    Las teclas: espacio, flechas, 1 a 9 y 0. Para las pruebas, `window.__tele()`.
+  - `fantasma-whoop.js`: el whoop de los pilotos de las rondas.
   - `version.js` y `fonts/` (Barlow).
 - **`src/steam/edition.js`:** el mecanismo de ediciones de Mathew; la nuestra es `mdc`. Corta red, socios, caras,
   board, Patreon y música sin licencia.

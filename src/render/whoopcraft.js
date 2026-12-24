@@ -185,7 +185,8 @@ export function whoopModelReady() {
  * clockwise one's mirror image) and reverses the winding to match. `alpha`
  * adds a fourth colour channel from a function of the vertex's height.
  */
-function sectionGeometry(sec, palette, { flipX = false, alpha = null } = {}) {
+/* MDC fork: exported for the round ghosts (src/mdc/fantasma-whoop.js). */
+export function sectionGeometry(sec, palette, { flipX = false, alpha = null } = {}) {
   const nT = sec.idx.length / 3;
   const total = nT * sec.inst.length;
   const pos = new Float32Array(total * 9);

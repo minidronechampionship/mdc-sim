@@ -581,6 +581,9 @@ function padFor(seat, taken, shapes, env = {}, rest = 0) {
   const pads = shapes.pads;
   const mid = 1;
   let at = Math.max(0, Math.min(pads.length - 1, seat));
+  if (env.watched) { /* the broadcast: no player, every pilot on their own stand */
+    return pads[at];
+  }
   /* The middle stand is the player's: the middle seat takes a free side stand. */
   if (at === mid) {
     at = [0, 2].find((i) => !taken.has(i));

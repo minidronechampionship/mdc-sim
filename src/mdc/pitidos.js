@@ -11,8 +11,8 @@
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
 
-const CORTO = { hz: 740, dura: 0.16 };
-const LARGO = { hz: 1110, dura: 0.75 };
+export const SALIDA_CORTO = { hz: 740, dura: 0.16 };
+export const SALIDA_LARGO = { hz: 1110, dura: 0.75 };
 const FUERZA = 0.5;
 /* Si el GO llega tarde (la pestaña estaba parada), mejor callar que darlo mal. */
 const TARDE_MS = 400;
@@ -54,8 +54,8 @@ export function salidaFrame(audio, reloj, t) {
   }
   reloj.dicho = n;
   if (n > 0) {
-    salidaTono(audio, CORTO);
+    salidaTono(audio, SALIDA_CORTO);
   } else if (t < TARDE_MS) {
-    salidaTono(audio, LARGO);
+    salidaTono(audio, SALIDA_LARGO);
   }
 }

@@ -92,7 +92,9 @@ import { GhostBook, GhostLap, GhostRecorder } from './game/ghost.js';
 import { buildGhostCraft } from './render/ghostcraft.js';
 /* MDC fork: the ghost trail setting (src/mdc/estela.js). */
 import { estelaFrame, estelaLimpia } from './mdc/estela.js';
-import { salidaFrame } from './mdc/pitidos.js';
+import { SALIDA_CORTO, SALIDA_LARGO, salidaFrame, salidaTono } from './mdc/pitidos.js';
+import { teleAbre } from './mdc/tele.js';
+import { buildWhoopGhost } from './mdc/fantasma-whoop.js';
 import { GateCourse, buildRoundPack, readRoundsGates, readRoundsIndex, roundOrderAt, roundSeatLine, roundSeatNote, roundSegAt, roundTime } from './game/rounds.js';
 import { rondaAviso, rondaNota, rondaPrueba, rondaTexto } from './mdc/rondas.js';
 import { buildPropView } from './render/propview.js';
@@ -4639,18 +4641,13 @@ export async function boot({ loading, bootStart, mapId }) {
       } : null,
       onPick: (heatId, as) => roundArm(heatId, as),
       onClear: () => roundClear(),
+      onWatch: (heatId) => teleVe(heatId),
     });
   }
 
-  /* Arm a heat: everyone in it, or everyone but the pilot whose place the
-   * player takes. A pilot's own line, where the set has one, is fetched the
-   * first time their heat is opened. Resolves true once the pack stands. */
-  async function roundArm(heatId, as) {
-    const set = rounds;
-    const heat = set && set.index.heats.find((h) => h.id === heatId);
-    if (!heat) {
-      return false;
-    }
+  /* A pilot's own line, where the set has one, fetched the first time their
+   * heat is opened. False if the track changed meanwhile. */
+  async function roundOwn(set, heat) {
     for (const s of heat.seats) {
       if (s.own && !(s.own in set.own)) {
         try {
@@ -4665,19 +4662,131 @@ export async function boot({ loading, bootStart, mapId }) {
         }
       }
     }
-    if (rounds !== set) {
+    return rounds === set;
+  }
+
+  /* Gate by gate where the set has the readings; the floor a pilot who
+   * went down comes to rest on is the map's own. */
+  function roundPack(set, heat, pilot, watched = false) {
+    return buildRoundPack(set.index, set.shapes, heat, pilot, set.own, set.gates, {
+      floorAt: (x, y, z) => recoverGroundAt(x, z, y),
+      watched,
+    });
+  }
+
+  function roundRig(i) {
+    while (roundRigs.length <= i) {
+      const made = buildWhoopGhost();
+      shell.keepAcrossMaps(made.group);
+      roundRigs.push(made);
+    }
+    return roundRigs[i];
+  }
+
+  /*
+   * THE BROADCAST of a heat (src/mdc/tele.js): the race watched from fixed
+   * cameras over the Rounds screen. Nothing is flown and no round is armed
+   * by it: it has its own pack and clock, borrows the rigs and the harness
+   * camera, and gives both back when it closes.
+   */
+  let tele = null;
+  let teleAbriendo = false;
+  async function teleVe(heatId) {
+    const set = rounds;
+    const heat = set && set.index.heats.find((h) => h.id === heatId);
+    if (!heat || tele || teleAbriendo) {
+      return false;
+    }
+    teleAbriendo = true;
+    try {
+      if (set.pilotos === undefined) {
+        set.pilotos = await fetch(new URL('pilotos.json', set.base)).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+      }
+      if (!(await roundOwn(set, heat)) || ui.screen !== 'rounds') {
+        return false;
+      }
+      const vista = shell.quad.visible;
+      parkRoundRigs();
+      estelaLimpia();
+      tele = teleAbre({
+        pack: roundPack(set, heat, null, true),
+        course: set.shapes.course,
+        laps: set.index.raceLaps,
+        titulo: heat.name,
+        prueba: rondaPrueba(set.index.event),
+        segAt: roundSegAt,
+        libre: (...p) => !(view.colliders && view.colliders.segmentCrossesAny(...p)),
+        base: set.base,
+        datos: set.pilotos,
+        antes: set.index.heats.slice(0, set.index.heats.indexOf(heat)),
+        tono: (n) => salidaTono(audio, n > 0 ? SALIDA_CORTO : SALIDA_LARGO),
+        alCerrar: () => {
+          tele = null;
+          camOverride = null;
+          shell.quad.visible = vista;
+          parkRoundRigs();
+          roundShown.length = 0;
+          ui.padRearm = true;
+        },
+      });
+      return true;
+    } finally {
+      teleAbriendo = false;
+    }
+  }
+
+  function teleFrame() {
+    if (ui.screen !== 'rounds') {
+      tele.cierra();
+      return;
+    }
+    const { t, cam } = tele.fotograma(performance.now());
+    camOverride = cam;
+    shell.quad.visible = false;
+    tele.pack.forEach((g, i) => {
+      const rig = roundRig(i);
+      const seg = roundSegAt(g, t);
+      seg.lap.sample(t - seg.t0, ghostExtraSample);
+      rig.setColor(g.color);
+      rig.setLabel('');
+      poseRoundRig(rig, Math.max(ghostExtraSample.cut ? 0.35 : 0, roundPresence(g, t, ghostExtraSample.cut)));
+    });
+    for (let i = tele.pack.length; i < roundRigs.length; i += 1) {
+      roundRigs[i].setPresence(0);
+    }
+  }
+
+  /* Past its last crossing a pilot is gone: finished, or out. */
+  function roundPresence(g, t, cut) {
+    const left = g.totalMs - t;
+    const p = left < 0 ? Math.max(0, 1 + left / 600) : 1;
+    return cut ? Math.min(p, 0.15) : p;
+  }
+
+  /* A rig where ghostExtraSample says. */
+  function poseRoundRig(rig, p) {
+    rig.group.position.set(ghostExtraSample.px, ghostExtraSample.py, ghostExtraSample.pz);
+    rig.group.quaternion.set(ghostExtraSample.qx, ghostExtraSample.qy, ghostExtraSample.qz, ghostExtraSample.qw);
+    rig.setPresence(p);
+    if (p > 0 && shell.quad.parent && rig.group.parent !== shell.quad.parent) {
+      shell.quad.parent.add(rig.group);
+    }
+  }
+
+  /* Arm a heat: everyone in it, or everyone but the pilot whose place the
+   * player takes. A pilot's own line, where the set has one, is fetched the
+   * first time their heat is opened. Resolves true once the pack stands. */
+  async function roundArm(heatId, as) {
+    const set = rounds;
+    const heat = set && set.index.heats.find((h) => h.id === heatId);
+    if (!heat) {
+      return false;
+    }
+    if (!(await roundOwn(set, heat))) {
       return false;
     }
     const pilot = as && heat.seats.some((s) => s.pilot === as) ? as : null;
-    /* Gate by gate where the set has the readings; the floor a pilot who
-     * went down comes to rest on is the map's own. */
-    roundPick = {
-      heat,
-      as: pilot,
-      pack: buildRoundPack(set.index, set.shapes, heat, pilot, set.own, set.gates, {
-        floorAt: (x, y, z) => recoverGroundAt(x, z, y),
-      }),
-    };
+    roundPick = { heat, as: pilot, pack: roundPack(set, heat, pilot) };
     roundClock = null;
     roundSaid = null;
     roundShown.length = 0;
@@ -4810,12 +4919,7 @@ export async function boot({ loading, bootStart, mapId }) {
     }
     for (let i = 0; i < pack.length; i += 1) {
       const g = pack[i];
-      while (roundRigs.length <= i) {
-        const made = buildGhostCraft();
-        shell.keepAcrossMaps(made.group);
-        roundRigs.push(made);
-      }
-      const rig = roundRigs[i];
+      const rig = roundRig(i);
       const seg = roundSegAt(g, t);
       if (roundShown[i] !== seg) {
         roundShown[i] = seg;
@@ -4823,18 +4927,7 @@ export async function boot({ loading, bootStart, mapId }) {
         rig.setLabel(roundLabel(g, seg));
       }
       seg.lap.sample(t - seg.t0, ghostExtraSample);
-      /* Past its last crossing a pilot is gone: finished, or out. */
-      const left = g.totalMs - t;
-      let p = left < 0 ? Math.max(0, 1 + left / 600) : 1;
-      if (ghostExtraSample.cut) {
-        p = Math.min(p, 0.15);
-      }
-      rig.group.position.set(ghostExtraSample.px, ghostExtraSample.py, ghostExtraSample.pz);
-      rig.group.quaternion.set(ghostExtraSample.qx, ghostExtraSample.qy, ghostExtraSample.qz, ghostExtraSample.qw);
-      rig.setPresence(p);
-      if (p > 0 && shell.quad.parent && rig.group.parent !== shell.quad.parent) {
-        shell.quad.parent.add(rig.group);
-      }
+      poseRoundRig(rig, roundPresence(g, t, ghostExtraSample.cut));
     }
     for (let i = pack.length; i < roundRigs.length; i += 1) {
       roundRigs[i].setPresence(0);
@@ -5490,6 +5583,13 @@ export async function boot({ loading, bootStart, mapId }) {
    * off the line, out past its finish, and down across a recorded crash
    * recovery. Runs every frame; zero presence parks the whole group. */
   function ghostFrame(simNow) {
+    /* MDC fork: the broadcast poses the round's pilots on its own clock. */
+    if (tele) {
+      ghostRig.setPresence(0);
+      parkGhostExtras();
+      teleFrame();
+      return;
+    }
     /* Replay mode: driven by replay clock, not race */
     if (replayMode && ghostLap && replayClock) {
       parkGhostExtras();
@@ -14164,7 +14264,9 @@ export async function boot({ loading, bootStart, mapId }) {
     if (career) {
       career.tick(nowWall);
     }
-    if (together && together.wantsPad()) {
+    if (tele) { /* MDC fork */
+      tele.mando(padNav());
+    } else if (together && together.wantsPad()) {
       together.pollPad(padNav(), nowWall);
     } else if (career && career.wantsPad()) {
       career.pollPad(padNav(), nowWall);
@@ -15139,7 +15241,9 @@ export async function boot({ loading, bootStart, mapId }) {
     }
     ghostFrame(simNow);
     /* MDC fork: the ghosts' trails, where the pilot has turned them on. */
-    estelaFrame(simNow);
+    if (!tele) { /* the broadcast draws its own */
+      estelaFrame(simNow);
+    }
     mpFrame(nowWall);
 
     /*
@@ -17933,6 +18037,8 @@ export async function boot({ loading, bootStart, mapId }) {
   /* MDC fork, harness only: the armed heat's pilots themselves, so mdc/tools/fly_round.js can ask each where it is
    * at any moment of the race without waiting for the clock. Nothing in the sim reads it. */
   window.__roundPack = () => (roundPick ? roundPick.pack : null);
+  /* MDC fork: the broadcast on screen, if any (mdc/tests/funcional.mjs). */
+  window.__tele = () => tele;
   /* Pick a ghost mode by id, as the menu row would. */
   window.__ghostPick = (id) => {
     pickGhost(String(id));
