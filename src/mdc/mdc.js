@@ -131,11 +131,35 @@ export function mdcItems(rows, screen) {
 const gafas = { dentro: false, hay: false };
 
 /*
+ * DOS PUERTAS A LA VR. El modo de las opciones (Web, FPV, FPV 3D, VR) dice qué
+ * pasa al volar. El botón «VR», y llegar de la maqueta de la web, la abren en
+ * ese momento, en modo VR, y solo para esa vez: al salir vuelve el modo de las
+ * opciones, y el prestado no se guarda nunca, ni si se cierra la página con las
+ * gafas puestas. Si dentro se elige otro modo, ese sí se queda.
+ */
+let modoDeAntes = null;
+export function mdcUnaVez(s) {
+  modoDeAntes = modoDeAntes || s.vrMode;
+  s.vrMode = 'vr';
+}
+/* true: se ha acabado una de esas veces, y hay que guardar con qué modo se queda. */
+export function mdcAcabaLaVez(s) {
+  const antes = modoDeAntes;
+  modoDeAntes = null;
+  if (antes && s.vrMode === 'vr') {
+    s.vrMode = antes;
+  }
+  return Boolean(antes);
+}
+export function mdcParaGuardar(s) {
+  return modoDeAntes && s.vrMode === 'vr' ? { ...s, vrMode: modoDeAntes } : s;
+}
+
+/*
  * TELÉFONOS. Un teléfono Android vuela en su pantalla y también en VR, metido en
  * unas gafas de cartón (Cardboard), y Chrome dice que hay gafas las tenga o no.
- * Ahí la VR solo se abre si se pide: el botón «VR» vale para esa vez, el modo
- * elegido en las opciones de VR vale para la visita, y al volver a cargar se
- * empieza siempre en la pantalla (src/main.js). Unas gafas de verdad también son
+ * Ahí el modo elegido en las opciones de VR vale para la visita, y al volver a
+ * cargar se empieza siempre en la pantalla (src/main.js). Unas gafas de verdad también son
  * Android (Quest, Pico, Android XR): si se nombran como tales, o si no se sabe
  * qué es, recuerdan el modo como siempre.
  */
@@ -403,7 +427,7 @@ function esperaDentro() {
       /* Reiniciado por los gráficos: con el modo que llevaba. */
       const otra = sessionStorage.getItem('mdc.reinicia');
       sessionStorage.removeItem('mdc.reinicia');
-      gafas.entra(!otra);
+      gafas.entra(!otra || otra === 'vr');
     });
   }, 100);
 }
@@ -424,7 +448,7 @@ function vuelveALaWeb(reinicia = false) {
     return;
   }
   if (reinicia) {
-    sessionStorage.setItem('mdc.reinicia', '1');
+    sessionStorage.setItem('mdc.reinicia', gafas.ui.settings.vrMode);
   }
   const { pas } = window.mdcDentro;
   luz.fuera = performance.now();

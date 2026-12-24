@@ -302,7 +302,7 @@ import {
   downloadCli, drawAttitude, FcSession, paintPageStrip, paintTabStrip,
 } from './fc.js';
 import { STEAM_EDITION, steamLine, wishlistAllowed } from '../steam/edition.js';
-import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems } from '../mdc/mdc.js';
+import { MDC_EDITION, mdcAction, mdcCraftItem, mdcCredits, mdcHostBack, mdcHostBackNote, mdcItems, mdcParaGuardar } from '../mdc/mdc.js';
 import { listMyTimes, myTagsText, myTimesReader, trackTimesKey } from '../share/mytimes.js';
 import {
   clubPageUrl, createClub, forgetClub, joinClub, manageClub, myClubs, randomPick, readClub, readClubCode,
@@ -2826,7 +2826,7 @@ export function loadSettings() {
 
 export function saveSettings(s) {
   try {
-    localStorage.setItem(SETTINGS_KEY, JSON.stringify(s));
+    localStorage.setItem(SETTINGS_KEY, JSON.stringify(mdcParaGuardar(s)));
   } catch (e) {
     /* private mode: settings simply do not persist */
   }

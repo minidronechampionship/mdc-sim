@@ -2,7 +2,7 @@
 //
 //   node mdc/tests/funcional.mjs                todo, medio minuto
 //   node mdc/tests/funcional.mjs --todo         enseña también lo que va bien
-//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, lints, menus, web, vuelta, entrada, movil, gafas, diario
+//   node mdc/tests/funcional.mjs --solo=menus   una parte: ficheros, circuito, telefono, lints, menus, web, vuelta, entrada, movil, prestada, gafas, diario
 //   node mdc/tests/funcional.mjs --actualizar   da por buenos los menús y el aspecto de ahora (mirarlos antes)
 //
 // Sale con 0 si todo va bien, 1 si hay algo roto y 3 si solo hay cosas que revisar.
@@ -423,10 +423,45 @@ async function entrada() {
   }
 }
 
+/*
+ * El visor simulado pide imágenes cada 14 ms sin esperar a que se dibujen. Sin tarjeta gráfica se forma una cola que luego
+ * lo para todo (casi un minuto aquí, y en GitHub, cortes por tiempo). Unas gafas de verdad esperan: aquí, leyendo un punto.
+ */
+function sinCola() {
+  const pide = navigator.xr.requestSession;
+  navigator.xr.requestSession = async (...a) => {
+    const s = await pide(...a);
+    const { tick } = s;
+    s.tick = () => {
+      tick.call(s);
+      const { gl } = window.__xr.layer || {};
+      if (gl) {
+        const lee = gl.getParameter(gl.READ_FRAMEBUFFER_BINDING);
+        const guarda = gl.getParameter(gl.PIXEL_PACK_BUFFER_BINDING);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null);
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, null);
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+        gl.bindBuffer(gl.PIXEL_PACK_BUFFER, guarda);
+        gl.bindFramebuffer(gl.READ_FRAMEBUFFER, lee);
+      }
+    };
+    return s;
+  };
+}
+/* Antes de pulsar «VR»: que la gráfica acabe lo de los pasos anteriores, o se paga con el primer fotograma de las gafas. */
+const graficaLibre = async (p) => {
+  const t = Date.now();
+  await p.evaluate(`(() => { const gl = document.getElementById('view').getContext('webgl2'); gl.bindFramebuffer(gl.READ_FRAMEBUFFER, null); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); })()`);
+  if (process.env.MDC_TIEMPOS) {
+    console.log(`           gráfica libre en ${Date.now() - t} ms`);
+  }
+};
+const VISOR = `(${pretendHeadset})(); (${sinCola})()`;
+
 /* Un teléfono vuela en su pantalla y también en VR (Cardboard): la VR solo se abre si se pide. Unas gafas recuerdan el modo. */
 async function movil() {
   const ANTES = "localStorage.getItem('webfpv.settings.v3') || localStorage.setItem('webfpv.settings.v3', JSON.stringify({ graphics: 'low', vrMode: 'vr' }))";
-  const p = await navegador({ semilla: [ANTES, `(${pretendHeadset})()`] });
+  const p = await navegador({ semilla: [ANTES, VISOR] });
   const soy = (userAgent, platform, mobile, formFactors) => p.cdp.send('Emulation.setUserAgentOverride', {
     userAgent,
     userAgentMetadata: {
@@ -487,7 +522,72 @@ async function movil() {
     await p.until('window.__xr.session', 30000);
     await sale();
     comprobar('Quest: recuerda el modo, volar abre la VR y al salir sigue elegido', await modo() === 'vr', await modo());
+
+    /* El botón, solo para esa vez, también en unas gafas. */
+    await guarda('web');
+    await listo();
+    const guardado = () => p.evaluate("JSON.parse(localStorage.getItem('webfpv.settings.v3')).vrMode");
+    await pulsa("document.querySelector('.mdc-vr').click()");
+    await p.until('window.__xr.session && window.__gogglesState().shown > 2', 30000);
+    await p.evaluate('void window.__ui.onSettings(window.__ui.settings)');
+    const durante = [await modo(), await guardado()];
+    await sale();
+    comprobar('Quest: el botón «VR» entra en VR sin guardarla, y al salir vuelve «Web»', durante.join() === 'vr,web'
+      && await modo() === 'web' && await guardado() === 'web', [durante, await modo(), await guardado()]);
+    await pulsa("window.__ui.act('launch-go')");
+    await p.until("window.__ui.screen === 'flight'", 30000);
+    await p.sleep(3500);
+    comprobar('Quest: después, «Volar» no abre la VR', !(await enVr()));
+    await p.accion('pause');
+    await pulsa("document.querySelector('.mdc-vr').click()");
+    await p.until('window.__xr.session && window.__gogglesState().shown > 2', 30000);
+    await p.evaluate("void (window.__ui.settings.vrMode = 'fpv3d', window.__ui.onSettings(window.__ui.settings))");
+    await sale();
+    comprobar('Quest: un modo elegido dentro sí se queda', await modo() === 'fpv3d' && await guardado() === 'fpv3d', [await modo(), await guardado()]);
     comprobar('móvil y Quest: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 3));
+  } finally {
+    await p.close();
+  }
+}
+
+/* Cargado dentro de la web (src/mdc/dentro.js), que presta la sesión: se entra en VR, se sale, y el modo de las opciones no cambia. */
+async function prestada() {
+  const p = await navegador({ semilla: [BAJA, VISOR] });
+  const S = 'document.querySelector("iframe").contentWindow';
+  const guardado = () => p.evaluate("JSON.parse(localStorage.getItem('webfpv.settings.v3')).vrMode");
+  const entra = async () => {
+    await p.evaluate(`void (window.__pas = {}, window.mdcPas = {
+      avance() {}, nota() {}, falla: (q) => { window.__pas.falla = q; }, lista: (e) => { window.__pas.entra = e; },
+      presta: () => window.__pas.sesion, vuelve: (k, otra) => { window.__pas.vuelve = [k, Boolean(otra)]; } },
+      document.querySelector('iframe')?.remove(), document.body.append(Object.assign(document.createElement('iframe'), { width: 960, height: 540, src: '/mdc/load.html?lang=ca&title=start&back=/x' })))`);
+    await p.until('window.__pas.entra || window.__pas.falla', 60000);
+    await p.evaluate(`(async () => { window.__pas.sesion = await ${S}.navigator.xr.requestSession('immersive-vr'); window.__pas.entra(1); })()`);
+    await p.until(`window.__pas.falla || ${S}.__gogglesState().shown > 5`, 30000);
+    return p.evaluate(`[window.__pas.falla || '', ${S}.__ui.settings.vrMode]`);
+  };
+  const pon = (m) => p.evaluate(`localStorage.setItem('webfpv.settings.v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('webfpv.settings.v3')), vrMode: '${m}' }))`);
+  try {
+    await p.ir('/package.json');
+    await p.until("location.pathname === '/package.json' && document.body", 10000);
+    for (const m of ['web', 'fpv']) {
+      await pon(m);
+      const dentro = await entra();
+      await p.sleep(1200);
+      await p.evaluate(`void ${S}.__ui.act('host-back')`);
+      await p.until('window.__pas.vuelve', 20000);
+      comprobar(`desde la web en VR, con «${m}» en las opciones: se entra en VR y al volver no ha cambiado`, dentro.join() === ',vr'
+        && await guardado() === m && await p.evaluate('window.__pas.vuelve.join()') === '1,false', [dentro, await guardado(), await p.evaluate('window.__pas.vuelve')]);
+    }
+    /* Los gráficos cambiados dentro vuelven a cargarlo: se entra otra vez como se iba, en VR y no en el modo de las opciones. */
+    await entra();
+    await p.sleep(1200);
+    await p.evaluate(`void (${S}.__ui.act('pilot'), ${S}.__ui.settings.graphics = 'medium', ${S}.__ui.onSettings(${S}.__ui.settings), ${S}.__ui.renderMenu(), ${S}.__ui.back())`);
+    await p.evaluate(`void ${S}.__ui.act('mdc-aplica')`);
+    await p.until('window.__pas.vuelve', 20000);
+    const pide = await p.evaluate('window.__pas.vuelve.join()');
+    const otra = await entra();
+    comprobar('desde la web en VR: reiniciado por los gráficos, se sigue en VR', pide === '1,true' && otra.join() === ',vr' && await guardado() === 'fpv', [pide, otra, await guardado()]);
+    comprobar('desde la web en VR: sin errores en la consola', p.fallos().length === 0, p.fallos().slice(0, 3));
   } finally {
     await p.close();
   }
@@ -495,7 +595,7 @@ async function movil() {
 
 /* Las gafas VR dentro de nuestra edición, con un visor simulado. El modo en sí lo prueba npm run test:goggles. */
 async function gafas() {
-  const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
+  const p = await navegador({ semilla: [BAJA, VISOR] });
   const boton = () => p.evaluate("(() => { const b = document.querySelector('.mdc-vr'); const r = b.getBoundingClientRect(); return { se_ve: r.width > 0 && r.height > 0 && Boolean(b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))), texto: b.textContent }; })()");
   const foto = async (nombre) => {
     if (process.env.MDC_FOTOS) {
@@ -595,6 +695,7 @@ async function gafas() {
     /* Mientras se abren las gafas la página no puede trabajar: en un Quest, rehacer el menú ahí las deja congeladas. */
     await p.evaluate(`void (window.__pasos = [], window.__nota = window.__gogglesNote, window.__gogglesNote = (s) => { window.__pasos.push([s, performance.now()]); if (window.__nota) { window.__nota(s); } },
       window.__pinta = window.__ui.renderMenu, window.__ui.renderMenu = function (...a) { window.__pasos.push(['MENU', performance.now()]); return window.__pinta.apply(this, a); })`);
+    await graficaLibre(p);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-vr').click()", userGesture: true }, p.sessionId);
     await p.until('window.__xr.session && window.__gogglesState().shown > 45', 120000).catch(async (e) => {
       throw new Error(`${e.message} ${await p.evaluate('JSON.stringify([window.__pasos, window.__gogglesState(), window.__ui.settings.graphics, window.__map().graphics, window.__xr.error])')}`);
@@ -657,11 +758,14 @@ async function gafas() {
     await p.until('!window.__xr.session', 10000);
 
     /* Desde la maqueta de la web, con una bola en la mano (?llum=): su luz lo tapa todo hasta estar dentro. */
+    /* Con los gráficos del principio: «Aplicar y reiniciar» dejó guardados otros, más lentos de dibujar. */
+    await p.evaluate("(() => { const k = 'webfpv.settings.v3'; localStorage.setItem(k, JSON.stringify({ ...JSON.parse(localStorage.getItem(k)), graphics: 'low' })); })()");
     await p.ir('/mdc/load.html?lang=ca&title=start&llum=0');
     await p.until("document.querySelector('.mdc-llum-peu')", 60000);
     comprobar('luz: con el circuito listo, solo «Entrar en VR» y el menú normal', await p.evaluate("[...document.querySelectorAll('.mdc-llum-peu button')].map((b) => b.textContent).join()") === 'Entrar en VR,Veure el menú normal'
       && await p.evaluate("document.elementFromPoint(640, 30).closest('.mdc-vr') === null"));
     await p.evaluate("void (window.__ui.settings.vrMode = 'fpv')");
+    await graficaLibre(p);
     await p.cdp.send('Runtime.evaluate', { expression: "void document.querySelector('.mdc-llum-peu .mdc-entra-vr').click()", userGesture: true }, p.sessionId);
     await p.until('window.__xr.session && window.__gogglesState().shown > 2', 30000);
     comprobar('luz: se entra de pie en la sala, aunque se hubiera elegido otro modo', await p.evaluate("window.__ui.settings.vrMode") === 'vr');
@@ -760,7 +864,7 @@ async function diario() {
   });
   await new Promise((listo) => { casa.listen(0, '127.0.0.1', listo); });
   const aqui = `http://127.0.0.1:${casa.address().port}`;
-  const p = await navegador({ semilla: [BAJA, `(${pretendHeadset})()`] });
+  const p = await navegador({ semilla: [BAJA, VISOR] });
   try {
     await p.cdp.send('Page.navigate', { url: `${aqui}/mdc/load.html?lang=es` }, p.sessionId);
     await p.until("window.__shellReady && window.__ui && window.__ui.screen === 'title'", 60000);
@@ -811,7 +915,7 @@ async function diario() {
 }
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-const PARTES = { ficheros, circuito, telefono, lints, menus, web, entrada, vuelta, movil, gafas, diario };
+const PARTES = { ficheros, circuito, telefono, lints, menus, web, entrada, vuelta, movil, prestada, gafas, diario };
 const elegidas = Object.entries(PARTES).filter(([n]) => !SOLO || SOLO.split(',').includes(n));
 if (!elegidas.length) {
   console.error(`No hay ninguna parte «${SOLO}»: ${Object.keys(PARTES).join(', ')}`);
@@ -825,7 +929,7 @@ const hacer = async ([n, fn]) => {
   tiempos.push(`${n} ${((Date.now() - t) / 1000).toFixed(0)}`);
 };
 /* Los navegadores, de uno en uno: dibujan sin tarjeta gráfica y dos a la vez tardan más que uno detrás de otro. */
-const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'movil', 'gafas', 'diario'];
+const CON_NAVEGADOR = ['menus', 'web', 'entrada', 'vuelta', 'movil', 'prestada', 'gafas', 'diario'];
 await Promise.all([
   ...elegidas.filter(([n]) => !CON_NAVEGADOR.includes(n)).map(hacer),
   (async () => {

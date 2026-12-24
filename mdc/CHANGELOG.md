@@ -14,8 +14,10 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 
 ## 1.0.7 — en preparación (staging)
 
-- Teléfonos y tabletas Android: la VR (Cardboard) solo se abre si se pide. El botón «VR» vale para esa vez y el modo elegido
-  en las opciones de VR, para la visita; antes se quedaba guardado y «Volar» partía la pantalla. En las gafas, igual.
+- El botón «VR», y entrar en VR desde la web, valen solo para esa vez: al salir vuelve el modo de las opciones de VR, que es
+  el que dice qué pasa al volar. Antes se quedaba guardado y «Volar» abría la VR sin haberlo elegido.
+- Teléfonos y tabletas Android (Cardboard): al cargar se empieza siempre en la pantalla. Un modo VR elegido en las opciones
+  vale hasta que se vuelve a cargar.
 
 ## 1.0.6 — 2026-12-23
 

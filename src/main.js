@@ -72,7 +72,7 @@ import { mountTouchSticks, touchWanted, TOUCH_SIZES, normaliseTouchSize } from '
 import { createGoggles, GOGGLES_SCREENS } from './xr/goggles.js';
 import { creaFacil, avisoFacil, FACIL } from './mdc/facil.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
-import { MDC_EDITION, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta, mdcTelefono } from './mdc/mdc.js';
+import { MDC_EDITION, mdcAcabaLaVez, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta, mdcTelefono, mdcUnaVez } from './mdc/mdc.js';
 import { mdcBolas } from './mdc/bolas.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
@@ -12968,13 +12968,9 @@ export async function boot({ loading, bootStart, mapId }) {
     }
   };
   syncGoggles();
-  /* MDC: on a phone the VR button is for that once, and Fly stays on the page
-   * afterwards. A mode picked in VR options lasts for the visit. */
-  let soloEstaVez = false;
+  /* MDC: the VR button is for that once: see mdcUnaVez. */
   function acabaLaVez() {
-    if (soloEstaVez) {
-      soloEstaVez = false;
-      ui.settings.vrMode = 'web';
+    if (mdcAcabaLaVez(ui.settings)) {
       syncGoggles();
       saveSettings(ui.settings);
     }
@@ -13027,8 +13023,7 @@ export async function boot({ loading, bootStart, mapId }) {
         suelta: () => goggles.release(),
         entra: (dePie) => {
           if (ui.settings.vrMode === 'web' || dePie) {
-            soloEstaVez = telefono;
-            ui.settings.vrMode = 'vr';
+            mdcUnaVez(ui.settings);
             syncGoggles();
           }
           /* First the press, which does not last; then what can wait. */
