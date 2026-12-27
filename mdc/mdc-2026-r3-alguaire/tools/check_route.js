@@ -13,12 +13,12 @@
 //   SOLID     la línea pasa a 0,15 m o más de todo lo macizo: bloques (no los solid:false), mesas (tablero y patas),
 //             sillas, postes, el marco de cada puerta (nada de las que no se construyen) y la caja de la nave;
 //   OFFSET    movida 0,3 m a un lado y a otro, el centro del dron sigue a 0,10 m de todo. En los marcos de las
-//             puertas, en los pies del pórtico y en la escalera (que es el marco de sus tres huecos) el desvío
+//             puertas, en los pies del pórtico, en la escalera y en el panal (que son el marco de sus huecos) el desvío
 //             es de 0,12 m: aquí hay aros de 0,6 m, y por un aro así no se pasa con 0,3 m de error (en Manresa la
 //             puerta más estrecha mide 0,9);
 //   SPEED     entre 1 y 11 m/s (ventanas de 0,1 s), salvo en las paradas declaradas (out.hover);
-//   SCORE     el contador del simulador da las 22 estaciones en orden dos veces y la línea de cronometraje una
-//             tercera (45 pasos), cada uno 0,15 m dentro del borde de su hueco;
+//   SCORE     el contador del simulador da las 25 estaciones en orden dos veces y la línea de cronometraje una
+//             tercera (51 pasos), cada uno 0,15 m dentro del borde de su hueco;
 //   CENTRE    cada hueco se cruza a 0,2 m o menos de su centro;
 //   DIRECTION y a menos de 41 grados de su eje;
 //   TIME      cada paso, a 0,1 s o menos del tiempo declarado por el generador (los leídos del vídeo y los
@@ -48,7 +48,7 @@ function r3Solids(doc, bad) {
   }
   for (j = 0; j < els.length; j++) {
     var e = els[j], d = e.dims || {}, z0 = e.position.z || 0, nm = (e.name || e.type) + ' (' + e.id + ')';
-    if (e.type === 'block') { if (e.solid !== false) addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height, /^(Frame gate stand|Lit ladder)/.test(e.name || '')); }
+    if (e.type === 'block') { if (e.solid !== false) addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height, /^(Frame gate stand|Lit ladder|Honeycomb)/.test(e.name || '')); }
     else if (e.type === 'chair') addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height);
     else if (e.type === 'table') {
       addBox(nm + ' top', e.position.x, e.position.y, e.yaw, d.width, d.depth, z0 + d.height - 0.05, z0 + d.height);

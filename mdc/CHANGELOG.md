@@ -69,6 +69,14 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   pared B, y la línea sale de ese hueco recta hacia las puertas y más despacio, con el poste a medio metro por la
   derecha, antes de abrirse hacia el poste del giro; el hexágono alto se cruza 0,12 s más tarde. Los tiempos de la
   segunda vuelta siguen a ojo.
+- **Prueba 3, el panal se vuela:** era un adorno de cuatro celdas a dos metros de la banderola. Visto en una
+  grabación de a bordo en alta definición y en las de otros dos pilotos, son tres celdas de tubo rojo punteado en
+  zigzag vertical sobre un poste, pegado a la banderola por el lado de las puertas, y se cruza tres veces por vuelta,
+  cada vez por una celda distinta y de arriba abajo: la de arriba hacia la pared B tras el aro verde, la del medio
+  hacia dentro del hangar tras el arco pequeño, y la de abajo, también hacia dentro, tras rodear la banderola. Las
+  tres cuentan y sus tubos son macizos. 25 puertas (antes 22); las vueltas de referencia siguen en 33,05 y 33,30 s
+  y las rondas se han rehecho. Tamaños y sitio del panal, deducidos (un 15 % y medio metro); sus tiempos en la
+  segunda vuelta, a ojo. La escalera sigue de arriba abajo.
 - **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
   línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
   de las rondas.

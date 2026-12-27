@@ -2,7 +2,7 @@
 // documento de circuito de whoop de WebFPV. Es la TERCERA VERSIÓN: el orden, el sentido y los giros de la vuelta salen
 // de las grabaciones de a bordo de varios pilotos de la prueba (once vueltas de tres pilotos, todas iguales), y esta
 // vez la pista se ha repasado para que se pueda volar: ninguna vuelta pasa dos veces por el mismo hueco (la columna
-// iluminada es una escalera de tres huecos distintos), cada estación es algo dibujado, y la línea de referencia se
+// iluminada es una escalera de tres huecos distintos y el panal, tres celdas), cada estación es algo dibujado, y la línea de referencia se
 // reparte como la volaría un piloto, frenando en las horquillas.
 //
 // De dónde sale cada cosa (las lecturas no están en el repositorio; las guarda quien hizo el circuito):
@@ -28,9 +28,9 @@
 // es su propio mástil, los postes sueltos (sitio), las alturas de los nudos de la escalera, la x del aro
 // naranja, y todo lo que no es pista (media nave del fondo, puertas, aviones).
 //
-// Cada estación de la vuelta es algo que se ve. Seis no tienen aro propio y su hueco lo forman piezas que sí están:
+// Cada estación de la vuelta es algo que se ve. Nueve no tienen aro propio y su hueco lo forman piezas que sí están:
 // los dos tubos de led de encima de la mesa, las patas de la mesa, los tres huecos de la escalera (entre sus cordones
-// y sus diagonales), y la lona con la pared A.
+// y sus diagonales), la lona con la pared A y las tres celdas del panal.
 //
 // JS llano y sin imports, como mdc/build_track.js (de ahí vienen add, box, seg, rope, banner, ap, pt y smoothTimes:
 // allí son funciones internas de buildMdc y no se pueden importar, así que aquí están copiadas).
@@ -386,22 +386,53 @@ function buildMdcR3() {
   // Bandera de pluma blanca de 3,3 m: se rodea a derechas. El mástil hace de poste; la tela se puede rozar.
   var FLAG = add('pole', 'Feather flag mast', 6.15, 4.18, 0, 0, { height: 3.3, poleRadius: 0.02, clearance: 1.0 }, led('#e6e8ea', { tube: 0.016 }));
   // VISTO: la tela cuelga del mástil hacia la pared A (mirando hacia dentro del hangar queda a la derecha del mástil),
-  // así que las dos pasadas hacia dentro del hangar, pegadas al mástil por el lado de las puertas, no la tocan.
+  // lejos de las celdas del panal, que está pegado al mástil por el lado de las puertas.
   banner('Feather flag', 6.15, 3.83, 0.6, 0.7, 2.6, N_, '#f4f4f1');
-  // Panal: cuatro celdas hexagonales de cuerda de led roja, apiladas en zigzag sobre un pie, de la altura de una
-  // persona, al lado de la bandera. Adorno: no se pasa. Por la tarde estaba; por la mañana, no.
-  // DUDA: su sitio (más o menos 0,7 m).
+  // PANAL: tres celdas hexagonales de tubo de led rojo punteado, con nudos verdes, de pie sobre UN poste negro de pie
+  // plano y con la punta hacia arriba (un vértice arriba y otro abajo, dos lados verticales). Forman un zigzag
+  // vertical: la de ABAJO, con un lado vertical en el poste y el vértice de abajo casi en el suelo; la del MEDIO, una
+  // fila más arriba y media celda más lejos del poste, hacia las puertas; la de ARRIBA, otra vez en el poste, justo
+  // encima de la de abajo. Un tubo vertical une el vértice de arriba de la de abajo con el de abajo de la de arriba,
+  // y es el lado de la celda del medio que da al poste. VISTO en alta definición desde los dos lados y de lejos.
+  // El poste es el extremo de la pared A; las celdas van del poste hacia las puertas, en un plano a lo largo de y
+  // (miran hacia dentro del hangar y hacia la pared B). La bandera de pluma está pegada al poste, por el lado de la
+  // pared A: VISTO; la separación (0,25 m) es DEDUCIDA, y por eso el poste va atado al mástil de la bandera.
+  // Tamaños DEDUCIDOS (más o menos un 15 %): lado del tubo 0,42 m, celda de 0,73 de ancho por 0,84 de alto, todo
+  // unos 2,2 m. Su sitio vale lo que el de la bandera (más o menos 0,5 m).
+  // SE VUELA: tres pasadas por vuelta, cada una por una celda distinta y de arriba abajo. VISTO en cinco vueltas de
+  // tres pilotos. Dos lados se ven claros y sin luz (el de la celda de arriba que baja al poste y el de la del medio
+  // que sube hacia las puertas): DEDUCIDO de una sola imagen.
+  // Los tubos son macizos: cada lado es una fila de cubos encendidos, como los píxeles de la escalera.
+  var HC_X = FLAG.position.x, HC_Y = FLAG.position.y + 0.25;   // el poste del panal
+  var HC_S = 0.42, HC_HW = 0.365, HC_HH = 0.42;                // lado del tubo, media anchura y media altura de una celda
+  var HC_CELL = { low: [HC_Y + HC_HW, 0.08 + HC_HH], mid: [HC_Y + 2 * HC_HW, 0.08 + HC_HH + 1.5 * HC_S], top: [HC_Y + HC_HW, 0.08 + HC_HH + 3 * HC_S] };   // centros (y, z)
+  box('Honeycomb pole', HC_X - 0.02, HC_X + 0.02, HC_Y - 0.02, HC_Y + 0.02, 0, 2.3, { color: '#17181b' });
+  box('Honeycomb pole (flat foot)', HC_X - 0.2, HC_X + 0.2, HC_Y - 0.2, HC_Y + 0.2, 0, 0.02, { color: '#17181b', solid: false });
   (function () {
-    var X = 6.2, Y = 6.05, HW = 0.225, HH = 0.26, k, a, ps;
-    box('Honeycomb stand', X - 0.015, X + 0.015, Y - 0.015, Y + 0.015, 0, 0.3, { color: '#17181b', solid: false });
-    box('Honeycomb stand (foot)', X - 0.2, X + 0.2, Y - 0.2, Y + 0.2, 0, 0.02, { color: '#17181b', solid: false });
-    for (k = 0; k < 4; k++) {
-      var cy = Y + (k % 2 ? 0.115 : -0.115), cz = 0.25 + HH + k * 0.39;
-      ps = [];
-      for (a = 0; a <= 6; a++) ps.push([X, cy + HW * Math.sin(a * PI / 3) / Math.sin(PI / 3), cz + HH * Math.cos(a * PI / 3)]);
-      rope('Honeycomb', ps, '#ff2a2a', 1.3, 0.025);
-    }
+    var hecho = {}, nudo = {}, PLAIN = { 'top:3': 1, 'mid:0': 1 }, RED = '#ff2a2a', PALE = '#d9d2bd';
+    ['low', 'mid', 'top'].forEach(function (c) {
+      var yc = HC_CELL[c][0], zc = HC_CELL[c][1];
+      var v = [[yc, zc + HC_HH], [yc + HC_HW, zc + HC_S / 2], [yc + HC_HW, zc - HC_S / 2], [yc, zc - HC_HH], [yc - HC_HW, zc - HC_S / 2], [yc - HC_HW, zc + HC_S / 2]];
+      for (var e = 0; e < 6; e++) {
+        var a = v[e], b = v[(e + 1) % 6], ka = r(a[0]) + ',' + r(a[1]), kb = r(b[0]) + ',' + r(b[1]), key = ka < kb ? ka + ' ' + kb : kb + ' ' + ka;
+        if (!nudo[ka]) { nudo[ka] = 1; box('Honeycomb (joint)', HC_X - 0.035, HC_X + 0.035, a[0] - 0.035, a[0] + 0.035, a[1] - 0.035, a[1] + 0.035, { color: '#2fae5a' }); }
+        if (hecho[key]) continue;   // el lado que comparten dos celdas se dibuja una vez
+        hecho[key] = 1;
+        var plain = PLAIN[c + ':' + e];
+        seg('Honeycomb (tube)', [HC_X, a[0], a[1]], [HC_X, b[0], b[1]], 0.02, { color: plain ? PALE : '#5a1414' });
+        for (var j = 0; j < 6; j++) {   // seis cubos macizos por lado, uno cada 7 cm: el punteado del tubo
+          var u = (j + 0.5) / 6, y = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
+          box('Honeycomb (pixel)', HC_X - 0.025, HC_X + 0.025, y - 0.025, y + 0.025, z - 0.025, z + 0.025, plain ? { color: PALE } : { color: RED, emissive: RED, glow: 1.4 });
+        }
+      }
+    });
   })();
+  // Las tres celdas cuentan, cada una una vez por vuelta. No llevan aro propio: su marco es el panal. La ventana de
+  // cada una cabe en su hexágono salvo por las esquinas, que tapan los tubos.
+  function cell(name, c, yaw) { return window_(name, HC_X, HC_CELL[c][0], yaw, HC_CELL[c][1] - 0.3, 0.55, 0.6); }
+  var H_TOP = cell('Honeycomb, top cell', 'top', W_);      // hacia la pared B
+  var H_MID = cell('Honeycomb, middle cell', 'mid', E_);   // hacia dentro del hangar
+  var H_LOW = cell('Honeycomb, bottom cell', 'low', E_);   // hacia dentro del hangar
   // Hexágono blanco alto sobre mástil: unas tres alturas de mesa.
   var HEX1 = ap('hexGate', 'High white hexagon', 9.35, 8.05, W_, 1.83, 0.85, 0.74, led('#f4f6ff'));
   // Fila de tres hexágonos sobre mástiles, delante de las mesas de los pilotos. Rojos en las carreras de la tarde.
@@ -421,7 +452,7 @@ function buildMdcR3() {
   // =====================================================================================
   // LA LÍNEA
   // =====================================================================================
-  // Una vuelta, del arco grande a él mismo: 35 filas, 22 que cuentan. Cada punto lleva, si se leyó, los segundos tras
+  // Una vuelta, del arco grande a él mismo: 36 filas, 25 que cuentan. Cada punto lleva, si se leyó, los segundos tras
   // el cruce del arco en la vuelta 1 y en la 2; los demás tiempos los reparten smoothTimes() y paceByLoad(). `tape` se recorre dos veces.
   // Vuelta 1 y vuelta 2 son dos vueltas limpias de entrenamiento del mismo piloto: 33,05 y 33,30 s de arco a arco.
   var LIFT = 2.5, T0 = r(LIFT + 1.15), F1 = r(T0 + 33.05), F2 = r(F1 + 33.3);
@@ -523,56 +554,60 @@ function buildMdcR3() {
   fly(G_BAN, 1, 'window', 'none');                                            // 15 por detrás de la lona
   P(9.3, 0.72, 1.0); arc(10.7, 1.53, 0.8, -90, 82, 1.12, 1.52);   // sale ancho por el final de la lona
   fly(GR, 1, 'ring', 'green', 17.6, 17.1);                                    // 16 aro verde, casi de frente
-  P(9.2, 2.65, 1.55); P(8.3, 3.45, 1.6); P(7.4, 4.5, 1.6); P(6.4, 5.3, 1.6); P(4.8, 5.6, 1.62); P(3.4, 5.72, 1.62);   // bandera a la izquierda, panal a la derecha
-  mark('Over the small white arch', 2.52, 5.8, 1.58);                        // 17 por encima del arco pequeño, sobre su pie del lado de las puertas
+  // VISTO a 0,03 s: del aro verde va derecho al panal y lo cruza por la celda de ARRIBA hacia la pared B, con el poste
+  // y la bandera a la izquierda. Tiempo de la vuelta 1 leído; el de la 2, llevado a su tramo (a ojo).
+  P(9.0, 2.9, 1.6); P(7.9, 3.9, 1.7); P(7.0, 4.55, 1.76);
+  fly(H_TOP, 1, 'hex', 'red', 18.57, 18.09);                                  // 17 panal, celda de arriba, hacia la pared B
+  P(5.2, 5.05, 1.74); P(3.8, 5.5, 1.66);
+  mark('Over the small white arch', 2.52, 5.8, 1.58);                        // 18 por encima del arco pequeño, sobre su pie del lado de las puertas
   // VISTO: pasa por encima y sigue hasta casi la escalera; allí media vuelta a izquierdas, cayendo en picado, y sale
   // de frente por el arco
   arc(1.8, 5.34, 0.55, 90, 270, 1.42, 0.62);
-  fly(WA, 1, 'arch', 'white', 19.85, 19.4);                                   // 18 y a través, hacia dentro del hangar
-  // recto, con la bandera a la derecha y la pared A después también a la derecha
-  // VISTO a 0,1 s: sale despacio de la horquilla, el mástil de la bandera queda de través a la derecha casi 1 s después
-  // del arco, muy cerca (a 0,5 o 0,6 m, DEDUCIDO de su tamaño en la imagen; el panal, justo debajo a la izquierda), y
-  // de ahí acelera hasta pasar sobre el arco de píxeles. En la vuelta 2 ese tiempo no se leyó (a ojo).
-  P(4.5, 4.88, 0.85);
-  mark('Feather flag abeam on the right, heading into the hangar', 6.15, 4.75, 1.0, 20.83, 20.2);
-  P(8.5, 4.9, 1.28); P(10.3, 4.55, 1.6); P(11.2, 4.2, 1.8);
-  mark('Over the pixel arch', 12.0, 4.0, 1.9, 21.55, 20.9);                  // 19 por encima del arco de píxeles
+  fly(WA, 1, 'arch', 'white', 19.85, 19.4);                                   // 19 y a través, hacia dentro del hangar
+  // VISTO a 0,03 s: al salir del arco el panal queda de frente; sale despacio de la horquilla, sube un poco y lo cruza
+  // por la celda del MEDIO 1 s después del arco, con el tubo vertical, el poste y la bandera a la derecha; de ahí
+  // acelera hasta pasar sobre el arco de píxeles. En la vuelta 2 ese tiempo no se leyó (a ojo).
+  P(4.3, 4.95, 0.8); P(5.3, 5.1, 1.0);
+  fly(H_MID, 1, 'hex', 'red', 20.87, 20.24);                                  // 20 panal, celda del medio, hacia dentro del hangar
+  P(8.5, 5.0, 1.4); P(10.3, 4.55, 1.65); P(11.2, 4.2, 1.8);
+  mark('Over the pixel arch', 12.0, 4.0, 1.9, 21.55, 20.9);                  // 21 por encima del arco de píxeles
   // gira sobre sí mismo encima del arco, frena a unos 2 m de él ya mirando a la pared B, y baja: media vuelta corta
   // y lenta a derechas. En la vuelta 2 estos tiempos no se leyeron: son los de la 1 encogidos a su tramo (a ojo).
   P(13.1, 4.22, 1.78); T(13.85, 4.2, 1.5, 21.95, 21.24); P(13.98, 3.92, 1.22); T(13.75, 3.68, 0.98, 22.25, 21.5); P(12.9, 3.6, 0.76);
-  fly(GA, 1, 'arch', 'blue', 22.7, 21.9);                                     // 20 arco de píxeles, hacia la lona
+  fly(GA, 1, 'arch', 'blue', 22.7, 21.9);                                     // 22 arco de píxeles, hacia la lona
   P(10.8, 3.2, 0.82); P(9.6, 2.95, 0.9); P(8.5, 2.9, 0.9); P(6.9, 2.82, 0.9); P(5.9, 3.1, 0.9);   // por delante de la lona
   // VISTO a 0,1 s en dos vueltas: rápido por la recta, y la bandera no se rodea ceñida. El mástil pasa de través a la
   // derecha, a menos de un metro, 0,95 s después del arco; él sigue de largo frenando hacia la pared B, se queda a
   // unos 2 m del mástil mirándolo de frente (la bandera en el centro de la imagen, la lona detrás a su derecha) y
-  // vuelve hacia dentro del hangar con ella delante: el mástil pasa OTRA vez por la derecha, pegado, 1,2 s después de
-  // la primera. Es una horquilla que se pasa de largo, de un palmo de ancho, no un giro alrededor del mástil.
+  // vuelve hacia dentro del hangar con ella delante, bajando: cruza el panal por la celda de ABAJO, la que tiene un
+  // lado en el poste, con el mástil OTRA vez a la derecha, pegado, 1,25 s después de la primera. Es una horquilla que
+  // se pasa de largo, de un palmo de ancho, alrededor de la bandera y del poste del panal a la vez.
   // Distancias DEDUCIDAS del tamaño de la bandera en la imagen. Los tiempos de la vuelta 2 son los de la 1 llevados
   // a su tramo (a ojo).
-  round(FLAG, 5.3, 3.95, 0.9, 'right', 'white', 23.65, 22.93);                 // 21 la bandera, primera pasada, hacia las puertas
+  round(FLAG, 5.3, 3.95, 0.9, 'right', 'white', 23.65, 22.93);                 // 23 la bandera, hacia las puertas
   P(4.6, 4.42, 0.9);
   mark('Overshoot past the feather flag, turning back to face it', 3.95, 4.7, 0.9, 24.05, 23.33);
-  T(4.9, 4.8, 0.95, 24.5, 23.79);
-  mark('Feather flag abeam on the right again, heading into the hangar', 6.15, 4.75, 1.0, 24.82, 24.11);
-  P(8.5, 5.62, 1.2);
-  fly(BR1, 1, 'ring', 'blue', 25.6, 24.9);                                    // 22 aro azul y blanco
+  T(4.9, 4.8, 0.7, 24.5, 23.79);
+  fly(H_LOW, 1, 'hex', 'red', 24.90, 24.19);                                  // 24 panal, celda de abajo, hacia dentro del hangar
+  P(8.5, 5.62, 1.05);
+  fly(BR1, 1, 'ring', 'blue', 25.6, 24.9);                                    // 25 aro azul y blanco
   arc(11.4, 7.27, 0.82, -90, 90, 1.5, 2.2); P(10.3, 8.07, 2.2);   // media vuelta ancha a izquierdas, subiendo
-  fly(HEX1, 1, 'hex', 'white', 27.17, 26.12);                                  // 23 hexágono alto, hacia la pared B
+  fly(HEX1, 1, 'hex', 'white', 27.17, 26.12);                                  // 26 hexágono alto, hacia la pared B
   P(8.0, 8.15, 2.15); P(6.6, 8.4, 2.08); P(5.3, 8.7, 2.0); P(4.35, 9.1, 1.97); P(3.85, 9.7, 1.95);
-  fly(HEXA, 1, 'hex', 'red', 28.85, 27.55, { dx: -0.07 });                                   // 24
-  fly(HEXB, 1, 'hex', 'red', 29.25, 27.95, { dx: 0.08 });                                   // 25
-  fly(HEXC, 1, 'hex', 'red', 29.7, 28.45);                                    // 26
+  fly(HEXA, 1, 'hex', 'red', 28.85, 27.55, { dx: -0.07 });                                   // 27
+  fly(HEXB, 1, 'hex', 'red', 29.25, 27.95, { dx: 0.08 });                                   // 28
+  fly(HEXC, 1, 'hex', 'red', 29.7, 28.45);                                    // 29
   // La vuelta entera al mástil del tercer hexágono, a derechas y cayendo: un círculo de unos 0,9 m de radio que baja por el
   // lado de la nave, cruza hacia la pared B entre los mástiles del segundo y del tercero y vuelve hacia las puertas
   // con el mástil a la derecha. No pasa otra vez por el hexágono: va por debajo. El simulador cuenta un poste que va
   // justo detrás de un hueco en su mismo sitio por el lado al que se vuelve, así que la pasada que cuenta es la del
   // lado de la nave, hacia la pared A; el paso de después, ya hacia las puertas, es una fila que no cuenta.
   arc(4.25, 14.98, 0.63, 180, 0, 1.88, 1.4);
-  round(MAST, 4.88, 14.3, 1.2, 'right', 'purple');                             // 27 vuelta entera al mástil del tercer hexágono
+  round(MAST, 4.88, 14.3, 1.2, 'right', 'purple');                             // 30 vuelta entera al mástil del tercer hexágono
   arc(3.94, 13.95, 0.94, 0, -180, 1.1, 0.9);
-  mark('Under the third hexagon, its mast on the right', 3.0, 14.61, 0.9, 31.2, 30.9);   // 28 otra vez hacia las puertas
+  mark('Under the third hexagon, its mast on the right', 3.0, 14.61, 0.9, 31.2, 30.9);   // 31 otra vez hacia las puertas
   P(3.1, 15.3, 0.95); P(3.4, 16.2, 1.0); P(4.1, 16.7, 1.0);
-  mark('Final turn in front of the pilots', 5.3, 16.75, 1.0);                 // 30 media vuelta a derechas ante los pilotos, los tres postes a la derecha
+  mark('Final turn in front of the pilots', 5.3, 16.75, 1.0);                 // 32 media vuelta a derechas ante los pilotos, los tres postes a la derecha
   P(6.5, 16.5, 1.0); P(7.3, 15.9, 0.95); P(7.9, 15.0, 0.85); P(8.3, 14.2, 0.75);
 
   // ---- la cuerda roja de led del suelo -----------------------------------------------------------------------------
