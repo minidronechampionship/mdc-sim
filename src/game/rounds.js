@@ -611,7 +611,9 @@ function padFor(seat, taken, shapes, env = {}, rest = 0) {
 export function buildRoundPack(index, shapes, heat, asPilot, own = {}, gates = null, env = {}) {
   const taken = new Set();
   for (const s of heat.seats) {
-    if (s.pilot !== asPilot && s.seat !== 1 && s.seat >= 0 && s.seat <= 2) {
+    /* Who did not start has no craft out there, so that stand stays free
+     * for the middle seat's ghost. */
+    if (s.pilot !== asPilot && s.end !== 'dns' && s.seat !== 1 && s.seat >= 0 && s.seat <= 2) {
       taken.add(s.seat);
     }
   }
