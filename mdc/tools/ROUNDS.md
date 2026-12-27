@@ -250,6 +250,74 @@ see as a twitch, not as speed.
 - Heat and class names are FPVScores' as typed there ("A Roun 1", "Trainnings"); pilots are FPVScores callsigns
   ("Adri" is the name field: that callsign is empty; one board row spells Tuckie "Tucky").
 
+## Lap-time-only sets: the other events of the season
+
+The final has a full stream, so its set is gate by gate. Rounds 1, 2 and 3 of 2026 have **no full stream**: of each
+pilot only the race timer's holeshot and lap times are known (FPVScores). Their sets (`rounds/mdc26r1/`,
+`rounds/mdc26r2/`, `rounds/mdc26r3/`) are the older format, which `src/game/rounds.js` still flies:
+
+- **What a ghost does.** It leaves its pad at the start signal, is in the timing gate at the holeshot, and then flies
+  each lap along the track's reference line at the one constant factor that makes the lap last what the timer said
+  (lap 1 along the standing-start lap, every later lap along the flying lap; a three-lap race flies the flying lap
+  twice). A holeshot over 4 s waits on the pad and leaves late. A crossing under the event's minimum lap is not a
+  lap: the ghost waits it out in the gate, dimmed.
+- **What is true and what is not.** True: the moments at the timing gate, and so the finishing order and the gaps
+  there. Not known, and not shown: anything inside a lap (crashes, stops, where the pilot was at any gate), each
+  pilot's own line, and which timer node sat on which pad. A pilot who did not finish flies the laps the timer has
+  and no further; where the race really ended is not known. The Rounds screen says this in its own
+  words (the `...:laps` keys of `src/mdc/rondas.js`), and so does the Ghost row.
+- **The reference line is drawn, not flown.** In the final it is nukel's own two laps from his video. Here it is a
+  line drawn through the gates and timed from what little video exists: round 3 at one pilot's gate passes in his
+  onboard video, round 2 by a pace model fitted to one onboard video, round 1 by the same model with **the gate order
+  itself unconfirmed** (no video shows a whole lap). Each set's `provenance` says which. A lap much faster than the
+  reference lap runs the ghost faster over the ground than the pilot flew: the builder lists those as `FAST`.
+- **Files.** `index.json` and `shapes.json` only: no `gates` field, no `gates.json`, no `own/`, and no `x`, `xs`,
+  `ev`, `q`, `ld`, `line` or `stream` on a seat or a heat. Three seats a heat at most, on timer nodes 0, 1 and 2.
+- **Pads.** The three stands are the track document's `startPads` piece, in a row across it; seat 0 is on the left
+  of a pilot looking where the piece faces, as in the final. Flown with everyone, a heat of three puts the middle
+  seat's ghost on the floor one step further along the row (the player has the middle stand).
+- **In a pilot's place.** Any seat can be taken, as in the final: that pilot is left out and the others fly. nukel
+  flew rounds 2 (4 heats) and 3 (7 heats) and not round 1. His ghost there is a lap-time ghost like the rest: there
+  is no video of his to rebuild a line from.
+
+### The source: the cleaned heats
+
+The builder does not read FPVScores' pages for these events. It takes one private file per event, the **cleaned
+heats**: the official race classes only (training and qualifying left out), already in the shape of `index.json`,
+with the placeholders, false crossings and stray rounds of FPVScores dealt with by the same rules as the final (over
+600 s is a placeholder; under the minimum lap is not a lap; fewer full laps than the race has is a `dnf`; neither a
+start nor a lap is a `dns`; rank is full laps, then the time from the start signal). Whoever builds the set keeps
+that file and how it was made; it holds more than the menu needs (standings, a list of every correction), so it is
+not in the repository. What it must carry: `set`, `event` (ending in the date, like `3 Oct 2026`), `raceLaps`,
+`minLapMs`, `source.times`, `classes`, `pilots` and `heats`.
+
+The minimum lap is per event: 22 s in round 1, 14 s in round 2, 17 s in round 3 (the final: 25 s). Round 2 keeps one
+doubtful lap as published (14.134 s, flagged on its row).
+
+### Build and check
+
+```
+node <track folder>/tools/regenerar.cjs         # only if that track or its reference line changed
+tools/make_rounds.sh --heats <heats.json>       # writes rounds/<set>/index.json and shapes.json, prints every heat
+tools/make_rounds.sh --heats <heats.json> --check    # compares disk with the heats, writes nothing
+node tools/check_rounds.mjs --set mdc26r1,mdc26r2,mdc26r3    # ends ROUNDS LAP TIME CHECK OK: <set>, once per set
+```
+
+- `--heats` is a separate path of `make_rounds.py`: nothing of the final's build runs and `rounds/mdc26/` is not
+  touched. The set is the one the heats name; the track is the document in `mdc/` whose `rounds` field is that set
+  (`--track <doc.json>` to name another). It stops, and writes nothing, on anything the sim would drop in silence:
+  a name or a heat id out of form, a fourth seat, two pilots on one node, a lap the minimum lap contradicts, an end
+  or a rank that does not follow from the laps, a lap count that is not the track's.
+- `check_rounds.mjs --set` builds every heat with the sim's own code, with everyone and in each pilot's place, and
+  moves every ghost through its race in 4 ms steps. It measures when the ghost passes the plane across the line at
+  the timing gate, against the holeshot and every lap end of the timer (683 crossings in the three sets, worst
+  4.8 ms, which is the step). It also checks that the set is the track's and the shapes are the track ghost's
+  bytes, that the sim reads everything written, that the reference laps close, that no two ghosts start on one spot
+  and that in a pilot's place every ghost starts on a pad. It cannot check what is not known: where a pilot was
+  between two crossings.
+- `node tests/funcional.mjs --solo=pruebas` looks at every registered event again, and the event list
+  (`events.json`, `GUIA.md`, "Pruebas") is where an event's own doubts are said to the pilot.
+
 ## Build it again
 
 ```
@@ -324,6 +392,18 @@ const m = await import('/mdc/tools/fly_round.js')
 const p = await m.probeRound({ heat: 'h26r1' })            // a second: every ghost through its whole race
 const r = await m.flyRound({ heat: 'h30r1', slow: 1.0 })   // in real time, with the craft carried along the line
 ```
+
+For a heat of another event, load that event first (`mdc/load.html?event=r3`) and pass its track's line; the lap
+boundary points are then where that line is credited the timing gate, for as many laps as the set races. A line
+with fewer laps than the race (round 2: a line of two laps, a race of three) has its last lap flown again:
+
+```js
+const r = await m.flyRound({ heat: 'h52r1', as: 'p10', route: '/mdc/mdc-2026-r3-alguaire/tools/route2.json' })
+```
+
+The sim stops the round clock when the craft's own results come up, so the crossings a slower ghost still had to
+make are listed in `r.unmeasured`; with a `slow` large enough for the craft to finish last, every crossing is
+measured. The page must be in front: a hidden tab gets no animation frames and the flight does not advance.
 
 `probeRound` arms the heat and asks each ghost where it is at every 5 ms of the race, with the map's own floor:
 `p.ghosts[]` has `worstOffMs` (station crossings against `gates.json`), `down` (when it sat on the floor and how far

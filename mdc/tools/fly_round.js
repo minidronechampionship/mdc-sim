@@ -11,7 +11,13 @@
 // notes every gap the sim read; at the timing gate (start, end of each lap) it also gives the gap and the place
 // that follow from the index and the line alone (expectGapMs, expectPos).
 // opts: heat, as, slow (1), seconds (stop after that much race time; default: until the results screen or every
-// ghost is done), keep (leave the round armed and the results up).
+// ghost is done), keep (leave the round armed and the results up), route (the line of ANOTHER EVENT, see below).
+// The other events of the season (mdc/events.json) are flown the same way once their track is the one loaded
+// (load.html?event=r3): pass the line of that track, flyRound({ heat: 'h52r1', route: '/mdc/mdc-2026-r3-alguaire/tools/route2.json' }).
+// The lap boundary points are then where that line is credited the timing gate, for as many laps as the set races
+// (a line of two laps in a race of three, round 2, has its second lap flown again).
+// Once the craft's own results are up the sim stops the round clock, so the crossings a slower ghost still had to
+// make come back in `unmeasured`: fly with a slow large enough for the craft to finish last to measure them all.
 // "My times", the stats and the best lap are put back as they were, and the round pick is restored (and armed again if a round was armed).
 //
 // probeRound({ heat, as }) asks the same questions without waiting for the clock: it arms the heat and moves every
@@ -103,23 +109,51 @@ export async function flyRound(opts = {}) {
   const text = async (u) => (await fetch(u, { cache: 'no-store' })).text();
   // eslint-disable-next-line no-eval
   (0, eval)(`${await text('/mdc/tools/check_route.js')}\n;window.mdcLine = mdcLine; window.mdcScoreLaps = mdcScoreLaps;`);
-  const route = JSON.parse(await text('/mdc/tools/route2.json'));
+  const route = JSON.parse(await text(opts.route || '/mdc/tools/route2.json'));
   const doc = JSON.parse(localStorage.getItem('webfpv.trackbuilder.autosave.micro.v1'));
   const index = JSON.parse(await text(`/mdc/rounds/${doc.rounds}/index.json`));
+  if (!index.heats.some((h) => h.id === opts.heat)) {
+    return { error: 'no such heat' };
+  }
   const heat = index.heats.find((h) => h.id === opts.heat);
   const K = (await import('/configs/airframes.js')).MICRO_SCALE;
   const line = window.mdcLine(route);
   const W = doc.field.width;
   const D = doc.field.depth;
+  /* a line with fewer laps than the race (a two lap line, a three lap race): its last lap is flown again. loop =
+   * { from, to }: the line's times of the timing gate at the two ends of that lap. */
+  let loop = null;
   const at = (t) => {
-    const p = line.atS(line.sAt(t));
+    const u = loop && t > loop.to ? loop.from + ((t - loop.from) % (loop.to - loop.from)) : t;
+    const p = line.atS(line.sAt(u));
     return [(p[0] - W / 2) * K, p[2] * K, -(p[1] - D / 2) * K];
   };
-  const ref = JSON.parse(await text('/mdc/ghosts/miquel.passes.json'));
-  /* the reference line's lap boundary points: start of lap 1, end of lap 1, end of lap 2 */
-  const want = window.mdcScoreLaps(doc, route, 2).credits;
-  /* (the first is where the line is credited the start doorway, 0.09 s after the audited start: tools/GHOSTS.md 8) */
-  const marks = [at(want[0].t), at(ref.laps[0].finish), at(ref.laps[1].finish)];
+  /* the reference line's lap boundary points: start of lap 1, then the end of every lap */
+  const want = window.mdcScoreLaps(doc, route, index.raceLaps || 2).credits;
+  const closed = want.filter((w) => w.close && !w.miss);
+  if (opts.route && closed.length >= 2 && want.some((w) => w.miss)) {
+    const last = closed[closed.length - 1];
+    loop = { from: closed[closed.length - 2].t, to: last.t };
+    /* the credits the line does not reach are those of its last lap, one lap time later each */
+    for (const w of want.filter((x) => x.miss)) {
+      const twin = want.find((x) => !x.miss && x.k === w.k && x.lap === last.lap && x.close === w.close && !x.begin);
+      if (twin) {
+        w.t = twin.t + (w.lap - last.lap) * (loop.to - loop.from);
+        w.miss = false;
+      }
+    }
+  }
+  /* where the craft's flight ends: the end of the line, or just past the last crossing of a line flown round again */
+  const endT = loop ? want[want.length - 1].t + 0.5 : route[route.length - 1][3];
+  let marks;
+  if (opts.route) {
+    /* another event's line: where the line itself is credited the timing gate */
+    marks = [want[0], ...want.filter((w) => w.close)].map((w) => at(w.t));
+  } else {
+    const ref = JSON.parse(await text('/mdc/ghosts/miquel.passes.json'));
+    /* (the first is where the line is credited the start doorway, 0.09 s after the audited start: tools/GHOSTS.md 8) */
+    marks = [at(want[0].t), at(ref.laps[0].finish), at(ref.laps[1].finish)];
+  }
   const ui = window.__ui;
   const race = window.__raceObj();
   const SHIELD = /^webfpv\.(mytimes|best|stats|career|mdc\.round)/;
@@ -190,6 +224,8 @@ export async function flyRound(opts = {}) {
   let started = race.lapStartMs != null;
   let seen = 0;
   let lastBanner = null;
+  let lastMs = null;
+  let stalled = 0;
   const lastGhostMs = Math.max(...expect.map((e) => e.cross[e.cross.length - 1]));
   const osdGhost = () => { const e = document.querySelector('.osd-ghost'); return e ? e.textContent : null; };
   for (;;) {
@@ -216,7 +252,11 @@ export async function flyRound(opts = {}) {
         const e = document.querySelector('.results-ghost');
         out.resultsText = e ? e.textContent : null;
       }
-      if (ms > lastGhostMs + 1500 || opts.stopAtResults) {
+      /* the sim stops the round clock when the craft's own results come up: a ghost still out there is not
+       * measured any further (out.unmeasured names its crossings; a larger slow makes the craft finish last) */
+      stalled = ms === lastMs ? stalled + 1 : 0;
+      lastMs = ms;
+      if (ms > lastGhostMs + 1500 || opts.stopAtResults || stalled > 30) {
         break;
       }
       continue;
@@ -229,7 +269,7 @@ export async function flyRound(opts = {}) {
     }
     /* the craft: on its pad until the line has left it, then along the line */
     const t = from + ms / 1000 / slow;
-    if (ms >= 0 && t >= from + 0.25 && t < route[route.length - 1][3]) {
+    if (ms >= 0 && t >= from + 0.25 && t < endT) {
       const p = at(t);
       if (prev) {
         window.__placeCraft(p[0], p[1], p[2], prev[0], prev[1], prev[2]);
@@ -272,7 +312,7 @@ export async function flyRound(opts = {}) {
   expect.forEach((e, i) => {
     const tr = tracks[i];
     const rows = e.cross.map((E, j) => {
-      const m = marks[Math.min(j, 2)];
+      const m = marks[Math.min(j, marks.length - 1)];
       let best = null;
       for (let a = 1; a < tr.length; a += 1) {
         const p0 = tr[a - 1];
