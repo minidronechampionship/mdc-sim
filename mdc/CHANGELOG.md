@@ -64,9 +64,11 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   escalera se sube por sus tres huecos en el orden de la grabación. Se rehacen la bajada tras pasar sobre la mesa, la
   vuelta por encima del pórtico hasta su hueco del oeste, el giro al poste iluminado antes del aro bajo y la
   horquilla de la banderola, que ahora deja el mástil a la derecha en las dos pasadas. 22 puertas, como antes;
-  vueltas de referencia de 33,05 y 33,30 s; las rondas se han rehecho. Quedan dos cosas vistas y sin corregir: el
-  poste de luz que cambia de color, tras el hueco azul, está dibujado cerca de 1,6 m más lejos de la pared B de lo
-  que se ve, y el hexágono alto se cruza unas 0,12 s antes de tiempo. Los tiempos de la segunda vuelta siguen a ojo.
+  vueltas de referencia de 33,05 y 33,30 s; las rondas se han rehecho. Las dos cosas que quedaron vistas y sin
+  corregir ya están hechas: el poste de luz que cambia de color, tras el hueco azul, se ha acercado 1,65 m a la
+  pared B, y la línea sale de ese hueco recta hacia las puertas y más despacio, con el poste a medio metro por la
+  derecha, antes de abrirse hacia el poste del giro; el hexágono alto se cruza 0,12 s más tarde. Los tiempos de la
+  segunda vuelta siguen a ojo.
 - **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
   línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
   de las rondas.

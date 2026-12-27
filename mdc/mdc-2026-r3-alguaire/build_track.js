@@ -307,8 +307,8 @@ function buildMdcR3() {
   // a unos 0,4 m; ningún otro pasa cerca antes del poste del pivote. VISTO a 0,1 s: en ese tramo no hay nada a menos
   // de 2 m por la izquierda (mesas de pilotos, la fila de hexágonos y el aro bajo, lejos), así que el poste blanco
   // suelto que hubo aquí, puesto a ojo a medio metro de la línea, se ha quitado.
-  ledPole('LED pole', 6.95, 10.05, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'], decor: true });
-  (function () { for (var a = 0; a < 3; a++) seg('LED pole (flat foot)', [6.95, 10.05, 0.015], [6.95 + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), 10.05 + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.015], 0.02, { color: '#17181b' }); })();
+  ledPole('LED pole', 5.3, 9.8, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'], decor: true });
+  (function () { for (var a = 0; a < 3; a++) seg('LED pole (flat foot)', [5.3, 9.8, 0.015], [5.3 + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), 9.8 + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.015], 0.02, { color: '#17181b' }); })();
   ledPole('LED pole', 3.12, 8.01, 0, 1.4, '#3f7bff', { decor: true });
   // El poste del pivote: de luz blanca verdosa, sobre trípode, unos 2 m antes del aro bajo. VISTO: al encarar el aro
   // queda justo delante, con el aro asomando por su derecha, y se deja a la izquierda. Sitio DEDUCIDO (0,5 m).
@@ -484,9 +484,12 @@ function buildMdcR3() {
   fly(FG_W, -1, 'square', 'white', 4.87, 4.82);                                // 6  hueco punteado del oeste, hacia la pared A
   P(5.82, 7.1, 0.58); arc(5.27, 6.72, 0.55, 0, -180, 0.58, 0.58); P(4.73, 7.05, 0.58);
   fly(FG_B, 1, 'square', 'blue', 5.7, 6.2);                                   // 7  hueco azul, hacia las puertas
-  // entre los postes sueltos, abriéndose hacia dentro del hangar, y media vuelta a izquierdas alrededor del poste del
-  // pivote: al acabarla el poste queda delante y el aro bajo asoma por su derecha
-  P(4.62, 8.0, 0.7); P(4.95, 8.9, 0.8); P(5.75, 9.75, 0.85); P(6.6, 10.4, 0.88); P(7.25, 11.05, 0.88); P(7.5, 11.75, 0.85);
+  // primero recto hacia las puertas, sin prisa, con el poste que cambia de color a medio metro por la derecha; luego
+  // se abre hacia dentro del hangar hasta el poste del pivote: al llegar, el poste queda delante y el aro bajo asoma
+  // por su derecha. El tiempo de la vuelta 2 en el poste de color es el de la 1 llevado a su tramo (a ojo).
+  P(4.70, 8.20, 0.68); P(4.80, 9.10, 0.78);
+  T(4.90, 10.00, 0.85, 6.6, 7.07);
+  P(5.70, 10.90, 0.88); P(6.70, 11.40, 0.85);
   mark('Left turn round the lit pole before the low ring', 7.2, 12.32, 0.8, 7.3, 7.75);   // 8  el poste, justo delante
   P(6.5, 12.5, 0.72); P(5.7, 12.4, 0.66); P(5.0, 12.25, 0.63);
   fly(BR2, 1, 'ring', 'blue', 8.25, 8.65);                                    // 9  aro azul bajo, hacia la pared B
@@ -554,7 +557,7 @@ function buildMdcR3() {
   P(8.5, 5.62, 1.2);
   fly(BR1, 1, 'ring', 'blue', 25.6, 24.9);                                    // 22 aro azul y blanco
   arc(11.4, 7.27, 0.82, -90, 90, 1.5, 2.2); P(10.3, 8.07, 2.2);   // media vuelta ancha a izquierdas, subiendo
-  fly(HEX1, 1, 'hex', 'white', 27.05, 26.0);                                  // 23 hexágono alto, hacia la pared B
+  fly(HEX1, 1, 'hex', 'white', 27.17, 26.12);                                  // 23 hexágono alto, hacia la pared B
   P(8.0, 8.15, 2.15); P(6.6, 8.4, 2.08); P(5.3, 8.7, 2.0); P(4.35, 9.1, 1.97); P(3.85, 9.7, 1.95);
   fly(HEXA, 1, 'hex', 'red', 28.85, 27.55, { dx: -0.07 });                                   // 24
   fly(HEXB, 1, 'hex', 'red', 29.25, 27.95, { dx: 0.08 });                                   // 25
