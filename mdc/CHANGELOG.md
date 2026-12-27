@@ -59,6 +59,14 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   tramos (queda algún pico de 2,6 a 2,8 g de lado). 22 puertas (antes 24); las rondas se han rehecho. Las grabaciones
   leídas parecían enseñar la escalera de arriba abajo; se ha hecho subiendo, como la recuerda quien la voló, y
   cambiarlo es una constante del generador (`LADDER_UP`).
+- **Prueba 3, cuarta versión del circuito:** repasada puesto a puesto, grabación de a bordo a un lado y simulador al
+  otro. El orden de las puertas, el hueco y el sentido coinciden en las 22, de arco grande a arco grande, y la
+  escalera se sube por sus tres huecos en el orden de la grabación. Se rehacen la bajada tras pasar sobre la mesa, la
+  vuelta por encima del pórtico hasta su hueco del oeste, el giro al poste iluminado antes del aro bajo y la
+  horquilla de la banderola, que ahora deja el mástil a la derecha en las dos pasadas. 22 puertas, como antes;
+  vueltas de referencia de 33,05 y 33,30 s; las rondas se han rehecho. Quedan dos cosas vistas y sin corregir: el
+  poste de luz que cambia de color, tras el hueco azul, está dibujado cerca de 1,6 m más lejos de la pared B de lo
+  que se ve, y el hexágono alto se cruza unas 0,12 s antes de tiempo. Los tiempos de la segunda vuelta siguen a ojo.
 - **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
   línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
   de las rondas.

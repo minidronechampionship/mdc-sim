@@ -25,9 +25,8 @@
 //
 // Lo dudoso está marcado con DUDA en el sitio. Lo más flojo: dónde estaba el arco de píxeles, dónde exactamente el
 // pórtico de tres huecos y qué hueco punteado toca en cada pasada, si el poste que se rodea tras el tercer hexágono
-// es su propio mástil, los postes sueltos (sitio y lado), el sentido de la escalera (subiendo, como dice el piloto, o
-// bajando, como parece en las grabaciones), las alturas de sus nudos, la x del aro naranja, y todo lo que no
-// es pista (media nave del fondo, puertas, aviones).
+// es su propio mástil, los postes sueltos (sitio), las alturas de los nudos de la escalera, la x del aro
+// naranja, y todo lo que no es pista (media nave del fondo, puertas, aviones).
 //
 // Cada estación de la vuelta es algo que se ve. Seis no tienen aro propio y su hueco lo forman piezas que sí están:
 // los dos tubos de led de encima de la mesa, las patas de la mesa, los tres huecos de la escalera (entre sus cordones
@@ -279,15 +278,16 @@ function buildMdcR3() {
   ring('White rope circle at the big arch', 8.44, 14.15, 1.0, '#ffffff', 18);   // los pies del arco pisan su mitad lejana
   box('Power box at the arch foot', 9.3, 9.6, 13.5, 13.7, 0, 0.12, { color: '#17181b', solid: false });
   // Mesa plegable blanca, con el lado largo a lo largo de y, y dos tubos de led de pie encima, uno hacia cada extremo.
-  // Se pasa POR ENCIMA de través hacia dentro del hangar, entre los dos tubos; luego un giro de unos 225 grados a
-  // izquierdas por el lado del público, y POR DEBAJO de través, de vuelta hacia la pared B y algo hacia la pared A.
+  // Se pasa POR ENCIMA de través hacia dentro del hangar, entre los dos tubos y más cerca del de la pared A; se
+  // pivota a izquierdas casi encima de la mesa, sin alejarse de ella más de un metro, y se vuelve POR DEBAJO de
+  // través, de frente, hacia la pared B. VISTO a 0,07 s.
   var TABLE = add('table', 'Folding table (flown over, then under)', 8.8, 9.9, 0, N_, { width: 1.8, depth: 0.75, height: 0.75 }, { color: '#f4f4f0' });
   [[9.3, '#3fe0d0'], [10.5, '#7dffb0']].forEach(function (c) {   // DUDA: que estén en el eje de la mesa
     ledPole('LED pole on the table', 8.8, c[0], 0.75, 1.1, c[1], { decor: true });
     for (var a = 0; a < 3; a++) seg('LED pole on the table (tripod foot)', [8.8, c[0], 0.88], [8.8 + 0.13 * Math.cos(a * 2 * PI / 3 + 0.5), c[0] + 0.13 * Math.sin(a * 2 * PI / 3 + 0.5), 0.76], 0.012, { color: DARK });
   });
   var G_OVER = window_('Over the table, between its two LED poles', 8.8, 9.9, E_, 0.8, 1.0, 1.0);
-  var G_UNDER = window_('Under the table, between its legs', 8.8, 9.95, W_ + 0.35, 0.06, 1.4, 0.62);
+  var G_UNDER = window_('Under the table, between its legs', 8.8, 9.95, W_, 0.06, 1.4, 0.62);
   // Pórtico de tres huecos en fila a lo largo de x, de tubo de led: dos punteados (verde y blanco, cambian de color)
   // y uno azul en el extremo de la pared B, girado unos 18 grados hacia la pared A. Pies: dos trípodes negros de
   // 1,5 m, un poste fino entre los dos huecos punteados y el montante azul del extremo. Cuatro movimientos, todos
@@ -302,10 +302,19 @@ function buildMdcR3() {
     box('Frame gate stand', x - 0.015, x + 0.015, FG_Y - 0.015, FG_Y + 0.015, 0, 1.5, { color: '#17181b' });
     for (var a = 0; a < 3; a++) seg('Frame gate stand (tripod foot)', [x, FG_Y, 0.45], [x + 0.4 * Math.cos(a * 2 * PI / 3 + 0.5), FG_Y + 0.4 * Math.sin(a * 2 * PI / 3 + 0.5), 0.02], 0.02, { color: '#17181b' });
   });
-  // Postes de led sueltos entre el pórtico y el aro bajo. DUDA: sitio (0,6 m) y por qué lado se pasa cada uno.
-  ledPole('LED pole', 5.6, 10.6, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'], decor: true });
-  ledPole('LED pole', 6.9, 10.3, 0, 1.4, '#ffffff', { decor: true });
+  // Postes de led sueltos entre el pórtico y el aro bajo. DUDA: sitio (0,6 m).
+  // El rosa que pasa a turquesa, sobre pie plano: VISTO, queda delante al salir del hueco azul y pasa por la DERECHA,
+  // a unos 0,4 m; ningún otro pasa cerca antes del poste del pivote. VISTO a 0,1 s: en ese tramo no hay nada a menos
+  // de 2 m por la izquierda (mesas de pilotos, la fila de hexágonos y el aro bajo, lejos), así que el poste blanco
+  // suelto que hubo aquí, puesto a ojo a medio metro de la línea, se ha quitado.
+  ledPole('LED pole', 6.95, 10.05, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'], decor: true });
+  (function () { for (var a = 0; a < 3; a++) seg('LED pole (flat foot)', [6.95, 10.05, 0.015], [6.95 + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), 10.05 + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.015], 0.02, { color: '#17181b' }); })();
   ledPole('LED pole', 3.12, 8.01, 0, 1.4, '#3f7bff', { decor: true });
+  // El poste del pivote: de luz blanca verdosa, sobre trípode, unos 2 m antes del aro bajo. VISTO: al encarar el aro
+  // queda justo delante, con el aro asomando por su derecha, y se deja a la izquierda. Sitio DEDUCIDO (0,5 m).
+  var PIVOT = [6.3, 11.95];
+  ledPole('LED pole before the low ring', PIVOT[0], PIVOT[1], 0, 1.5, '#d8ffe6', { fade: ['#ffffff', '#5fe0a8'], decor: true });
+  (function () { for (var a = 0; a < 3; a++) seg('LED pole before the low ring (tripod foot)', [PIVOT[0], PIVOT[1], 0.3], [PIVOT[0] + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), PIVOT[1] + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.02], 0.02, { color: '#17181b' }); })();
   // Aro azul bajo, sobre un pie corto.
   var BR2 = ap('hoop', 'Low blue ring', 4.36, 12.12, W_, 0.25, 0.75, 0.75, led('#3fc8ff'));
   // LA ESCALERA: el pilar de celosía del hangar en y = 4,97 de la pared B. Dos cordones verticales (el de dentro, en
@@ -315,18 +324,19 @@ function buildMdcR3() {
   // alternan de lado: el de abajo y el de arriba tienen la base en el cordón iluminado y la punta en la pared; el del
   // medio, al revés. La punta del de arriba es el nudo donde la correa de la pared llega al pilar.
   // Alturas de los nudos: DEDUCIDAS (cuatro tramos iguales del suelo a la correa de 2,45 m), más o menos 0,2 m.
-  // Se vuela como una órbita que SUBE: tres pasadas hacia la pared A, cada una por un hueco distinto y más alto que
-  // la anterior, con dos vueltas a izquierdas alrededor del cordón iluminado por el lado de la nave. Lo dice el
-  // piloto. DUDA: en las grabaciones leídas el orden parece el contrario (arriba, medio, abajo); para volverlo basta
-  // LADDER_UP = false.
+  // Se vuela como una órbita que BAJA: tres pasadas hacia la pared A, cada una por un hueco distinto y más bajo que
+  // la anterior (arriba, medio, abajo), con dos vueltas a izquierdas alrededor del cordón iluminado por el lado de la
+  // nave. VISTO en cuatro vueltas de dos pilotos: se llega alto, subiendo a lo largo de la pared B desde el aro bajo,
+  // y se sale bajo hacia el aro naranja. LADDER_UP = true la construye al revés (subiendo).
   // Cordones y píxeles son macizos (los píxeles de cada diagonal son cubos seguidos: por ahí no cabe un whoop).
-  var LADDER_UP = true;
-  var LAD_Z = [0, 0.82, 1.63, 2.45, 3.27], LAD_XI = TRUSS, LAD_XW = 0.04;
-  box('Lit ladder (wall chord)', 0, 0.06, BAY - 0.04, BAY + 0.04, 0, EAVE, { color: STEEL });
-  box('Lit ladder (lit chord)', LAD_XI - 0.04, LAD_XI + 0.04, BAY - 0.04, BAY + 0.04, 0, EAVE, { color: STEEL });
-  box('Lit ladder (light strip)', LAD_XI + 0.04, LAD_XI + 0.07, BAY - 0.025, BAY + 0.025, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
-  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY + 0.04, BAY + 0.07, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
-  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY - 0.07, BAY - 0.04, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  var LADDER_UP = false;
+  var LAD_Z = [0, 0.82, 1.63, 2.45, 3.27], LAD_XI = TRUSS, LAD_XW = 0.05;
+  // Los dos cordones son tubos igual de gruesos (unos 10 cm): el de la pared se ve tanto como el iluminado.
+  box('Lit ladder (wall chord)', 0, 0.1, BAY - 0.05, BAY + 0.05, 0, EAVE, { color: STEEL });
+  box('Lit ladder (lit chord)', LAD_XI - 0.05, LAD_XI + 0.05, BAY - 0.05, BAY + 0.05, 0, EAVE, { color: STEEL });
+  box('Lit ladder (light strip)', LAD_XI + 0.05, LAD_XI + 0.08, BAY - 0.025, BAY + 0.025, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY + 0.05, BAY + 0.08, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY - 0.08, BAY - 0.05, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
   (function () {
     var COL = ['#3f7bff', '#ffffff', '#ff3a3a', '#3f7bff'], d, j;
     for (d = 0; d < 4; d++) {
@@ -360,7 +370,8 @@ function buildMdcR3() {
   // Aro verde sobre trípode alto, al final de la lona: su borde de arriba queda a la altura del de la lona.
   var GR = ap('hoop', 'Green ring on a tripod', 10.1, 2.34, 2.9, 1.2, 0.65, 0.65, led('#7dffb0'));
   // Arco blanco pequeño en el suelo: primero POR ENCIMA, luego giro cerrado a izquierdas y A TRAVÉS.
-  var WA = ap('hoop', 'Small white arch', 2.52, 4.89, 0.62, 0, 1.2, 1.2, led('#ffffff', { arch: true }));
+  // VISTO: se cruza de frente mirando hacia dentro del hangar (la lona queda justo a la derecha de su pie derecho).
+  var WA = ap('hoop', 'Small white arch', 2.52, 4.89, 0.04, 0, 1.2, 1.2, led('#ffffff', { arch: true }));
   ring('White rope circle', 3.3, 5.45, 0.7, '#ffffff', 14);
   // Aro azul y blanco sobre trípode alto, con el pie en la raya negra del suelo: se pasa UNA vez por vuelta. La
   // primera vez que la línea llega aquí pasa por su lado (el aro queda a la izquierda) camino del arco de píxeles.
@@ -374,12 +385,14 @@ function buildMdcR3() {
   add('block', 'Chequered cloth on the floor', 14.3, 4.2, 0, 0.3, { width: 1.6, depth: 1.0, height: 0.012 }, { color: '#e9e9e4', solid: false });   // DUDA: sitio
   // Bandera de pluma blanca de 3,3 m: se rodea a derechas. El mástil hace de poste; la tela se puede rozar.
   var FLAG = add('pole', 'Feather flag mast', 6.15, 4.18, 0, 0, { height: 3.3, poleRadius: 0.02, clearance: 1.0 }, led('#e6e8ea', { tube: 0.016 }));
-  banner('Feather flag', 6.15, 4.53, 0.6, 0.7, 2.6, N_, '#f4f4f1');
+  // VISTO: la tela cuelga del mástil hacia la pared A (mirando hacia dentro del hangar queda a la derecha del mástil),
+  // así que las dos pasadas hacia dentro del hangar, pegadas al mástil por el lado de las puertas, no la tocan.
+  banner('Feather flag', 6.15, 3.83, 0.6, 0.7, 2.6, N_, '#f4f4f1');
   // Panal: cuatro celdas hexagonales de cuerda de led roja, apiladas en zigzag sobre un pie, de la altura de una
   // persona, al lado de la bandera. Adorno: no se pasa. Por la tarde estaba; por la mañana, no.
   // DUDA: su sitio (más o menos 0,7 m).
   (function () {
-    var X = 6.2, Y = 6.15, HW = 0.225, HH = 0.26, k, a, ps;
+    var X = 6.2, Y = 6.05, HW = 0.225, HH = 0.26, k, a, ps;
     box('Honeycomb stand', X - 0.015, X + 0.015, Y - 0.015, Y + 0.015, 0, 0.3, { color: '#17181b', solid: false });
     box('Honeycomb stand (foot)', X - 0.2, X + 0.2, Y - 0.2, Y + 0.2, 0, 0.02, { color: '#17181b', solid: false });
     for (k = 0; k < 4; k++) {
@@ -398,8 +411,9 @@ function buildMdcR3() {
   // Tras el tercer hexágono, una vuelta entera a derechas a un poste: visto en cuatro pilotos.
   // DUDA: que el poste sea el propio mástil iluminado del hexágono (así se ha puesto) y no otro poste aparte.
   var MAST = add('pole', 'Lit mast of the third hexagon', 3.62, 14.61, 0, 0, { height: 1.55, poleRadius: 0.02, clearance: 0.6 }, led('#b07bff', { tube: 0.028 }));
-  // Postes de led sobre trípode plano junto a la salida: el giro final los deja a la derecha. DUDA: sitio (0,6 m).
-  [[4.0, 16.0, '#3f7bff'], [6.3, 15.0, '#bff4ff']].forEach(function (c) {
+  // Postes de led sobre pie plano junto a la salida: el giro final los deja a la derecha. DUDA: sitio (0,6 m).
+  // VISTO: son tres y pasan uno tras otro, muy cerca, por la derecha (el de en medio llena el borde de la imagen).
+  [[3.98, 16.12, '#3f7bff'], [5.3, 16.1, '#9fc4ff'], [6.6, 15.5, '#bff4ff']].forEach(function (c) {
     ledPole('LED pole by the start', c[0], c[1], 0, 1.4, c[2], { decor: true });
     for (var a = 0; a < 3; a++) seg('LED pole by the start (flat foot)', [c[0], c[1], 0.015], [c[0] + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), c[1] + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.015], 0.02, { color: '#17181b' });
   });
@@ -407,12 +421,18 @@ function buildMdcR3() {
   // =====================================================================================
   // LA LÍNEA
   // =====================================================================================
-  // Una vuelta, del arco grande a él mismo: 29 filas, 22 que cuentan. Cada punto lleva, si se leyó, los segundos tras
+  // Una vuelta, del arco grande a él mismo: 35 filas, 22 que cuentan. Cada punto lleva, si se leyó, los segundos tras
   // el cruce del arco en la vuelta 1 y en la 2; los demás tiempos los reparten smoothTimes() y paceByLoad(). `tape` se recorre dos veces.
   // Vuelta 1 y vuelta 2 son dos vueltas limpias de entrenamiento del mismo piloto: 33,05 y 33,30 s de arco a arco.
   var LIFT = 2.5, T0 = r(LIFT + 1.15), F1 = r(T0 + 33.05), F2 = r(F1 + 33.3);
   var tape = [], rows = [], nRow = 0;
   function P(x, y, z) { tape.push({ p: [r(x), r(y), r(z)], t: null }); }
+  // Un giro como arco de círculo en planta: de a0 a a1 grados alrededor de (cx, cy), con la z repartida de z0 a z1.
+  // Así ningún giro de la línea queda más cerrado que su radio (a mano salían codos de 0,3 m).
+  function arc(cx, cy, rad, a0, a1, z0, z1, paso) {
+    var nn = Math.max(1, Math.round(Math.abs(a1 - a0) / (paso || 30)));
+    for (var q = 0; q <= nn; q++) { var a = (a0 + (a1 - a0) * q / nn) * PI / 180; P(cx + rad * Math.cos(a), cy + rad * Math.sin(a), z0 + (z1 - z0) * q / nn); }
+  }
   function T(x, y, z, a, b) { tape.push({ p: [r(x), r(y), r(z)], t: (a === undefined ? null : [r(T0 + a), r(F1 + b)]) }); return tape.length - 1; }
   // Pasar por un hueco: entrada en la secuencia y punto de la línea en su centro (o.dz lo sube o lo baja).
   function fly(el, entry, kind, colour, a, b, o) {
@@ -438,25 +458,41 @@ function buildMdcR3() {
   }
 
   fly(BIG, 1, 'arch', 'white', 0, 0);                                         // 1  arco grande: cronometraje
-  P(8.25, 12.4, 0.85); P(7.95, 11.4, 1.05); P(7.85, 10.6, 1.22); P(8.05, 10.1, 1.3); P(8.4, 9.92, 1.3);   // gancho ancho hacia el extremo de la mesa
-  fly(G_OVER, 1, 'window', 'none', 0.95, 0.85);                                // 2  sobre la mesa, de través, entre los tubos
-  P(9.6, 9.85, 1.2); P(10.25, 9.9, 1.02); P(10.7, 10.2, 0.8); P(10.75, 10.68, 0.62); P(10.4, 10.95, 0.5); P(9.95, 10.75, 0.42); P(9.55, 10.42, 0.38);   // lágrima a izquierdas por el lado del público, cayendo
+  P(8.25, 12.4, 0.85); P(7.95, 11.4, 1.05); arc(8.47, 10.52, 0.62, 180, 255, 1.22, 1.3, 25);   // gancho ancho hacia el extremo de la mesa
+  fly(G_OVER, 1, 'window', 'none', 1.2, 1.1);                                 // 2  sobre la mesa, de través, entre los tubos
+  // No hay lágrima: sale un metro, frena girando sobre sí mismo junto al tubo de la pared A, se deja caer y vuelve.
+  // VISTO: 0,5 s después de cruzar ve la mesa de lado desde su esquina, a un metro; 0,15 s antes de entrar está a
+  // 0,7 m de ella, a la altura del tablero y con la mesa de frente. La línea es una horquilla de un palmo de ancho.
+  P(9.45, 9.8, 1.4); P(9.88, 9.62, 1.22); P(9.8, 9.5, 0.98);
+  mark('Dropping to leg height, the table square ahead', 9.5, 9.78, 0.62, 1.85, 1.75);
   fly(G_UNDER, 1, 'window', 'none', 2.2, 2.1);                                // 3  bajo la mesa
   P(8.1, 9.5, 0.42); P(7.55, 8.8, 0.52); P(7.2, 8.15, 0.58);
-  fly(FG_E, -1, 'square', 'green', 2.95, 2.8);                                // 4  pórtico, hueco punteado del este, hacia la pared A
-  // horquilla ancha a derechas, subiendo, sin llegar al panal; de vuelta POR ENCIMA de la barra, sobre el hueco azul
-  P(6.85, 7.05, 0.66); P(6.5, 6.8, 0.85); P(5.95, 6.72, 1.1); P(5.35, 6.8, 1.4); P(4.95, 7.1, 1.65);
-  mark('Back over the frame gate', 4.8, 7.5, 1.8);                            // 5  de vuelta por encima de la barra
-  // el giro largo es el del lado de las puertas: sube hasta mirar los tres huecos desde arriba y baja recto al del oeste
-  P(4.7, 8.15, 1.9); P(4.78, 8.8, 1.9); P(5.05, 9.3, 1.82); P(5.4, 9.5, 1.68); P(5.75, 9.3, 1.45); P(5.88, 8.8, 1.1); P(5.85, 8.2, 0.78);
-  fly(FG_W, -1, 'square', 'white', 4.75, 4.7);                                // 6  hueco punteado del oeste, hacia la pared A
-  P(5.8, 6.95, 0.6); P(5.62, 6.45, 0.6); P(5.25, 6.2, 0.6); P(4.95, 6.4, 0.6); P(4.82, 6.9, 0.58);
+  fly(FG_E, -1, 'square', 'green', 2.9, 2.8);                                 // 4  pórtico, hueco punteado del este, hacia la pared A
+  // VISTO a 0,1 s: el gancho es un golpe de medio segundo. Cruza el hueco en diagonal, a los 0,15 s ya va hacia la
+  // pared B pegado a la fila, con el trípode del oeste delante, y a los 0,45 s está encima de la barra, junto a ese
+  // trípode. Con tan poco tiempo no cabe una media vuelta: es UN solo arco a derechas de 0,8 m de radio y 140 grados,
+  // que no se aleja más de medio metro de la fila y sube un metro (unos 2 g a su ritmo).
+  arc(6.24, 7.82, 0.785, -46, -134, 0.78, 1.36, 22);
+  mark('Back over the frame gate', 5.5, 7.55, 1.6, 3.4, 3.3);                 // 5  de vuelta por encima de la barra, junto al trípode del oeste
+  // el lado de las puertas es una horquilla estrecha y lenta: sube sobre la placa 4C, se para casi arriba, a unos 2 m
+  // de la fila, mirando los tres huecos desde lo alto. VISTO a 0,1 s: de ahí se deja caer casi en el sitio hasta la
+  // altura de la barra y aún más abajo, sin acercarse (medio segundo viendo los tres huecos igual de anchos, desde
+  // 1,6 o 2 m), y entra de un tirón por el hueco del oeste. En otra vuelta entra sin esa espera: es cosa de cada vuelta.
+  P(5.3, 8.5, 1.84); P(5.32, 9.2, 1.92);
+  mark('Top of the hairpin on the door side, looking down at the row', 5.55, 9.42, 1.9, 3.85, 3.75);
+  T(5.8, 9.5, 1.05, 4.25, 4.2); T(5.83, 9.2, 0.8, 4.45, 4.38); T(5.83, 8.5, 0.62, 4.7, 4.6);
+  fly(FG_W, -1, 'square', 'white', 4.87, 4.82);                                // 6  hueco punteado del oeste, hacia la pared A
+  P(5.82, 7.1, 0.58); arc(5.27, 6.72, 0.55, 0, -180, 0.58, 0.58); P(4.73, 7.05, 0.58);
   fly(FG_B, 1, 'square', 'blue', 5.7, 6.2);                                   // 7  hueco azul, hacia las puertas
-  P(4.62, 8.0, 0.7); P(4.9, 8.9, 0.8); P(5.6, 9.8, 0.85); P(6.25, 10.6, 0.85); P(6.55, 11.4, 0.82); P(6.35, 12.1, 0.75); P(5.8, 12.4, 0.68); P(5.1, 12.3, 0.64);   // entre los postes sueltos
-  fly(BR2, 1, 'ring', 'blue', 8.25, 8.65);                                    // 8  aro azul bajo, hacia la pared B
-  // a lo largo de las mesas de los pilotos hacia la escalera, bajo y deprisa
-  P(3.65, 11.95, 0.66); P(3.1, 11.4, 0.7); P(3.0, 10.6, 0.74); P(2.9, 9.6, 0.78); P(2.4, 8.4, 0.82); P(1.5, 7.1, 0.84); P(0.8, 6.05, 0.85);
-  // LA ESCALERA: tres huecos distintos, subiendo, con dos vueltas a izquierdas al cordón iluminado. Cada vuelta es un
+  // entre los postes sueltos, abriéndose hacia dentro del hangar, y media vuelta a izquierdas alrededor del poste del
+  // pivote: al acabarla el poste queda delante y el aro bajo asoma por su derecha
+  P(4.62, 8.0, 0.7); P(4.95, 8.9, 0.8); P(5.75, 9.75, 0.85); P(6.6, 10.4, 0.88); P(7.25, 11.05, 0.88); P(7.5, 11.75, 0.85);
+  mark('Left turn round the lit pole before the low ring', 7.2, 12.32, 0.8, 7.3, 7.75);   // 8  el poste, justo delante
+  P(6.5, 12.5, 0.72); P(5.7, 12.4, 0.66); P(5.0, 12.25, 0.63);
+  fly(BR2, 1, 'ring', 'blue', 8.25, 8.65);                                    // 9  aro azul bajo, hacia la pared B
+  // a lo largo de las mesas de los pilotos hacia la escalera, subiendo deprisa hasta el hueco de arriba
+  P(3.65, 11.95, 0.68); P(3.1, 11.4, 0.8); P(3.0, 10.6, 1.0); P(2.9, 9.6, 1.3); P(2.4, 8.4, 1.7); P(1.5, 7.1, 2.1); P(0.8, 6.05, 2.38);
+  // LA ESCALERA: tres huecos distintos, bajando, con dos vueltas a izquierdas al cordón iluminado. Cada vuelta es un
   // óvalo largo a lo largo de la pared, para llegar a cada hueco casi de frente.
   var HOLES = LADDER_UP ? [G_LOW, G_MID, G_TOP] : [G_TOP, G_MID, G_LOW];
   var LCX = 1.15, LAE = 0.6, LB = 1.1;   // centro del óvalo en x, semieje hacia la nave y semieje a lo largo de la pared
@@ -482,21 +518,42 @@ function buildMdcR3() {
   fly(PR, 1, 'ring', 'orange', 15.45, 15.15);                                 // 14 aro naranja
   P(5.2, 1.4, 0.97); P(5.8, 1.05, 1.0); P(6.5, 0.76, 1.0);
   fly(G_BAN, 1, 'window', 'none');                                            // 15 por detrás de la lona
-  P(9.3, 0.72, 1.0); P(10.4, 0.75, 1.1); P(11.2, 1.1, 1.3); P(11.55, 1.8, 1.45); P(11.1, 2.25, 1.52);   // sale ancho por el final de la lona
+  P(9.3, 0.72, 1.0); arc(10.7, 1.53, 0.8, -90, 82, 1.12, 1.52);   // sale ancho por el final de la lona
   fly(GR, 1, 'ring', 'green', 17.6, 17.1);                                    // 16 aro verde, casi de frente
-  P(9.2, 2.65, 1.55); P(8.3, 3.45, 1.6); P(7.4, 4.5, 1.6); P(6.4, 5.25, 1.6); P(4.8, 5.32, 1.62); P(3.4, 5.2, 1.62);   // bandera a la izquierda, panal a la derecha
-  mark('Over the small white arch', 2.52, 5.05, 1.6);                         // 17 por encima del arco pequeño
-  P(1.9, 4.95, 1.38); P(1.4, 4.7, 1.1); P(1.15, 4.25, 0.85); P(1.3, 3.8, 0.68); P(1.75, 3.85, 0.6);   // lágrima a izquierdas, cayendo, sin llegar a la escalera
-  fly(WA, 1, 'arch', 'white', 19.85, 19.4);                                   // 18 y a través, alejándose de la pared B
-  P(4.5, 5.3, 0.9); P(6.3, 5.32, 1.0); P(8.5, 5.0, 1.25); P(10.2, 4.6, 1.55); P(11.2, 4.2, 1.8);   // por el lado del aro azul y blanco
-  mark('Over the pixel arch', 12.0, 4.0, 1.9);                                // 19 por encima del arco de píxeles
-  P(13.0, 4.4, 1.85); P(13.8, 4.7, 1.6); P(14.4, 4.55, 1.3); P(14.65, 4.1, 1.0); P(14.3, 3.68, 0.82); P(13.6, 3.72, 0.75); P(12.9, 3.72, 0.72);   // media vuelta ancha a derechas, cayendo
+  P(9.2, 2.65, 1.55); P(8.3, 3.45, 1.6); P(7.4, 4.5, 1.6); P(6.4, 5.3, 1.6); P(4.8, 5.6, 1.62); P(3.4, 5.72, 1.62);   // bandera a la izquierda, panal a la derecha
+  mark('Over the small white arch', 2.52, 5.8, 1.58);                        // 17 por encima del arco pequeño, sobre su pie del lado de las puertas
+  // VISTO: pasa por encima y sigue hasta casi la escalera; allí media vuelta a izquierdas, cayendo en picado, y sale
+  // de frente por el arco
+  arc(1.8, 5.34, 0.55, 90, 270, 1.42, 0.62);
+  fly(WA, 1, 'arch', 'white', 19.85, 19.4);                                   // 18 y a través, hacia dentro del hangar
+  // recto, con la bandera a la derecha y la pared A después también a la derecha
+  // VISTO a 0,1 s: sale despacio de la horquilla, el mástil de la bandera queda de través a la derecha casi 1 s después
+  // del arco, muy cerca (a 0,5 o 0,6 m, DEDUCIDO de su tamaño en la imagen; el panal, justo debajo a la izquierda), y
+  // de ahí acelera hasta pasar sobre el arco de píxeles. En la vuelta 2 ese tiempo no se leyó (a ojo).
+  P(4.5, 4.88, 0.85);
+  mark('Feather flag abeam on the right, heading into the hangar', 6.15, 4.75, 1.0, 20.83, 20.2);
+  P(8.5, 4.9, 1.28); P(10.3, 4.55, 1.6); P(11.2, 4.2, 1.8);
+  mark('Over the pixel arch', 12.0, 4.0, 1.9, 21.55, 20.9);                  // 19 por encima del arco de píxeles
+  // gira sobre sí mismo encima del arco, frena a unos 2 m de él ya mirando a la pared B, y baja: media vuelta corta
+  // y lenta a derechas. En la vuelta 2 estos tiempos no se leyeron: son los de la 1 encogidos a su tramo (a ojo).
+  P(13.1, 4.22, 1.78); T(13.85, 4.2, 1.5, 21.95, 21.24); P(13.98, 3.92, 1.22); T(13.75, 3.68, 0.98, 22.25, 21.5); P(12.9, 3.6, 0.76);
   fly(GA, 1, 'arch', 'blue', 22.7, 21.9);                                     // 20 arco de píxeles, hacia la lona
-  P(10.8, 3.2, 0.82); P(9.6, 2.95, 0.9); P(8.5, 2.9, 0.9); P(6.9, 2.82, 0.9); P(5.75, 3.05, 0.9);   // por delante de la lona
-  round(FLAG, 5.12, 4.0, 0.9, 'right', 'white');                              // 21 alrededor de la bandera
-  P(5.15, 4.75, 0.92); P(5.6, 5.2, 0.97); P(6.6, 5.32, 1.02); P(8.5, 5.7, 1.2);
+  P(10.8, 3.2, 0.82); P(9.6, 2.95, 0.9); P(8.5, 2.9, 0.9); P(6.9, 2.82, 0.9); P(5.9, 3.1, 0.9);   // por delante de la lona
+  // VISTO a 0,1 s en dos vueltas: rápido por la recta, y la bandera no se rodea ceñida. El mástil pasa de través a la
+  // derecha, a menos de un metro, 0,95 s después del arco; él sigue de largo frenando hacia la pared B, se queda a
+  // unos 2 m del mástil mirándolo de frente (la bandera en el centro de la imagen, la lona detrás a su derecha) y
+  // vuelve hacia dentro del hangar con ella delante: el mástil pasa OTRA vez por la derecha, pegado, 1,2 s después de
+  // la primera. Es una horquilla que se pasa de largo, de un palmo de ancho, no un giro alrededor del mástil.
+  // Distancias DEDUCIDAS del tamaño de la bandera en la imagen. Los tiempos de la vuelta 2 son los de la 1 llevados
+  // a su tramo (a ojo).
+  round(FLAG, 5.3, 3.95, 0.9, 'right', 'white', 23.65, 22.93);                 // 21 la bandera, primera pasada, hacia las puertas
+  P(4.6, 4.42, 0.9);
+  mark('Overshoot past the feather flag, turning back to face it', 3.95, 4.7, 0.9, 24.05, 23.33);
+  T(4.9, 4.8, 0.95, 24.5, 23.79);
+  mark('Feather flag abeam on the right again, heading into the hangar', 6.15, 4.75, 1.0, 24.82, 24.11);
+  P(8.5, 5.62, 1.2);
   fly(BR1, 1, 'ring', 'blue', 25.6, 24.9);                                    // 22 aro azul y blanco
-  P(11.2, 6.5, 1.5); P(12.0, 6.85, 1.75); P(12.45, 7.5, 2.0); P(12.1, 8.12, 2.15); P(11.2, 8.2, 2.2); P(10.2, 8.08, 2.2);   // media vuelta ancha a izquierdas, subiendo
+  arc(11.4, 7.27, 0.82, -90, 90, 1.5, 2.2); P(10.3, 8.07, 2.2);   // media vuelta ancha a izquierdas, subiendo
   fly(HEX1, 1, 'hex', 'white', 27.05, 26.0);                                  // 23 hexágono alto, hacia la pared B
   P(8.0, 8.15, 2.15); P(6.6, 8.4, 2.08); P(5.3, 8.7, 2.0); P(4.35, 9.1, 1.97); P(3.85, 9.7, 1.95);
   fly(HEXA, 1, 'hex', 'red', 28.85, 27.55, { dx: -0.07 });                                   // 24
@@ -507,12 +564,12 @@ function buildMdcR3() {
   // con el mástil a la derecha. No pasa otra vez por el hexágono: va por debajo. El simulador cuenta un poste que va
   // justo detrás de un hueco en su mismo sitio por el lado al que se vuelve, así que la pasada que cuenta es la del
   // lado de la nave, hacia la pared A; el paso de después, ya hacia las puertas, es una fila que no cuenta.
-  P(3.85, 15.15, 1.8); P(4.35, 15.2, 1.6); P(4.7, 14.75, 1.4);
-  round(MAST, 4.72, 14.15, 1.2, 'right', 'purple');                            // 27 vuelta entera al mástil del tercer hexágono
-  P(4.5, 13.55, 1.05); P(3.9, 13.3, 0.95); P(3.3, 13.5, 0.9); P(3.02, 14.0, 0.9);
+  arc(4.25, 14.98, 0.63, 180, 0, 1.88, 1.4);
+  round(MAST, 4.88, 14.3, 1.2, 'right', 'purple');                             // 27 vuelta entera al mástil del tercer hexágono
+  arc(3.94, 13.95, 0.94, 0, -180, 1.1, 0.9);
   mark('Under the third hexagon, its mast on the right', 3.0, 14.61, 0.9, 31.2, 30.9);   // 28 otra vez hacia las puertas
   P(3.1, 15.3, 0.95); P(3.4, 16.2, 1.0); P(4.1, 16.7, 1.0);
-  mark('Final turn in front of the pilots', 5.3, 16.75, 1.0);                 // 29 media vuelta a derechas ante los pilotos
+  mark('Final turn in front of the pilots', 5.3, 16.75, 1.0);                 // 30 media vuelta a derechas ante los pilotos, los tres postes a la derecha
   P(6.5, 16.5, 1.0); P(7.3, 15.9, 0.95); P(7.9, 15.0, 0.85); P(8.3, 14.2, 0.75);
 
   // ---- la cuerda roja de led del suelo -----------------------------------------------------------------------------
