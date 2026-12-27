@@ -3,7 +3,7 @@
 // contador de puertas del simulador (mdc/tools/fly_race.js) y saca fotos desde la línea y desde fuera.
 //
 //   node mdc/mdc-2026-r1-driftmonkeys/tools/mirar.mjs --out <carpeta>      las fotos van ahí (fuera del repositorio)
-//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,1 a 58,5) en vez de los de serie
+//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,1 a 80,5) en vez de los de serie
 //   ... --graficos medium          low (de serie), medium o high: el navegador dibuja sin tarjeta gráfica y va lento
 //   ... --sin-fotos                solo el contador de puertas
 //
@@ -54,13 +54,16 @@ const VISTAS = [
   ['desde-la-otra-pared', [14, 19.6, 3.0], [14, 6, 2], 85],
   ['salida', [23.6, 5.5, 1.6], [13.5, 5.0, 1.2], 70],
   ['chicane-y-pales', [12.0, 7.0, 1.7], [5.0, 4.6, 1.5], 75],
-  ['esquina-del-mural', [7.5, 6.5, 2.4], [2.2, 3.0, 2.9], 75],
+  ['esquina-del-mural', [7.5, 6.5, 2.4], [2.2, 2.0, 3.0], 75],
+  ['par-rosa-y-tarima', [13.5, 7.5, 3.2], [8.5, 3.0, 4.2], 75],
   ['cercha-del-medio', [20.5, 10.2, 5.0], [14.25, 10.2, 6.3], 75],
-  ['cubo-torre-y-par-morado', [21.5, 14.5, 2.6], [15.8, 18.4, 2.8], 75],
+  ['cubo-torre-y-par-morado', [21.5, 14.5, 2.6], [15.3, 18.3, 2.9], 75],
   ['hexagonos', [14.5, 12.0, 1.6], [8.0, 13.5, 0.9], 75],
+  ['hexagono-del-medio', [9.0, 11.6, 1.5], [20.0, 17.0, 1.0], 70],
+  ['hexagono-del-testero-b', [12.5, 16.6, 1.6], [4.5, 14.4, 0.9], 70],
   ['testero-a-por-el-suelo', [17.5, 13.0, 1.6], [24.5, 15.5, 1.0], 80],
 ];
-const SEGUNDOS = arg('t', '0.3,1.2,2.2,3.2,4.2,5.2,6.2,7.4,8.6,9.8,11,12.2,13.4,14.6,15.8,17,18.2,19.4,20.6,21.8,23,24.2,25.4,26.6,27.8,29,30.2').split(',').map(Number);
+const SEGUNDOS = arg('t', '0.3,1.4,2.6,4,5.4,6.8,8.2,9.6,11,12.4,13.8,15.2,16.6,18,19.4,20.8,22.2,23.6,25,26.4,27.8,29.2,30.6,32,33.4,34.8,36.2,37.6,39,40.4').split(',').map(Number);
 
 const p = await openPage({ root: RAIZ, width: 1040, height: 800, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, QUIETA, AJUSTES, SIENTA] });
 let mal = 0;

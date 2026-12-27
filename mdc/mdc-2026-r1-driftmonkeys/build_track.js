@@ -4,15 +4,20 @@
 //
 // EL ORDEN DE LAS PUERTAS NO ESTÁ CONFIRMADO. De esta prueba no hay ningún vídeo de una vuelta entera: solo un
 // resumen público hecho de planos de medio segundo a dos segundos y medio. El orden está compuesto de trozos:
-//   - VISTO en un plano de a bordo sin cortes: arco, los dos postes de la chicane, rampa de palés con el cuadro
-//     azul y el cuadro verde de la esquina (1 a 5); par verde ida y vuelta y doble azul ida y vuelta (9 a 12).
-//   - VISTO suelto, con su sitio en la vuelta sacado del reloj de la retransmisión y de los tiempos de FPVScores:
-//     par rosa (6 y 7), cubo amarillo (15), hexágono suelto y poste del testero B (19 y 20), pareja de hexágonos
-//     (21), aro verde y arco (25 y 1).
-//   - SUPUESTO, sin ningún paso en vídeo: el aro cian (8), la espiral y su sentido (13 y 14), la torre de hexágonos
-//     y cuál de sus celdas (16), el orden entre torre y par morado y la vuelta por el morado (17 y 18). Los tres
-//     aros de pie del testero A (22 a 24) salen de la cuerda led del suelo.
-//   - El aro cian del lado de la otra pared se ve y no se ha podido atar a la vuelta: está puesto y no cuenta.
+//   - VISTO en un plano de a bordo o de la retransmisión sin cortes: arco, los dos postes de la chicane, rampa de
+//     palés con el cuadro azul (1 a 4); cuadro verde y par rosa (5 a 7); del par rosa DIRECTO al par verde, pasando
+//     por debajo y al lado del aro cian, que NO se pasa; par verde ida y vuelta y doble azul (8 a 11); hexágono del
+//     testero B y su poste (18 y 19); aro verde y arco (25 y 1).
+//   - VISTO suelto, con su sitio en la vuelta sacado del reloj de la retransmisión y de los tiempos de FPVScores, o
+//     de lo que se ve delante al salir de otra pieza: cubo amarillo (14), pareja de hexágonos (20) y hexágono del
+//     medio (21).
+//   - SUPUESTO, sin ningún paso en vídeo que lo ate a la vuelta: la espiral y su sentido (12 y 13), la torre de
+//     hexágonos y cuál de sus celdas (15), el sitio del par morado en la vuelta y su aro de vuelta (16 y 17). Los
+//     tres aros de pie del testero A (22 a 24) salen de la cuerda led del suelo.
+//   - El par cian se ve en todas las vistas generales y en ningún plano se pasa: está puesto y no cuenta.
+//   - EL OTRO ORDEN que casa con lo visto para el tramo flojo (12 a 17): doble azul, espiral, subir dando la vuelta
+//     hasta el aro morado de la pared (hacia el testero A), media vuelta a derechas, picar por el cubo (hacia el
+//     mural), torre, hexágono del testero B. En ese orden el aro morado del lado de la nave no se pasa nunca.
 // DUDA marca cada cosa floja en su sitio.
 //
 // De dónde sale lo demás (las lecturas no están en el repositorio; las guarda quien hizo el circuito):
@@ -21,9 +26,10 @@
 //     de lo colgado son lo más flojo: dependen del alto del alero, que es una suposición (6,5 m). Lo que se ha
 //     movido dentro de ese margen para que la línea se pueda volar se dice en cada pieza.
 //   - La línea ENTRE piezas está puesta a mano. Sus tiempos NO son leídos: los pone un modelo de ritmo (frena en
-//     las curvas según su radio, acelera en las rectas) y luego cada vuelta se estira para que dure lo que duró una
-//     de verdad: la carrera más rápida de la prueba en FPVScores («E Round 1», el ganador: salida 1,685 s, primera
-//     vuelta 28,757 s y segunda 27,823 s). CLOCK compara con las pocas marcas de reloj que da el resumen.
+//     las curvas según su radio, acelera en las rectas) y luego cada vuelta se ajusta para que dure lo que duró una
+//     de verdad: una carrera de la mitad de la tabla en FPVScores («C Round 4», el ganador: salida 1,872 s, primera
+//     vuelta 39,359 s y segunda 39,000 s; la mediana de todas las vueltas de carrera de la prueba es 39,3 s). CLOCK
+//     compara con las pocas marcas de reloj que da el resumen.
 //
 // Marco del documento: el de mdc/driftmonkeys/hall.js. Origen en la esquina del testero del mural (B, x = 0) con la
 // pared de la tarima (y = 0); x hacia el testero de la persiana (A, 28,5); y hacia la otra pared larga (20,5).
@@ -42,6 +48,12 @@
 function buildMdcR1() {
   var PI = Math.PI, N_ = PI / 2, S_ = -PI / 2, W_ = PI, E_ = 0;
   var K = dmKit(), H = dmHall(K, { night: false });
+  // Lo que la nave compartida trae y aquel día se veía de otra manera se quita aquí por su nombre y se pone lo de
+  // esta prueba más abajo (la nave es de las dos pruebas y no se toca desde esta).
+  (function () {
+    var fuera = { 'Tall black wall panel': 1 }, q;
+    for (q = K.els.length - 1; q >= 0; q--) if (fuera[K.els[q].name]) K.els.splice(q, 1);
+  })();
   var els = K.els, seq = K.seq, add = K.add, box = K.box, seg = K.seg, rope = K.rope, ring = K.ring, banner = K.banner, tbl = K.tbl, chair = K.chair, person = K.person;
   var led = K.led, ap = K.ap, ledPole = K.ledPole, centreZ = K.centreZ, r = K.r, ext = K.ext;
   var dir = function (dx, dy) { return Math.atan2(dy, dx); };
@@ -99,68 +111,78 @@ function buildMdcR1() {
   banner('Cloth banner on the pallet stack', 6.2, 4.37, 0.05, 2.2, 0.8, 0, '#f1f1ee');
   var BS = add('gate', 'Blue dotted square on the pallet ramp', 5.4, 5.0, 0.9, dir(-1, -0.42), { levels: 1, sillH: 0.15, clearW: 1.0, clearH: 1.0, levelPitch: 1.04 }, led(BLUE, { dotted: true, tube: 0.02 }));
   ledPole('LED pole on the pallet stack', 5.78, 4.48, 0.9, 1.5, WHITEL, { decor: true });
-  // 5. Cuadro verde de puntos colgado en la esquina del testero B con la pared de la tarima: se pasa hacia la
-  // esquina y se gira fuerte a izquierdas, subiendo por encima de la tarima.
-  var GS = hung('gate', 'Green dotted square in the corner', 2.6, 3.4, 2.8, dir(-1, -1), 1.2, 1.2, GREEN);
-  // 6 y 7. Par rosa: dos aros de puntos en una barra corta que cuelga de un palo rojo de la segunda cercha. Se pasa
-  // uno alejándose de la tarima y, tras media vuelta a derechas, el otro de vuelta.
-  // DUDA: cuál de los dos va primero es la lectura de un solo plano.
-  var PA = hung('hoop', 'Pink pair, End B side ring', 8.8, 4.5, 4.5, N_, 1.2, 1.2, PINK, { noStrap: true });
-  var PB = hung('hoop', 'Pink pair, End A side ring', 10.3, 4.5, 4.5, S_, 1.2, 1.2, PINK, { noStrap: true });
-  seg('Pink pair bar', [8.1, 4.5, 5.14], [11.0, 4.5, 5.14], 0.04, { color: DARK });
-  seg('Pink pair pole', [H.TRUSS_X[1], 4.5, 5.14], [H.TRUSS_X[1], 4.5, H.EAVE - 0.1], 0.05, { color: '#b3221f' });
-  // 8. Par cian: dos aros en los extremos de un tubo de cobre colgado bajo la cercha del medio. SUPUESTO: el del
-  // lado de la tarima se pasa hacia el testero A, de camino del par rosa al par verde. No hay ningún paso en vídeo.
+  // 5. Cuadro verde de puntos colgado sobre la tarima, junto a la pared, un poco antes de la esquina del testero B:
+  // se pasa HACIA LA PARED de la tarima (visto a bordo, con el testero B a la derecha) y se gira fuerte a izquierdas,
+  // siguiendo por encima de la tarima hacia el testero A. DUDA: sitio y altura a ojo (unos 2,7 m sobre la tarima).
+  var GS = hung('gate', 'Green dotted square over the platform', 2.5, 2.0, 3.2, S_, 1.2, 1.2, GREEN);
+  // 6 y 7. Par rosa: dos aros de puntos en una barra corta que cuelga de un palo rojo de la segunda cercha, sobre el
+  // borde de la tarima. Se pasa el del lado del mural alejándose de la tarima (visto) y, tras media vuelta a
+  // derechas, el otro de vuelta (visto llegar, no pasar). DUDA: aros de 1 m separados 2 m (se ven de unos 0,9).
+  var PA = hung('hoop', 'Pink pair, End B side ring', 8.5, 3.8, 4.5, N_, 1.0, 1.0, PINK, { noStrap: true });
+  var PB = hung('hoop', 'Pink pair, End A side ring', 10.5, 3.8, 4.5, S_, 1.0, 1.0, PINK, { noStrap: true });
+  seg('Pink pair bar', [7.9, 3.8, 5.04], [11.1, 3.8, 5.04], 0.04, { color: DARK });
+  seg('Pink pair pole', [H.TRUSS_X[1], 3.8, 5.04], [H.TRUSS_X[1], 3.8, H.EAVE - 0.1], 0.05, { color: '#b3221f' });
+  // Par cian: dos aros en los extremos de un tubo de cobre colgado bajo la cercha del medio. NO ESTÁ EN LA VUELTA:
+  // en el único plano sin cortes que va del par rosa al par verde el piloto pasa por debajo y al lado del aro del
+  // lado de la tarima, y del par verde al doble azul se pasa por encima. Ningún plano enseña pasar ninguno de los
+  // dos. Están puestos y no cuentan. DUDA: puede que se pasaran en otro punto de la vuelta que el vídeo no enseña.
   var MX = H.TRUSS_X[2];
-  var CD = hung('hoop', 'Cyan pair, drivers side ring', MX, 8.75, 4.7, E_, 1.3, 1.3, CYAN, { noStrap: true });
-  // El otro aro del par: se ve en todas las vistas y no se ha podido atar a la vuelta. DUDA: casi seguro se pasaba.
-  hung('hoop', 'Cyan pair, far side ring (not in the lap as read)', MX, 11.75, 4.7, E_, 1.3, 1.3, CYAN, { noStrap: true, decor: true });
+  hung('hoop', 'Cyan pair, drivers side ring (not in the lap)', MX, 8.75, 4.7, E_, 1.3, 1.3, CYAN, { noStrap: true, decor: true });
+  hung('hoop', 'Cyan pair, far side ring (not in the lap)', MX, 11.75, 4.7, E_, 1.3, 1.3, CYAN, { noStrap: true, decor: true });
   seg('Cyan pair pipe', [MX, 8.0, 5.4], [MX, 12.5, 5.4], 0.04, { color: '#b87333' });
-  H.hang('Cyan pair pipe (strap)', MX, 8.3, 5.42); H.hang('Cyan pair pipe (strap)', MX, 12.2, 5.42);
-  // 9 y 10. Par verde: dos aros en una barra justo bajo la cuarta cercha. El del lado de la tarima hacia el testero
+  seg('Cyan pair pipe (hanger)', [MX, 10.25, 5.4], [MX, 10.25, H.EAVE - 0.1], 0.04, { color: '#b87333' });
+  // 8 y 9. Par verde: dos aros en una barra justo bajo la cuarta cercha. El del lado de la tarima hacia el testero
   // A, giro en redondo a izquierdas y el otro de vuelta.
   var GX = H.TRUSS_X[3];
   var G1 = hung('hoop', 'Green pair, drivers side ring', GX, 8.4, 5.65, E_, 1.3, 1.3, GREEN, { noStrap: true });
   var G2 = hung('hoop', 'Green pair, far side ring', GX, 11.0, 5.65, W_, 1.3, 1.3, GREEN, { noStrap: true });
   seg('Green pair bar', [GX, 7.6, 6.34], [GX, 11.8, 6.34], 0.03, { color: DARK });
-  // 11 y 12. Doble azul: dos aros que se tocan DENTRO de la cercha del medio, uno a cada lado del montante central.
+  // 10 y 11. Doble azul: dos aros que se tocan DENTRO de la cercha del medio, uno a cada lado del montante central.
   // Se llega subiendo desde el par verde por encima del par cian; el del lado de la otra pared hacia el mural, media
   // vuelta cerrada a izquierdas y el otro de vuelta.
   // DUDA: de 1,2 m y a 7,15 m (la lectura da 1,4 y 7,3): es lo que cabe entre el cordón, el montante y la diagonal
   // de la cercha dibujada. Podría estar una cercha más hacia el mural.
   var BF = hung('hoop', 'Blue double, far side ring', MX, 10.9, 7.15, W_, 1.2, 1.2, BLUE, { noStrap: true });
   var BD = hung('hoop', 'Blue double, drivers side ring', MX, 9.6, 7.15, E_, 1.2, 1.2, BLUE, { noStrap: true });
-  // 13 y 14. Espiral naranja: una hélice de cuatro vueltas de 1 m colgada bajo la primera cercha desde el testero
-  // A, con el eje a lo ancho. Cuentan su primera y su última espira.
-  // SUPUESTO: que se pase aquí y en este sentido (hacia la otra pared). En la prueba 2 se leyó al revés.
-  // DUDA: a 5,8 m; en la prueba 2 la misma espiral se leyó a 4 m.
-  var SPX = H.TRUSS_X[4], SPY0 = 7.2, SPY1 = 10.8, SPZ = 5.8, SPD = 1.0;
+  // 12 y 13. Espiral naranja: una hélice de cinco vueltas de 1,2 m colgada de una viga de acero rojo anaranjado
+  // bajo la primera cercha desde el testero A, con el eje a lo ancho. Cuentan su primera y su última espira.
+  // SUPUESTO: que se pase aquí y en este sentido (hacia la otra pared): es como la pasa el dron de cámara del
+  // resumen, y queda justo delante al salir del doble azul. En la prueba 2 se leyó al revés.
+  // DUDA: a 5,6 m; en la prueba 2 la misma espiral se leyó a 4 m.
+  var SPX = H.TRUSS_X[4], SPY0 = 7.2, SPY1 = 10.8, SPZ = 5.6, SPD = 1.2;
   var SPA = hung('hoop', 'Orange spiral, first turn', SPX, SPY0, SPZ, N_, SPD, SPD, ORANGE, { noStrap: true });
   var SPB = hung('hoop', 'Orange spiral, last turn', SPX, SPY1, SPZ, N_, SPD, SPD, ORANGE, { noStrap: true });
   (function () {
-    var TURNS = 4, NS = 12, ps = [], q;
+    var TURNS = 5, NS = 12, ps = [], q;
     for (q = 0; q <= TURNS * NS; q++) {
       var a = 2 * PI * q / NS, u = q / (TURNS * NS);
       ps.push([SPX + (SPD / 2 + 0.03) * Math.cos(a), SPY0 + (SPY1 - SPY0) * u, SPZ + (SPD / 2 + 0.03) * Math.sin(a)]);
     }
     rope('Orange spiral (helix)', ps, ORANGE, 1.4, 0.03);
-    H.hang('Orange spiral (strap)', SPX, (SPY0 + SPY1) / 2, SPZ + SPD / 2 + 0.05);
+    var top = SPZ + SPD / 2 + 0.06;
+    box('Orange spiral (steel beam)', SPX - 0.05, SPX + 0.05, SPY0 - 0.5, SPY1 + 0.5, top, top + 0.12, { color: '#d2451e', solid: false });
   })();
-  // 15. Cubo amarillo: armazón de barras de puntos de 2,2 m colgado junto al panel negro de la otra pared. Se
-  // atraviesa picando hacia el mural: se entra alto por la cara del testero A y se sale bajo. Cuenta la cara de
-  // entrada. Su sitio a media vuelta sale de dos marcas de reloj.
-  var QX = 17.8, QY = 18.4, QZ = 2.9, QS = 2.2, QH = QS / 2;
+  // 14. Cubo amarillo: armazón de barras de puntos de 2,2 m subido en cuatro pies negros de foco con sus travesaños,
+  // delante del panel negro de la otra pared, con el fondo a unos 2 m. Se atraviesa hacia el mural (visto dos veces):
+  // se entra por la cara del testero A y se sale algo más bajo. Cuenta la cara de entrada. Su sitio en la vuelta
+  // sale de dos marcas de reloj. DUDA: su sitio a lo largo (más o menos 2 m).
+  var QX = 17.2, QY = 18.4, QZ = 3.0, QS = 2.2, QH = QS / 2;
   var QA = hung('gate', 'Yellow cube (entry face)', QX + QH, QY, QZ, W_, QS, QS, YELLOW, { noStrap: true });
   hung('gate', 'Yellow cube (exit face)', QX - QH, QY, QZ, W_, QS, QS, YELLOW, { noStrap: true, decor: true });
   [[-1, -1], [-1, 1], [1, -1], [1, 1]].forEach(function (c) {
     var by = QY + c[0] * QH, bz = QZ + c[1] * QH;
     box('Yellow cube (bar)', QX - QH, QX + QH, by - 0.02, by + 0.02, bz - 0.02, bz + 0.02, { color: YELLOW, emissive: YELLOW, glow: 1.2 });
-    if (c[1] > 0) { H.hang('Yellow cube (strap)', QX - QH, by, bz + 0.03); H.hang('Yellow cube (strap)', QX + QH, by, bz + 0.03); }
+    // los pies: uno en cada esquina, por fuera del armazón, hasta su travesaño de arriba
+    var sx = QX + c[1] * (QH + 0.06), sy = QY + c[0] * (QH + 0.06);
+    box('Yellow cube (light stand)', sx - 0.025, sx + 0.025, sy - 0.025, sy + 0.025, 0, QZ + QH + 0.1, { color: '#17181b' });
+    seg('Yellow cube (light stand foot)', [sx - 0.35, sy, 0.02], [sx + 0.35, sy, 0.02], 0.03, { color: '#17181b' });
+    if (c[1] > 0) seg('Yellow cube (stand top bar)', [QX - QH - 0.06, sy, QZ + QH + 0.09], [QX + QH + 0.06, sy, QZ + QH + 0.09], 0.04, { color: '#17181b' });
   });
-  // 16. Torre de hexágonos: tres celdas de puntos en un mástil de 3,2 m, sobre una isla de estera marrón.
-  // SUPUESTO: que se pase la celda de abajo, hacia el mural, justo tras el cubo. No se ve qué celda ni en qué
-  // sentido. DUDA: está 1,3 m más hacia el mural que en la lectura, para que quepa la bajada desde el cubo.
-  var TWX = 14.3, TWY = 18.35, TWYAW = dir(-1, -0.3), HXW = 1.3, HXH = 1.126;
+  // 15. Torre de hexágonos: tres celdas de puntos en un mástil de 3,2 m con base redonda, sobre un montículo de
+  // papel marrón. SUPUESTO: que se pase, que sea la celda de abajo y hacia el mural, justo tras el cubo. No se ve
+  // qué celda ni en qué sentido; sí que desde dentro del cubo queda delante, abajo y a la izquierda.
+  // DUDA: está 1,8 m más hacia el mural que en la lectura, para que quepa la bajada desde el cubo.
+  var TWX = 13.8, TWY = 18.1, TWYAW = dir(-1, -0.3), HXW = 1.3, HXH = 1.126;
   var TWU = [-Math.sin(TWYAW), Math.cos(TWYAW)];
   box('Brown mat island', TWX - 1.3, TWX + 1.3, TWY - 1.5, TWY + 1.2, 0, 0.012, { color: '#7a5a3c', solid: false });
   box('Hexagon tower mast', TWX - 0.03, TWX + 0.03, TWY - 0.03, TWY + 0.03, 0, 3.2, { color: DARK });
@@ -168,36 +190,56 @@ function buildMdcR1() {
   var TW = hung('hexGate', 'Hexagon tower, lowest cell', TWX + 0.8 * TWU[0], TWY + 0.8 * TWU[1], 1.15, TWYAW, HXW, HXH, REDL, { noStrap: true });
   hung('hexGate', 'Hexagon tower, upper cell', TWX + 0.8 * TWU[0], TWY + 0.8 * TWU[1], 2.4, TWYAW, HXW, HXH, PINK, { noStrap: true, decor: true });
   hung('hexGate', 'Hexagon tower, side cell', TWX - 0.8 * TWU[0], TWY - 0.8 * TWU[1], 1.8, TWYAW, HXW, HXH, REDL, { noStrap: true, decor: true });
-  // 17 y 18. Par morado: dos aros en una barra que sale de la otra pared, por encima del cubo y de la torre. El de
-  // la pared hacia el testero A (visto una vez, a un piloto lento), media vuelta a derechas y, SUPUESTO, el otro de
-  // vuelta. DUDA: el orden entre torre y par morado; igual de posible es cubo, morado ida y vuelta, torre.
-  var PW = hung('hoop', 'Purple pair, wall side ring', 17.0, 19.6, 4.8, E_, 1.2, 1.2, PURPLE, { noStrap: true });
-  var PH = hung('hoop', 'Purple pair, hall side ring', 17.0, 17.3, 4.8, W_, 1.2, 1.2, PURPLE, { noStrap: true });
-  seg('Purple pair bar', [17.0, H.FD - 0.02, 5.44], [17.0, 16.6, 5.44], 0.04, { color: DARK });
-  H.hang('Purple pair bar (strap)', 17.0, 16.7, 5.46);
-  // 19. Hexágono suelto sobre su base. DUDA: 1,6 m más hacia el mural que en la lectura: es lo que pide la bajada
-  // desde el par morado (casi 4 m de desnivel).
-  var SH = stood('hexGate', 'Single hexagon on the floor', 10.9, 14.75, 0.95, dir(-0.95, -0.33), 1.2, 1.04, ORANGE);
-  // 20. Poste del testero B: media vuelta ancha a izquierdas por delante de él (el poste queda por fuera).
-  // DUDA: su sitio y por qué lado se deja son flojos; está 1 m más cerca de la pareja de hexágonos que en la lectura.
-  var EP = ledPole('End B pole', 4.25, 13.4, 0, 2.2, '#ffd9a8');
-  ring('LED rope curl at the End B pole', 4.25, 13.4, 0.3, REDL, 10);
-  // 21. Pareja de hexágonos sobre la isla verde del medio, con un bidón con postes led a cada lado: se pasa el del
-  // lado de la tarima, hacia la otra pared y el testero A. El otro no se ha visto pasar.
+  // 16 y 17. Par morado: dos aros en una barra corta que cuelga de UNA varilla de la cubierta, junto a la otra
+  // pared, por encima de la torre y del hexágono del testero B. El de la pared hacia el testero A (visto una vez),
+  // media vuelta a derechas que deja delante los dos aros arriba y el cubo abajo (visto) y, SUPUESTO, el otro aro de
+  // vuelta. DUDA: su sitio en la vuelta. Igual de posible: tras la media vuelta se pica por el cubo (ver arriba).
+  var UX = 15.0;
+  var PW = hung('hoop', 'Purple pair, wall side ring', UX, 19.3, 4.8, E_, 1.2, 1.2, PURPLE, { noStrap: true });
+  var PH = hung('hoop', 'Purple pair, hall side ring', UX, 17.0, 4.8, W_, 1.2, 1.2, PURPLE, { noStrap: true });
+  seg('Purple pair bar', [UX, 16.3, 5.44], [UX, 20.0, 5.44], 0.04, { color: DARK });
+  H.hang('Purple pair bar (hanger rod)', UX, 18.15, 5.46);
+  // 18. Hexágono del testero B: suelto sobre una base, del lado de la otra pared, cerca del mural. La cuerda del
+  // suelo lo atraviesa y sigue hasta el poste. Se pasa hacia el mural (visto). DUDA: sitio, más o menos 1,5 m.
+  var SH = stood('hexGate', 'End B hexagon on the floor', 8.5, 15.6, 0.95, dir(-0.95, -0.3), 1.2, 1.04, ORANGE);
+  box('End B hexagon base plate', 8.2, 8.8, 15.3, 15.9, 0, 0.02, { color: DARK, solid: false });
+  // 19. Poste del testero B, con un rizo de cuerda al pie: se llega enseguida tras el hexágono (unas tres décimas
+  // en el plano) y se gira a izquierdas (visto). DUDA: que el poste quede por fuera del giro.
+  var EP = ledPole('End B pole', 4.2, 14.3, 0, 2.2, '#ffd9a8');
+  ring('LED rope curl at the End B pole', 4.2, 14.3, 0.3, REDL, 10);
+  // 20. Pareja de hexágonos sobre la isla verde del medio, con un tambor de cable gris con un poste led alto a cada
+  // lado: se pasa hacia la otra pared y el testero A (visto). DUDA: cuál de los dos; aquí, el del lado de la tarima.
   var HDYAW = dir(0.85, 0.5), HDU = [-Math.sin(HDYAW), Math.cos(HDYAW)];
   var HD = stood('hexGate', 'Hexagon pair, drivers side hexagon', 9.5, 11.9, 0.95, HDYAW, 1.1, 0.95, WHITEL);
   stood('hexGate', 'Hexagon pair, far side hexagon (not in the lap as read)', 9.5 + 1.2 * HDU[0], 11.9 + 1.2 * HDU[1], 0.95, HDYAW, 1.1, 0.95, PURPLE, { decor: true });
   [[-0.95, GREEN], [1.98, PINK]].forEach(function (c) {
     var x = 9.5 + c[0] * HDU[0], y = 11.9 + c[0] * HDU[1];
-    box('Red and white drum', x - 0.2, x + 0.2, y - 0.2, y + 0.2, 0, 0.5, { color: '#c8322c', solid: false });
-    ledPole('Drum pole by the hexagon pair', x, y, 0, 2.4, c[1], { decor: true });
+    box('Cable drum', x - 0.22, x + 0.22, y - 0.22, y + 0.22, 0, 0.45, { color: '#8d9196', solid: false });
+    ledPole('Drum pole by the hexagon pair', x, y, 0, 2.8, c[1], { decor: true });
   });
+  // La isla redonda de moqueta verde con bordillo rojo y blanco sobre la que está la pareja (solo dibujada).
+  (function () {
+    var cx = 9.5 + 0.6 * HDU[0], cy = 11.9 + 0.6 * HDU[1], R = 1.9, STR = 7, NK = 18, j;
+    for (j = 0; j < STR; j++) {
+      var v = -1 + (2 * j + 1) / STR, half = R * Math.sqrt(1 - v * v);
+      box('Hexagon pair island (carpet)', cx - half, cx + half, cy + R * (v - 1 / STR), cy + R * (v + 1 / STR), 0, 0.012, { color: '#2f8a45', solid: false });
+    }
+    for (j = 0; j < NK; j++) {
+      var b0 = 2 * PI * j / NK, b1 = 2 * PI * (j + 1) / NK;
+      seg('Hexagon pair island (kerb)', [cx + (R + 0.06) * Math.cos(b0), cy + (R + 0.06) * Math.sin(b0), 0.03], [cx + (R + 0.06) * Math.cos(b1), cy + (R + 0.06) * Math.sin(b1), 0.03], 0.06, { color: j % 2 ? '#ecece6' : '#c8322c' });
+    }
+  })();
+  // 21. Hexágono del medio: otro hexágono suelto, sobre un pie corto con base, entre la pareja y el aro cian de
+  // pie. La cuerda del suelo lo atraviesa (visto en tres planos) y al salir de la pareja queda justo delante, con el
+  // aro cian detrás (visto). Se pasa hacia el testero A. DUDA: sitio, más o menos 1,5 m.
+  var MH = stood('hexGate', 'Mid floor hexagon', 14.0, 14.05, 0.95, dir(0.9, 0.43), 1.2, 1.04, GREEN);
+  box('Mid floor hexagon base plate', 13.7, 14.3, 13.75, 14.35, 0, 0.02, { color: DARK, solid: false });
   // 22 a 24. Tres aros grandes de pie en el testero A. De la cuerda led del suelo: no hay ningún plano de a bordo.
   var CR = stood('hoop', 'Cyan floor ring', 20.3, 17.1, 0.95, dir(1, 0.2), 1.6, 1.6, CYAN);
   ledPole('LED pole by the cyan floor ring', 20.5, 15.8, 0, 2.3, WHITEL, { decor: true });
   ring('LED rope ring at the pole', 20.5, 15.8, 0.3, REDL, 10);
   var P1 = stood('hoop', 'Pink floor ring 1 (End A corner)', 23.3, 17.75, 0.95, E_, 1.6, 1.6, PINK);
-  var P2 = stood('hoop', 'Pink floor ring 2 (by race control)', 24.0, 12.5, 0.9, dir(-0.5, -0.87), 1.5, 1.5, PINK);
+  var P2 = stood('hoop', 'Pink floor ring 2 (by race control)', 23.9, 12.5, 0.9, dir(-0.5, -0.87), 1.5, 1.5, PINK);
   // 25. Aro verde junto a los pads: la última pieza antes del arco.
   var GH = stood('hoop', 'Green hoop by the pads', 20.3, 8.3, 0.9, dir(-0.75, -0.65), 1.4, 1.4, GREEN);
 
@@ -207,7 +249,7 @@ function buildMdcR1() {
   banner('Standing banner', 14.8, H.platform.depth + 0.14, 0.05, 1.9, 0.85, 0, '#f1f1ee', 'BETAFPV', '#1f4fb0');
   banner('Standing banner', 12.6, H.platform.depth + 0.14, 0.05, 1.9, 0.85, 0, '#b3221f', 'IFLIGHT', '#ffffff');
   banner('Standing banner', 10.4, H.platform.depth + 0.14, 0.05, 1.9, 0.85, 0, '#f1f1ee', 'GEMFAN', '#17181b');
-  banner('Wall banner', 25.6, H.FD - 0.04, 2.6, 2.2, 1.0, 0, '#16224f', 'KONEX', '#ffffff');
+  banner('Wall banner', 22.4, H.FD - 0.04, 2.6, 2.2, 1.0, 0, '#16224f', 'KONEX', '#ffffff');
   banner('Poster', 27.3, H.FD - 0.04, 2.2, 0.8, 1.1, 0, '#e9c61f');
   banner('Yellow banner by the box room', H.boxRoom.x0 - 0.03, 1.5, 1.0, 1.6, 0.9, N_, '#e9c61f');
   banner('Small sign', 1.4, 0.04, 2.2, 1.0, 0.35, 0, '#17181b', 'DRIFTED', '#ffffff');
@@ -223,15 +265,23 @@ function buildMdcR1() {
       box('White flag with a red disc (disc)', H.FW - 0.09, H.FW - 0.075, FY - half, FY + half, FZ + RR * (v - 1 / STR), FZ + RR * (v + 1 / STR), { color: '#c8322c', solid: false });
     }
   })();
-  // Control de carrera: mesas con pantallas a lo ancho del testero A, delante de la persiana, y una pantalla de
-  // proyector. DUDA: sitio a ojo (x 26 a 27,5; y 7 a 15).
+  // Control de carrera: mesas en L con lonas por delante, a unos 3 m del testero A, detrás de las sillas de los
+  // pilotos, y una pantalla de proyector en medio del testero. DUDA: sitio a ojo.
   [8.0, 10.2, 12.4, 14.6].forEach(function (y, j) {
-    tbl(26.9, y, N_, 1.8);
-    add('block', 'Race control screen', 26.75, y, 0.78, N_, { width: 0.6, depth: 0.03, height: 0.38 }, { look: 'screen', color: '#14161a', emissive: '#6fa8ff', glow: 0.8, solid: false });
-    chair(27.65, y, W_);
-    if (j !== 1) person(27.65, y, W_, ['#3a3d42', '', '#6a2f2f', '#30523c'][j]);
+    tbl(25.9, y, N_, 1.8);
+    banner('Race control table cloth', 25.5, y, 0.05, 1.8, 0.68, N_, j % 2 ? '#f1f1ee' : '#17181b');
+    add('block', 'Race control screen', 25.75, y, 0.78, N_, { width: 0.6, depth: 0.03, height: 0.38 }, { look: 'screen', color: '#14161a', emissive: '#6fa8ff', glow: 0.8, solid: false });
+    chair(26.65, y, W_);
+    if (j !== 1) person(26.65, y, W_, ['#3a3d42', '', '#6a2f2f', '#30523c'][j]);
   });
-  box('Projector screen', 28.3, 28.33, 6.2, 8.6, 1.3, 2.8, { color: '#eef1f6', emissive: '#cdd8ee', glow: 0.5, solid: false });
+  tbl(26.9, 6.7, 0, 1.8);                                                    // el brazo corto de la L
+  box('Projector screen', 28.3, 28.33, 9.0, 11.4, 1.3, 2.8, { color: '#eef1f6', emissive: '#cdd8ee', glow: 0.5, solid: false });
+  // La otra pared, como se veía aquel día: el panel negro alto está en el MEDIO de la pared y de ahí al testero A
+  // la pared es blanca, con una lona y una escalera apoyada. DUDA: de x 12 a 20, a ojo.
+  box('Tall black wall panel', 12.0, 20.0, H.FD - 0.03, H.FD, 0, 4.0, { color: '#17181b', solid: false });
+  banner('Banner on the black panel', 16.0, H.FD - 0.05, 2.3, 2.4, 1.0, 0, '#f1f1ee');
+  seg('Telescopic ladder', [24.6, H.FD - 0.9, 0.02], [24.6, H.FD - 0.08, 3.4], 0.05, { color: '#b9bec1' });
+  seg('Telescopic ladder', [25.0, H.FD - 0.9, 0.02], [25.0, H.FD - 0.08, 3.4], 0.05, { color: '#b9bec1' });
   box('TV stand', 19.95, 20.05, 3.35, 3.45, 0, 1.1, { color: DARK, solid: false });
   add('block', 'TV on a stand', 20.0, 3.4, 1.1, 0, { width: 1.0, depth: 0.05, height: 0.6 }, { look: 'screen', color: '#14161a', emissive: '#6fa8ff', glow: 0.7, solid: false });
   // Carrocerías de coche en el suelo, junto a las maquetas de la otra pared.
@@ -268,46 +318,49 @@ function buildMdcR1() {
   round(PO2, 8.45, 7.5, 1.0, 'left', 'green', 'seen');                          // 3  el bidón, a izquierdas
   P(7.75, 7.2, 0.97); P(7.35, 6.4, 1.02); P(6.95, 5.75, 1.15); P(6.5, 5.3, 1.35);   // a los palés, subiendo la rampa
   fly(BS, 1, 'square', 'blue', 'seen');                                         // 4  cuadro azul
-  P(4.0, 4.35, 2.3);
-  fly(GS, 1, 'square', 'green', 'seen');                                        // 5  cuadro verde de la esquina
-  P(1.95, 2.6, 3.0); P(1.9, 1.75, 3.2); P(2.7, 1.3, 3.45); P(4.4, 1.5, 3.8);    // fuerte a izquierdas, subiendo sobre la tarima
-  P(6.4, 2.3, 4.2); P(7.8, 3.1, 4.42); P(8.55, 3.8, 4.48);
+  P(4.3, 4.5, 2.15); P(3.4, 3.9, 2.65); P(2.75, 3.05, 3.0);                     // subiendo y a izquierdas, hacia la pared
+  fly(GS, 1, 'square', 'green', 'seen');                                        // 5  cuadro verde, hacia la pared de la tarima
+  P(2.65, 1.25, 3.3); P(3.35, 0.85, 3.42); P(4.9, 1.0, 3.7);                    // fuerte a izquierdas, por encima de la tarima
+  P(6.6, 1.5, 4.1); P(7.8, 2.3, 4.38); P(8.35, 3.05, 4.47);
   fly(PA, 1, 'ring', 'pink', 'seen');                                           // 6  par rosa, ida
-  P(9.02, 5.25, 4.5); P(9.55, 5.62, 4.5); P(10.08, 5.25, 4.5);                  // media vuelta a derechas
+  P(8.75, 4.75, 4.5); P(9.5, 5.2, 4.5); P(10.25, 4.75, 4.5);                    // media vuelta a derechas
   fly(PB, 1, 'ring', 'pink', 'seen');                                           // 7  par rosa, vuelta
-  P(10.5, 3.75, 4.5); P(11.2, 3.4, 4.52); P(11.9, 3.9, 4.56); P(12.5, 5.2, 4.6); P(12.9, 6.7, 4.65); P(13.45, 8.05, 4.68);
-  fly(CD, 1, 'ring', 'cyan', 'guess');                                          // 8  aro cian (supuesto)
-  P(16.6, 8.65, 5.2);
-  fly(G1, 1, 'ring', 'green', 'seen');                                          // 9  par verde, ida
+  // Del par rosa directo al par verde, a lo largo del borde de la tarima y subiendo: por debajo y por el lado de la
+  // tarima del aro cian, que no se pasa (visto).
+  P(10.85, 2.9, 4.45); P(11.7, 2.6, 4.4); P(12.8, 3.1, 4.4); P(14.3, 4.7, 4.5); P(15.9, 6.6, 4.9); P(17.4, 7.9, 5.4);
+  fly(G1, 1, 'ring', 'green', 'seen');                                          // 8  par verde, ida
   P(20.35, 8.6, 5.65); P(20.95, 9.7, 5.62); P(20.35, 10.8, 5.65);               // giro en redondo a izquierdas
-  fly(G2, 1, 'ring', 'green', 'seen');                                          // 10 par verde, vuelta
+  fly(G2, 1, 'ring', 'green', 'seen');                                          // 9  par verde, vuelta
   P(16.6, 10.95, 6.45);                                                         // subiendo por encima del par cian
-  fly(BF, 1, 'ring', 'blue', 'seen');                                           // 11 doble azul, ida
+  fly(BF, 1, 'ring', 'blue', 'seen');                                           // 10 doble azul, ida
   P(13.3, 10.85, 7.15); P(12.87, 10.25, 7.15); P(13.3, 9.65, 7.15);             // media vuelta cerrada a izquierdas
-  fly(BD, 1, 'ring', 'blue', 'seen');                                           // 12 doble azul, vuelta
-  P(16.4, 8.6, 6.7); P(19.0, 7.0, 6.0); P(21.5, 6.05, 5.8); P(23.0, 6.2, 5.8);  // bajo la cuarta cercha, por encima de los pilotos
-  fly(SPA, 1, 'ring', 'orange', 'guess');                                       // 13 espiral, entra (supuesto)
+  fly(BD, 1, 'ring', 'blue', 'seen');                                           // 11 doble azul, vuelta
+  P(16.4, 8.6, 6.7); P(19.0, 7.0, 6.0); P(21.5, 6.05, 5.68); P(23.0, 6.2, 5.6); // bajo la cuarta cercha, por encima de los pilotos
+  fly(SPA, 1, 'ring', 'orange', 'guess');                                       // 12 espiral, entra (supuesto)
   P(SPX, 9.0, SPZ);
-  fly(SPB, 1, 'ring', 'orange', 'guess');                                       // 14 espiral, sale
-  P(23.85, 13.0, 5.65); P(23.55, 15.6, 5.25); P(22.6, 17.6, 4.55); P(21.0, 18.45, 3.7);   // a izquierdas en el testero A, bajando
-  fly(QA, 1, 'square', 'yellow', 'seen');                                       // 15 cubo, picando
-  P(17.8, 18.38, 2.48); P(16.7, 18.2, 2.25); P(15.5, 17.85, 1.68);
-  fly(TW, 1, 'hex', 'red', 'guess');                                            // 16 torre, celda de abajo (supuesto)
-  P(13.2, 17.2, 0.95); P(12.3, 17.25, 1.2); P(11.65, 17.8, 1.9); P(11.5, 18.6, 2.8);   // media vuelta a derechas subiendo
-  P(12.1, 19.3, 3.7); P(13.6, 19.62, 4.4); P(15.4, 19.62, 4.72);
-  fly(PW, 1, 'ring', 'purple', 'seen');                                         // 17 par morado, ida junto a la pared
-  P(18.1, 19.55, 4.85); P(18.9, 19.15, 4.88); P(19.2, 18.45, 4.9); P(18.9, 17.75, 4.88); P(18.1, 17.35, 4.85);   // media vuelta a derechas
-  fly(PH, 1, 'ring', 'purple', 'guess');                                        // 18 par morado, vuelta (supuesto)
-  P(15.6, 16.85, 3.95); P(14.2, 16.2, 2.9); P(12.9, 15.6, 1.85); P(11.8, 15.1, 1.2);   // bajada fuerte
-  fly(SH, 1, 'hex', 'orange', 'seen');                                          // 19 hexágono suelto
-  P(8.6, 14.25, 0.9); P(6.6, 13.95, 0.9); P(5.5, 13.55, 0.9);
-  round(EP, 4.95, 12.95, 0.9, 'right', 'white', 'seen');                        // 20 poste del testero B, por fuera
-  P(4.7, 12.1, 0.9); P(5.0, 11.2, 0.9); P(5.9, 10.75, 0.92); P(7.6, 10.95, 0.95);   // media vuelta ancha a izquierdas
-  fly(HD, 1, 'hex', 'white', 'seen');                                           // 21 pareja de hexágonos
-  P(12.5, 13.35, 1.0); P(16.5, 15.25, 1.0); P(18.8, 16.45, 1.0);                // la recta larga hacia el testero A
+  fly(SPB, 1, 'ring', 'orange', 'guess');                                       // 13 espiral, sale
+  P(23.85, 13.0, 5.45); P(23.55, 15.6, 5.0); P(22.6, 17.6, 4.35); P(21.0, 18.45, 3.65); P(19.5, 18.45, 3.2);   // a izquierdas en el testero A, bajando
+  fly(QA, 1, 'square', 'yellow', 'seen');                                       // 14 cubo, hacia el mural
+  P(17.2, 18.36, 2.65); P(16.1, 18.2, 2.35); P(15.0, 17.8, 1.7);
+  fly(TW, 1, 'hex', 'red', 'guess');                                            // 15 torre, celda de abajo (supuesto)
+  P(12.8, 16.9, 0.98); P(11.9, 17.05, 1.25); P(11.3, 17.7, 1.95); P(11.2, 18.6, 2.85);   // media vuelta a derechas subiendo
+  P(11.8, 19.3, 3.65); P(13.0, 19.55, 4.35); P(14.1, 19.4, 4.7);
+  fly(PW, 1, 'ring', 'purple', 'seen');                                         // 16 par morado, ida junto a la pared
+  // media vuelta a derechas, ancha: al acabarla quedan delante los dos aros arriba y el cubo abajo (visto)
+  P(16.6, 19.35, 4.85); P(18.0, 19.25, 4.88); P(18.9, 18.8, 4.9); P(19.2, 18.15, 4.9); P(18.9, 17.5, 4.9); P(18.0, 17.05, 4.88); P(16.6, 16.95, 4.85);
+  fly(PH, 1, 'ring', 'purple', 'guess');                                        // 17 par morado, vuelta (supuesto)
+  P(13.4, 16.8, 4.05); P(11.9, 16.45, 2.95); P(10.6, 16.15, 1.9); P(9.6, 15.9, 1.25);   // bajada fuerte
+  fly(SH, 1, 'hex', 'orange', 'seen');                                          // 18 hexágono del testero B
+  P(7.0, 15.15, 0.9); P(5.8, 14.65, 0.9);
+  round(EP, 4.9, 13.75, 0.9, 'right', 'white', 'seen');                         // 19 poste del testero B, por fuera
+  P(4.7, 12.7, 0.9); P(5.05, 11.7, 0.9); P(5.95, 11.05, 0.92); P(7.6, 11.0, 0.95);   // media vuelta ancha a izquierdas
+  fly(HD, 1, 'hex', 'white', 'seen');                                           // 20 pareja de hexágonos
+  P(11.8, 13.0, 0.97);
+  fly(MH, 1, 'hex', 'green', 'seen');                                           // 21 hexágono del medio
+  P(16.5, 15.25, 1.0); P(18.8, 16.4, 1.0);                                      // la recta larga hacia el testero A
   fly(CR, 1, 'ring', 'cyan', 'rope');                                           // 22 aro cian de pie
   fly(P1, 1, 'ring', 'pink', 'rope');                                           // 23 aro rosa de la esquina
-  P(24.75, 17.4, 0.95); P(25.35, 16.2, 0.95); P(25.2, 14.7, 0.93); P(24.6, 13.5, 0.9);   // a derechas, a lo largo del testero A
+  P(24.5, 17.45, 0.95); P(25.0, 16.4, 0.95); P(24.85, 15.0, 0.93); P(24.4, 13.6, 0.9);   // a derechas, por delante de control de carrera
   fly(P2, 1, 'ring', 'pink', 'rope');                                           // 24 aro rosa de control de carrera
   P(22.8, 10.5, 0.9); P(21.5, 9.3, 0.9);
   fly(GH, 1, 'ring', 'green', 'seen');                                          // 25 aro verde
@@ -321,7 +374,8 @@ function buildMdcR1() {
     var run = function (a, b) { var ps = [], j; for (j = a; j <= b; j++) ps.push([tape[j].p[0], tape[j].p[1], 0.015]); return ps; };
     // del aro rosa de la esquina, por el testero A, el aro verde, el arco y la chicane, hasta el pie de la rampa
     rope('LED rope on the floor', run(at(P1), tape.length - 1).concat(run(0, at(BS) - 2)), '#ff4a6a', 0.9, 0.02);
-    // del pie de la torre, por el hexágono suelto y el poste, a la pareja de hexágonos y al aro cian de pie
+    // del pie de la torre, por el hexágono del testero B y su poste, a la pareja de hexágonos, al hexágono del
+    // medio y al aro cian de pie
     rope('LED rope on the floor', [[TWX, TWY - 0.4, 0.015]].concat(run(at(SH) - 1, at(CR))), '#ff4a6a', 0.9, 0.02);
   })();
 
@@ -342,14 +396,15 @@ function buildMdcR1() {
   put(tape[1].p[0], tape[1].p[1], tape[1].p[2]);
 
   // ---- los tiempos: un modelo de ritmo, y cada vuelta estirada a lo que duró una de verdad ----------------------
-  // FPVScores, «E Round 1», el ganador: salida 1,685 s, primera vuelta 28,757 s, segunda 27,823 s (la carrera de
-  // dos vueltas más rápida de la prueba). El reloj de la línea es el de la carrera: 0 en la señal de salida.
-  var LIFT = 0.1, T0 = 1.685, F1 = r(T0 + 28.757), F2 = r(F1 + 27.823);
+  // FPVScores, «C Round 4», el ganador: salida 1,872 s, primera vuelta 39,359 s, segunda 39,000 s (una carrera de
+  // la mitad de la tabla: la mediana de las 141 vueltas de carrera de la prueba es 39,3 s). El reloj de la línea es
+  // el de la carrera: 0 en la señal de salida.
+  var LIFT = 0.1, T0 = 1.872, F1 = r(T0 + 39.359), F2 = r(F1 + 39.0);
   // Velocidad en cada punto de la curva: la que deja la curva (ALAT / curvatura), con tope VMAX, acelerando y
-  // frenando con un tope. Son los números de la prueba 2 (allí ajustados contra un vídeo de a bordo en la misma
-  // nave). Con ellos la vuelta lanzada sale sola en unos 24,5 s; el estirado la lleva a los 27,8 de verdad (un 13 %
-  // más despacio en todas partes por igual): PACE.raw lo dice en cada regeneración.
-  var PACE = { vmax: 8, alat: 26, acc: 7, brk: 5 };
+  // frenando con un tope. Son los números de la prueba 2 (allí ajustados contra un vídeo de a bordo de un piloto de
+  // cabeza en la misma nave) rebajados al ritmo de un piloto de la mitad de la tabla, de modo que la vuelta lanzada
+  // salga sola cerca de los 39 s y el ajuste final sea pequeño: PACE.raw lo dice en cada regeneración.
+  var PACE = { vmax: 5, alat: 8, acc: 3.2, brk: 2.6 };
   (function paceTimes() {
     var sub = function (a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }, addv = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; };
     var mul = function (a, q) { return [a[0] * q, a[1] * q, a[2] * q]; }, len = function (a) { return Math.sqrt(a[0] * a[0] + a[1] * a[1] + a[2] * a[2]); };
@@ -400,13 +455,13 @@ function buildMdcR1() {
   // La nave trae cuatro luces blancas; el circuito añade el resplandor de sus piezas (12 luces en total como mucho).
   var lights = H.lights.concat([
     { x: 13.5, y: 5.0, z: 1.3, color: '#5f8cff', intensity: 0.9, range: 3.6 },        // arco
-    { x: 9.55, y: 4.6, z: 4.2, color: PINK, intensity: 0.9, range: 3.2 },             // par rosa
+    { x: 9.5, y: 4.0, z: 4.2, color: PINK, intensity: 0.9, range: 3.2 },             // par rosa
     { x: GX, y: 9.7, z: 5.3, color: GREEN, intensity: 0.9, range: 3.6 },              // par verde
     { x: MX, y: 10.25, z: 6.6, color: BLUE, intensity: 0.9, range: 3.4 },             // doble azul
     { x: SPX, y: 9.0, z: 5.3, color: ORANGE, intensity: 1.0, range: 3.4 },            // espiral
     { x: QX, y: QY, z: QZ, color: YELLOW, intensity: 1.0, range: 3.6 },               // cubo
-    { x: 17.0, y: 18.45, z: 4.6, color: PURPLE, intensity: 0.8, range: 3.2 },         // par morado
-    { x: 2.9, y: 3.6, z: 2.6, color: GREEN, intensity: 0.8, range: 3.0 }              // cuadro de la esquina
+    { x: UX, y: 18.15, z: 4.6, color: PURPLE, intensity: 0.8, range: 3.2 },         // par morado
+    { x: 2.7, y: 2.4, z: 2.9, color: GREEN, intensity: 0.8, range: 3.0 }              // cuadro verde
   ]);
   var doc = {
     schemaVersion: 3, id: 'trk-mdc26r1a', name: 'MDC 2026 Round 1 - Drift Monkeys BCN', createdUtc: now, modifiedUtc: now, trackClass: 'micro',
@@ -432,11 +487,12 @@ function buildMdcR1() {
     L.passes.forEach(function (w) { o.passes[w.n] = w.t; });
     return o;
   }) };
-  // Para comparar con lo poco que se sabe del ritmo: en cinco planos de la retransmisión se ve a un piloto en una
+  // Para comparar con lo poco que se sabe del ritmo: en unos pocos planos de la retransmisión se ve a un piloto en una
   // pieza con el reloj de carrera en pantalla; con sus tiempos de FPVScores eso da a qué fracción de su vuelta
   // estaba allí. `seen` es esa fracción; `line`, la de la vuelta lanzada de esta línea. Solo se compara.
   var SEEN = [
-    [PA.name, 0.118, 'lap 1 of a fast pilot, 3.7 s after the arch'],
+    [GS.name, 0.085, 'lap 2 of a mid pilot, 3.3 s after the arch'],
+    [PA.name, 0.118, 'lap 1 of a fast pilot, 3.5 s after the arch; a mid pilot 4.7 s'],
     [G1.name, 0.205, 'lap 2 of a mid pilot, 8.7 s after the arch'],
     [QA.name, 0.529, 'lap 2 of a mid pilot; another onboard gives 0.49 at most'],
     [SH.name, 0.700, 'a clean lap 2'],

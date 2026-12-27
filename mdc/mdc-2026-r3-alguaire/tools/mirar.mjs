@@ -3,12 +3,12 @@
 // contador de puertas del simulador (mdc/tools/fly_race.js) y saca fotos desde la línea y desde fuera.
 //
 //   node mdc/mdc-2026-r3-alguaire/tools/mirar.mjs --out <carpeta>      las fotos van ahí (fuera del repositorio)
-//   ... --t 2.6,3.4,9.9            segundos de la línea (los del vídeo de a bordo: 2,5 a 49,1) en vez de los de serie
+//   ... --t 2.6,3.4,9.9            segundos de la línea (2,5 a 70,3: despegue, y dos vueltas desde 3,65) en vez de los de serie
 //   ... --graficos medium          low (de serie), medium o high: el navegador dibuja sin tarjeta gráfica y va lento
 //   ... --sin-fotos                solo el contador de puertas
 //
 // Necesita Node 22 y un Chrome o Edge, como mdc/tests/funcional.mjs (usa su mismo navegador, tests/lib/page.js).
-// Sale con 1 si el simulador no cuenta las 47 pasadas o no da los dos tiempos de vuelta.
+// Sale con 1 si el simulador no cuenta las 49 pasadas o no da los dos tiempos de vuelta.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
 import fs from 'node:fs';
@@ -52,11 +52,11 @@ const VISTAS = [
   ['desde-la-cuerda', [15.5, 7.5, 1.7], [5, 6.5, 1], 70],
   ['pared-b', [7.5, 9.5, 1.6], [0, 8, 1.4], 80],
   ['nave-entera', [1.5, 28, 5.5], [26, 10, 2], 80],
-  ['salida', [8.0, 19.6, 1.3], [8.4, 12, 0.8], 70],
+  ['salida', [7.55, 18.2, 1.45], [8.4, 12, 0.8], 70],
 ];
-const SEGUNDOS = arg('t', '2.6,3.3,3.62,4.3,5.3,6.45,7.6,8.2,9.4,10.6,12.6,13.6,14.5,15.6,16.5,17.4,18.3,19.2,20.4,21.3,22.6,23.4,24.5,25.5').split(',').map(Number);
+const SEGUNDOS = arg('t', '2.9,3.6,4.5,5.3,6.2,6.6,7.3,7.9,8.3,9.1,10.6,11.6,13.2,15.5,18.6,20.2,21.9,22.6,23.2,24.6,25.6,26.3,27.2,28.6,29.9,30.6,32.2,33.0,33.9,34.7,35.5,36.3').split(',').map(Number);
 
-const p = await openPage({ root: RAIZ, width: 1040, height: 800, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, QUIETA, AJUSTES, SIENTA] });
+const p = await openPage({ root: RAIZ, width: 1040, height: 800, url: '/mdc/novedades.json', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, QUIETA, AJUSTES, SIENTA] });
 let mal = 0;
 try {
   await p.cdp.send('Page.navigate', { url: `${p.origin}/index.html?map=custom&craft=whoop65&lang=en&fly=1&still=${ruta[0][3]}&size=960&route=${RUTA}&look=${MIRADAS}` }, p.sessionId);

@@ -263,7 +263,7 @@ function selfTestMdcR1(build) {
   var el = function (o, name) { return o.doc.elements.filter(function (e) { return e.name === name; })[0]; };
   var rowI = function (o, name, lap) { return o.laps[lap || 0].passes.filter(function (p) { return p.name === name; })[0].i; };
   var faults = [
-    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 16.6, y: 8.65, z: 5.0 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
+    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 16.6, y: 10.95, z: 6.25 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
     ['a roof truss chord lowered into the green pair', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (/bottom chord/.test(e.name) && Math.abs(e.position.x - 19.0) < 0.01) e.position.z = 5.6; }); }],
     ['hall ceiling lowered to 5 m', 'SOLID', function (o) { o.doc.field.height = 5; }],
     ['the pallet stack raised to 1.5 m under the blue square', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.name === 'Pallet stack') e.dims.height = 1.5; }); }],
@@ -271,9 +271,9 @@ function selfTestMdcR1(build) {
     ['a ring flown backwards (entry flipped)', 'SCORE', function (o) { o.doc.sequence[8].entry *= -1; }],
     ['the cyan floor ring turned 90 degrees (edge on: the line goes through its rim)', 'SOLID', function (o) { el(o, 'Cyan floor ring').yaw += Math.PI / 2; }],
     ['the green hoop turned 50 degrees', 'DIRECTION', function (o) { el(o, 'Green hoop by the pads').yaw += 50 * Math.PI / 180; }],
-    ['the single hexagon moved 0.7 m off the line', 'SCORE', function (o) { el(o, 'Single hexagon on the floor').position.y += 0.7; }],
+    ['the End B hexagon moved 0.7 m off the line', 'SCORE', function (o) { el(o, 'End B hexagon on the floor').position.y += 0.7; }],
     ['a hexagon lifted 0.25 m off the line', 'CENTRE', function (o) { el(o, 'Hexagon pair, drivers side hexagon').dims.sillH += 0.25; }],
-    ['a hung ring 1 m lower than the line', 'SCORE', function (o) { el(o, 'Cyan pair, drivers side ring').dims.sillH -= 1; }],
+    ['a hung ring 1 m lower than the line', 'SCORE', function (o) { el(o, 'Green pair, drivers side ring').dims.sillH -= 1; }],
     ['the cube entry face 1.5 m higher than the line', 'SCORE', function (o) { el(o, 'Yellow cube (entry face)').dims.sillH += 1.5; }],
     ['one sequence entry removed', 'ORDER', function (o) { o.doc.sequence.splice(11, 1); }],
     ['two neighbouring entries swapped', 'SCORE', function (o) { var s = o.doc.sequence, a = s[12]; s[12] = s[13]; s[13] = a; }],

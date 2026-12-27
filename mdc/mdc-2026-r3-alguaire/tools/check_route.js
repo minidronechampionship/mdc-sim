@@ -13,11 +13,11 @@
 //   SOLID     la línea pasa a 0,15 m o más de todo lo macizo: bloques (no los solid:false), mesas (tablero y patas),
 //             sillas, postes, el marco de cada puerta (nada de las que no se construyen) y la caja de la nave;
 //   OFFSET    movida 0,3 m a un lado y a otro, el centro del dron sigue a 0,10 m de todo. En los marcos de las
-//             puertas y en el cubo el desvío es de 0,12 m: aquí hay aros de 0,6 m, y por un aro así no se pasa con
+//             puertas y en los pies del pórtico el desvío es de 0,12 m: aquí hay aros de 0,6 m, y por un aro así no se pasa con
 //             0,3 m de error (en Manresa la puerta más estrecha mide 0,9);
 //   SPEED     entre 1 y 11 m/s (ventanas de 0,1 s), salvo en las paradas declaradas (out.hover);
-//   SCORE     el contador del simulador da las 23 estaciones en orden dos veces y la línea de cronometraje una
-//             tercera (47 pasos), cada uno 0,15 m dentro del borde de su hueco;
+//   SCORE     el contador del simulador da las 24 estaciones en orden dos veces y la línea de cronometraje una
+//             tercera (49 pasos), cada uno 0,15 m dentro del borde de su hueco;
 //   CENTRE    cada hueco se cruza a 0,2 m o menos de su centro;
 //   DIRECTION y a menos de 41 grados de su eje;
 //   TIME      cada paso, a 0,1 s o menos del tiempo declarado por el generador (los leídos del vídeo y los
@@ -47,7 +47,7 @@ function r3Solids(doc, bad) {
   }
   for (j = 0; j < els.length; j++) {
     var e = els[j], d = e.dims || {}, z0 = e.position.z || 0, nm = (e.name || e.type) + ' (' + e.id + ')';
-    if (e.type === 'block') { if (e.solid !== false) addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height, /^Blue LED cube/.test(e.name || '')); }
+    if (e.type === 'block') { if (e.solid !== false) addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height, /^Frame gate stand/.test(e.name || '')); }
     else if (e.type === 'chair') addBox(nm, e.position.x, e.position.y, e.yaw, d.width, d.depth, z0, z0 + d.height);
     else if (e.type === 'table') {
       addBox(nm + ' top', e.position.x, e.position.y, e.yaw, d.width, d.depth, z0 + d.height - 0.05, z0 + d.height);
@@ -252,8 +252,8 @@ function selfTestMdcR3(build) {
     ['hall ceiling lowered to 1.7 m', 'SOLID', function (o) { o.doc.field.height = 1.7; }],
     ['a post stood 0.35 m beside the line (clear of the line, not of a 0.3 m error)', 'OFFSET', function (o) { o.doc.elements.push({ id: 'x-2', type: 'block', name: 'fault post', position: { x: 7.0, y: 2.82 + 0.37, z: 0 }, yaw: 0, dims: { width: 0.04, depth: 0.04, height: 1.6 } }); }],
     ['a ring flown backwards (entry flipped)', 'SCORE', function (o) { o.doc.sequence[4].entry *= -1; }],
-    ['the pink ring turned 90 degrees', 'SCORE', function (o) { el(o, 'Pink ring on a tripod').yaw += Math.PI / 2; }],
-    ['the pink ring turned 50 degrees', 'DIRECTION', function (o) { el(o, 'Pink ring on a tripod').yaw += 50 * Math.PI / 180; }],
+    ['the orange ring turned 90 degrees', 'SCORE', function (o) { el(o, 'Orange ring on a tripod').yaw += Math.PI / 2; }],
+    ['the orange ring turned 50 degrees', 'DIRECTION', function (o) { el(o, 'Orange ring on a tripod').yaw += 50 * Math.PI / 180; }],
     ['the green ring moved 0.5 m off the line', 'SCORE', function (o) { el(o, 'Green ring on a tripod').position.x += 0.5; }],
     ['a hexagon lifted 0.25 m off the line', 'CENTRE', function (o) { el(o, 'Hexagon row, second').dims.sillH += 0.25; }],
     ['one sequence entry removed', 'ORDER', function (o) { o.doc.sequence.splice(11, 1); }],

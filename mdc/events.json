@@ -11,9 +11,9 @@
    "track": "mdc-2026-r1-driftmonkeys.json",
    "rounds": "mdc26r1",
    "note": {
-    "en": "First draft. The gate order is not confirmed: no video shows a whole lap, so parts of the track are guesses. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Primera versión. El orden de las puertas no está confirmado: ningún vídeo enseña una vuelta entera y hay tramos supuestos. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Primera versió. L'ordre de les portes no està confirmat: cap vídeo ensenya una volta sencera i hi ha trams suposats. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Draft. The gate order is not confirmed: no video shows a whole lap. The start and the end of the lap are seen on video; the middle (spiral, cube, tower, purple pair) is a guess. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Borrador. El orden de las puertas no está confirmado: ningún vídeo enseña una vuelta entera. El principio y el final de la vuelta se ven en vídeo; el medio (espiral, cubo, torre, par morado) es supuesto. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Esborrany. L'ordre de les portes no està confirmat: cap vídeo ensenya una volta sencera. El principi i el final de la volta es veuen en vídeo; el mig (espiral, cub, torre, parell morat) és suposat. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {
@@ -25,9 +25,9 @@
    "track": "mdc-2026-r2-driftmonkeys.json",
    "rounds": "mdc26r2",
    "note": {
-    "en": "First draft from one short onboard video: the hall and the hung rings are placed by eye. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Primera versión, de un solo vídeo corto de a bordo: la nave y los aros colgados están puestos a ojo. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Primera versió, d'un sol vídeo curt de bord: la nau i els anells penjats són posats a ull. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Second draft, checked against the public videos: the gate order and directions are as seen, places and sizes are by eye. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Segunda versión, repasada con los vídeos públicos: el orden y el sentido de las puertas están vistos; sitios y tamaños, a ojo. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Segona versió, repassada amb els vídeos públics: l'ordre i el sentit de les portes són vistos; llocs i mides, a ull. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {
@@ -39,9 +39,9 @@
    "track": "mdc-2026-r3-alguaire.json",
    "rounds": "mdc26r3",
    "note": {
-    "en": "First draft from one onboard video and a walk round the hangar: where the timing gate stood and the heights are guesses. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Primera versión, de un vídeo de a bordo y un paseo grabado por el hangar: dónde estaba la puerta de cronometraje y las alturas son supuestos. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Primera versió, d'un vídeo de bord i una passejada gravada per l'hangar: on era la porta de cronometratge i les alçades són suposats. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Second draft: the order and direction of the lap are as the pilots flew it in their own recordings. The timing gate is taken to be the big arch; where the pixel arch and the three-opening frame stood, and the heights, are estimates. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Segunda versión: el orden y el sentido de la vuelta son los que volaron los pilotos en sus propias grabaciones. Se toma el arco grande como puerta de cronometraje; dónde estaban el arco de píxeles y el pórtico de tres huecos, y las alturas, son estimaciones. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Segona versió: l'ordre i el sentit de la volta són els que van volar els pilots a les seves pròpies gravacions. Es pren l'arc gran com a porta de cronometratge; on eren l'arc de píxels i el pòrtic de tres forats, i les alçades, són estimacions. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {

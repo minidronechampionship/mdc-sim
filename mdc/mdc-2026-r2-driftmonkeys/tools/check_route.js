@@ -262,7 +262,7 @@ function selfTestMdcR2(build) {
   var el = function (o, name) { return o.doc.elements.filter(function (e) { return e.name === name; })[0]; };
   var rowI = function (o, name, lap) { return o.laps[lap || 0].passes.filter(function (p) { return p.name === name; })[0].i; };
   var faults = [
-    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 14.0, y: 7.8, z: 3.4 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
+    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 16.6, y: 8.3, z: 3.13 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
     ['a roof truss chord lowered into the blue double', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (/bottom chord/.test(e.name) && Math.abs(e.position.x - 14.25) < 0.01) e.position.z = 4.3; }); }],
     ['hall ceiling lowered to 3 m', 'SOLID', function (o) { o.doc.field.height = 3; }],
     ['a post stood 0.37 m beside the line (clear of the line, not of a 0.3 m error)', 'OFFSET', function (o) { o.doc.elements.push({ id: 'x-2', type: 'block', name: 'fault post', position: { x: 16.0, y: 6.4 + 0.37, z: 0 }, yaw: 0, dims: { width: 0.04, depth: 0.04, height: 1.6 } }); }],
@@ -271,13 +271,13 @@ function selfTestMdcR2(build) {
     ['hoop A turned 50 degrees', 'DIRECTION', function (o) { el(o, 'Hoop A on a stand').yaw += 50 * Math.PI / 180; }],
     ['the green hoop moved 0.5 m off the line', 'SCORE', function (o) { el(o, 'Green hoop on a stand').position.y += 0.5; }],
     ['a honeycomb cell lifted 0.25 m off the line', 'CENTRE', function (o) { el(o, 'Honeycomb, middle cell').dims.sillH += 0.25; }],
-    ['a hung ring 1 m lower than the line', 'SCORE', function (o) { el(o, 'Small red ring').dims.sillH -= 1; }],
+    ['a hung ring 1 m lower than the line', 'SCORE', function (o) { el(o, 'Small red ring, far side').dims.sillH -= 1; }],
     ['one sequence entry removed', 'ORDER', function (o) { o.doc.sequence.splice(11, 1); }],
     ['two neighbouring entries swapped', 'SCORE', function (o) { var s = o.doc.sequence, a = s[12]; s[12] = s[13]; s[13] = a; }],
     ['the flag mast square turned to the far side', 'SCORE', function (o) { el(o, 'Feather flag mast').yaw += Math.PI; }],
-    ['lap 2: the big ring declared 0.3 s away from where the line passes it', 'TIME', function (o) { o.laps[1].passes.filter(function (p) { return p.name === 'Big hanging ring'; })[0].t -= 0.3; }],
+    ['lap 2: the big ring declared 0.3 s away from where the line passes it', 'TIME', function (o) { o.laps[1].passes.filter(function (p) { return p.name === 'Diagonal hanging ring'; })[0].t -= 0.3; }],
     ['times not increasing', 'ROUTE', function (o) { o.route2[40][3] = o.route2[39][3]; }],
-    ['a leg squeezed to more than 11 m/s', 'SPEED', function (o) { var i = rowI(o, 'Red ring after the spiral', 0); o.route2[i - 1][3] = o.route2[i][3] - 0.02; }],
+    ['a leg squeezed to more than 11 m/s', 'SPEED', function (o) { var i = rowI(o, 'Small red ring, drivers side', 0); o.route2[i - 1][3] = o.route2[i][3] - 0.02; }],
     ['the race never ends: the line stops short of the third crossing', 'SCORE', function (o) { o.route2.pop(); o.route2.pop(); o.route2.pop(); }],
     ['the declared lap 1 is 0.3 s longer than the line', 'LAPTIME', function (o) { o.laps[0].finish += 0.3; }],
     ['field widened to 30 m', 'FIELD', function (o) { o.doc.field.width = 30; }]

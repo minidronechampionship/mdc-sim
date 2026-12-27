@@ -26,7 +26,7 @@
 //   dmHall(kit, { night }) -> añade la nave a kit.els y devuelve lo que el circuito necesita de ella:
 //     { FW, FD, EAVE, RIDGE, FH, TRUSS_X, roofZ(y), hang(nombre, x, y, z), field, ambient, lights, islands }
 //     field, ambient y lights van tal cual al documento (el circuito puede añadir luces hasta 12 en total).
-//     night: false = la nave de día con sus tubos encendidos (prueba 1); true = luces apagadas y baño violeta
+//     night: false = la nave de día con sus tubos encendidos (prueba 1); true = luces apagadas y baño azul violeta
 //     (prueba 2). Las piezas son las mismas; cambia lo que está encendido.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
@@ -105,6 +105,7 @@ function dmHall(kit, opts) {
   var TRUSS_X = [4.75, 9.5, 14.25, 19.0, 23.75];   // cinco cerchas entre los testeros. DUDA: pueden ser cuatro o seis
   var WHITE = '#f1f0ea', BLACK = '#17181b', GREYA = '#4b4f55', FLOOR = '#9b9d9a', ROOF = '#34373d', STEEL = '#eceff0';
   var GREEN = '#3f8f4c', KERB_R = '#c8322c', KERB_W = '#ecece6';
+  var FLOOR_NIGHT = '#3a3c48';   // de noche el suelo se ve oscuro y neutro: más oscuro, para que los focos de color no lo pinten
   function roofZ(y) { return EAVE + (RIDGE - EAVE) * (1 - Math.abs(y - FD / 2) / (FD / 2)); }
   var q, k;
 
@@ -272,20 +273,22 @@ function dmHall(kit, opts) {
   });
 
   // ---- lo que va al documento --------------------------------------------------------------------------------------
-  var field = { width: FW, depth: FD, gridSize: 0.0254, height: FH, exact: true, room: { wall: WHITE, floor: FLOOR, ceiling: ROOF, bare: true } };
-  // De día: luz blanca y pareja. De noche: casi a oscuras, con unos focos de color que bañan las paredes de violeta
-  // (el testero del mural y la cubierta) y de rosa (la esquina del testero A con la otra pared). DUDA: números a ojo.
+  var field = { width: FW, depth: FD, gridSize: 0.0254, height: FH, exact: true, room: { wall: WHITE, floor: night ? FLOOR_NIGHT : FLOOR, ceiling: ROOF, bare: true } };
+  // De día: luz blanca y pareja. De noche: luces apagadas, pero todo se lee (paredes, cerchas, líneas del suelo),
+  // como en la imagen de a bordo y no como en la de las cámaras, mucho más oscura. Visto: paredes y cubierta azul
+  // violeta en toda la nave, y de rosa rojizo solo la pared de la tarima entre la lona grande y el testero A.
+  // DUDA: los números, a ojo.
   var lights = night ? [
-    { x: 2.6, y: 10.0, z: 3.6, color: '#8a3cff', intensity: 2.4, range: 11 },
-    { x: 14.0, y: 10.2, z: 7.6, color: '#6a3cff', intensity: 1.4, range: 15 },
-    { x: 25.5, y: 18.0, z: 3.2, color: '#ff3a7a', intensity: 1.8, range: 9 },
-    { x: 11.0, y: 5.0, z: 5.2, color: '#7a3cff', intensity: 1.0, range: 11 },
-    { x: 11.0, y: 15.5, z: 5.2, color: '#8a3cff', intensity: 1.0, range: 11 }
+    { x: 2.6, y: 10.0, z: 4.0, color: '#4a3ae8', intensity: 1.4, range: 12 },     // testero del mural
+    { x: 14.0, y: 10.2, z: 7.6, color: '#4a3ae8', intensity: 1.1, range: 16 },    // la cubierta
+    { x: 21.0, y: 1.5, z: 3.0, color: '#ff3a6a', intensity: 1.2, range: 8 },      // la pared de la tarima, hacia el testero A
+    { x: 22.5, y: 16.5, z: 5.0, color: '#4a3ae8', intensity: 0.9, range: 13 },    // el testero A y la otra pared
+    { x: 9.0, y: 16.5, z: 5.0, color: '#4a3ae8', intensity: 0.85, range: 12 }      // la otra pared, hacia el mural
   ] : [
     { x: 7, y: 6, z: 6.0, color: '#ffffff', intensity: 0.45, range: 16 },
     { x: 7, y: 15, z: 6.0, color: '#ffffff', intensity: 0.45, range: 16 },
     { x: 21, y: 6, z: 6.0, color: '#ffffff', intensity: 0.45, range: 16 },
     { x: 21, y: 15, z: 6.0, color: '#ffffff', intensity: 0.45, range: 16 }
   ];
-  return { FW: FW, FD: FD, EAVE: EAVE, RIDGE: RIDGE, FH: FH, TRUSS_X: TRUSS_X, roofZ: roofZ, hang: hang, field: field, ambient: night ? 0.18 : 0.85, lights: lights, islands: islands, platform: { x0: PX0, x1: PX1, depth: PD, height: PH }, boxRoom: { x0: BX0, y1: BY1, height: BH } };
+  return { FW: FW, FD: FD, EAVE: EAVE, RIDGE: RIDGE, FH: FH, TRUSS_X: TRUSS_X, roofZ: roofZ, hang: hang, field: field, ambient: night ? 0.27 : 0.85, lights: lights, islands: islands, platform: { x0: PX0, x1: PX1, depth: PD, height: PH }, boxRoom: { x0: BX0, y1: BY1, height: BH } };
 }

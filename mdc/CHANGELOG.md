@@ -28,11 +28,16 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
     13 pilotos. **El orden de las puertas no está confirmado:** ningún vídeo enseña una vuelta entera;
   - **Prueba 2, Drift Monkeys BCN de noche** (4 de julio): la misma nave con otro circuito, 21 puertas, carrera a 3
     vueltas, 20 carreras oficiales de 15 pilotos;
-  - **Prueba 3, hangar del aeropuerto de Lleida-Alguaire** (3 de octubre): 23 puertas, carrera a 2 vueltas, 28
+  - **Prueba 3, hangar del aeropuerto de Lleida-Alguaire** (3 de octubre): 24 puertas, carrera a 2 vueltas, 28
     carreras oficiales de 12 pilotos.
 
   Las salas y los circuitos están hechos de los vídeos públicos que hay (ninguno es un directo completo) y tienen
   partes puestas a ojo; la fila «Prueba» lo dice de cada una. Solo las clases oficiales: entrenos y clasificación, fuera.
+- **Las tres pruebas, segunda versión:** repasadas contra los vídeos. La prueba 1 deja de contar el aro cian, suma un
+  hexágono de suelo y su línea de referencia va a ritmo de media tabla (39 s por vuelta); la prueba 2 recoloca los aros
+  colgados, el panal escalonado y las plataformas de salida, y la nave de noche queda más oscura y azulada; la prueba 3
+  se vuela de arco grande a arco grande, con el pórtico de tres huecos, el panal y la vuelta al mástil, 24 puertas.
+  Las rondas se han rehecho sobre las líneas nuevas. Lo que sigue a ojo lo dice la nota de cada prueba.
 - **Rondas de esas tres pruebas, de solo tiempos de vuelta:** de ellas no hay directo, así que cada fantasma está en
   la puerta de cronometraje en los tiempos de salida y de vuelta de FPVScores y entre paso y paso sigue la línea de
   referencia del circuito a un ritmo por vuelta. No hay caídas, paradas ni la línea de cada piloto, y la pantalla de
