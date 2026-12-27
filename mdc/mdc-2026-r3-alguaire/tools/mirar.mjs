@@ -8,7 +8,7 @@
 //   ... --sin-fotos                solo el contador de puertas
 //
 // Necesita Node 22 y un Chrome o Edge, como mdc/tests/funcional.mjs (usa su mismo navegador, tests/lib/page.js).
-// Sale con 1 si el simulador no cuenta las 49 pasadas o no da los dos tiempos de vuelta.
+// Sale con 1 si el simulador no cuenta las 45 pasadas o no da los dos tiempos de vuelta.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
 import fs from 'node:fs';
@@ -51,6 +51,8 @@ const VISTAS = [
   ['desde-la-esquina', [0.6, 0.6, 2.6], [8, 9, 0.8], 80],
   ['desde-la-cuerda', [15.5, 7.5, 1.7], [5, 6.5, 1], 70],
   ['pared-b', [7.5, 9.5, 1.6], [0, 8, 1.4], 80],
+  ['escalera', [3.4, 6.9, 1.5], [0.45, 4.97, 1.6], 62],
+  ['escalera-de-frente', [0.5, 7.4, 1.6], [0.5, 4.97, 1.6], 62],
   ['nave-entera', [1.5, 28, 5.5], [26, 10, 2], 80],
   ['salida', [7.55, 18.2, 1.45], [8.4, 12, 0.8], 70],
 ];

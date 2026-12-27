@@ -263,9 +263,9 @@ Se hacen y se miden con las herramientas de las rondas (`mdc/tools/ROUNDS.md`, Â
 
 | Prueba (`id`) | Documento | Rondas | Carrera | QuÃ© tiene |
 |---|---|---|---|---|
-| Prueba 1, Drift Monkeys BCN, 25 abr (`r1`) | `mdc/mdc-2026-r1-driftmonkeys.json` | `mdc26r1`, 30 carreras | 2 vueltas | 25 puertas. **Orden de puertas sin confirmar** |
+| Prueba 1, Drift Monkeys BCN, 25 abr (`r1`) | `mdc/mdc-2026-r1-driftmonkeys.json` | `mdc26r1`, 30 carreras | 2 vueltas | 27 puertas. **Orden de puertas sin confirmar** |
 | Prueba 2, Drift Monkeys BCN de noche, 4 jul (`r2`) | `mdc/mdc-2026-r2-driftmonkeys.json` | `mdc26r2`, 20 carreras | 3 vueltas | 21 puertas, la misma nave de noche |
-| Prueba 3, hangar de Lleida-Alguaire, 3 oct (`r3`) | `mdc/mdc-2026-r3-alguaire.json` | `mdc26r3`, 28 carreras | 2 vueltas | 24 puertas |
+| Prueba 3, hangar de Lleida-Alguaire, 3 oct (`r3`) | `mdc/mdc-2026-r3-alguaire.json` | `mdc26r3`, 28 carreras | 2 vueltas | 22 puertas |
 | Final, Biblioteca UPC Manresa, 12 dic (`final`) | `mdc/mdc-2026-final-manresa.json` | `mdc26`, 18 carreras | 2 vueltas | 35 puertas, lecturas puerta a puerta del directo |
 
 - **Las tres primeras son un primer borrador.** No hay directo completo de ninguna: salas y circuitos salen de los

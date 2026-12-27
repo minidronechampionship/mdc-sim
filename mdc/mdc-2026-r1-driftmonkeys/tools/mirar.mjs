@@ -3,12 +3,12 @@
 // contador de puertas del simulador (mdc/tools/fly_race.js) y saca fotos desde la línea y desde fuera.
 //
 //   node mdc/mdc-2026-r1-driftmonkeys/tools/mirar.mjs --out <carpeta>      las fotos van ahí (fuera del repositorio)
-//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,1 a 80,5) en vez de los de serie
+//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,1 a 66,5) en vez de los de serie
 //   ... --graficos medium          low (de serie), medium o high: el navegador dibuja sin tarjeta gráfica y va lento
 //   ... --sin-fotos                solo el contador de puertas
 //
 // Necesita Node 22 y un Chrome o Edge, como mdc/tests/funcional.mjs (usa su mismo navegador, tests/lib/page.js).
-// Sale con 1 si el simulador no cuenta las 51 pasadas o no da los dos tiempos de vuelta (la línea lleva las dos
+// Sale con 1 si el simulador no cuenta las 55 pasadas o no da los dos tiempos de vuelta (la línea lleva las dos
 // vueltas de la carrera: la primera y una lanzada).
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
@@ -47,23 +47,23 @@ const QUIETA = "{ const de = matchMedia.bind(window); window.matchMedia = (q) =>
 
 // Desde fuera de la línea: [nombre, ojo, hacia dónde mira] en metros del documento, y el ángulo de la lente.
 const VISTAS = [
-  ['planta', [14.25, 10.2, 6.2], [14.25, 10.3, 0], 120],
-  ['desde-el-testero-a', [27.6, 10.0, 5.6], [8, 10, 1.5], 80],
-  ['desde-el-mural', [1.0, 10.0, 4.5], [20, 9.5, 2], 80],
+  ['planta', [14.25, 10.2, 5.4], [14.25, 10.3, 0], 125],
+  ['desde-el-testero-a', [28.2, 14.0, 3.8], [8, 8, 2.6], 75],
+  ['desde-el-mural', [1.0, 10.0, 4.2], [20, 9.5, 2], 80],
   ['desde-la-tarima', [11, 2.2, 2.2], [13, 12, 2.5], 85],
   ['desde-la-otra-pared', [14, 19.6, 3.0], [14, 6, 2], 85],
-  ['salida', [23.6, 5.5, 1.6], [13.5, 5.0, 1.2], 70],
-  ['chicane-y-pales', [12.0, 7.0, 1.7], [5.0, 4.6, 1.5], 75],
+  ['salida', [23.6, 5.0, 1.6], [14.0, 4.7, 1.2], 70],
+  ['chicane-y-pales', [12.5, 7.2, 1.7], [5.0, 4.6, 1.5], 75],
   ['esquina-del-mural', [7.5, 6.5, 2.4], [2.2, 2.0, 3.0], 75],
-  ['par-rosa-y-tarima', [13.5, 7.5, 3.2], [8.5, 3.0, 4.2], 75],
-  ['cercha-del-medio', [20.5, 10.2, 5.0], [14.25, 10.2, 6.3], 75],
-  ['cubo-torre-y-par-morado', [21.5, 14.5, 2.6], [15.3, 18.3, 2.9], 75],
-  ['hexagonos', [14.5, 12.0, 1.6], [8.0, 13.5, 0.9], 75],
-  ['hexagono-del-medio', [9.0, 11.6, 1.5], [20.0, 17.0, 1.0], 70],
-  ['hexagono-del-testero-b', [12.5, 16.6, 1.6], [4.5, 14.4, 0.9], 70],
-  ['testero-a-por-el-suelo', [17.5, 13.0, 1.6], [24.5, 15.5, 1.0], 80],
+  ['par-rosa-y-tarima', [13.5, 9.5, 3.6], [9.5, 5.0, 4.4], 75],
+  ['cercha-del-medio', [20.5, 10.2, 4.6], [14.25, 10.2, 5.4], 75],
+  ['cubo-torre-y-par-morado', [21.5, 11.5, 2.6], [15.3, 15.0, 2.6], 75],
+  ['torre', [9.5, 13.0, 1.8], [13.0, 14.6, 2.2], 70],
+  ['hexagonos', [14.5, 10.5, 1.6], [7.0, 13.5, 0.9], 75],
+  ['hexagono-del-testero-b', [11.5, 16.6, 1.6], [4.5, 14.0, 0.9], 70],
+  ['testero-a-por-el-suelo', [17.5, 12.0, 1.6], [24.0, 15.5, 0.8], 80],
 ];
-const SEGUNDOS = arg('t', '0.3,1.4,2.6,4,5.4,6.8,8.2,9.6,11,12.4,13.8,15.2,16.6,18,19.4,20.8,22.2,23.6,25,26.4,27.8,29.2,30.6,32,33.4,34.8,36.2,37.6,39,40.4').split(',').map(Number);
+const SEGUNDOS = arg('t', '0.4,1.3,34.4,35.5,36.6,37.7,38.8,39.9,41.0,42.1,43.2,44.3,45.4,46.5,47.6,48.7,49.8,50.9,52.0,53.1,54.2,55.3,56.4,57.5,58.6,59.7,60.8,61.9,63.0,64.1,65.2,66.3').split(',').map(Number);
 
 const p = await openPage({ root: RAIZ, width: 1040, height: 800, url: '/LICENSE', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, QUIETA, AJUSTES, SIENTA] });
 let mal = 0;

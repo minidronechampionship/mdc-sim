@@ -11,9 +11,9 @@
    "track": "mdc-2026-r1-driftmonkeys.json",
    "rounds": "mdc26r1",
    "note": {
-    "en": "Draft. The gate order is not confirmed: no video shows a whole lap. The start and the end of the lap are seen on video; the middle (spiral, cube, tower, purple pair) is a guess. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Borrador. El orden de las puertas no está confirmado: ningún vídeo enseña una vuelta entera. El principio y el final de la vuelta se ven en vídeo; el medio (espiral, cubo, torre, par morado) es supuesto. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Esborrany. L'ordre de les portes no està confirmat: cap vídeo ensenya una volta sencera. El principi i el final de la volta es veuen en vídeo; el mig (espiral, cub, torre, parell morat) és suposat. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Third draft. The hung rings are the hall's own, in the same places as in Round 2, and no opening is flown twice in a lap. The gate order is not confirmed: no video shows a whole lap. The spiral, one ring of the purple pair and the climb through the three cells of the hexagon tower are designed, not seen. Places and sizes are estimates. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Tercera versión. Los aros colgados son los de la nave, en los mismos sitios que en la prueba 2, y ningún hueco se pasa dos veces por vuelta. El orden de las puertas no está confirmado: ningún vídeo enseña una vuelta entera. La espiral, un aro del par morado y la subida por las tres celdas de la torre de hexágonos están diseñados, no vistos. Sitios y tamaños son estimados. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Tercera versió. Els anells penjats són els de la nau, als mateixos llocs que a la prova 2, i cap forat es passa dues vegades per volta. L'ordre de les portes no està confirmat: cap vídeo ensenya una volta sencera. L'espiral, un anell del parell morat i la pujada per les tres cel·les de la torre d'hexàgons estan dissenyats, no vistos. Llocs i mides són estimats. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {
@@ -25,9 +25,9 @@
    "track": "mdc-2026-r2-driftmonkeys.json",
    "rounds": "mdc26r2",
    "note": {
-    "en": "Second draft, checked against the public videos: the gate order and directions are as seen, places and sizes are by eye. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Segunda versión, repasada con los vídeos públicos: el orden y el sentido de las puertas están vistos; sitios y tamaños, a ojo. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Segona versió, repassada amb els vídeos públics: l'ordre i el sentit de les portes són vistos; llocs i mides, a ull. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Third draft: the hung rings are placed from a fixed view of the whole hall and no opening is flown twice in a lap. The order is read from the public videos; the pink pair and the single ring are the least sure. Places and sizes are estimates. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Tercera versión: los aros colgados están puestos desde una vista fija de toda la nave y ningún hueco se pasa dos veces por vuelta. El orden sale de los vídeos públicos; el par rosa y el aro suelto son lo menos seguro. Sitios y tamaños son estimados. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Tercera versió: els anells penjats estan posats des d'una vista fixa de tota la nau i cap forat es passa dues vegades per volta. L'ordre surt dels vídeos públics; el parell rosa i l'anell solt són el menys segur. Llocs i mides són estimats. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {
@@ -39,9 +39,9 @@
    "track": "mdc-2026-r3-alguaire.json",
    "rounds": "mdc26r3",
    "note": {
-    "en": "Second draft: the order and direction of the lap are as the pilots flew it in their own recordings. The timing gate is taken to be the big arch; where the pixel arch and the three-opening frame stood, and the heights, are estimates. No full stream exists: the ghosts are lap time ghosts.",
-    "es": "Segunda versión: el orden y el sentido de la vuelta son los que volaron los pilotos en sus propias grabaciones. Se toma el arco grande como puerta de cronometraje; dónde estaban el arco de píxeles y el pórtico de tres huecos, y las alturas, son estimaciones. No hay directo completo: los fantasmas son de tiempos de vuelta.",
-    "ca": "Segona versió: l'ordre i el sentit de la volta són els que van volar els pilots a les seves pròpies gravacions. Es pren l'arc gran com a porta de cronometratge; on eren l'arc de píxels i el pòrtic de tres forats, i les alçades, són estimacions. No hi ha directe complet: els fantasmes són de temps de volta."
+    "en": "Third draft: the order and direction of the lap are read from the pilots' own recordings, and no opening is flown twice in a lap. The lit lattice column is climbed in an orbit through three different holes, low to high, as a pilot of the race tells it. The timing gate is taken to be the big arch; where the pixel arch and the three-opening frame stood, and the heights, are estimates. No full stream exists: the ghosts are lap time ghosts.",
+    "es": "Tercera versión: el orden y el sentido de la vuelta salen de las grabaciones de los propios pilotos, y ningún hueco se pasa dos veces por vuelta. La columna de celosía iluminada se sube en órbita por tres huecos distintos, de abajo arriba, como lo cuenta un piloto de la carrera. Se toma el arco grande como puerta de cronometraje; dónde estaban el arco de píxeles y el pórtico de tres huecos, y las alturas, son estimaciones. No hay directo completo: los fantasmas son de tiempos de vuelta.",
+    "ca": "Tercera versió: l'ordre i el sentit de la volta surten de les gravacions dels mateixos pilots, i cap forat es passa dues vegades per volta. La columna de gelosia il·luminada es puja en òrbita per tres forats diferents, de baix a dalt, com ho explica un pilot de la cursa. Es pren l'arc gran com a porta de cronometratge; on eren l'arc de píxels i el pòrtic de tres forats, i les alçades, són estimacions. No hi ha directe complet: els fantasmes són de temps de volta."
    }
   },
   {

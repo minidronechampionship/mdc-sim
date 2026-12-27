@@ -6,7 +6,8 @@
 //   - La planta: unos 28,5 x 20,5 m por dentro, medida sobre un mapa (más o menos 1,5 m; no está confirmado qué
 //     módulo del edificio es).
 //   - Todo lo demás, a ojo, de vídeos públicos de la nave: cubierta a dos aguas con la cumbrera a lo largo, cinco
-//     cerchas blancas de celosía, alero a unos 6,5 m (más o menos 1,5), paredes, tarima de los pilotos de coches,
+//     cerchas blancas de celosía, alero (ver EAVE abajo: 6,5 m a ojo al principio; 5,7 más o menos 0,5 medido después
+//     sobre dos vistas, una con gente de pie junto a la pared y otra fija de la nave entera), paredes, tarima,
 //     cuarto blanco, persiana, mural, lonas y el circuito de drift del suelo. DUDA marca lo más flojo en su sitio.
 //
 // Marco del documento: origen en la esquina del suelo de la pared del mural (testero B, x = 0) con la pared de la
@@ -18,16 +19,25 @@
 // regenerar.cjs de cada prueba lo lee y lo pone DELANTE de su generador:
 //   const src = leer('mdc/driftmonkeys/hall.js') + '\n' + leer('<prueba>/build_track.js');
 //   const build = () => (0, eval)(src + '\n;buildMdcR2();');
-// (ejemplo entero: mdc/mdc-2026-r2-driftmonkeys/tools/regenerar.cjs). Da dos funciones:
+// (ejemplo entero: mdc/mdc-2026-r2-driftmonkeys/tools/regenerar.cjs). Da cuatro funciones:
 //
 //   dmKit() -> las herramientas con las que se escribe un circuito (las de mdc/build_track.js, que allí son
 //     internas de buildMdc y no se pueden importar): { els, seq, add, box, seg, rope, ring, banner, tbl, chair,
 //     person, led, ap, window_, ledPole, centreZ, r, ext }. Cada llamada da un juego nuevo, con su lista de piezas.
-//   dmHall(kit, { night }) -> añade la nave a kit.els y devuelve lo que el circuito necesita de ella:
+//   dmHall(kit, { night, eave }) -> añade la nave a kit.els y devuelve lo que el circuito necesita de ella:
 //     { FW, FD, EAVE, RIDGE, FH, TRUSS_X, roofZ(y), hang(nombre, x, y, z), field, ambient, lights, islands }
 //     field, ambient y lights van tal cual al documento (el circuito puede añadir luces hasta 12 en total).
 //     night: false = la nave de día con sus tubos encendidos (prueba 1); true = luces apagadas y baño azul violeta
 //     (prueba 2). Las piezas son las mismas; cambia lo que está encendido.
+//     eave: la altura del alero. Sin decirla son 6,5 m, la primera estimación, para no mover el circuito de la
+//     prueba 1 mientras no se rehaga; la medida buena es 5,7 (la que usa la prueba 2), y la cumbrera va 2,5 m más
+//     arriba. Cuando la prueba 1 pase a los aros de dmHung, debe pedir también 5,7 y este valor por defecto sobra.
+//   dmHung(hall) -> los aros que cuelgan de la cubierta, como datos llanos: { ring, list: [{ id, group, kind, x, y,
+//     z, face, d, ... }] }. Son de la nave y no se mueven de una prueba a otra (cuesta moverlos): cada prueba vuela
+//     unos y deja otros de adorno. Sitios, alturas y tamaño salen de la vista fija de la nave entera (ver la tabla).
+//   dmHungDraw(kit, hall, { colour, yaw, flown, skip }) -> los dibuja todos, con sus barras y cintas, y devuelve
+//     { id: pieza }. colour[id] y yaw[id] (hacia dónde se vuela en esta prueba) son de cada prueba; flown[id] = true
+//     en los que cuentan en la vuelta (los demás salen como adorno); skip[id] = true no dibuja ese.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
 function dmKit() {
@@ -99,8 +109,8 @@ function dmHall(kit, opts) {
   var PI = Math.PI, N_ = PI / 2, S_ = -PI / 2;
   var add = kit.add, box = kit.box, seg = kit.seg, banner = kit.banner, tbl = kit.tbl, chair = kit.chair, r = kit.r, ext = kit.ext;
   var FW = 28.5, FD = 20.5;      // por dentro, del mapa. DUDA: más o menos 1,5 m
-  var EAVE = 6.5;                // alero. DUDA: a ojo, entre 5 y 8 m
-  var RIDGE = 9.0;               // cumbrera, a media anchura y a lo largo de x
+  var EAVE = opts.eave || 6.5;   // alero. Medido sobre dos vistas: 5,7 (5,2 a 6,2). 6,5 es la primera estimación, a ojo
+  var RIDGE = EAVE + 2.5;        // cumbrera, a media anchura y a lo largo de x
   var FH = 9.3;                  // techo plano del motor, por encima de la cubierta dibujada
   var TRUSS_X = [4.75, 9.5, 14.25, 19.0, 23.75];   // cinco cerchas entre los testeros. DUDA: pueden ser cuatro o seis
   var WHITE = '#f1f0ea', BLACK = '#17181b', GREYA = '#4b4f55', FLOOR = '#9b9d9a', ROOF = '#34373d', STEEL = '#eceff0';
@@ -291,4 +301,99 @@ function dmHall(kit, opts) {
     { x: 21, y: 15, z: 6.0, color: '#ffffff', intensity: 0.45, range: 16 }
   ];
   return { FW: FW, FD: FD, EAVE: EAVE, RIDGE: RIDGE, FH: FH, TRUSS_X: TRUSS_X, roofZ: roofZ, hang: hang, field: field, ambient: night ? 0.27 : 0.85, lights: lights, islands: islands, platform: { x0: PX0, x1: PX1, depth: PD, height: PH }, boxRoom: { x0: BX0, y1: BY1, height: BH } };
+}
+
+// Los aros colgados de la cubierta. Datos llanos: los comparten las pruebas 1 y 2.
+//
+// De dónde salen: de la vista fija de la nave entera desde el testero A (la misma en los resúmenes de las dos
+// pruebas), midiendo sobre la imagen. Lo que da esa vista, en diámetros de aro: todos los aros colgados son del
+// mismo tamaño; los pares van separados 2,2 a 2,3 diámetros; el doble azul son dos aros que se tocan, uno a cada
+// lado del pendolón de la cercha del medio y DENTRO de la cercha (su borde de abajo, a la altura del cordón); el
+// par de debajo del doble cuelga de una barra, con un aro justo debajo del aro del doble del lado de la tarima; el
+// par de la cercha siguiente va en las mismas dos calles; la espiral cuelga pegada al cordón de la primera cercha,
+// centrada en la nave; el par de la otra pared cuelga entre dos cerchas. El paso a metros sale de la separación de
+// las cerchas (4,75 m) y da aros de 0,55 a 0,75 m; aquí 0,7. DUDA: a lo largo, más o menos 1 m; a lo ancho, más o
+// menos 1 m (todo junto puede estar corrido); alturas, más o menos 0,5 m, y van referidas al alero.
+// Lo más flojo: el par rosa y el aro suelto de su lado (en esa vista se ven de canto y lejos; su sitio sale además
+// del orden y los tiempos de la vuelta de la prueba 2) y el cuadro verde (solo se vio en la prueba 1).
+// face = hacia dónde mira el hueco (0 = a lo largo de la nave, PI/2 = a lo ancho); cada prueba dice en qué sentido
+// lo vuela. z = centro del hueco.
+function dmHung(hall) {
+  var E = hall.EAVE, T = hall.TRUSS_X, D = 0.7, N_ = Math.PI / 2, r = function (v) { return Math.round(v * 100) / 100; };
+  return { ring: D, list: [
+    // la espiral: hélice de 4 vueltas con el eje a lo ancho, pegada al cordón de la primera cercha desde el testero A
+    { id: 'spiral', group: 'spiral', kind: 'spiral', x: T[4], y: 9.45, y0: 10.5, y1: 8.4, z: r(E - 0.1 - D / 2 - 0.05), face: N_, d: D, turns: 4 },
+    // el par de la cercha siguiente: dos aros en las dos calles, colgados cortos del cordón
+    { id: 'trussA', group: 'truss pair', kind: 'ring', x: T[3], y: 9.55, z: r(E - 1.2), face: 0, d: D },      // lado de la tarima
+    { id: 'trussB', group: 'truss pair', kind: 'ring', x: T[3], y: 11.15, z: r(E - 1.2), face: 0, d: D },     // lado de la otra pared
+    // el doble: dos aros que se tocan, dentro de la cercha del medio, uno a cada lado del pendolón
+    { id: 'doubleA', group: 'double', kind: 'ring', x: T[2], y: 9.88, z: r(E + 0.05 + D / 2), face: 0, d: D },   // lado de la tarima
+    { id: 'doubleB', group: 'double', kind: 'ring', x: T[2], y: 10.62, z: r(E + 0.05 + D / 2), face: 0, d: D },
+    // el par de debajo del doble: en una barra que cuelga de un tubo de la misma cercha
+    { id: 'underA', group: 'pair under the double', kind: 'ring', x: T[2], y: 9.95, z: r(E - 1.0), face: 0, d: D },   // justo debajo de doubleA
+    { id: 'underB', group: 'pair under the double', kind: 'ring', x: T[2], y: 11.5, z: r(E - 1.0), face: 0, d: D },
+    // el par de la otra pared: en una barra en T, entre la cercha del medio y la siguiente
+    { id: 'farA', group: 'far wall pair', kind: 'ring', x: 17.3, y: 15.05, z: r(E - 1.3), face: 0, d: D },    // lado de la nave
+    { id: 'farB', group: 'far wall pair', kind: 'ring', x: 17.3, y: 16.6, z: r(E - 1.3), face: 0, d: D },     // lado de la pared
+    // el par rosa: dos aros en una barra a lo largo, de cara a lo ancho, delante de la tarima
+    { id: 'pinkA', group: 'pink pair', kind: 'ring', x: 9.0, y: 6.0, z: r(E - 0.9), face: N_, d: D },         // lado del mural
+    { id: 'pinkB', group: 'pink pair', kind: 'ring', x: 10.55, y: 6.0, z: r(E - 0.9), face: N_, d: D },
+    // un aro suelto junto al par rosa, casi de cara a lo ancho (visto solo de a bordo, en la prueba 2)
+    { id: 'single', group: 'single ring', kind: 'ring', x: 11.6, y: 7.0, z: r(E - 1.1), face: 1.4, d: D },
+    // el cuadro verde sobre la tarima, junto al mural (visto solo en la prueba 1; puede colgar de la pared)
+    { id: 'square', group: 'green square', kind: 'square', x: 2.5, y: 2.0, z: 3.0, face: N_, d: 1.0 }
+  ] };
+}
+
+// Dibuja los aros colgados de dmHung con sus barras, tubos y cintas. Devuelve { id: pieza } (la espiral da dos:
+// spiralIn, el extremo de y0, y spiralOut).
+function dmHungDraw(kit, hall, opts) {
+  opts = opts || {};
+  var PI = Math.PI, hung = dmHung(hall), out = {}, by = {}, DARK = '#2a2c30';
+  var colour = opts.colour || {}, yaw = opts.yaw || {}, flown = opts.flown || {}, skip = opts.skip || {};
+  var seg = kit.seg, rope = kit.rope, box = kit.box, ap = kit.ap, led = kit.led, ext = kit.ext;
+  function ringEl(o, id, name, y, face) {
+    var extra = { dotted: true, floating: true, tube: 0.02 };
+    if (!flown[id]) extra.decor = true;
+    return ap(o.kind === 'square' ? 'gate' : 'hoop', name, o.x, y, yaw[id] === undefined ? face : yaw[id], o.z - o.d / 2, o.d, o.d, led(colour[id] || colour[o.group] || '#ff4a3a', extra));
+  }
+  hung.list.forEach(function (o) { by[o.id] = o; });
+  hung.list.forEach(function (o) {
+    if (skip[o.id] || skip[o.group]) return;
+    if (o.kind === 'spiral') {
+      var c = colour.spiral || '#ff9a1a', ps = [], NS = 12, q, R = o.d / 2 + 0.03;
+      out.spiralIn = ringEl(o, 'spiralIn', 'Spiral, way in', o.y0, yaw.spiral === undefined ? (o.y1 < o.y0 ? -PI / 2 : PI / 2) : yaw.spiral);
+      out.spiralOut = ringEl(o, 'spiralOut', 'Spiral, way out', o.y1, yaw.spiral === undefined ? (o.y1 < o.y0 ? -PI / 2 : PI / 2) : yaw.spiral);
+      for (q = 0; q <= o.turns * NS; q++) { var a = 2 * PI * q / NS, u = q / (o.turns * NS); ps.push([o.x + R * Math.cos(a), o.y0 + (o.y1 - o.y0) * u, o.z + R * Math.sin(a)]); }
+      rope('Spiral (helix)', ps, c, 1.4, 0.03);
+      box('Spiral (beam)', o.x - 0.02, o.x + 0.02, Math.min(o.y0, o.y1) - 0.2, Math.max(o.y0, o.y1) + 0.2, hall.EAVE - 0.16, hall.EAVE - 0.1, { color: c, emissive: c, glow: 0.8, solid: false });
+      return;
+    }
+    out[o.id] = ringEl(o, o.id, opts.name && opts.name[o.id] ? opts.name[o.id] : 'Hanging ring (' + o.group + ')', o.y, o.face);
+  });
+  var top = function (o) { return o.z + o.d / 2 + 0.02; }, mid;
+  // el par de la cercha: cada aro, de una cinta corta al cordón
+  ['trussA', 'trussB'].forEach(function (id) { if (out[id]) seg('Truss pair (strap)', [by[id].x, by[id].y, top(by[id])], [by[id].x, by[id].y, hall.EAVE - 0.1], 0.015, { color: DARK }); });
+  // el doble: una cinta al pendolón, por encima
+  if (out.doubleA && out.doubleB) seg('Double (strap)', [by.doubleA.x, 10.25, top(by.doubleA)], [by.doubleA.x, 10.25, hall.roofZ(10.25) - 0.15], 0.03, { color: DARK });
+  // el par de debajo: barra y tubo a la cercha
+  if (out.underA && out.underB) {
+    mid = (by.underA.y + by.underB.y) / 2;
+    seg('Pair under the double (bar)', [by.underA.x, by.underA.y - 0.1, top(by.underA) + 0.02], [by.underB.x, by.underB.y + 0.1, top(by.underB) + 0.02], 0.03, { color: '#b87333' });
+    seg('Pair under the double (pipe)', [by.underA.x, mid, top(by.underA) + 0.02], [by.underA.x, mid, hall.EAVE - 0.1], 0.03, { color: '#b87333' });
+  }
+  // el par de la otra pared: barra en T hasta la cubierta
+  if (out.farA && out.farB) {
+    mid = (by.farA.y + by.farB.y) / 2;
+    seg('Far wall pair (bar)', [by.farA.x, by.farA.y - 0.1, top(by.farA) + 0.02], [by.farB.x, by.farB.y + 0.1, top(by.farB) + 0.02], 0.03, { color: DARK });
+    hall.hang('Far wall pair (hanger)', by.farA.x, mid, top(by.farA) + 0.03);
+  }
+  // el par rosa: barra a lo largo y una sola cinta
+  if (out.pinkA && out.pinkB) {
+    seg('Pink pair (bar)', [by.pinkA.x - 0.1, by.pinkA.y, top(by.pinkA) + 0.02], [by.pinkB.x + 0.1, by.pinkB.y, top(by.pinkB) + 0.02], 0.03, { color: DARK });
+    hall.hang('Pink pair (strap)', (by.pinkA.x + by.pinkB.x) / 2, by.pinkA.y, top(by.pinkA) + 0.03);
+  }
+  if (out.single) hall.hang('Single ring (strap)', by.single.x, by.single.y, top(by.single), '#c8322c');
+  if (out.square) hall.hang('Green square (strap)', by.square.x, by.square.y, top(by.square));
+  return out;
 }

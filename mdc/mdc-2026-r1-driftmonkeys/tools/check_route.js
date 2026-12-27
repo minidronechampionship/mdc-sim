@@ -16,7 +16,7 @@
 //   OFFSET    movida 0,3 m a un lado y a otro, el centro del dron sigue a 0,10 m de todo. En los marcos de las
 //             piezas el desvío es de 0,12 m: por un aro no se pasa con 0,3 m de error;
 //   SPEED     entre 1 y 11 m/s (ventanas de 0,1 s), salvo en las paradas declaradas (out.hover);
-//   SCORE     el contador del simulador da las 25 estaciones en orden dos veces y el arco una tercera (51 pasos),
+//   SCORE     el contador del simulador da las 27 estaciones en orden dos veces y el arco una tercera (55 pasos),
 //             cada uno 0,15 m dentro del borde de su hueco;
 //   CENTRE    cada hueco se cruza a 0,2 m o menos de su centro;
 //   DIRECTION y a menos de 41 grados de su eje;
@@ -24,7 +24,7 @@
 //   LAPTIME   los tres cruces del arco dan las dos vueltas declaradas (0,05 s);
 //   PACE      la longitud de la vuelta lanzada, a la vuelta más rápida creíble de la prueba (26,671 s), pide entre
 //             4,5 y 8 m/s de media: un whoop de carreras.
-// Y, solo para leerlo (no es un fallo): CLOCK, a qué fracción de la vuelta lanzada pasa la línea por las seis
+// Y, solo para leerlo (no es un fallo): CLOCK, a qué fracción de la vuelta lanzada pasa la línea por las siete
 // piezas en las que el resumen de la prueba deja ver a un piloto con el reloj de carrera en pantalla. Los tiempos
 // de la línea no son leídos: los pone el modelo de ritmo del generador. Y el ORDEN de las puertas no lo comprueba
 // nadie: no hay con qué (ningún vídeo enseña una vuelta entera); aquí solo se mira que la línea pase por las
@@ -242,7 +242,7 @@ function checkMdcR1(out) {
   }
   if (out.clock && out.clock.length) {
     var cw = 0, cn = '';
-    lines.push('clock: fraction of the flying lap at each piece, this line | a pilot seen there with the race clock on screen (not a check: the line is timed by a pace model, and these are six single moments of different pilots):');
+    lines.push('clock: fraction of the flying lap at each piece, this line | a pilot seen there with the race clock on screen (not a check: the line is timed by a pace model, and these are seven single moments of different pilots):');
     out.clock.forEach(function (w) {
       var dc = w.line - w.seen;
       if (Math.abs(dc) > Math.abs(cw)) { cw = dc; cn = w.name; }
@@ -263,11 +263,11 @@ function selfTestMdcR1(build) {
   var el = function (o, name) { return o.doc.elements.filter(function (e) { return e.name === name; })[0]; };
   var rowI = function (o, name, lap) { return o.laps[lap || 0].passes.filter(function (p) { return p.name === name; })[0].i; };
   var faults = [
-    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: 16.6, y: 10.95, z: 6.25 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
-    ['a roof truss chord lowered into the green pair', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (/bottom chord/.test(e.name) && Math.abs(e.position.x - 19.0) < 0.01) e.position.z = 5.6; }); }],
+    ['a solid block put on the line between two hung rings', 'SOLID', function (o) { var q = o.route2[rowI(o, 'Blue double, far side ring', 0) - 2]; o.doc.elements.push({ id: 'x-1', type: 'block', name: 'fault block', position: { x: q[0], y: q[1], z: q[2] - 0.2 }, yaw: 0, dims: { width: 0.4, depth: 0.4, height: 0.4 } }); }],
+    ['a roof truss chord lowered into the green pair', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (/bottom chord/.test(e.name) && Math.abs(e.position.x - 19.0) < 0.01) e.position.z = 4.4; }); }],
     ['hall ceiling lowered to 5 m', 'SOLID', function (o) { o.doc.field.height = 5; }],
     ['the pallet stack raised to 1.5 m under the blue square', 'SOLID', function (o) { o.doc.elements.forEach(function (e) { if (e.name === 'Pallet stack') e.dims.height = 1.5; }); }],
-    ['a post stood 0.37 m beside the line (clear of the line, not of a 0.3 m error)', 'OFFSET', function (o) { o.doc.elements.push({ id: 'x-2', type: 'block', name: 'fault post', position: { x: 16.5, y: 15.25 + 0.37, z: 0 }, yaw: 0, dims: { width: 0.04, depth: 0.04, height: 1.6 } }); }],
+    ['a post stood 0.37 m beside the line (clear of the line, not of a 0.3 m error)', 'OFFSET', function (o) { var q = o.route2[rowI(o, 'Mid floor hexagon', 0) - 1]; o.doc.elements.push({ id: 'x-2', type: 'block', name: 'fault post', position: { x: q[0], y: q[1] + 0.37, z: 0 }, yaw: 0, dims: { width: 0.04, depth: 0.04, height: 1.6 } }); }],
     ['a ring flown backwards (entry flipped)', 'SCORE', function (o) { o.doc.sequence[8].entry *= -1; }],
     ['the cyan floor ring turned 90 degrees (edge on: the line goes through its rim)', 'SOLID', function (o) { el(o, 'Cyan floor ring').yaw += Math.PI / 2; }],
     ['the green hoop turned 50 degrees', 'DIRECTION', function (o) { el(o, 'Green hoop by the pads').yaw += 50 * Math.PI / 180; }],

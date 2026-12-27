@@ -38,6 +38,30 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   colgados, el panal escalonado y las plataformas de salida, y la nave de noche queda más oscura y azulada; la prueba 3
   se vuela de arco grande a arco grande, con el pórtico de tres huecos, el panal y la vuelta al mástil, 24 puertas.
   Las rondas se han rehecho sobre las líneas nuevas. Lo que sigue a ojo lo dice la nota de cada prueba.
+- **Prueba 1, tercera versión del circuito:** usa los mismos aros colgados que la prueba 2, en los mismos sitios
+  (`dmHung`: se supone que no se movieron de una prueba a otra), a 0,7 m y bajo el alero de 5,7 m. Las piezas de pie
+  bajan a su tamaño (aros de 0,9 m, celdas de 0,85, cubo de 2 m) y el cubo y la torre quedan bajo el par morado.
+  Ningún hueco se pasa dos veces por vuelta: los pares, un aro a la ida y el otro a la vuelta, y la torre de
+  hexágonos se sube en órbita por sus tres celdas. La línea de referencia está hecha de rectas y arcos, no pasa de
+  2 g de lado y va al ritmo de una carrera del grupo de cabeza (32,8 y 32,0 s). 27 puertas (antes 25); las rondas
+  se han rehecho. El orden sigue sin confirmar: la espiral, un aro del par morado y la torre están diseñados.
+- **Prueba 2, tercera versión del circuito:** los aros colgados salen de una tabla común de la nave
+  (`mdc/driftmonkeys/hall.js`, `dmHung`), medidos sobre una vista fija de toda la pista: todos del mismo tamaño
+  (0,7 m), el doble azul dentro de la cercha central, un par debajo, otro par en la cercha siguiente y la espiral
+  junto al testero. Ningún hueco se pasa dos veces por vuelta, las piezas de suelo van en fila hacia el mural y la
+  línea de referencia es más suave (vuelta lanzada de 20,8 s, la mediana del grupo de cabeza; nada por encima de
+  2,3 g de lado). El alero de la nave de noche baja a 5,7 m. 21 puertas, como antes; las rondas se han rehecho.
+- **Prueba 3, tercera versión del circuito:** la columna de celosía iluminada es ahora una escalera de verdad, con
+  sus diagonales macizas, y se sube en órbita por tres huecos distintos, de abajo arriba, antes de pasar por detrás
+  de la pancarta; antes era un mismo hueco sin dibujar pasado tres veces. Ningún hueco se pasa dos veces por vuelta.
+  La vuelta al pórtico de tres huecos, la horquilla de la mesa, el giro del arco pequeño y el círculo al mástil del
+  último hexágono se abren, el aro naranja y el verde se recolocan y la línea de referencia reparte la carga por
+  tramos (queda algún pico de 2,6 a 2,8 g de lado). 22 puertas (antes 24); las rondas se han rehecho. Las grabaciones
+  leídas parecían enseñar la escalera de arriba abajo; se ha hecho subiendo, como la recuerda quien la voló, y
+  cambiarlo es una constante del generador (`LADDER_UP`).
+- **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
+  línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
+  de las rondas.
 - **Rondas de esas tres pruebas, de solo tiempos de vuelta:** de ellas no hay directo, así que cada fantasma está en
   la puerta de cronometraje en los tiempos de salida y de vuelta de FPVScores y entre paso y paso sigue la línea de
   referencia del circuito a un ritmo por vuelta. No hay caídas, paradas ni la línea de cada piloto, y la pantalla de

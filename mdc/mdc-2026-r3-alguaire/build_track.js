@@ -1,6 +1,9 @@
 // Mini Drone Championship 2026, prueba 3: el hangar del aeropuerto de Lleida-Alguaire (3 de octubre de 2026), como
-// documento de circuito de whoop de WebFPV. Es la SEGUNDA VERSIÓN: el orden, el sentido y los giros de la vuelta salen
-// ahora de las grabaciones de a bordo de varios pilotos de la prueba (once vueltas de tres pilotos, todas iguales).
+// documento de circuito de whoop de WebFPV. Es la TERCERA VERSIÓN: el orden, el sentido y los giros de la vuelta salen
+// de las grabaciones de a bordo de varios pilotos de la prueba (once vueltas de tres pilotos, todas iguales), y esta
+// vez la pista se ha repasado para que se pueda volar: ninguna vuelta pasa dos veces por el mismo hueco (la columna
+// iluminada es una escalera de tres huecos distintos), cada estación es algo dibujado, y la línea de referencia se
+// reparte como la volaría un piloto, frenando en las horquillas.
 //
 // De dónde sale cada cosa (las lecturas no están en el repositorio; las guarda quien hizo el circuito):
 //   - La sala: hangar de 40,7 x 29,8 m (medidas de un pliego público), cubierta de lona amarilla sobre arcos de
@@ -22,12 +25,13 @@
 //
 // Lo dudoso está marcado con DUDA en el sitio. Lo más flojo: dónde estaba el arco de píxeles, dónde exactamente el
 // pórtico de tres huecos y qué hueco punteado toca en cada pasada, si el poste que se rodea tras el tercer hexágono
-// es su propio mástil, los postes sueltos (sitio y lado), la altura de las pasadas por la columna, y todo lo que no
+// es su propio mástil, los postes sueltos (sitio y lado), el sentido de la escalera (subiendo, como dice el piloto, o
+// bajando, como parece en las grabaciones), las alturas de sus nudos, la x del aro naranja, y todo lo que no
 // es pista (media nave del fondo, puertas, aviones).
 //
-// Cada estación de la vuelta es algo que se ve. Cuatro no tienen aro propio y su hueco lo forman piezas que sí están:
-// los dos tubos de led de encima de la mesa, las patas de la mesa, el cordón iluminado de la columna con la pared, y
-// la lona con la pared A.
+// Cada estación de la vuelta es algo que se ve. Seis no tienen aro propio y su hueco lo forman piezas que sí están:
+// los dos tubos de led de encima de la mesa, las patas de la mesa, los tres huecos de la escalera (entre sus cordones
+// y sus diagonales), y la lona con la pared A.
 //
 // JS llano y sin imports, como mdc/build_track.js (de ahí vienen add, box, seg, rope, banner, ap, pt y smoothTimes:
 // allí son funciones internas de buildMdc y no se pueden importar, así que aquí están copiadas).
@@ -46,7 +50,8 @@ function buildMdcR3() {
   var APEX = 12.7;               // cumbrera (mínimo del pliego)
   var FH = 13;                   // techo plano del motor, por encima de la lona dibujada
   var BAY = FD / 6;              // 4,97 m: los vanos de la pared lateral
-  var TRUSS = 0.9;               // canto de los pilares de celosía. Leído unos 0,75 m; 0,9 deja pasar un whoop con margen
+  var TRUSS = 0.9;               // canto de los pilares de celosía, de eje a eje de cordón. Leído 0,85 m
+  var RAIL = 2.45;               // la correa más baja de las paredes: marca el nudo de la escalera donde acaba el hueco de arriba
   var els = [], seq = [], n = 0;
   var r = function (v) { return Math.round(v * 1e4) / 1e4; };
   var WHITE = '#f4f4f1', STEEL = '#8f9498', PANEL = '#cdd1d3', FLOOR = '#b3b5b1', AMBER = '#f0bb2e', GREEN = '#2f7a4d', DARK = '#23262c';
@@ -129,24 +134,25 @@ function buildMdcR3() {
     }
   });
   [5.1, 10.2, 15.3, 20.35, 25.4, 30.5, 35.6].forEach(function (x) { box('Roof purlin', x - 0.05, x + 0.05, 0.1, FD - 0.1, roofZ(x) - 0.22, roofZ(x) - 0.12, { color: STEEL, solid: false }); });
-  // Pilares de celosía de las dos paredes laterales: cordón interior macizo, diagonales dibujadas.
-  function leg(xw, y, dir, lit) {   // dir +1: pared x = 0; -1: pared x = FW
+  // Pilares de celosía de las dos paredes laterales: cordones macizos, diagonales dibujadas. El de y = 4,97 de la
+  // pared B es la ESCALERA iluminada de la pista y se construye aparte, más abajo, con sus huecos de verdad.
+  function leg(xw, y, dir) {   // dir +1: pared x = 0; -1: pared x = FW
     var xi = xw + dir * TRUSS;
     box('Lattice column (outer chord)', Math.min(xw, xw + dir * 0.04), Math.max(xw, xw + dir * 0.04), y - 0.04, y + 0.04, 0, EAVE, { color: STEEL });
-    if (!lit) box('Lattice column (inner chord)', xi - 0.04, xi + 0.04, y - 0.04, y + 0.04, 0, EAVE, { color: STEEL });
+    box('Lattice column (inner chord)', xi - 0.04, xi + 0.04, y - 0.04, y + 0.04, 0, EAVE, { color: STEEL });
     for (var z = 0.3, up = true; z < EAVE - 0.5; z += 0.8, up = !up) {
       var a = up ? [xi, y, z] : [xw + dir * 0.06, y, z], b = up ? [xw + dir * 0.06, y, z + 0.8] : [xi, y, z + 0.8];
-      // la columna iluminada: zigzag azul hasta unos 4 m
-      seg('Lattice column (lacing)', a, b, 0.04, lit && z < 3.9 ? { color: '#2f6bff', emissive: '#2f6bff', glow: 1.2 } : { color: STEEL });
+      seg('Lattice column (lacing)', a, b, 0.04, { color: STEEL });
     }
   }
   for (k = 0; k <= 6; k++) {
     var yk = k === 0 ? 0.14 : k === 6 ? FD - 0.14 : k * BAY;
-    leg(0, yk, 1, k === 1);
-    leg(FW, yk, -1, false);
+    if (k !== 1) leg(0, yk, 1);
+    leg(FW, yk, -1);
   }
   // Pared B (x = 0): correas horizontales, cruces de arriostramiento en dos vanos y lo que cuelga de ella.
-  [2.8, 5.2, 6.75].forEach(function (z) {
+  // La correa más baja pasa justo por encima de la puerta de emergencia: 2,45 m. DEDUCIDO de una puerta de 2,05 m.
+  [RAIL, 5.2, 6.75].forEach(function (z) {
     box('Wall rail', 0, 0.06, 0, FD, z - 0.06, z + 0.06, { color: STEEL, solid: false });
     box('Wall rail', FW - 0.06, FW, 0, FD, z - 0.06, z + 0.06, { color: STEEL, solid: false });
     box('Wall rail', 0, FW, 0, 0.06, z - 0.06, z + 0.06, { color: STEEL, solid: false });
@@ -160,7 +166,7 @@ function buildMdcR3() {
   box('Cabinet warning label', 0.25, 0.26, 10.62, 10.78, 1.45, 1.6, { color: '#f2c81e', solid: false });
   box('Fire extinguisher', 0.03, 0.2, 11.32, 11.48, 0.75, 1.3, { color: '#d02a22' });
   box('Fire extinguisher sign', 0, 0.02, 11.28, 11.52, 1.7, 1.95, { color: '#d02a22', solid: false });
-  box('Emergency exit door', 0, 0.04, 12.2, 13.1, 0, 2.0, { color: '#b9bec1', solid: false });
+  box('Emergency exit door', 0, 0.04, 12.2, 13.1, 0, 2.05, { color: '#b9bec1', solid: false });
   box('Emergency exit sign', 0, 0.05, 12.45, 12.85, 2.1, 2.28, { color: '#1f9a54', emissive: '#35d07a', glow: 0.8, solid: false });
   // Pared A (y = 0): postes de cajón cada 5,9 m.
   [6.0, 11.8, 17.6, 23.4, 29.3, 35.1].forEach(function (x) { box('Gable wall post', x - 0.075, x + 0.075, 0, 0.15, 0, roofZ(x) - 0.1, { color: STEEL }); });
@@ -302,16 +308,48 @@ function buildMdcR3() {
   ledPole('LED pole', 3.12, 8.01, 0, 1.4, '#3f7bff', { decor: true });
   // Aro azul bajo, sobre un pie corto.
   var BR2 = ap('hoop', 'Low blue ring', 4.36, 12.12, W_, 0.25, 0.75, 0.75, led('#3fc8ff'));
-  // La columna iluminada: el pilar de celosía del hangar en y = 5 de la pared B, con una tira blanca en el cordón
-  // interior. Se rodea dos veces a izquierdas, pasando tres veces entre el cordón y la pared: visto en todas las
-  // vueltas de todos los pilotos. DUDA: a qué altura.
-  var CHORD = add('pole', 'Lit column chord', TRUSS, BAY, 0, 0, { height: 4.0, poleRadius: 0.03, clearance: 0.75 }, led('#ffffff', { tube: 0.03 }));
-  box('Lattice column (inner chord, above the lights)', TRUSS - 0.04, TRUSS + 0.04, BAY - 0.04, BAY + 0.04, 4.0, EAVE, { color: STEEL });
-  seg('Lit column (red K)', [TRUSS, BAY - 0.05, 2.2], [0.1, BAY - 0.05, 2.9], 0.04, { color: '#ff2a3a', emissive: '#ff2a3a', glow: 1.2 });
-  seg('Lit column (red K)', [TRUSS, BAY - 0.05, 2.2], [0.1, BAY - 0.05, 1.5], 0.04, { color: '#ff2a3a', emissive: '#ff2a3a', glow: 1.2 });
-  var G_GAP = window_('Between the lit chord and the wall', 0.46, BAY, S_, 0.3, 0.6, 1.7);
-  // Aro rojo anaranjado sobre trípode, junto a la pared A.
-  var PR = ap('hoop', 'Orange ring on a tripod', 3.57, 1.49, E_, 0.65, 0.65, 0.65, led('#ff5a24'));
+  // LA ESCALERA: el pilar de celosía del hangar en y = 4,97 de la pared B. Dos cordones verticales (el de dentro, en
+  // la nave, con una tira de luz blanca de 0,3 a 3,0 m; el de fuera, en la pared) unidos por UN zigzag de diagonales,
+  // sin travesaños. Las cuatro diagonales de abajo llevan cada una una tira de píxeles. VISTO en un vídeo en alta
+  // definición. Entre cordones y diagonales quedan tres huecos triangulares apilados, de unos 0,7 m de paso, que
+  // alternan de lado: el de abajo y el de arriba tienen la base en el cordón iluminado y la punta en la pared; el del
+  // medio, al revés. La punta del de arriba es el nudo donde la correa de la pared llega al pilar.
+  // Alturas de los nudos: DEDUCIDAS (cuatro tramos iguales del suelo a la correa de 2,45 m), más o menos 0,2 m.
+  // Se vuela como una órbita que SUBE: tres pasadas hacia la pared A, cada una por un hueco distinto y más alto que
+  // la anterior, con dos vueltas a izquierdas alrededor del cordón iluminado por el lado de la nave. Lo dice el
+  // piloto. DUDA: en las grabaciones leídas el orden parece el contrario (arriba, medio, abajo); para volverlo basta
+  // LADDER_UP = false.
+  // Cordones y píxeles son macizos (los píxeles de cada diagonal son cubos seguidos: por ahí no cabe un whoop).
+  var LADDER_UP = true;
+  var LAD_Z = [0, 0.82, 1.63, 2.45, 3.27], LAD_XI = TRUSS, LAD_XW = 0.04;
+  box('Lit ladder (wall chord)', 0, 0.06, BAY - 0.04, BAY + 0.04, 0, EAVE, { color: STEEL });
+  box('Lit ladder (lit chord)', LAD_XI - 0.04, LAD_XI + 0.04, BAY - 0.04, BAY + 0.04, 0, EAVE, { color: STEEL });
+  box('Lit ladder (light strip)', LAD_XI + 0.04, LAD_XI + 0.07, BAY - 0.025, BAY + 0.025, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY + 0.04, BAY + 0.07, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  box('Lit ladder (light strip)', LAD_XI - 0.025, LAD_XI + 0.025, BAY - 0.07, BAY - 0.04, 0.3, 3.0, { color: '#fff1d6', emissive: '#ffe9c0', glow: 1.4, solid: false });
+  (function () {
+    var COL = ['#3f7bff', '#ffffff', '#ff3a3a', '#3f7bff'], d, j;
+    for (d = 0; d < 4; d++) {
+      var a = [d % 2 ? LAD_XW : LAD_XI, BAY, LAD_Z[d]], b = [d % 2 ? LAD_XI : LAD_XW, BAY, LAD_Z[d + 1]];
+      seg('Lit ladder (diagonal)', a, b, 0.04, { color: STEEL });
+      for (j = 0; j < 13; j++) {   // la tira de píxeles: trece cubos macizos encendidos, uno cada 9 cm
+        var u = (j + 0.5) / 13, x = a[0] + (b[0] - a[0]) * u, z = a[2] + (b[2] - a[2]) * u;
+        box('Lit ladder (pixel)', x - 0.03, x + 0.03, BAY - 0.03, BAY + 0.03, z - 0.03, z + 0.03, { color: COL[d], emissive: COL[d], glow: 1.5 });
+      }
+    }
+    // por encima de los cuatro tramos encendidos el zigzag sigue, apagado: nadie lo vuela
+    for (var z0 = LAD_Z[4], up = false; z0 < EAVE - 0.5; z0 += 0.82, up = !up) {
+      seg('Lit ladder (diagonal)', [up ? LAD_XW : LAD_XI, BAY, z0], [up ? LAD_XI : LAD_XW, BAY, Math.min(EAVE, z0 + 0.82)], 0.04, { color: STEEL });
+    }
+  })();
+  // Los tres huecos, de abajo arriba. Cuentan y no llevan aro propio: su marco es la propia escalera. Cada ventana
+  // cabe en su triángulo salvo por las esquinas, que tapan las diagonales.
+  var G_LOW = window_('Ladder, low hole', 0.55, BAY, S_, 0.5, 0.6, 0.7);
+  var G_MID = window_('Ladder, middle hole', 0.42, BAY, S_, 1.28, 0.6, 0.7);
+  var G_TOP = window_('Ladder, top hole', 0.55, BAY, S_, 2.1, 0.6, 0.7);
+  // Aro rojo anaranjado sobre trípode, junto a la pared A. DUDA: su x (más o menos 0,5 m). Sale del ritmo: del aro al
+  // borde de la lona se tardan 0,4 s.
+  var PR = ap('hoop', 'Orange ring on a tripod', 4.6, 1.49, E_, 0.65, 0.65, 0.65, led('#ff5a24'));
   // Lona negra de 3,0 x 1,9 m sobre bastidor, paralela a la pared A y a 1,4 m de ella: se pasa POR DETRÁS.
   box('Banner frame', 6.31, 9.31, 1.38, 1.43, 0.3, 2.2, { color: '#15161a' });
   banner('Banner lettering', 7.81, 1.44, 1.6, 2.6, 0.5, 0, '#15161a', 'MINI', '#ffd23a');
@@ -320,7 +358,7 @@ function buildMdcR3() {
   [6.31, 9.31].forEach(function (x) { box('Banner frame foot', x - 0.03, x + 0.03, 1.1, 1.7, 0, 0.3, { color: '#5a5d61' }); });
   var G_BAN = window_('Behind the banner, between it and the wall', 7.8, 0.72, E_, 0.25, 1.1, 1.5);
   // Aro verde sobre trípode alto, al final de la lona: su borde de arriba queda a la altura del de la lona.
-  var GR = ap('hoop', 'Green ring on a tripod', 10.1, 2.34, 3 * PI / 4, 1.2, 0.65, 0.65, led('#7dffb0'));
+  var GR = ap('hoop', 'Green ring on a tripod', 10.1, 2.34, 2.9, 1.2, 0.65, 0.65, led('#7dffb0'));
   // Arco blanco pequeño en el suelo: primero POR ENCIMA, luego giro cerrado a izquierdas y A TRAVÉS.
   var WA = ap('hoop', 'Small white arch', 2.52, 4.89, 0.62, 0, 1.2, 1.2, led('#ffffff', { arch: true }));
   ring('White rope circle', 3.3, 5.45, 0.7, '#ffffff', 14);
@@ -369,8 +407,8 @@ function buildMdcR3() {
   // =====================================================================================
   // LA LÍNEA
   // =====================================================================================
-  // Una vuelta, del arco grande a él mismo: 29 filas, 24 que cuentan. Cada punto lleva, si se leyó, los segundos tras
-  // el cruce del arco en la vuelta 1 y en la 2; los demás tiempos los reparte smoothTimes(). `tape` se recorre dos veces.
+  // Una vuelta, del arco grande a él mismo: 29 filas, 22 que cuentan. Cada punto lleva, si se leyó, los segundos tras
+  // el cruce del arco en la vuelta 1 y en la 2; los demás tiempos los reparten smoothTimes() y paceByLoad(). `tape` se recorre dos veces.
   // Vuelta 1 y vuelta 2 son dos vueltas limpias de entrenamiento del mismo piloto: 33,05 y 33,30 s de arco a arco.
   var LIFT = 2.5, T0 = r(LIFT + 1.15), F1 = r(T0 + 33.05), F2 = r(F1 + 33.3);
   var tape = [], rows = [], nRow = 0;
@@ -380,7 +418,7 @@ function buildMdcR3() {
   function fly(el, entry, kind, colour, a, b, o) {
     o = o || {};
     seq.push({ id: 'sq-' + (seq.length + 1), elementId: el.id, apertureIndex: 0, entry: entry, passSide: null, clearance: null, overridden: true });
-    var z = centreZ(el) + (o.dz || 0), at = T(el.position.x, el.position.y, z, a, b);
+    var z = centreZ(el) + (o.dz || 0), at = T(el.position.x + (o.dx || 0), el.position.y, z, a, b);
     rows.push({ n: ++nRow, at: at, kind: kind, colour: colour, counted: 'gate', x: el.position.x, y: el.position.y, z: r(z), seq: seq.length - 1, name: el.name, read: a !== undefined });
   }
   // Rodear un poste: la línea pasa por (x, y, z) con el poste a `side` del dron. Cómo cuenta el simulador un poste
@@ -400,75 +438,90 @@ function buildMdcR3() {
   }
 
   fly(BIG, 1, 'arch', 'white', 0, 0);                                         // 1  arco grande: cronometraje
-  P(8.3, 12.3, 0.85); P(8.05, 11.3, 1.05); P(8.05, 10.45, 1.25); P(8.35, 9.98, 1.3);   // gancho por el extremo de la mesa
-  fly(G_OVER, 1, 'window', 'none', 1.15, 0.85);                               // 2  sobre la mesa, de través, entre los tubos
-  P(9.5, 9.85, 1.2); P(10.1, 10.0, 0.95); P(10.3, 10.4, 0.65); P(9.85, 10.45, 0.45);   // 225 grados a izquierdas, cayendo
-  fly(G_UNDER, 1, 'window', 'none', 2.15, 2.1);                               // 3  bajo la mesa
-  P(8.1, 9.55, 0.45); P(7.5, 9.0, 0.55); P(7.1, 8.3, 0.6);
-  fly(FG_E, -1, 'square', 'green', 3.1, 2.8);                                 // 4  pórtico, hueco punteado del este, hacia la pared A
-  P(6.95, 6.95, 0.65); P(6.6, 6.45, 0.85); P(5.95, 6.25, 1.15); P(5.25, 6.5, 1.45); P(4.9, 7.0, 1.6);   // horquilla a derechas, subiendo
-  mark('Back over the frame gate', 4.8, 7.42, 1.65);                          // 5  de vuelta por encima de la barra
-  P(4.9, 8.0, 1.5); P(5.3, 8.45, 1.2); P(5.75, 8.2, 0.85);
-  fly(FG_W, -1, 'square', 'white', 4.8, 4.7);                                 // 6  hueco punteado del oeste, hacia la pared A
-  P(5.8, 7.0, 0.6); P(5.5, 6.6, 0.6); P(5.0, 6.55, 0.6); P(4.72, 6.9, 0.58);
+  P(8.25, 12.4, 0.85); P(7.95, 11.4, 1.05); P(7.85, 10.6, 1.22); P(8.05, 10.1, 1.3); P(8.4, 9.92, 1.3);   // gancho ancho hacia el extremo de la mesa
+  fly(G_OVER, 1, 'window', 'none', 0.95, 0.85);                                // 2  sobre la mesa, de través, entre los tubos
+  P(9.6, 9.85, 1.2); P(10.25, 9.9, 1.02); P(10.7, 10.2, 0.8); P(10.75, 10.68, 0.62); P(10.4, 10.95, 0.5); P(9.95, 10.75, 0.42); P(9.55, 10.42, 0.38);   // lágrima a izquierdas por el lado del público, cayendo
+  fly(G_UNDER, 1, 'window', 'none', 2.2, 2.1);                                // 3  bajo la mesa
+  P(8.1, 9.5, 0.42); P(7.55, 8.8, 0.52); P(7.2, 8.15, 0.58);
+  fly(FG_E, -1, 'square', 'green', 2.95, 2.8);                                // 4  pórtico, hueco punteado del este, hacia la pared A
+  // horquilla ancha a derechas, subiendo, sin llegar al panal; de vuelta POR ENCIMA de la barra, sobre el hueco azul
+  P(6.85, 7.05, 0.66); P(6.5, 6.8, 0.85); P(5.95, 6.72, 1.1); P(5.35, 6.8, 1.4); P(4.95, 7.1, 1.65);
+  mark('Back over the frame gate', 4.8, 7.5, 1.8);                            // 5  de vuelta por encima de la barra
+  // el giro largo es el del lado de las puertas: sube hasta mirar los tres huecos desde arriba y baja recto al del oeste
+  P(4.7, 8.15, 1.9); P(4.78, 8.8, 1.9); P(5.05, 9.3, 1.82); P(5.4, 9.5, 1.68); P(5.75, 9.3, 1.45); P(5.88, 8.8, 1.1); P(5.85, 8.2, 0.78);
+  fly(FG_W, -1, 'square', 'white', 4.75, 4.7);                                // 6  hueco punteado del oeste, hacia la pared A
+  P(5.8, 6.95, 0.6); P(5.62, 6.45, 0.6); P(5.25, 6.2, 0.6); P(4.95, 6.4, 0.6); P(4.82, 6.9, 0.58);
   fly(FG_B, 1, 'square', 'blue', 5.7, 6.2);                                   // 7  hueco azul, hacia las puertas
-  P(4.8, 8.0, 0.7); P(5.3, 9.0, 0.8); P(6.0, 10.0, 0.85); P(6.45, 11.0, 0.85); P(6.45, 11.9, 0.8); P(6.0, 12.4, 0.7); P(5.2, 12.3, 0.65);   // entre los postes sueltos
+  P(4.62, 8.0, 0.7); P(4.9, 8.9, 0.8); P(5.6, 9.8, 0.85); P(6.25, 10.6, 0.85); P(6.55, 11.4, 0.82); P(6.35, 12.1, 0.75); P(5.8, 12.4, 0.68); P(5.1, 12.3, 0.64);   // entre los postes sueltos
   fly(BR2, 1, 'ring', 'blue', 8.25, 8.65);                                    // 8  aro azul bajo, hacia la pared B
-  P(3.75, 11.9, 0.7); P(3.3, 11.2, 0.85); P(3.2, 10.3, 0.95); P(3.2, 9.3, 1.0); P(2.5, 8.0, 1.05); P(1.6, 6.9, 1.1); P(0.78, 6.2, 1.15); P(0.5, 5.6, 1.15);
-  var CX = 1.06, CR = 0.6;       // las dos vueltas a la columna: un círculo que pasa por el hueco (x 0,46) y por x 1,66
-  function arc(a0, a1) { for (var a = a0; a <= a1 + 1e-9; a += 45) P(CX + CR * Math.cos(a * PI / 180), BAY + CR * Math.sin(a * PI / 180), 1.15); }
-  fly(G_GAP, 1, 'window', 'none', 9.9, 10.1);                                 // 9  entre el cordón y la pared
-  arc(225, 315);
-  round(CHORD, CX + CR, BAY, 1.15, 'left', 'white');                          // 10 por el lado de la nave
-  arc(45, 135);
-  fly(G_GAP, 1, 'window', 'none', 11.5, 11.6);                                // 11
-  arc(225, 315);
-  round(CHORD, CX + CR, BAY, 1.15, 'left', 'white');                          // 12
-  arc(45, 135);
-  fly(G_GAP, 1, 'window', 'none', 13.6, 13.6);                                // 13 y sale a lo largo de la pared A
-  P(0.6, 4.5, 1.12); P(1.15, 4.0, 1.05); P(2.0, 3.3, 1.0); P(2.7, 2.25, 0.98); P(3.12, 1.63, 0.975);
-  fly(PR, 1, 'ring', 'orange', 15.5, 15.15);                                  // 14 aro naranja
-  P(4.3, 1.2, 0.97); P(5.2, 0.85, 1.0); P(6.3, 0.72, 1.0);
+  // a lo largo de las mesas de los pilotos hacia la escalera, bajo y deprisa
+  P(3.65, 11.95, 0.66); P(3.1, 11.4, 0.7); P(3.0, 10.6, 0.74); P(2.9, 9.6, 0.78); P(2.4, 8.4, 0.82); P(1.5, 7.1, 0.84); P(0.8, 6.05, 0.85);
+  // LA ESCALERA: tres huecos distintos, subiendo, con dos vueltas a izquierdas al cordón iluminado. Cada vuelta es un
+  // óvalo largo a lo largo de la pared, para llegar a cada hueco casi de frente.
+  var HOLES = LADDER_UP ? [G_LOW, G_MID, G_TOP] : [G_TOP, G_MID, G_LOW];
+  var LCX = 1.15, LAE = 0.6, LB = 1.1;   // centro del óvalo en x, semieje hacia la nave y semieje a lo largo de la pared
+  function loop(g0, g1, a0, a1) {        // del hueco g0 (180 grados) al g1 (540), en sentido contrario al reloj
+    var z0 = centreZ(g0), z1 = centreZ(g1);
+    for (var a = a0; a <= a1 + 1e-9; a += 30) {
+      var ax = a < 270 ? LCX - g0.position.x : a > 450 ? LCX - g1.position.x : LAE, u = (a - 180) / 360, sm = u * u * (3 - 2 * u);
+      tape.push({ p: [r(LCX + ax * Math.cos(a * PI / 180)), r(BAY + LB * Math.sin(a * PI / 180)), r(z0 + (z1 - z0) * sm)], t: null, loop: true });
+    }
+  }
+  function hallSide(g0, g1) { return [LCX + LAE, BAY, r((centreZ(g0) + centreZ(g1)) / 2)]; }
+  fly(HOLES[0], 1, 'window', 'none', 9.8, 10.15);                             // 9  escalera, primer hueco
+  loop(HOLES[0], HOLES[1], 210, 330);
+  mark('Round the lit chord of the ladder, first loop', hallSide(HOLES[0], HOLES[1])[0], BAY, hallSide(HOLES[0], HOLES[1])[2]);   // 10 por el lado de la nave
+  loop(HOLES[0], HOLES[1], 390, 510);
+  fly(HOLES[1], 1, 'window', 'none', 11.95, 12.1);                            // 11 escalera, segundo hueco
+  loop(HOLES[1], HOLES[2], 210, 330);
+  mark('Round the lit chord of the ladder, second loop', hallSide(HOLES[1], HOLES[2])[0], BAY, hallSide(HOLES[1], HOLES[2])[2]);  // 12
+  loop(HOLES[1], HOLES[2], 390, 510);
+  fly(HOLES[2], 1, 'window', 'none', 14.23, 14.1);                            // 13 escalera, tercer hueco
+  if (LADDER_UP) { P(0.62, 4.25, 2.38); P(1.0, 3.5, 2.15); P(1.9, 2.6, 1.7); P(3.0, 1.9, 1.28); P(3.9, 1.55, 1.03); }   // sale alto y baja hacia el aro naranja
+  else { P(0.8, 4.3, 0.9); P(1.6, 3.5, 0.95); P(2.8, 2.4, 0.97); P(3.9, 1.65, 0.97); }
+  fly(PR, 1, 'ring', 'orange', 15.45, 15.15);                                 // 14 aro naranja
+  P(5.2, 1.4, 0.97); P(5.8, 1.05, 1.0); P(6.5, 0.76, 1.0);
   fly(G_BAN, 1, 'window', 'none');                                            // 15 por detrás de la lona
-  P(9.3, 0.72, 1.0); P(10.2, 0.88, 1.15); P(10.7, 1.38, 1.35); P(10.55, 1.92, 1.47);
-  fly(GR, 1, 'ring', 'green', 17.7, 17.1);                                    // 16 aro verde, en diagonal
-  P(9.3, 3.3, 1.55); P(8.0, 4.6, 1.6); P(6.6, 5.2, 1.6); P(4.8, 5.3, 1.62); P(3.4, 5.2, 1.62);   // bandera a la izquierda, panal a la derecha
-  mark('Over the small white arch', 2.52, 5.05, 1.6, 19.1, 18.6);             // 17 por encima del arco pequeño
-  P(1.85, 4.95, 1.3); P(1.45, 4.6, 0.92); P(1.5, 4.15, 0.68); P(1.95, 4.35, 0.6);
-  fly(WA, 1, 'arch', 'white', 19.95, 19.4);                                   // 18 y a través, alejándose de la pared B
-  P(4.5, 5.25, 0.9); P(6.2, 5.2, 1.0); P(8.5, 5.0, 1.25); P(10.2, 4.6, 1.55); P(11.2, 4.2, 1.8);   // por el lado del aro azul y blanco
+  P(9.3, 0.72, 1.0); P(10.4, 0.75, 1.1); P(11.2, 1.1, 1.3); P(11.55, 1.8, 1.45); P(11.1, 2.25, 1.52);   // sale ancho por el final de la lona
+  fly(GR, 1, 'ring', 'green', 17.6, 17.1);                                    // 16 aro verde, casi de frente
+  P(9.2, 2.65, 1.55); P(8.3, 3.45, 1.6); P(7.4, 4.5, 1.6); P(6.4, 5.25, 1.6); P(4.8, 5.32, 1.62); P(3.4, 5.2, 1.62);   // bandera a la izquierda, panal a la derecha
+  mark('Over the small white arch', 2.52, 5.05, 1.6);                         // 17 por encima del arco pequeño
+  P(1.9, 4.95, 1.38); P(1.4, 4.7, 1.1); P(1.15, 4.25, 0.85); P(1.3, 3.8, 0.68); P(1.75, 3.85, 0.6);   // lágrima a izquierdas, cayendo, sin llegar a la escalera
+  fly(WA, 1, 'arch', 'white', 19.85, 19.4);                                   // 18 y a través, alejándose de la pared B
+  P(4.5, 5.3, 0.9); P(6.3, 5.32, 1.0); P(8.5, 5.0, 1.25); P(10.2, 4.6, 1.55); P(11.2, 4.2, 1.8);   // por el lado del aro azul y blanco
   mark('Over the pixel arch', 12.0, 4.0, 1.9);                                // 19 por encima del arco de píxeles
-  P(13.1, 4.4, 1.8); P(13.9, 4.6, 1.5); P(14.4, 4.2, 1.15); P(14.05, 3.75, 0.9); P(13.1, 3.65, 0.78);   // media vuelta a derechas, cayendo
-  fly(GA, 1, 'arch', 'blue', 22.8, 21.9);                                     // 20 arco de píxeles, hacia la lona
+  P(13.0, 4.4, 1.85); P(13.8, 4.7, 1.6); P(14.4, 4.55, 1.3); P(14.65, 4.1, 1.0); P(14.3, 3.68, 0.82); P(13.6, 3.72, 0.75); P(12.9, 3.72, 0.72);   // media vuelta ancha a derechas, cayendo
+  fly(GA, 1, 'arch', 'blue', 22.7, 21.9);                                     // 20 arco de píxeles, hacia la lona
   P(10.8, 3.2, 0.82); P(9.6, 2.95, 0.9); P(8.5, 2.9, 0.9); P(6.9, 2.82, 0.9); P(5.75, 3.05, 0.9);   // por delante de la lona
-  round(FLAG, 5.12, 4.0, 0.9, 'right', 'white', 24.0, 23.2);                  // 21 alrededor de la bandera
-  P(5.15, 4.75, 0.92); P(5.6, 5.15, 0.97); P(6.6, 5.25, 1.02); P(8.5, 5.7, 1.2);
+  round(FLAG, 5.12, 4.0, 0.9, 'right', 'white');                              // 21 alrededor de la bandera
+  P(5.15, 4.75, 0.92); P(5.6, 5.2, 0.97); P(6.6, 5.32, 1.02); P(8.5, 5.7, 1.2);
   fly(BR1, 1, 'ring', 'blue', 25.6, 24.9);                                    // 22 aro azul y blanco
-  P(11.4, 6.7, 1.55); P(12.0, 7.25, 1.8); P(11.9, 7.95, 2.05); P(11.2, 8.2, 2.2); P(10.2, 8.1, 2.2);   // media vuelta a izquierdas, subiendo
-  fly(HEX1, 1, 'hex', 'white', 27.2, 26.0);                                   // 23 hexágono alto, hacia la pared B
-  P(8.0, 8.2, 2.15); P(6.5, 8.75, 2.05); P(5.0, 9.1, 2.0); P(4.1, 9.45, 1.95); P(3.78, 9.95, 1.95);
-  fly(HEXA, 1, 'hex', 'red', 28.85, 27.55);                                   // 24
-  fly(HEXB, 1, 'hex', 'red', 29.25, 27.95);                                   // 25
+  P(11.2, 6.5, 1.5); P(12.0, 6.85, 1.75); P(12.45, 7.5, 2.0); P(12.1, 8.12, 2.15); P(11.2, 8.2, 2.2); P(10.2, 8.08, 2.2);   // media vuelta ancha a izquierdas, subiendo
+  fly(HEX1, 1, 'hex', 'white', 27.05, 26.0);                                  // 23 hexágono alto, hacia la pared B
+  P(8.0, 8.15, 2.15); P(6.6, 8.4, 2.08); P(5.3, 8.7, 2.0); P(4.35, 9.1, 1.97); P(3.85, 9.7, 1.95);
+  fly(HEXA, 1, 'hex', 'red', 28.85, 27.55, { dx: -0.07 });                                   // 24
+  fly(HEXB, 1, 'hex', 'red', 29.25, 27.95, { dx: 0.08 });                                   // 25
   fly(HEXC, 1, 'hex', 'red', 29.7, 28.45);                                    // 26
-  // La vuelta entera al mástil, cayendo. El simulador cuenta un poste que va justo detrás de un hueco en su mismo
-  // sitio por el lado al que se vuelve, así que la pasada que cuenta es la del lado de dentro del hangar, hacia la
-  // pared A; el paso de después por el lado de la pared B, ya hacia las puertas, es una fila con tiempo que no cuenta.
-  P(3.8, 15.2, 1.8); P(4.2, 15.35, 1.6); P(4.45, 15.05, 1.42);
-  round(MAST, 4.45, 14.61, 1.25, 'right', 'purple');                          // 27 vuelta entera al mástil del tercer hexágono
-  P(4.1, 13.95, 1.0); P(3.5, 13.8, 0.9); P(3.1, 14.15, 0.9);
-  mark('Under the third hexagon, its mast on the right', 3.02, 14.61, 0.9, 31.2, 30.9);   // 28 otra vez hacia las puertas
+  // La vuelta entera al mástil del tercer hexágono, a derechas y cayendo: un círculo de unos 0,9 m de radio que baja por el
+  // lado de la nave, cruza hacia la pared B entre los mástiles del segundo y del tercero y vuelve hacia las puertas
+  // con el mástil a la derecha. No pasa otra vez por el hexágono: va por debajo. El simulador cuenta un poste que va
+  // justo detrás de un hueco en su mismo sitio por el lado al que se vuelve, así que la pasada que cuenta es la del
+  // lado de la nave, hacia la pared A; el paso de después, ya hacia las puertas, es una fila que no cuenta.
+  P(3.85, 15.15, 1.8); P(4.35, 15.2, 1.6); P(4.7, 14.75, 1.4);
+  round(MAST, 4.72, 14.15, 1.2, 'right', 'purple');                            // 27 vuelta entera al mástil del tercer hexágono
+  P(4.5, 13.55, 1.05); P(3.9, 13.3, 0.95); P(3.3, 13.5, 0.9); P(3.02, 14.0, 0.9);
+  mark('Under the third hexagon, its mast on the right', 3.0, 14.61, 0.9, 31.2, 30.9);   // 28 otra vez hacia las puertas
   P(3.1, 15.3, 0.95); P(3.4, 16.2, 1.0); P(4.1, 16.7, 1.0);
   mark('Final turn in front of the pilots', 5.3, 16.75, 1.0);                 // 29 media vuelta a derechas ante los pilotos
   P(6.5, 16.5, 1.0); P(7.3, 15.9, 0.95); P(7.9, 15.0, 0.85); P(8.3, 14.2, 0.75);
 
   // ---- la cuerda roja de led del suelo -----------------------------------------------------------------------------
   // En la pista había una cuerda roja que seguía la línea por el suelo. No se trazó: aquí sigue la línea del modelo
-  // (menos las vueltas a la columna), así que es un adorno que además enseña por dónde se va.
+  // (menos las vueltas a la escalera), así que es un adorno que además enseña por dónde se va.
   (function () {
     var ps = [];
     tape.forEach(function (c, j) {
-      var inLoops = c.p[0] < 1.8 && c.p[1] > 4.2 && c.p[1] < 5.8;
-      if (!inLoops) ps.push([c.p[0], c.p[1], 0.015]);
+      if (!c.loop) ps.push([c.p[0], c.p[1], 0.015]);
     });
     rope('Red LED rope on the floor', ps, '#ff2a2a', 0.9, 0.02);
   })();
@@ -491,7 +544,7 @@ function buildMdcR3() {
   put(tape[1].p[0], tape[1].p[1], tape[1].p[2], r(F2 + 0.3));
   var leido = route2.map(function (p) { return p[3] !== null; });
   smoothTimes(route2);
-  brakeInTurns(route2, leido);
+  var loads = paceByLoad(route2, leido);
   passes.concat(passes2).forEach(function (w) { w.t = route2[w.i][3]; });
   // La primera vuelta sola (como mdc/tools/route.json): los mismos puntos, hasta poco después de cerrarla.
   var route = route2.slice(0, from[1] + 3).map(function (p) { return p.slice(); });
@@ -533,37 +586,73 @@ function buildMdcR3() {
     }
   }
 
-  // smoothTimes() reparte el tiempo entre dos lecturas a velocidad casi constante, y en una horquilla eso pide 6 g. Un
-  // whoop frena en las horquillas y corre en las rectas. Aquí, entre cada dos tiempos LEÍDOS (que no se tocan), el
-  // tiempo se reparte otra vez: cada tramo tiene un tope de velocidad según lo cerrada que sea la curva en sus
-  // extremos (3 g de aceleración lateral), los topes de tramos vecinos no difieren en más de un 35 %, y el resto
-  // del camino va a la velocidad única que hace cuadrar el tiempo leído.
-  function brakeInTurns(route, fixed) {
-    var N = route.length, AMAX = 30, d = [], rad = [], cap = [], i, k;
+  // smoothTimes() reparte el tiempo entre dos lecturas a velocidad casi constante, y en una horquilla eso pide 4 g o
+  // más. Un whoop frena en las horquillas y corre en las rectas. Aquí, entre cada dos tiempos LEÍDOS (que no se
+  // tocan), el tiempo se reparte como lo haría un piloto: la velocidad en cada punto de la curva tiene un tope según
+  // lo cerrada que sea (aceleración lateral A), y acelerar y frenar de un punto al siguiente tienen el suyo (0,7 A).
+  // A es propia de cada tramo entre lecturas y es la MENOR que hace cuadrar su tiempo leído: así cada tramo se vuela
+  // con la carga más baja que permite el ritmo de verdad. La curva es la misma que dibuja el simulador (Catmull-Rom
+  // centrípeta por los puntos). Devuelve la carga de cada tramo, en g.
+  function paceByLoad(route, fixed) {
+    var N = route.length, SUBS = 12, i, k, q;
     var v3 = function (a, b) { return [b[0] - a[0], b[1] - a[1], b[2] - a[2]]; }, ln = function (v) { return Math.sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2]); };
-    for (i = 1; i < N; i++) d[i] = Math.max(0.05, ln(v3(route[i - 1], route[i])));
-    rad[0] = rad[N - 1] = 1e9;
-    for (i = 1; i < N - 1; i++) {
-      var u = v3(route[i - 1], route[i]), w = v3(route[i], route[i + 1]), c = v3(route[i - 1], route[i + 1]);
-      var cr = ln([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]);
-      rad[i] = cr < 1e-6 ? 1e9 : ln(u) * ln(w) * ln(c) / (2 * cr);
+    var ad = function (a, b) { return [a[0] + b[0], a[1] + b[1], a[2] + b[2]]; }, ml = function (a, f) { return [a[0] * f, a[1] * f, a[2] * f]; };
+    function cat(p0, p1, p2, p3, u) {
+      var kn = function (a, b) { return Math.max(1e-4, Math.sqrt(ln(v3(a, b)))); };
+      var t0 = 0, t1 = t0 + kn(p0, p1), t2 = t1 + kn(p1, p2), t3 = t2 + kn(p2, p3), t = t1 + (t2 - t1) * u;
+      var mix = function (a, b, ta, tb) { return ad(ml(a, (tb - t) / (tb - ta)), ml(b, (t - ta) / (tb - ta))); };
+      var a1 = mix(p0, p1, t0, t1), a2 = mix(p1, p2, t1, t2), a3 = mix(p2, p3, t2, t3);
+      return mix(mix(a1, a2, t0, t2), mix(a2, a3, t1, t3), t1, t2);
     }
-    for (i = 1; i < N; i++) cap[i] = Math.max(1.6, Math.min(12, Math.sqrt(AMAX * Math.min(rad[i - 1], rad[i]))));
-    for (k = 0; k < 6; k++) for (i = 1; i < N; i++) {
-      if (i > 1) cap[i] = Math.min(cap[i], cap[i - 1] * 1.35);
-      if (i < N - 1) cap[i] = Math.min(cap[i], cap[i + 1] * 1.35);
+    var pts = [], knot = [];
+    for (i = 0; i < N - 1; i++) {
+      var p0 = i > 0 ? route[i - 1] : ad(route[0], v3(route[1], route[0])), p3 = i + 2 < N ? route[i + 2] : ad(route[N - 1], v3(route[N - 2], route[N - 1]));
+      knot.push(pts.length);
+      for (k = 0; k < SUBS; k++) pts.push(cat(p0, route[i], route[i + 1], p3, k / SUBS));
     }
-    for (var a = 0; a < N - 1;) {
-      var b = a + 1;
-      while (!fixed[b]) b++;
-      var Dt = route[b][3] - route[a][3], need = function (V) { var q = 0; for (var j = a + 1; j <= b; j++) q += d[j] / Math.min(cap[j], V); return q; };
-      var lo = 0.2, hi = 1e6;
-      if (need(hi) < Dt) { for (k = 0; k < 60; k++) { var mid = Math.sqrt(lo * hi); if (need(mid) > Dt) lo = mid; else hi = mid; } }
-      var tot = need(hi), acc = 0;
-      for (i = a + 1; i < b; i++) { acc += d[i] / Math.min(cap[i], hi); route[i][3] = Math.round((route[a][3] + Dt * acc / tot) * 1000) / 1000; }
-      a = b;
+    knot.push(pts.length); pts.push(route[N - 1].slice(0, 3));
+    var M = pts.length, ds = [0], cur = [], sec = [], nSec = 0;
+    for (i = 1; i < M; i++) ds[i] = Math.max(1e-4, ln(v3(pts[i - 1], pts[i])));
+    cur[0] = cur[M - 1] = 0;
+    for (i = 1; i < M - 1; i++) {   // curvatura: el círculo por tres puntos, con los vecinos a 2 pasos
+      var a = pts[Math.max(0, i - 2)], b = pts[i], c = pts[Math.min(M - 1, i + 2)], u = v3(a, b), w = v3(b, c), e = v3(a, c);
+      var cr = ln([u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]), den = ln(u) * ln(w) * ln(e);
+      cur[i] = den < 1e-9 ? 0 : 2 * cr / den;
+    }
+    for (i = 0, q = 0; i < N - 1; i++) { for (k = knot[i]; k < knot[i + 1]; k++) sec[k] = q; if (fixed[i + 1]) q++; }
+    sec[M - 1] = q - 1; nSec = q;
+    var want = [], first = [], A = [], prevFix = 0;
+    for (i = 1; i < N; i++) if (fixed[i]) { want.push(route[i][3] - route[prevFix][3]); first.push(knot[prevFix]); prevFix = i; }
+    first.push(M - 1);
+    for (q = 0; q < nSec; q++) A[q] = 15;
+    var VMAX = 9, v = [], T = [];
+    function profile() {
+      for (i = 0; i < M; i++) { var s = sec[Math.min(i, M - 1)]; v[i] = Math.min(VMAX, cur[i] > 1e-6 ? Math.sqrt(A[s] / cur[i]) : VMAX); }
+      v[0] = Math.min(v[0], 0.4);
+      for (i = 1; i < M; i++) v[i] = Math.min(v[i], Math.sqrt(v[i - 1] * v[i - 1] + 2 * 0.7 * A[sec[i]] * ds[i]));
+      for (i = M - 2; i >= 0; i--) v[i] = Math.min(v[i], Math.sqrt(v[i + 1] * v[i + 1] + 2 * 0.7 * A[sec[i]] * ds[i + 1]));
+      T[0] = 0;
+      for (i = 1; i < M; i++) T[i] = T[i - 1] + 2 * ds[i] / (v[i] + v[i - 1]);
+    }
+    for (var sweep = 0; sweep < 400; sweep++) {
+      profile();
+      var worst = 0;
+      for (q = 0; q < nSec; q++) {
+        var got = T[first[q + 1]] - T[first[q]], f = got / want[q];
+        worst = Math.max(worst, Math.abs(f - 1));
+        A[q] = Math.max(1.5, Math.min(80, A[q] * Math.pow(f, 1.2)));
+      }
+      if (worst < 0.002) break;
+    }
+    // los tiempos de los puntos libres, encajados en su tramo
+    for (q = 0, prevFix = 0, i = 1; i < N; i++) {
+      if (!fixed[i]) continue;
+      var ta = T[knot[prevFix]], tb = T[knot[i]], ra = route[prevFix][3], rb = route[i][3];
+      for (k = prevFix + 1; k < i; k++) route[k][3] = Math.round((ra + (rb - ra) * (T[knot[k]] - ta) / (tb - ta)) * 1000) / 1000;
+      prevFix = i;
     }
     for (i = 1; i < N; i++) if (!(route[i][3] > route[i - 1][3])) throw new Error('route time not increasing at point ' + i);
+    return A.map(function (x) { return Math.round(x / 9.81 * 100) / 100; });
   }
 
   // =====================================================================================
@@ -586,9 +675,9 @@ function buildMdcR3() {
       { x: 32, y: 15, z: 9, color: '#fff4d8', intensity: 0.4, range: 24 },
       { x: 14, y: 27.5, z: 3.5, color: '#ffffff', intensity: 0.6, range: 12 },   // la puerta abierta
       { x: 29, y: 27.5, z: 3.5, color: '#ffffff', intensity: 0.6, range: 14 },
-      { x: 1.4, y: 5.0, z: 2.0, color: '#3f6bff', intensity: 1.2, range: 2.6 }    // la columna iluminada
+      { x: 1.4, y: 5.0, z: 2.0, color: '#3f6bff', intensity: 1.2, range: 2.6 }    // la escalera iluminada
     ],
-    credit: { designer: 'Mini Drone Championship (original course)', series: 'Mini Drone Championship 2026, Round 3', sponsor: '', source: 'Reconstructed from pilots\' own onboard recordings, photos and visitor videos of the race day', broughtOverBy: '', note: 'Approximate fan reconstruction of the hangar and the lap. Second draft: order and directions are as flown; see the generator for what is guessed.' },
+    credit: { designer: 'Mini Drone Championship (original course)', series: 'Mini Drone Championship 2026, Round 3', sponsor: '', source: 'Reconstructed from pilots\' own onboard recordings, photos and visitor videos of the race day', broughtOverBy: '', note: 'Approximate fan reconstruction of the hangar and the lap. Third draft: order and directions are as flown, no opening is flown twice; see the generator for what is guessed.' },
     elements: els, sequence: seq
   };
   var hover = [[LIFT, LIFT + 0.25, 0.3, 'on the pad, lifting off']];
@@ -604,5 +693,5 @@ function buildMdcR3() {
     L.passes.forEach(function (w) { o.passes[w.n] = w.t; });
     return o;
   }) };
-  return { doc: doc, route: route, passes: passes, hover: hover, looks: [], route2: route2, looks2: [], laps: laps, ref: ref, timing: { t0: T0, f1: F1, f2: F2, liftoff: LIFT } };
+  return { doc: doc, route: route, passes: passes, hover: hover, looks: [], route2: route2, looks2: [], laps: laps, ref: ref, timing: { t0: T0, f1: F1, f2: F2, liftoff: LIFT }, loads: loads };
 }

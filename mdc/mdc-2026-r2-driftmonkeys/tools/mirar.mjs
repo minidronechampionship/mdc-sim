@@ -3,7 +3,7 @@
 // contador de puertas del simulador (mdc/tools/fly_race.js) y saca fotos desde la línea y desde fuera.
 //
 //   node mdc/mdc-2026-r2-driftmonkeys/tools/mirar.mjs --out <carpeta>      las fotos van ahí (fuera del repositorio)
-//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,8 a 38,9) en vez de los de serie
+//   ... --t 1.5,3.6,9.2            segundos de la línea (desde la señal de salida: 0,8 a 44,0) en vez de los de serie
 //   ... --graficos medium          low (de serie), medium o high: el navegador dibuja sin tarjeta gráfica y va lento
 //   ... --sin-fotos                solo el contador de puertas
 //
@@ -47,17 +47,18 @@ const QUIETA = "{ const de = matchMedia.bind(window); window.matchMedia = (q) =>
 
 // Desde fuera de la línea: [nombre, ojo, hacia dónde mira] en metros del documento, y el ángulo de la lente.
 const VISTAS = [
-  ['planta', [16.6, 10.2, 6.2], [16.6, 10.3, 0], 115],
-  ['desde-el-testero-a', [27.8, 5.6, 5.0], [8, 10.5, 1.5], 80],
-  ['desde-el-mural', [1.0, 10.0, 4.5], [20, 9.5, 2], 80],
-  ['desde-la-tarima', [11, 2.2, 2.2], [13, 12, 2.5], 85],
-  ['desde-la-otra-pared', [14, 19.6, 3.0], [14, 6, 2], 85],
-  ['salida', [18.95, 1.9, 1.35], [20.6, 8.4, 1.0], 75],
-  ['esquina-de-los-marcos', [10.5, 12.5, 1.6], [5.5, 15.5, 1.0], 75],
-  ['panal-y-doble-azul', [16.5, 4.6, 1.5], [12.0, 8.4, 2.6], 75],
-  ['espiral', [17.0, 10.6, 2.6], [23, 7.6, 3.8], 75],
+  ['planta', [14.5, 10.2, 5.4], [14.5, 10.3, 0], 125],
+  ['desde-el-testero-a', [28.0, 13.4, 3.5], [8, 9.0, 2.6], 95],
+  ['desde-el-mural', [1.0, 10.0, 4.0], [20, 9.5, 3], 85],
+  ['desde-la-tarima', [13, 2.2, 2.2], [14, 12, 3.2], 90],
+  ['desde-la-otra-pared', [14, 19.6, 3.0], [14, 6, 2.5], 90],
+  ['salida', [24.6, 5.6, 1.4], [21.9, 11.4, 0.8], 75],
+  ['los-dos-marcos-y-la-bandera', [10.5, 10.5, 1.6], [6.5, 14.0, 1.0], 80],
+  ['panal-y-doble-azul', [17.5, 6.6, 1.6], [13.6, 9.2, 3.6], 80],
+  ['espiral', [18.0, 13.0, 3.2], [23.7, 9.4, 5.0], 75],
+  ['par-rosa-y-aro-suelto', [13.5, 3.4, 3.2], [10.2, 6.6, 4.7], 75],
 ];
-const SEGUNDOS = arg('t', '0.85,1.5,2.6,3.6,4.6,5.4,6.2,7.2,8.2,9.2,10.2,11.2,12.2,13.2,14.2,15.2,16.2,17.2,18.4,19.4,20.4,21.4,22.4').split(',').map(Number);
+const SEGUNDOS = arg('t', '0.85,1.5,2.4,3.3,4.2,5.1,6.0,6.9,7.8,8.7,9.6,10.5,11.4,12.3,13.2,14.1,15.0,15.9,16.8,17.7,18.6,19.5,20.4,21.3,22.2,23.0,24.0').split(',').map(Number);
 
 const p = await openPage({ root: RAIZ, width: 1040, height: 800, url: '/mdc/novedades.json', physics: 'pilot', seed: [SIN_TACTIL, SIN_GAFAS, QUIETA, AJUSTES, SIENTA] });
 let mal = 0;
