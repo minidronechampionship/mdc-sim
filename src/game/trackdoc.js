@@ -779,7 +779,14 @@ function buildCourse(raw) {
     }
     /* MDC fork (CONTRACT.md 11): an opening with corners of its own scores through them, by the same test. */
     if (structure.outline) {
-      ap = { ...ap, shape: 'poly', poly: el.outline };
+      /* Counter clockwise whatever the document says, so the pass margin shrinks the hole and never grows it. */
+      let turn = 0;
+      for (let i = 0; i < el.outline.length; i += 1) {
+        const p = el.outline[i];
+        const q = el.outline[(i + 1) % el.outline.length];
+        turn += p[0] * q[1] - q[0] * p[1];
+      }
+      ap = { ...ap, shape: 'poly', poly: turn < 0 ? el.outline.slice().reverse() : el.outline };
     }
 
     /*

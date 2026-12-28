@@ -1284,7 +1284,8 @@ function elementExtras(type, raw) {
       neg += turn < -1e-9 ? 1 : 0;
     }
     if ((pos === pts.length) !== (neg === pts.length)) {
-      out.outline = pts.map(([x, y]) => [x, y]);
+      /* Always written counter clockwise: the pass margin is taken inwards from that winding. */
+      out.outline = (neg === pts.length ? pts.slice().reverse() : pts).map(([x, y]) => [x, y]);
     }
   }
   if (led && colour && typeof el.tube === 'number' && el.tube > 0) {
