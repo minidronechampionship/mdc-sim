@@ -4941,6 +4941,12 @@ function coursePlacements(course) {
     ...(structure.shape ? { shape: structure.shape } : {}),
     /* MDC fork: a hoop that is an arch standing on the floor. See archGate. */
     ...(structure.arch ? { arch: true } : {}),
+    /* MDC fork: an unbuilt opening with corners of its own, turned for the pass it is built facing: the mesh has
+     * its local x on the pilot's right and the corners are given on the document's across axis, which is the
+     * pilot's left on a pass along the normal. See outlineGate. */
+    ...(structure.outline && structure.outlineMirror !== undefined ? {
+      outline: structure.outlineMirror ? structure.outline : structure.outline.map(([x, y]) => [-x, y]).reverse(),
+    } : {}),
     /* A letter: which one, which way round it is built, and the size of its PRIMARY hole, which is what its pipe is
      * laid out from whichever hole the first pass is through. Not there for a gate. */
     ...(structure.letter ? {
@@ -5566,6 +5572,90 @@ function archGate(spec, index, isStart, opts = {}) {
     primary: 0,
     aperture,
     colliders: caps,
+  };
+}
+
+/*
+ * MDC fork: AN OPENING NOBODY BUILDS, WITH CORNERS OF ITS OWN (notes/CONTRACT.md 11): a hole in something that is
+ * already there, a triangle between the diagonals of a lattice or one cell of a honeycomb. No pipe and nothing
+ * solid: its frame is the pieces round it. What it has is the lit target, on the hole as it is: the polygon a
+ * letter's hole has, about the middle of the opening's box. The same corners the pass is scored against
+ * (src/game/trackdoc.js), so what lights is what counts. Always upright.
+ */
+function outlineGate(spec, index, isStart, opts = {}) {
+  const micro = Boolean(opts.micro);
+  const g = new THREE.Group();
+  const clearW = spec.clearW;
+  const clearH = spec.clearH;
+  const centreY = (spec.sillH ?? 0) + clearH * 0.5;
+  const poly = spec.outline.map(([x, yy]) => [x, yy + centreY]);
+  const b = polygonBounds(poly);
+  const holes = [{
+    poly,
+    bx: (b.x0 + b.x1) / 2,
+    by: (b.y0 + b.y1) / 2,
+    bw: Math.max(0.05, b.x1 - b.x0),
+    bh: Math.max(0.05, b.y1 - b.y0),
+  }];
+  const marks = apertureMarkers(g, [0], clearW, clearH, 1, isStart, 0, micro, 'letter', holes);
+  /*
+   * THE GLOW STAYS IN THE HOLE. A letter's is a square of light round the box its hole fits in, which here would
+   * light the holes next door: the triangles of a lattice share their box. So the square is cut to the hole: a fan
+   * from its middle to its corners (the corners go round a convex hole, src/trackbuilder/model.js holds a
+   * document to that), with the uv the glow's shader reads as zero at the middle and as the box's edge on every
+   * side of the hole, so the band of light it draws on the edge of a box runs along the sides of this one.
+   */
+  {
+    const size = marks.glow.geometry.parameters.width;
+    const edge = holes[0].bw * 0.5 / size;
+    let area = 0;
+    let mx = 0;
+    let my = 0;
+    for (let i = 0; i < poly.length; i += 1) {
+      const [x0, y0] = poly[i];
+      const [x1, y1] = poly[(i + 1) % poly.length];
+      const cr = x0 * y1 - x1 * y0;
+      area += cr;
+      mx += (x0 + x1) * cr;
+      my += (y0 + y1) * cr;
+    }
+    mx /= 3 * area;
+    my /= 3 * area;
+    const position = [];
+    const uv = [];
+    for (let i = 0; i < poly.length; i += 1) {
+      const a = poly[i];
+      const c = poly[(i + 1) % poly.length];
+      position.push(mx - holes[0].bx, my - holes[0].by, 0, a[0] - holes[0].bx, a[1] - holes[0].by, 0, c[0] - holes[0].bx, c[1] - holes[0].by, 0);
+      uv.push(0.5, 0.5, 0.5 + edge, 0.5, 0.5 + edge, 0.5);
+    }
+    const cut = new THREE.BufferGeometry();
+    cut.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+    cut.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    marks.glow.geometry.dispose();
+    marks.glow.geometry = cut;
+  }
+  const aperture = {
+    shape: 'poly', index: 0, sillH: spec.sillH ?? 0, centreY, clearW, clearH, glowAt: [holes[0].bx, holes[0].by],
+  };
+  return {
+    group: g,
+    kindName: spec.kindName ?? 'gate',
+    top: 0,
+    animate: [...marks.rings, ...marks.halos, marks.glow, marks.cue],
+    ringMat: marks.ring.material,
+    haloMat: marks.halo.material,
+    ringMeshes: marks.rings,
+    haloMeshes: marks.halos,
+    glowMat: marks.glow.material,
+    glowMesh: marks.glow,
+    cueGroup: marks.cue,
+    fillMat: marks.fillMat,
+    ringColor: marks.ringColor,
+    apertures: [aperture],
+    primary: 0,
+    aperture,
+    colliders: [],
   };
 }
 
@@ -7750,8 +7840,10 @@ export async function buildFieldScene(shell, onProgress, course = null, quality 
     ledBuild = (!st.virtual && st.spec && st.spec.led) || null;
     const made = st.virtual
       ? virtualGate(st.spec.clearW, st.spec.clearH, st.marker)
-      : (st.spec.letter
-        ? letterGate(st.spec, flyOrder, st.isStart, { primary: st.primary })
+      : (st.spec.letter || st.spec.outline
+        ? (st.spec.outline
+          ? outlineGate(st.spec, flyOrder, st.isStart, { micro })
+          : letterGate(st.spec, flyOrder, st.isStart, { primary: st.primary }))
         : (st.spec.shape
           ? (st.spec.arch
             ? archGate(st.spec, flyOrder, st.isStart, { micro })

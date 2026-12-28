@@ -31,7 +31,9 @@
 // Cada estación de la vuelta es algo que se ve. Nueve no tienen aro propio y su hueco lo forman piezas que sí están:
 // los dos tubos de led de encima de la mesa, las patas de la mesa, los tres huecos de la escalera (entre sus cordones
 // y sus diagonales), la lona con la pared A y las tres celdas del panal. La zona que cuenta de cada uno cubre el
-// hueco entero, de pieza a pieza: quien pasa por dentro del hueco de verdad, cuenta. Cuatro postes cuentan también,
+// hueco entero, de pieza a pieza: quien pasa por dentro del hueco de verdad, cuenta. Los huecos de la escalera y las
+// celdas del panal cuentan por su forma exacta (triángulos y hexágonos, con `outline`), así que una pasada vale
+// para un hueco y solo para ese. Cuatro postes cuentan también,
 // rodeados por su lado: los dos sueltos entre el pórtico y el aro bajo, el mástil de la banderola y el del tercer
 // hexágono.
 //
@@ -108,6 +110,36 @@ function buildMdcR3() {
   }
   // Un hueco que cuenta y no se dibuja: por dónde se pasó donde no había aro (sobre la mesa, bajo ella, tras la lona).
   function window_(name, x, y, yaw, sill, w, h) { return ap('gate', name, x, y, yaw, sill, w, h, { unbuilt: true }); }
+  // El hueco que dejan unas barras, por dentro: `eje` son los vértices [a, z] de los ejes de las barras, en orden, en
+  // un plano vertical (a = a lo ancho, z = altura), y `medio[i]` es medio grueso de la barra que va del vértice i al
+  // siguiente. Cada barra es una fila de cubos sin girar, así que lo que tapa hacia dentro es medio * (|nx| + |nz|).
+  // Solo para huecos convexos.
+  function hollow(eje, medio) {
+    var k = eje.length, lin = [], out = [], q, area = 0;
+    for (q = 0; q < k; q++) area += eje[q][0] * eje[(q + 1) % k][1] - eje[(q + 1) % k][0] * eje[q][1];
+    for (q = 0; q < k; q++) {
+      var a = eje[q], b = eje[(q + 1) % k], dx = b[0] - a[0], dz = b[1] - a[1], L = Math.sqrt(dx * dx + dz * dz), sg = area > 0 ? 1 : -1;
+      var nx = -dz / L * sg, nz = dx / L * sg, t = medio[q] * (Math.abs(nx) + Math.abs(nz));   // (nx, nz) mira hacia dentro
+      lin.push([a[0] + nx * t, a[1] + nz * t, dx, dz]);
+    }
+    for (q = 0; q < k; q++) {   // el vértice q es el cruce de la barra anterior con la suya
+      var l0 = lin[(q + k - 1) % k], l1 = lin[q], den = l0[2] * l1[3] - l0[3] * l1[2];
+      var u = ((l1[0] - l0[0]) * l1[3] - (l1[1] - l0[1]) * l1[2]) / den;
+      out.push([l0[0] + l0[2] * u, l0[1] + l0[3] * u]);
+    }
+    return out;
+  }
+  // Un hueco que cuenta, no se dibuja y tiene la forma que dejan las piezas que lo rodean (CONTRACT.md, 11): `hueco`
+  // son sus vértices [a, z]; (x, y) es por donde pasa el plano y (ax, ay), hacia dónde crece `a` en planta. La pieza
+  // se pone en el centro de la caja del hueco y `outline` va respecto a ese centro, a lo ancho de la pieza.
+  function shaped(type, name, x, y, ax, ay, yaw, hueco) {
+    var a0 = 1e9, a1 = -1e9, z0 = 1e9, z1 = -1e9;
+    hueco.forEach(function (p) { a0 = Math.min(a0, p[0]); a1 = Math.max(a1, p[0]); z0 = Math.min(z0, p[1]); z1 = Math.max(z1, p[1]); });
+    var ac = r((a0 + a1) / 2), sill = r(z0), h = r(z1 - z0), s = (-Math.sin(yaw) * ax + Math.cos(yaw) * ay) < 0 ? -1 : 1;
+    var outline = hueco.map(function (p) { return [r(s * (p[0] - ac)), r(p[1] - sill - h / 2)]; });
+    if (s < 0) outline.reverse();
+    return ap(type, name, x + ax * ac, y + ay * ac, yaw, sill, a1 - a0, h, { unbuilt: true, outline: outline });
+  }
   function ledPole(name, x, y, z, h, c, extra) {
     return add('pole', name, x, y, z, 0, { height: h, poleRadius: 0.02, clearance: 0.4 }, led(c, ext({ tube: 0.028 }, extra)));
   }
@@ -358,13 +390,17 @@ function buildMdcR3() {
     }
   })();
   // Los tres huecos, de abajo arriba. Cuentan y no llevan aro propio: su marco es la propia escalera. Cada hueco es
-  // un triángulo (base en un cordón, punta en el otro) y el simulador no tiene huecos triangulares en un documento,
-  // así que la zona que cuenta es el rectángulo que envuelve al triángulo, de cordón a cordón: ningún paso por dentro
-  // del hueco se queda sin contar, y las diagonales, que son macizas, cierran lo que sobra. Los tres rectángulos se
-  // pisan en altura (cada diagonal es la frontera de dos huecos).
-  var G_LOW = window_('Ladder, low hole', 0.475, BAY, S_, 0, 0.75, 1.63);
-  var G_MID = window_('Ladder, middle hole', 0.475, BAY, S_, 0.82, 0.75, 1.63);
-  var G_TOP = window_('Ladder, top hole', 0.475, BAY, S_, 1.63, 0.75, 1.64);
+  // un triángulo (base en un cordón, punta en el otro) y cuenta por su forma exacta (`outline`): lo que queda libre
+  // entre la cara de dentro del cordón de la base y las dos diagonales, por dentro de sus píxeles. Los tres
+  // triángulos no se pisan (entre dos vecinos queda el grueso de una diagonal), así que una pasada recta vale para
+  // un hueco y solo para ese, y los triángulos de al lado (el del suelo y el de encima) no cuentan.
+  function rung(name, d) {   // el hueco entre la diagonal d - 1 y la d
+    var base = d % 2 ? LAD_XI : LAD_XW, tip = d % 2 ? LAD_XW : LAD_XI;
+    return shaped('gate', name, 0, BAY, 1, 0, S_, hollow([[base, LAD_Z[d - 1]], [base, LAD_Z[d + 1]], [tip, LAD_Z[d]]], [0.05, 0.03, 0.03]));
+  }
+  var G_LOW = rung('Ladder, low hole', 1);
+  var G_MID = rung('Ladder, middle hole', 2);
+  var G_TOP = rung('Ladder, top hole', 3);
   // Aro rojo anaranjado sobre trípode, junto a la pared A. DUDA: su x (más o menos 0,5 m). Sale del ritmo: del aro al
   // borde de la lona se tardan 0,4 s.
   var PR = ap('hoop', 'Orange ring on a tripod', 4.6, 1.49, E_, 0.65, 0.65, 0.65, led('#ff5a24'));
@@ -436,10 +472,13 @@ function buildMdcR3() {
     });
   })();
   // Las tres celdas cuentan, cada una una vez por vuelta. No llevan aro propio: su marco es el panal. La celda es un
-  // hexágono de punta arriba y el del simulador es de punta al lado, así que la zona que cuenta es la elipse de
-  // 0,73 x 0,84 que toca los dos tubos verticales y las dos puntas: llena la celda salvo 4 cm en las cuatro esquinas
-  // de los lados, donde los nudos del panal no dejan pasar el centro de un dron.
-  function cell(name, c, yaw) { return ap('hoop', name, HC_X, HC_CELL[c][0], yaw, HC_CELL[c][1] - HC_HH, 2 * HC_HW, 2 * HC_HH, { unbuilt: true }); }
+  // hexágono de punta arriba y el del simulador es de punta al lado, así que cuenta por su forma exacta (`outline`):
+  // el hexágono que queda libre por dentro de los píxeles de sus seis tubos.
+  function cell(name, c, yaw) {
+    var yc = HC_CELL[c][0], zc = HC_CELL[c][1];
+    var v = [[yc, zc + HC_HH], [yc + HC_HW, zc + HC_S / 2], [yc + HC_HW, zc - HC_S / 2], [yc, zc - HC_HH], [yc - HC_HW, zc - HC_S / 2], [yc - HC_HW, zc + HC_S / 2]];
+    return shaped('hoop', name, HC_X, 0, 0, 1, yaw, hollow(v, [0.025, 0.025, 0.025, 0.025, 0.025, 0.025]));
+  }
   var H_TOP = cell('Honeycomb, top cell', 'top', W_);      // hacia la pared B
   var H_MID = cell('Honeycomb, middle cell', 'mid', E_);   // hacia dentro del hangar
   var H_LOW = cell('Honeycomb, bottom cell', 'low', E_);   // hacia dentro del hangar

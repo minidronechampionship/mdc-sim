@@ -85,9 +85,19 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   dentro del hueco pero fuera de la zona no contaba. Ahora cubre el hueco entero: en la escalera, de cordón a cordón
   y toda la altura de cada triángulo (0,75 x 1,63 m; antes 0,6 x 0,7); en el panal, la celda entera como elipse de
   0,73 x 0,84 m (antes un rectángulo de 0,55 x 0,6); sobre la mesa, de tubo a tubo; bajo la mesa, de pata a pata y
-  del suelo al tablero; tras la lona, de la pared al marco y del suelo al borde de arriba. Los rectángulos de la
-  escalera envuelven a sus triángulos y se pisan entre sí en altura: las diagonales, que son macizas, siguen
-  cerrando el paso. Las rondas de la prueba se han rehecho sobre la línea nueva.
+  del suelo al tablero; tras la lona, de la pared al marco y del suelo al borde de arriba. Las rondas de la prueba
+  se han rehecho sobre la línea nueva. (Las zonas de la escalera y del panal de este paso se quedaron cortas o
+  largas: ver el punto siguiente.)
+- **Prueba 3, los huecos de la escalera y las celdas del panal cuentan por su forma exacta:** los rectángulos de la
+  escalera se pisaban en altura y, en contra de lo que se dijo, las diagonales no cerraban lo que sobraba: una sola
+  pasada recta contaba para dos huecos (la escalera se podía hacer en dos pasadas en vez de tres), contaban también
+  los triángulos de al lado, que no son huecos de la vuelta, y el verde se pintaba sobre ellos. Ahora la zona que
+  cuenta y lo que se enciende en verde son el triángulo de cada hueco, tal como lo dejan libre el cordón y las dos
+  diagonales: las tres zonas no se tocan, una pasada vale para un hueco y solo para ese, y hay que volar los tres. Las
+  celdas del panal pasan de elipse a su hexágono (la elipse dejaba fuera hasta 5 cm junto a los nudos de los lados).
+  Para eso el documento de un circuito admite un campo nuevo y opcional, `outline`, con las esquinas de un hueco que
+  no se dibuja (`mdc/notes/CONTRACT.md`, 11); un circuito que no lo lleva, como el de la final, cuenta y se ve igual
+  que antes. Las rondas de la prueba se han rehecho.
 - **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
   línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
   de las rondas.

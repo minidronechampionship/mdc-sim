@@ -1267,6 +1267,26 @@ function elementExtras(type, raw) {
   if (type === 'hoop' && el.arch === true) {
     out.arch = true;
   }
+  /* MDC fork (mdc/notes/CONTRACT.md 11): the corners of an opening nobody builds, when its hole is not its box. Kept
+   * only when it is a list of 3 to 64 points that go round a convex hole; nothing is written otherwise. */
+  if ((type === 'gate' || type === 'hoop') && el.unbuilt === true && Array.isArray(el.outline)
+    && el.outline.length >= 3 && el.outline.length <= 64
+    && el.outline.every((p) => Array.isArray(p) && p.length === 2 && p.every((v) => Number.isFinite(v) && Math.abs(v) <= 50))) {
+    const pts = el.outline;
+    let pos = 0;
+    let neg = 0;
+    for (let i = 0; i < pts.length; i += 1) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const c = pts[(i + 2) % pts.length];
+      const turn = (b[0] - a[0]) * (c[1] - b[1]) - (b[1] - a[1]) * (c[0] - b[0]);
+      pos += turn > 1e-9 ? 1 : 0;
+      neg += turn < -1e-9 ? 1 : 0;
+    }
+    if ((pos === pts.length) !== (neg === pts.length)) {
+      out.outline = pts.map(([x, y]) => [x, y]);
+    }
+  }
   if (led && colour && typeof el.tube === 'number' && el.tube > 0) {
     out.tube = held(el.tube, 0.005, 0.2, 0.02);
   }

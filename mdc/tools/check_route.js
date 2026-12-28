@@ -109,7 +109,10 @@ function mdcStations(doc) {
       var kn = { pos: rw.pos, tan: mul(nrm, sgn) };
       knotsS.push(kn);
       var shape = e2.type === 'hoop' ? 'circle' : (e2.type === 'hexGate' ? 'hex' : 'square'), hw = e2.dims.clearW / 2, hh = e2.dims.clearH / 2, poly;
-      if (e2.type === 'hoop' && e2.arch) {
+      if (e2.unbuilt === true && Array.isArray(e2.outline)) {   // CONTRACT.md 11: the opening's own corners, turned for the way it is flown
+        poly = e2.outline.map(function (pt) { return [sgn * pt[0], pt[1]]; });
+        shape = 'outline';
+      } else if (e2.type === 'hoop' && e2.arch) {
         var rise = Math.min(hw, hh * 2), spring = hh - rise; poly = [[-hw, -hh], [hw, -hh]];
         for (var a8 = 0; a8 <= 16; a8++) poly.push([hw * Math.cos(Math.PI * a8 / 16), spring + rise * Math.sin(Math.PI * a8 / 16)]);
         shape = 'arch';

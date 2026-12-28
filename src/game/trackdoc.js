@@ -492,6 +492,12 @@ function buildCourse(raw) {
     if (kind === KIND.APERTURE && isUnbuilt(el)) {
       s.unbuilt = true;
     }
+    /* MDC fork (mdc/notes/CONTRACT.md 11): an opening nobody builds whose hole is the corners its document gives,
+     * about the middle of its box, through the obstacle scale as its size is. Upright only. Nothing is written for a
+     * piece that has no `outline`, so every course without one is the object it always was. */
+    if (kind === KIND.APERTURE && isUnbuilt(el) && Array.isArray(el.outline) && Math.abs(el.pitch) < 1e-6) {
+      s.outline = el.outline.map(([x, y]) => [x * gateScale, y * gateScale]);
+    }
     /* A length of frame pipe: white, and a bar with no legs. See isPvcPipe in elements.js. */
     if (isPvcPipe(el)) {
       s.pvc = true;
@@ -771,6 +777,10 @@ function buildCourse(raw) {
     if (structure.arch) {
       ap = { ...ap, shape: 'poly', poly: archOutline(ap.clearW / 2, ap.clearH / 2) };
     }
+    /* MDC fork (CONTRACT.md 11): an opening with corners of its own scores through them, by the same test. */
+    if (structure.outline) {
+      ap = { ...ap, shape: 'poly', poly: el.outline };
+    }
 
     /*
      * The travel direction, document frame to scene frame, and from it the
@@ -826,9 +836,14 @@ function buildCourse(raw) {
      * flown in. `along` is whether this pass is flown along the normal.
      */
     const letter = isLetterPiece(el);
-    const along = letter ? meshFlipsX(el, knot.tangent) : false;
+    const along = letter || structure.outline ? meshFlipsX(el, knot.tangent) : false;
     if (letter && structure.letterMirror === undefined) {
       structure.letterMirror = !along;
+    }
+    /* MDC fork (CONTRACT.md 11): corners of its own are not the same from both sides, so the lit target is built for
+     * the first pass, as a letter is. */
+    if (structure.outline && structure.outlineMirror === undefined) {
+      structure.outlineMirror = !along;
     }
     /* The hole's own across offset is part of the letter and so goes through the obstacle scale with it, as the pipe
      * does. (Positions are never scaled: the piece stands where the author put it.) */

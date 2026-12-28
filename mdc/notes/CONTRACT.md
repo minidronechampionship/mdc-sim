@@ -292,3 +292,20 @@ without the field behaves exactly as before; stock tracks do not have it and nev
   `window.__roundPack()` (the armed pack itself, with each ghost's `flight`) and `round` in `window.__ghost()`
   (each ghost also says `gated` and `down`); `tools/fly_round.js` uses them. `node tools/check_rounds.mjs` flies
   every ghost without a browser and measures its station crossings against `gates.json`.
+
+## 11. `outline`: an unbuilt opening with corners of its own
+
+{ type:'gate'|'hoop', unbuilt:true, outline:[[x,y],...], dims:{ clearW, clearH, sillH, levels:1, levelPitch }, position, yaw, pitch:0 }
+- For a hole in something that is already drawn and is not a box, a circle or a hexagon lying on its side: a triangle between the
+  diagonals of a lattice pillar, one cell of a honeycomb standing on a point.
+- `outline` is the hole's corners in metres about the middle of the opening's box (position, sillH + clearH/2): x across the opening
+  along the element's width axis (-sin yaw, cos yaw), y up. 3 to 64 points going round once, either way, and the hole must be convex.
+  clearW by clearH should be the box the corners fit in. Anything else (not unbuilt, another type, a bad list) is dropped on load and
+  the piece is the plain unbuilt gate or hoop it would have been; so is one with a pitch.
+- Pass detection: the exact polygon (the letter gates' and the arch's polygon test), shrunk by the stock pass margin, turned for the
+  side it is flown from. Nothing outside it scores, so openings that share a box (the triangles of one pillar) do not share a pass.
+- The lit target is the same polygon: its outline, the green pane and the glow, which is cut to the hole and not laid round its box.
+- No pipe and nothing solid: the pieces round the hole are its frame. A document with no `outline` anywhere loads, scores and looks
+  exactly as before; every line of the engine that reads it is behind that field.
+- As for an arch (6f), the optional race line and the track builder's own views still treat it by its type (a box or a round hoop).
+- `mdc/tools/check_route.js` scores such a station through the same corners.
