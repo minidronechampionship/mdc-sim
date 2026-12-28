@@ -97,12 +97,112 @@ function buildMdcR3() {
   }
   function tbl(x, y, yaw, long, color) { return add('table', 'Folding table', x, y, 0, yaw || 0, { width: long || 1.8, depth: 0.75, height: 0.75 }, { color: color || '#f1f1ee' }); }
   function chair(x, y, yaw, color) { return add('chair', 'Chair', x, y, 0, yaw || 0, { width: 0.45, depth: 0.45, height: 0.85 }, { color: color || '#3a3d42' }); }
-  // Una persona sentada (solo dibujada). yaw = hacia dónde mira.
-  function person(x, y, yaw, shirt) {
-    add('block', 'Seated person (legs)', x + 0.18 * Math.cos(yaw), y + 0.18 * Math.sin(yaw), 0.42, yaw, { width: 0.45, depth: 0.36, height: 0.14 }, { color: '#3a3f4a', solid: false });
-    add('block', 'Seated person (body)', x, y, 0.5, yaw, { width: 0.24, depth: 0.42, height: 0.58 }, { color: shirt || '#8b8f84', solid: false });
-    add('block', 'Seated person (head)', x, y, 1.1, yaw, { width: 0.2, depth: 0.2, height: 0.22 }, { color: '#c9a184', solid: false });
+  // LOS DETALLES (lo que pidió el piloto que corrió allí: gafas, jueces, mochilas, cacharros, la jaula de fútbol): son
+  // muchas cajas pequeñas, solo dibujadas, y van AL FINAL del documento (later), detrás de la cuerda roja del suelo.
+  // Así las piezas de la pista conservan su id y la secuencia no cambia al añadir o quitar un adorno.
+  var luego = [];
+  function later(fn) { luego.push(fn); }
+  // Un sistema propio para piezas pequeñas: origen (x, y, z) y giro. Devuelve una función que pone una caja dada por
+  // su centro (delante, lado; lado + = a la izquierda de quien mira según el giro), la altura de su base y sus tres
+  // medidas (de fondo, de ancho, de alto). Nada de esto choca. Lo más fino que dibuja el simulador son 2 cm.
+  function kit(name, x, y, z, yaw) {
+    var fx = Math.cos(yaw), fy = Math.sin(yaw);
+    return function (part, fwd, side, base, dF, dS, h, col, extra) {
+      return add('block', name + (part ? ' (' + part + ')' : ''), x + fx * fwd - fy * side, y + fy * fwd + fx * side, z + base, yaw,
+        { width: r(dF), depth: r(dS), height: r(h) }, ext({ color: col, solid: false }, extra));
+    };
   }
+  // Una persona sentada (solo dibujada), como los pilotos de la final de Manresa (mdc/tools/pilotos_sentados.py, de
+  // donde salen las medidas): muslos, piernas, torso, brazos, cabeza y pelo. yaw = hacia dónde mira. Con o.gafas lleva
+  // las gafas FPV (banda, antena y un led encendido) y la emisora en las manos: un piloto en su manga. Con o.mesa
+  // tiene las manos sobre la mesa de delante, trasteando. Las tres primeras cajas van en su sitio de siempre y el
+  // resto, al final (later).
+  var SEAT = 0.425, SKIN = '#c9a184', JEANS = '#3a3f4a', NEGRO = '#121316';
+  function person(x, y, yaw, shirt, o) {
+    o = o || {};
+    shirt = shirt || '#8b8f84';
+    var hair = o.pelo || '#3b2a20', K = kit(o.gafas ? 'Seated pilot' : 'Seated person', x, y, SEAT, yaw);
+    K('legs', 0.12, 0, 0, 0.40, 0.38, 0.13, JEANS);
+    K('body', -0.07, 0, 0.05, 0.22, 0.36, 0.50, shirt);
+    K('head', -0.02, 0, 0.60, 0.21, 0.19, 0.22, SKIN);
+    later(function () {
+      [1, -1].forEach(function (s) {
+        K('shin', 0.34, 0.10 * s, -SEAT, 0.12, 0.12, SEAT, JEANS);
+        K('shoe', 0.40, 0.10 * s, -SEAT, 0.24, 0.11, 0.08, '#202226');
+        K('arm', -0.05, 0.225 * s, 0.25, 0.10, 0.09, 0.28, shirt);
+        if (o.mesa) {
+          K('forearm', 0.18, 0.19 * s, 0.33, 0.38, 0.08, 0.08, shirt);
+          K('hand', 0.41, 0.15 * s, 0.335, 0.09, 0.07, 0.06, SKIN);
+        } else {
+          K('forearm', 0.10, 0.17 * s, 0.21, 0.24, 0.08, 0.08, shirt);
+          K('hand', 0.25, 0.12 * s, 0.20, 0.08, 0.07, 0.07, SKIN);
+        }
+      });
+      K('neck', -0.04, 0, 0.55, 0.10, 0.10, 0.06, SKIN);
+      K('hair', -0.03, 0, 0.79, 0.22, 0.20, 0.05, hair);
+      K('hair', -0.12, 0, 0.64, 0.03, 0.20, 0.17, hair);
+      if (!o.gafas) return;
+      K('radio', 0.27, 0, 0.19, 0.11, 0.20, 0.07, '#1b1d22');
+      [1, -1].forEach(function (s) { K('radio antenna', 0.30, 0.07 * s, 0.26, 0.02, 0.02, 0.13, NEGRO); });
+      K('goggles strap', -0.02, 0, 0.69, 0.22, 0.205, 0.03, NEGRO);
+      K('goggles', 0.11, 0, 0.66, 0.09, 0.21, 0.085, NEGRO);
+      K('goggles antenna', 0.10, -0.08, 0.745, 0.02, 0.02, 0.07, NEGRO);
+      K('goggles led', 0.157, 0.07, 0.72, 0.02, 0.025, 0.02, '#3cff96', { emissive: '#3cff96', glow: 0.8 });
+    });
+  }
+  // Una mochila de pie: cuerpo, bolsillo de delante, asa y las dos correas de la espalda. yaw = hacia dónde da el
+  // bolsillo. La primera caja (el cuerpo) va en su sitio; el resto, al final.
+  function backpack(x, y, z, yaw, col, trim) {
+    var K = kit('Backpack', x, y, z, yaw);
+    K('', 0, 0, 0, 0.17, 0.30, 0.42, col);
+    later(function () {
+      K('pocket', 0.105, 0, 0.04, 0.05, 0.24, 0.2, trim);
+      K('top', 0, 0, 0.42, 0.13, 0.24, 0.04, col);
+      K('handle', -0.03, 0, 0.46, 0.03, 0.09, 0.03, NEGRO);
+      [1, -1].forEach(function (s) { K('strap', -0.095, 0.08 * s, 0.05, 0.02, 0.05, 0.34, NEGRO); });
+      K('zip', 0.132, 0, 0.2, 0.02, 0.2, 0.02, '#c9cdce');
+    });
+  }
+  // Cacharros de mesa, todos al final (hay que llamarlos dentro de later): un whoop posado (el dibujo de la final,
+  // look 'whoop'), unas gafas, una emisora, pilas de 1S en fila, un cargador con su led, un destornillador y una
+  // alfombrilla de trabajo. z = el tablero.
+  function tinyWhoop(x, y, z, yaw, col, size) {
+    return add('block', 'Tiny whoop', x, y, z, yaw, { width: size || 0.1, depth: size || 0.1, height: r((size || 0.1) * 0.42) }, { look: 'whoop', color: col, solid: false });
+  }
+  function fpvGoggles(x, y, z, yaw, col) {
+    var K = kit('FPV goggles', x, y, z, yaw);
+    K('', 0, 0, 0, 0.09, 0.18, 0.08, col);
+    K('foam', -0.055, 0, 0.005, 0.02, 0.16, 0.07, '#2a2c31');
+    K('strap', -0.13, 0, 0, 0.14, 0.17, 0.02, '#3b3e45');
+    K('lens', 0.046, 0, 0.02, 0.02, 0.12, 0.04, NEGRO);
+    [1, -1].forEach(function (s) { K('antenna', 0.02, 0.07 * s, 0.08, 0.02, 0.02, 0.06, NEGRO); });
+  }
+  function fpvRadio(x, y, z, yaw, col) {
+    var K = kit('Radio', x, y, z, yaw);
+    K('', 0, 0, 0, 0.13, 0.19, 0.05, col || '#1b1d22');
+    [1, -1].forEach(function (s) {
+      K('gimbal', 0.01, 0.05 * s, 0.05, 0.04, 0.04, 0.02, '#8f9498');
+      K('stick', 0.01, 0.05 * s, 0.07, 0.02, 0.02, 0.03, '#c9cdce');
+    });
+    K('screen', -0.035, 0, 0.05, 0.03, 0.06, 0.02, '#9fd8ff', { emissive: '#9fd8ff', glow: 0.6 });
+    K('antenna', 0.07, 0, 0.03, 0.02, 0.02, 0.12, NEGRO);
+  }
+  function lipos(x, y, z, yaw, k) {
+    var K = kit('1S battery', x, y, z, yaw), C = ['#e9e9e4', '#2a2d33', '#d8b030', '#e9e9e4', '#c8402c', '#2a2d33'];
+    for (var j = 0; j < k; j++) K('', 0, (j - (k - 1) / 2) * 0.032, 0, 0.065, 0.02, 0.02, C[j % C.length]);
+  }
+  function charger(x, y, z, yaw) {
+    var K = kit('Battery charger', x, y, z, yaw);
+    K('', 0, 0, 0, 0.1, 0.13, 0.04, '#1d1f23');
+    K('display', 0.02, 0, 0.04, 0.03, 0.07, 0.02, '#3cff96', { emissive: '#3cff96', glow: 0.7 });
+    for (var j = 0; j < 3; j++) K('battery on charge', -0.07, (j - 1) * 0.035, 0, 0.06, 0.02, 0.02, '#e9e9e4');
+  }
+  function screwdriver(x, y, z, yaw, col) {
+    var K = kit('Screwdriver', x, y, z, yaw);
+    K('handle', -0.04, 0, 0, 0.08, 0.025, 0.025, col);
+    K('shaft', 0.035, 0, 0.003, 0.07, 0.02, 0.02, '#c9cdce');
+  }
+  function workMat(x, y, z, yaw, col) { kit('Work mat', x, y, z, yaw)('', 0, 0, -0.014, 0.34, 0.5, 0.02, col || '#3d5a52'); }
   function led(c, extra) { return ext({ color: c, tube: 0.022 }, extra); }
   // Una pieza con hueco. sill = borde de abajo del hueco sobre el suelo.
   function ap(type, name, x, y, yaw, sill, w, h, extra) {
@@ -254,13 +354,63 @@ function buildMdcR3() {
     P('Parked aircraft (main gear)', -0.3, -0.2, 1.1, 1.2, 0, 0.8, { color: '#6d7175' });
   }
   plane(31.0, 7.5, false); plane(33.5, 17.5, true); plane(29.0, 24.0, false);
-  // Jaula hinchable roja (otra actividad de la feria): tubo rojo, suelo verde. DUDA: sitio y tamaño aproximados.
+  // Jaula hinchable roja: era la pista de FÚTBOL CON DRONES de la feria (lo dice el piloto). Tubo rojo, suelo verde,
+  // una red blanca de cuerda por los cuatro lados y por arriba, dos postes con un aro blanco encima (las porterías,
+  // VISTOS en un vídeo de un visitante), dos drones de fútbol pequeños (un dron dentro de una bola de varillas) y la
+  // pancarta. DUDA: sitio y tamaño aproximados; la red, las bolas y la pancarta están puestas a ojo.
   (function () {
     var x0 = 20.5, x1 = 26, y0 = 12.5, y1 = 19.5, H = 3.4, T = 0.35, C = { color: '#c9242c' };
     box('Inflatable cage floor', x0, x1, y0, y1, 0, 0.03, { color: '#2f8a4a', solid: false });
     [[x0, y0], [x1 - T, y0], [x0, y1 - T], [x1 - T, y1 - T]].forEach(function (c) { box('Inflatable cage post', c[0], c[0] + T, c[1], c[1] + T, 0, H, C); });
     [y0, y1 - T].forEach(function (y) { box('Inflatable cage beam', x0, x1, y, y + T, H - T, H, C); });
     [x0, x1 - T].forEach(function (x) { box('Inflatable cage beam', x, x + T, y0, y1, H - T, H, C); });
+    later(function () {
+      var NET = { color: '#f4f4f1' }, M = 0.45, xa = x0 + T / 2, xb = x1 - T / 2, ya = y0 + T / 2, yb = y1 - T / 2, zt = H - T / 2, v, k;
+      var nx = Math.round((xb - xa) / M), ny = Math.round((yb - ya) / M), nz = Math.round(zt / M);
+      // la red: una cuadrícula de cuerdas de 2 cm cada 45 cm, por el eje de los tubos. No choca: se puede entrar.
+      for (k = 1; k < nx; k++) {
+        v = xa + (xb - xa) * k / nx;
+        [ya, yb].forEach(function (y) { seg('Drone soccer net', [v, y, 0.03], [v, y, zt], 0.02, NET); });
+        seg('Drone soccer net (roof)', [v, ya, zt], [v, yb, zt], 0.02, NET);
+      }
+      for (k = 1; k < ny; k++) {
+        v = ya + (yb - ya) * k / ny;
+        [xa, xb].forEach(function (x) { seg('Drone soccer net', [x, v, 0.03], [x, v, zt], 0.02, NET); });
+        seg('Drone soccer net (roof)', [xa, v, zt], [xb, v, zt], 0.02, NET);
+      }
+      for (k = 1; k < nz; k++) {
+        v = zt * k / nz;
+        [ya, yb].forEach(function (y) { seg('Drone soccer net', [xa, y, v], [xb, y, v], 0.02, NET); });
+        [xa, xb].forEach(function (x) { seg('Drone soccer net', [x, ya, v], [x, yb, v], 0.02, NET); });
+      }
+      // un círculo de `ns` tramos en un plano vertical (por u, la dirección [ux, uy] en planta) o tumbado (u = null)
+      function loop(name, cx, cy, cz, rad, u, ns, th, extra, giro) {
+        for (var q = 0; q < ns; q++) {
+          var a = 2 * PI * (q + (giro || 0)) / ns, b = 2 * PI * (q + 1 + (giro || 0)) / ns;
+          var pa = u ? [cx + u[0] * rad * Math.cos(a), cy + u[1] * rad * Math.cos(a), cz + rad * Math.sin(a)] : [cx + rad * Math.cos(a), cy + rad * Math.sin(a), cz];
+          var pb = u ? [cx + u[0] * rad * Math.cos(b), cy + u[1] * rad * Math.cos(b), cz + rad * Math.sin(b)] : [cx + rad * Math.cos(b), cy + rad * Math.sin(b), cz];
+          seg(name, pa, pb, th, extra);
+        }
+      }
+      // las dos porterías: un poste con un aro blanco encendido arriba, uno hacia cada fondo de la jaula
+      var xm = (x0 + x1) / 2;
+      [y0 + 1.3, y1 - 1.3].forEach(function (y) {
+        box('Drone soccer goal (foot)', xm - 0.25, xm + 0.25, y - 0.25, y + 0.25, 0.03, 0.06, { color: '#2a2d33', solid: false });
+        box('Drone soccer goal (pole)', xm - 0.025, xm + 0.025, y - 0.025, y + 0.025, 0.03, 1.75, { color: '#e9e9e4', solid: false });
+        loop('Drone soccer goal (ring)', xm, y, 2.15, 0.4, [1, 0], 16, 0.06, { color: '#ffffff', emissive: '#ffffff', glow: 1.1 }, 0.5);
+      });
+      // los dos drones de fútbol: una bola de varillas de 34 cm con un dron pequeño dentro, una de cada equipo
+      [[xm - 0.7, y0 + 2.6, 1.9, '#ff3a30', 0.4], [xm + 0.6, y1 - 2.3, 1.25, '#3f7bff', -0.6]].forEach(function (b) {
+        var R = 0.17, L = { color: b[3], emissive: b[3], glow: 1.2 };
+        loop('Drone soccer ball (cage)', b[0], b[1], b[2], R, null, 8, 0.02, L, 0.5);
+        loop('Drone soccer ball (cage)', b[0], b[1], b[2], R, [1, 0], 8, 0.02, L, 0.5);
+        loop('Drone soccer ball (cage)', b[0], b[1], b[2], R, [0, 1], 8, 0.02, L, 0.5);
+        add('block', 'Drone soccer ball (drone)', b[0], b[1], b[2] - 0.03, b[4], { width: 0.18, depth: 0.18, height: 0.07 }, { look: 'whoop', color: b[3], solid: false });
+      });
+      // la pancarta, en lo alto de la red: hacia la pista de carreras y hacia las puertas, por donde entra el público
+      banner('Drone soccer banner', x0 - 0.02, (y0 + y1) / 2, H - T - 0.85, 4.4, 0.75, N_, '#16233f', 'DRONE SOCCER', '#ffffff');
+      banner('Drone soccer banner', xm, y1 + 0.02, H - T - 0.85, 4.0, 0.7, 0, '#16233f', 'DRONE SOCCER', '#ffffff');
+    });
   })();
 
   // ---- alrededor de la pista: público, mesas, control de carrera ---------------------------------------------------
@@ -276,21 +426,82 @@ function buildMdcR3() {
     box('Rope post', p[0] - 0.025, p[0] + 0.025, p[1] - 0.025, p[1] + 0.025, 0, 0.95, { color: '#c9a94a' });
     if (j) seg('Crowd rope', [STAN[j - 1][0], STAN[j - 1][1], 0.9], [p[0], p[1], 0.9], 0.03, { color: '#7a1d24' });
   });
-  // Mesas de los pilotos, en fila a 2 m de la pared B, con gente detrás.
+  // Mesas de los pilotos, en fila a 2 m de la pared B, con gente detrás arreglando lo suyo: en cada mesa una mochila
+  // de pie (antes eran cajas), una alfombrilla con un whoop abierto, gafas, emisora, pilas y alguna herramienta, y
+  // otra mochila en el suelo junto a la silla. Qué había en cada mesa no se leyó: está repartido a ojo.
+  var PELO = ['#3b2a20', '#1e1a18', '#6b4a2b', '#2a2320', '#8a6a3a'];
   [10.0, 12.0, 14.0, 16.0, 18.0].forEach(function (y, j) {
+    var BAG = ['#2b3a55', '#3d3f44', '#6a2f2f', '#30523c', '#4a4038'], TRIM = ['#1d2940', '#25272c', '#4a1f1f', '#1f3a29', '#2f2923'];
+    var FRAME = ['#f4c020', '#3f86ff', '#2fbf4a', '#ff8a2a', '#e0222c'], Z = 0.75;
     tbl(1.9, y, N_);
-    box('Kit bag', 1.65, 2.05, y - 0.35 + 0.2 * (j % 2), y + 0.1 + 0.2 * (j % 2), 0.75, 0.95, { color: ['#2b3a55', '#3d3f44', '#6a2f2f', '#30523c', '#4a4038'][j], solid: false });
-    person(1.15, y + 0.3, 0, ['#b9b7a8', '#5f7466', '#3a3d42', '#7a6a8a', '#8a5a4a'][j]);
+    backpack(1.95, y - 0.66, Z, 0.25 - 0.2 * (j % 3), BAG[j], TRIM[j]);
+    person(1.15, y + 0.3, 0, ['#b9b7a8', '#5f7466', '#3a3d42', '#7a6a8a', '#8a5a4a'][j], { mesa: true, pelo: PELO[j] });
     chair(1.15, y + 0.3, 0);
+    later(function () {
+      backpack(0.95, y - 0.45 - 0.1 * (j % 2), 0, 0.3 * (j % 2 ? 1 : -1), BAG[(j + 2) % 5], TRIM[(j + 2) % 5]);
+      workMat(1.74, y + 0.3, Z, 0, j % 2 ? '#3d5a52' : '#2f4f6a');
+      tinyWhoop(1.7, y + 0.3, Z + 0.006, 0.4 + 0.5 * j, FRAME[j]);                       // el que tiene entre manos
+      tinyWhoop(2.08, y + 0.62 - 0.1 * (j % 2), Z, -0.3 + 0.4 * j, FRAME[(j + 3) % 5]);   // el de repuesto
+      if (j % 2 === 0) tinyWhoop(2.1, y + 0.82, Z, 1.1, FRAME[(j + 1) % 5]);
+      screwdriver(1.78, y + 0.5, Z + 0.006, 0.5 + 0.3 * j, ['#e0222c', '#f4e02a', '#1f86dc'][j % 3]);
+      lipos(2.02, y + 0.22, Z, 0.15 * (j % 3), 4 + j % 3);
+      fpvGoggles(2.06, y - 0.06 + 0.05 * (j % 2), Z, 0.2 - 0.25 * (j % 3), j % 2 ? '#e4e5e7' : '#17181b');
+      fpvRadio(1.72, y - 0.3, Z, PI - 0.3 + 0.2 * (j % 3), j % 3 === 1 ? '#d9dadc' : '#1b1d22');
+      if (j % 2) charger(2.1, y - 0.42, Z, 0.1); else box('Parts box', 1.62, 1.8, y + 0.68, y + 0.8, Z, Z + 0.05, { color: ['#2aa7c4', '#35b59a', '#d8b030'][j % 3], solid: false });
+    });
   });
-  // Los tres pilotos de la manga, sentados justo detrás de los pads y mirando a la pared A.
-  [[7.15, 18.3, '#b9b7a8'], [7.95, 18.3, '#5f7466'], [8.75, 18.3, '#3a3d42']].forEach(function (c) { chair(c[0], c[1], S_); person(c[0], c[1], S_, c[2]); });
+  // Los tres pilotos de la manga, sentados justo detrás de los pads y mirando a la pared A, con las gafas FPV puestas
+  // y la emisora en las manos, como en la final.
+  var SEATS = [[7.15, '#b9b7a8', '#3b2a20'], [7.95, '#5f7466', '#1e1a18'], [8.75, '#3a3d42', '#6b4a2b']];
+  SEATS.forEach(function (c) { chair(c[0], 18.3, S_); person(c[0], 18.3, S_, c[1], { gafas: true, pelo: c[2] }); });
   // Control de carrera, hacia las puertas: mesas con pantallas.
   [6.6, 8.5, 10.4].forEach(function (x, j) {
     tbl(x, 24.0, 0);
     add('block', 'Race control screen', x, 23.95, 0.78, 0, { width: 0.56, depth: 0.03, height: 0.36 }, { look: 'screen', color: '#14161a', solid: false });
     chair(x, 24.7, S_);
-    if (j !== 1) person(x, 24.7, S_, j ? '#30523c' : '#6a2f2f');
+    if (j !== 1) person(x, 24.7, S_, j ? '#30523c' : '#6a2f2f', { pelo: PELO[j + 2] });
+  });
+  // LOS JUECES: tres pilotos sentados detrás de los de la manga, cada uno mirando en una pantalla HDZero lo que ve
+  // el piloto que tiene delante. Las pantallas llevan el color del pad de su piloto, en el mismo orden que los pads
+  // (PAD_COLOURS, más abajo): rojo hacia la pared B, azul en medio y amarillo hacia el público. Lo dice el piloto;
+  // el sitio (una mesa a metro y medio detrás de las sillas) está puesto a ojo.
+  var PAD_COLOURS = ['#ffd23a', '#3a6bff', '#ff2a3a'];   // de izquierda a derecha de quien despega (el primero, hacia el público)
+  later(function () {
+    var JY = 19.75, Z = 0.75;
+    tbl(7.95, JY, 0, 2.6);
+    SEATS.forEach(function (c, j) {
+      var x = c[0], col = PAD_COLOURS[2 - j], name = 'Judge screen (' + ['red', 'blue', 'yellow'][j] + ')';
+      box('Judge screen stand', x - 0.09, x + 0.09, JY - 0.2, JY - 0.08, Z, Z + 0.02, { color: '#17181b', solid: false });
+      box('Judge screen stand', x - 0.015, x + 0.015, JY - 0.155, JY - 0.125, Z + 0.02, Z + 0.1, { color: '#17181b', solid: false });
+      add('block', name, x, JY - 0.14, Z + 0.08, 0, { width: 0.46, depth: 0.03, height: 0.29 }, { look: 'screen', color: col, emissive: col, glow: 1, solid: false });
+      // el receptor de vídeo, con sus dos antenas, al lado de la pantalla
+      box('Video receiver', x + 0.27, x + 0.37, JY - 0.19, JY - 0.11, Z, Z + 0.03, { color: '#1b1d22', solid: false });
+      [x + 0.285, x + 0.355].forEach(function (ax) { box('Video receiver antenna', ax - 0.01, ax + 0.01, JY - 0.16, JY - 0.14, Z + 0.03, Z + 0.13, { color: NEGRO, solid: false }); });
+      chair(x, JY + 0.75, S_);
+      person(x, JY + 0.75, S_, ['#7a6a8a', '#8a5a4a', '#b9b7a8'][j], { pelo: PELO[(j + 3) % 5] });
+    });
+  });
+  // LA MESA DE LAS TANDAS, como la de la final: casillas de cinta blanca (una columna por canal, una fila por tanda),
+  // las tarjetas de canal y de tanda y los whoops que esperan su manga. Estaba en la zona de la organización, detrás
+  // de los pilotos. DUDA: su sitio exacto (entre los jueces y el control de carrera, hacia la pared B) está a ojo.
+  later(function () {
+    var TX = 5.2, TY = 21.9, X1 = TX + 0.375, Z = 0.75, TAPE = { color: '#f4f4f1', solid: false };
+    var GX = function (c) { return X1 - 0.11 - 0.19 * c; }, GY = [0.57, 0.33, 0.13, -0.18, -0.4, -0.62].map(function (v) { return TY + v; });
+    tbl(TX, TY, N_);
+    [1, 2].forEach(function (c) { [[TY + 0.06, TY + 0.7], [TY - 0.7, TY - 0.06]].forEach(function (g) { box('Heat grid tape', GX(c) + 0.085, GX(c) + 0.105, g[0], g[1], Z - 0.016, Z + 0.004, TAPE); }); });
+    [TY + 0.44, TY + 0.22, TY - 0.29, TY - 0.51].forEach(function (y) { box('Heat grid tape', X1 - 0.58, X1 - 0.02, y - 0.01, y + 0.01, Z - 0.0155, Z + 0.0045, TAPE); });
+    [['R8', '#f4e02a', '#2a2d33'], ['R3', '#1f86dc', '#10294f'], ['R1', '#e0222c', '#4d0b10']].forEach(function (c, q) {
+      box('Channel card', GX(q) - 0.085, GX(q) + 0.085, TY + 0.5, TY + 0.7, Z - 0.013, Z + 0.007, { color: '#fbfbf8', solid: false });
+      add('block', 'Channel card ' + c[0], GX(q), TY + 0.6, Z - 0.009, PI, { width: 0.14, depth: 0.12, height: 0.02 }, { look: 'banner', color: c[1], text: c[0], textColor: c[2], solid: false });
+    });
+    GY.slice(1).forEach(function (y, q) {
+      add('block', 'Heat card', X1 - 0.665, y, Z - 0.012, PI, { width: 0.13, depth: 0.12, height: 0.02 }, { look: 'banner', color: q === 3 ? '#5b3d9a' : '#fbfbf8', text: 'TANDA', textColor: q === 3 ? '#ff9a3a' : '#2f6fd0', solid: false });
+    });
+    // [canal, fila, color, giro]: como en la final, más uno rojo (el blanco de allí, sobre esta mesa blanca, no se veía)
+    [[0, 1, '#f4c020', 0.5], [0, 2, '#6f7683', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#b9bec4', 0.1], [1, 5, '#3f86ff', -0.4], [2, 1, '#e0222c', 0.9]].forEach(function (d) {
+      add('block', 'Waiting whoop', GX(d[0]), GY[d[1]], Z, d[3], { width: 0.13, depth: 0.13, height: 0.055 }, { look: 'whoop', color: d[2], solid: false });
+    });
+    box('Battery charger', X1 - 0.5, X1 - 0.3, TY - 0.89, TY - 0.74, Z, Z + 0.1, { color: '#1d1f23', solid: false });
   });
   // Fondo blanco de fotos junto a la pared B.
   banner('Photo backdrop', 1.0, 22.5, 0.1, 3.0, 2.3, N_, '#f1f1ee');
@@ -301,7 +512,7 @@ function buildMdcR3() {
   // ---- la salida: tres pads sobre trípodes bajos mirando a la pared A, y la alfombra de led delante ----------------
   var PAD = 0.72;                // src/mdc/salida.js, ALTO_SOPORTE: la altura a la que la edición dibuja los soportes
   var PADS_X = 7.95, PADS_Y = 17.2;
-  add('startPads', '', PADS_X, PADS_Y, PAD, S_, { pads: 3, spacing: 0.8, padSize: 0.15 }, { color: '#ffffff', fade: ['#3a6bff', '#ff2a3a'], tube: 0.006 });
+  add('startPads', '', PADS_X, PADS_Y, PAD, S_, { pads: 3, spacing: 0.8, padSize: 0.15 }, { color: PAD_COLOURS[0], fade: PAD_COLOURS.slice(1), tube: 0.006 });   // VISTO: rojo, azul y amarillo verdoso (antes el tercero iba en blanco)
   add('block', 'LED floor mat', 7.9, 16.5, 0, Math.PI, { width: 2.3, depth: 0.7, height: 0.02 }, { look: 'banner', color: '#15161a', text: 'MINI DRONE', textColor: '#ffd23a', solid: false });
   // Una sola barra encendida, en el borde largo que da a la pared A.
   rope('LED floor mat edge', [[6.75, 16.13, 0.03], [9.05, 16.13, 0.03]], '#ff4a2a', 1.1, 0.03);
@@ -431,7 +642,10 @@ function buildMdcR3() {
   var FLAG = add('pole', 'Feather flag mast', 6.15, 4.18, 0, 0, { height: 3.3, poleRadius: 0.02, clearance: 1.0 }, led('#e6e8ea', { tube: 0.016 }));
   // VISTO: la tela cuelga del mástil hacia la pared A (mirando hacia dentro del hangar queda a la derecha del mástil),
   // lejos de las celdas del panal, que está pegado al mástil por el lado de las puertas.
-  banner('Feather flag', 6.15, 3.83, 0.6, 0.7, 2.6, N_, '#f4f4f1');
+  // Lleva las mismas letras que la banderola de la final (lo dice el piloto): «Federació Aèria Catalana», oscuras y
+  // subiendo por la tela, y la punta curva por arriba (`feather`). Solo letras. El giro pone el canto recto en el mástil.
+  var CLOTH = banner('Feather flag: Federació Aèria Catalana', 6.15, 3.83, 0.6, 0.7, 2.6, N_, '#fbfbf8', 'Federació Aèria Catalana', '#2a3038');
+  CLOTH.vertical = true; CLOTH.feather = true;
   // PANAL: tres celdas hexagonales de tubo de led rojo punteado, con nudos verdes, de pie sobre UN poste negro de pie
   // plano y con la punta hacia arriba (un vértice arriba y otro abajo, dos lados verticales). Forman un zigzag
   // vertical: la de ABAJO, con un lado vertical en el poste y el vértice de abajo casi en el suelo; la del MEDIO, una
@@ -669,6 +883,8 @@ function buildMdcR3() {
     });
     rope('Red LED rope on the floor', ps, '#ff2a2a', 0.9, 0.02);
   })();
+  // Los detalles, al final del documento: detrás de todo lo que es pista.
+  for (var lq = 0; lq < luego.length; lq++) luego[lq]();   // la lista crece mientras se recorre: una persona deja lo suyo para luego
 
   // ---- del pad a las dos vueltas -----------------------------------------------------------------------------------
   // Del despegue al arco grande, 1,15 s (visto: de 0,9 a 1,4 s). El arco es ya la línea de cronometraje.

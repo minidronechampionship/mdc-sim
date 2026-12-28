@@ -131,6 +131,15 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
 - **«Ver retransmisión», solo donde la hay:** la retransmisión de una manga (1.3) pide las lecturas del directo, el mapa
   y las cámaras de la biblioteca de Manresa, así que la fila no sale en las rondas de solo tiempos de vuelta
   (`src/mdc/mdc.js`, con `rondaSoloVueltas` de `src/mdc/rondas.js`). En la final no cambia nada.
+- **Prueba 3, los detalles del día:** lo que pidió un piloto que corrió allí. Los tres pilotos de la manga llevan las
+  gafas FPV y la emisora en las manos, como en la final; detrás, tres jueces sentados ante tres pantallas del color
+  del pad de su piloto (rojo, azul y amarillo, en el mismo orden; el tercer pad pasa de blanco a amarillo). La jaula
+  roja es la pista de fútbol con drones: red blanca, dos postes con su aro, dos drones dentro de su bola y la
+  pancarta «DRONE SOCCER». En las mesas de los pilotos las cajas son mochilas y hay whoops, gafas, emisoras, pilas y
+  herramientas, con la gente arreglando lo suyo. La banderola junto al panal dice «Federació Aèria Catalana», y en la
+  zona de la organización está la mesa de las tandas con los whoops que esperan, como en la final. Todo es adorno:
+  la pista, las estaciones y la línea de referencia no cambian. El sitio de los jueces y el de la mesa de las tandas
+  están puestos a ojo.
 
 ## 1.3.1 — 2026-12-24
 
