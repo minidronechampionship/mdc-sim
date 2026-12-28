@@ -355,8 +355,8 @@ function buildMdcR3() {
   }
   plane(31.0, 7.5, false); plane(33.5, 17.5, true); plane(29.0, 24.0, false);
   // Jaula hinchable roja: era la pista de FÚTBOL CON DRONES de la feria (lo dice el piloto). Tubo rojo, suelo verde,
-  // una red blanca de cuerda por los cuatro lados y por arriba, dos postes con un aro blanco encima (las porterías,
-  // VISTOS en un vídeo de un visitante), dos drones de fútbol pequeños (un dron dentro de una bola de varillas) y la
+  // una red blanca de cuerda por los cuatro lados y por arriba, dos postes con un aro blanco encima (las
+  // porterías), dos drones de fútbol pequeños (un dron dentro de una bola de varillas) y la
   // pancarta. DUDA: sitio y tamaño aproximados; la red, las bolas y la pancarta están puestas a ojo.
   (function () {
     var x0 = 20.5, x1 = 26, y0 = 12.5, y1 = 19.5, H = 3.4, T = 0.35, C = { color: '#c9242c' };
@@ -482,26 +482,32 @@ function buildMdcR3() {
     });
   });
   // LA MESA DE LAS TANDAS, como la de la final: casillas de cinta blanca (una columna por canal, una fila por tanda),
-  // las tarjetas de canal y de tanda y los whoops que esperan su manga. Estaba en la zona de la organización, detrás
-  // de los pilotos. DUDA: su sitio exacto (entre los jueces y el control de carrera, hacia la pared B) está a ojo.
+  // las tarjetas de canal y de tanda y los whoops que esperan su manga. Lo dice el piloto: es la mesa que queda al
+  // lado de los pilotos de la manga, en línea con sus sillas, hacia la pared B (quien sale de la fila de hexágonos
+  // la ve a su izquierda, delante de ellos). Va con el lado largo a lo largo de x y un tapete oscuro encima, para
+  // que la cinta blanca y los whoops se lean. DUDA: su sitio, a un palmo; lo que había encima no se leyó.
+  // Las medidas van en el sistema de la mesa: a = a lo ancho (a + = hacia la pared A), b = a lo largo (b + = hacia
+  // los pilotos).
   later(function () {
-    var TX = 5.2, TY = 21.9, X1 = TX + 0.375, Z = 0.75, TAPE = { color: '#f4f4f1', solid: false };
-    var GX = function (c) { return X1 - 0.11 - 0.19 * c; }, GY = [0.57, 0.33, 0.13, -0.18, -0.4, -0.62].map(function (v) { return TY + v; });
-    tbl(TX, TY, N_);
-    [1, 2].forEach(function (c) { [[TY + 0.06, TY + 0.7], [TY - 0.7, TY - 0.06]].forEach(function (g) { box('Heat grid tape', GX(c) + 0.085, GX(c) + 0.105, g[0], g[1], Z - 0.016, Z + 0.004, TAPE); }); });
-    [TY + 0.44, TY + 0.22, TY - 0.29, TY - 0.51].forEach(function (y) { box('Heat grid tape', X1 - 0.58, X1 - 0.02, y - 0.01, y + 0.01, Z - 0.0155, Z + 0.0045, TAPE); });
+    var TX = 5.75, TY = 18.45, A1 = 0.375, Z = 0.75, TAPE = { color: '#f4f4f1', solid: false };
+    var bx = function (name, a0, a1, b0, b1, z0, z1, extra) { return box(name, TX + b0, TX + b1, TY - a1, TY - a0, z0, z1, extra); };
+    var GA = function (c) { return A1 - 0.11 - 0.19 * c; }, GB = [0.57, 0.33, 0.13, -0.18, -0.4, -0.62];
+    tbl(TX, TY, 0);
+    bx('Heat table mat', -0.345, 0.345, -0.86, 0.86, Z - 0.019, Z + 0.001, { color: '#1c1e23', solid: false });
+    [1, 2].forEach(function (c) { [[0.06, 0.7], [-0.7, -0.06]].forEach(function (g) { bx('Heat grid tape', GA(c) + 0.085, GA(c) + 0.105, g[0], g[1], Z - 0.016, Z + 0.004, TAPE); }); });
+    [0.44, 0.22, -0.29, -0.51].forEach(function (b) { bx('Heat grid tape', A1 - 0.58, A1 - 0.02, b - 0.01, b + 0.01, Z - 0.0155, Z + 0.0045, TAPE); });
     [['R8', '#f4e02a', '#2a2d33'], ['R3', '#1f86dc', '#10294f'], ['R1', '#e0222c', '#4d0b10']].forEach(function (c, q) {
-      box('Channel card', GX(q) - 0.085, GX(q) + 0.085, TY + 0.5, TY + 0.7, Z - 0.013, Z + 0.007, { color: '#fbfbf8', solid: false });
-      add('block', 'Channel card ' + c[0], GX(q), TY + 0.6, Z - 0.009, PI, { width: 0.14, depth: 0.12, height: 0.02 }, { look: 'banner', color: c[1], text: c[0], textColor: c[2], solid: false });
+      bx('Channel card', GA(q) - 0.085, GA(q) + 0.085, 0.5, 0.7, Z - 0.013, Z + 0.007, { color: '#fbfbf8', solid: false });
+      add('block', 'Channel card ' + c[0], TX + 0.6, TY - GA(q), Z - 0.009, 0, { width: 0.14, depth: 0.12, height: 0.02 }, { look: 'banner', color: c[1], text: c[0], textColor: c[2], solid: false });
     });
-    GY.slice(1).forEach(function (y, q) {
-      add('block', 'Heat card', X1 - 0.665, y, Z - 0.012, PI, { width: 0.13, depth: 0.12, height: 0.02 }, { look: 'banner', color: q === 3 ? '#5b3d9a' : '#fbfbf8', text: 'TANDA', textColor: q === 3 ? '#ff9a3a' : '#2f6fd0', solid: false });
+    GB.slice(1).forEach(function (b, q) {
+      add('block', 'Heat card', TX + b, TY - (A1 - 0.665), Z - 0.012, 0, { width: 0.13, depth: 0.12, height: 0.02 }, { look: 'banner', color: q === 3 ? '#5b3d9a' : '#fbfbf8', text: 'TANDA', textColor: q === 3 ? '#ff9a3a' : '#2f6fd0', solid: false });
     });
-    // [canal, fila, color, giro]: como en la final, más uno rojo (el blanco de allí, sobre esta mesa blanca, no se veía)
-    [[0, 1, '#f4c020', 0.5], [0, 2, '#6f7683', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#b9bec4', 0.1], [1, 5, '#3f86ff', -0.4], [2, 1, '#e0222c', 0.9]].forEach(function (d) {
-      add('block', 'Waiting whoop', GX(d[0]), GY[d[1]], Z, d[3], { width: 0.13, depth: 0.13, height: 0.055 }, { look: 'whoop', color: d[2], solid: false });
+    // [canal, fila, color, giro]: como en la final, con el blanco de allí (sobre el tapete oscuro se ve) y uno rojo
+    [[0, 1, '#f4c020', 0.5], [0, 2, '#6f7683', -0.3], [1, 2, '#2fbf4a', 0.2], [0, 4, '#f1f1ee', 0.1], [1, 5, '#3f86ff', -0.4], [2, 1, '#e0222c', 0.9]].forEach(function (d) {
+      add('block', 'Waiting whoop', TX + GB[d[1]], TY - GA(d[0]), Z, d[3] - PI / 2, { width: 0.13, depth: 0.13, height: 0.055 }, { look: 'whoop', color: d[2], solid: false });
     });
-    box('Battery charger', X1 - 0.5, X1 - 0.3, TY - 0.89, TY - 0.74, Z, Z + 0.1, { color: '#1d1f23', solid: false });
+    bx('Battery charger', A1 - 0.5, A1 - 0.3, -0.84, -0.69, Z + 0.001, Z + 0.1, { color: '#2b2e35', solid: false });
   });
   // Fondo blanco de fotos junto a la pared B.
   banner('Photo backdrop', 1.0, 22.5, 0.1, 3.0, 2.3, N_, '#f1f1ee');
