@@ -28,7 +28,7 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
     13 pilotos. **El orden de las puertas no está confirmado:** ningún vídeo enseña una vuelta entera;
   - **Prueba 2, Drift Monkeys BCN de noche** (4 de julio): la misma nave con otro circuito, 21 puertas, carrera a 3
     vueltas, 20 carreras oficiales de 15 pilotos;
-  - **Prueba 3, hangar del aeropuerto de Lleida-Alguaire** (3 de octubre): 24 puertas, carrera a 2 vueltas, 28
+  - **Prueba 3, hangar del aeropuerto de Lleida-Alguaire** (3 de octubre): 27 puertas, carrera a 2 vueltas, 28
     carreras oficiales de 12 pilotos.
 
   Las salas y los circuitos están hechos de los vídeos públicos que hay (ninguno es un directo completo) y tienen
@@ -36,7 +36,7 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
 - **Las tres pruebas, segunda versión:** repasadas contra los vídeos. La prueba 1 deja de contar el aro cian, suma un
   hexágono de suelo y su línea de referencia va a ritmo de media tabla (39 s por vuelta); la prueba 2 recoloca los aros
   colgados, el panal escalonado y las plataformas de salida, y la nave de noche queda más oscura y azulada; la prueba 3
-  se vuela de arco grande a arco grande, con el pórtico de tres huecos, el panal y la vuelta al mástil, 24 puertas.
+  se vuela de arco grande a arco grande, con el pórtico de tres huecos, el panal y la vuelta al mástil.
   Las rondas se han rehecho sobre las líneas nuevas. Lo que sigue a ojo lo dice la nota de cada prueba.
 - **Prueba 1, tercera versión del circuito:** usa los mismos aros colgados que la prueba 2, en los mismos sitios
   (`dmHung`: se supone que no se movieron de una prueba a otra), a 0,7 m y bajo el alero de 5,7 m. Las piezas de pie
@@ -77,6 +77,17 @@ Todavía sin número: `src/mdc/version.js` sigue en la 1.3.1 publicada y la vers
   tres cuentan y sus tubos son macizos. 25 puertas (antes 22); las vueltas de referencia siguen en 33,05 y 33,30 s
   y las rondas se han rehecho. Tamaños y sitio del panal, deducidos (un 15 % y medio metro); sus tiempos en la
   segunda vuelta, a ojo. La escalera sigue de arriba abajo.
+- **Prueba 3, los dos postes cuentan y las zonas cubren el hueco entero:** volada a mano por primera vez. Los dos
+  postes de led sueltos entre el hueco azul del pórtico y el aro bajo eran adorno y se podían saltar: ahora son
+  estaciones, en orden y una vez por vuelta cada uno (el rosa que pasa a turquesa se deja a la derecha; el blanco de
+  antes del aro bajo, a la izquierda), y el poste que toca se enciende en verde. Son 27 estaciones. Además, la zona
+  verde que cuenta era más pequeña que el hueco de verdad en las nueve estaciones sin aro propio, y quien pasaba por
+  dentro del hueco pero fuera de la zona no contaba. Ahora cubre el hueco entero: en la escalera, de cordón a cordón
+  y toda la altura de cada triángulo (0,75 x 1,63 m; antes 0,6 x 0,7); en el panal, la celda entera como elipse de
+  0,73 x 0,84 m (antes un rectángulo de 0,55 x 0,6); sobre la mesa, de tubo a tubo; bajo la mesa, de pata a pata y
+  del suelo al tablero; tras la lona, de la pared al marco y del suelo al borde de arriba. Los rectángulos de la
+  escalera envuelven a sus triángulos y se pisan entre sí en altura: las diagonales, que son macizas, siguen
+  cerrando el paso. Las rondas de la prueba se han rehecho sobre la línea nueva.
 - **Las tres pruebas:** ninguna de estas terceras versiones la ha volado nadie a mano todavía; lo comprobado es la
   línea de referencia (limpia de obstáculos, todas las puertas en orden en el contador del simulador) y los tiempos
   de las rondas.

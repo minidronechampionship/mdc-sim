@@ -30,7 +30,10 @@
 //
 // Cada estación de la vuelta es algo que se ve. Nueve no tienen aro propio y su hueco lo forman piezas que sí están:
 // los dos tubos de led de encima de la mesa, las patas de la mesa, los tres huecos de la escalera (entre sus cordones
-// y sus diagonales), la lona con la pared A y las tres celdas del panal.
+// y sus diagonales), la lona con la pared A y las tres celdas del panal. La zona que cuenta de cada uno cubre el
+// hueco entero, de pieza a pieza: quien pasa por dentro del hueco de verdad, cuenta. Cuatro postes cuentan también,
+// rodeados por su lado: los dos sueltos entre el pórtico y el aro bajo, el mástil de la banderola y el del tercer
+// hexágono.
 //
 // JS llano y sin imports, como mdc/build_track.js (de ahí vienen add, box, seg, rope, banner, ap, pt y smoothTimes:
 // allí son funciones internas de buildMdc y no se pueden importar, así que aquí están copiadas).
@@ -286,8 +289,8 @@ function buildMdcR3() {
     ledPole('LED pole on the table', 8.8, c[0], 0.75, 1.1, c[1], { decor: true });
     for (var a = 0; a < 3; a++) seg('LED pole on the table (tripod foot)', [8.8, c[0], 0.88], [8.8 + 0.13 * Math.cos(a * 2 * PI / 3 + 0.5), c[0] + 0.13 * Math.sin(a * 2 * PI / 3 + 0.5), 0.76], 0.012, { color: DARK });
   });
-  var G_OVER = window_('Over the table, between its two LED poles', 8.8, 9.9, E_, 0.8, 1.0, 1.0);
-  var G_UNDER = window_('Under the table, between its legs', 8.8, 9.95, W_, 0.06, 1.4, 0.62);
+  var G_OVER = window_('Over the table, between its two LED poles', 8.8, 9.9, E_, 0.76, 1.14, 1.09);
+  var G_UNDER = window_('Under the table, between its legs', 8.8, 9.9, W_, 0, 1.62, 0.7);
   // Pórtico de tres huecos en fila a lo largo de x, de tubo de led: dos punteados (verde y blanco, cambian de color)
   // y uno azul en el extremo de la pared B, girado unos 18 grados hacia la pared A. Pies: dos trípodes negros de
   // 1,5 m, un poste fino entre los dos huecos punteados y el montante azul del extremo. Cuatro movimientos, todos
@@ -302,18 +305,20 @@ function buildMdcR3() {
     box('Frame gate stand', x - 0.015, x + 0.015, FG_Y - 0.015, FG_Y + 0.015, 0, 1.5, { color: '#17181b' });
     for (var a = 0; a < 3; a++) seg('Frame gate stand (tripod foot)', [x, FG_Y, 0.45], [x + 0.4 * Math.cos(a * 2 * PI / 3 + 0.5), FG_Y + 0.4 * Math.sin(a * 2 * PI / 3 + 0.5), 0.02], 0.02, { color: '#17181b' });
   });
-  // Postes de led sueltos entre el pórtico y el aro bajo. DUDA: sitio (0,6 m).
+  // Postes de led sueltos entre el pórtico y el aro bajo. DUDA: sitio (0,6 m). Dos CUENTAN, cada uno una vez por
+  // vuelta (round, más abajo): el rosa que pasa a turquesa, por la derecha, y el del pivote, por la izquierda. Sin
+  // eso un piloto podía saltárselos.
   // El rosa que pasa a turquesa, sobre pie plano: VISTO, queda delante al salir del hueco azul y pasa por la DERECHA,
   // a unos 0,4 m; ningún otro pasa cerca antes del poste del pivote. VISTO a 0,1 s: en ese tramo no hay nada a menos
   // de 2 m por la izquierda (mesas de pilotos, la fila de hexágonos y el aro bajo, lejos), así que el poste blanco
   // suelto que hubo aquí, puesto a ojo a medio metro de la línea, se ha quitado.
-  ledPole('LED pole', 5.3, 9.8, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'], decor: true });
+  var LP1 = ledPole('LED pole', 5.3, 9.8, 0, 1.4, '#3fe0d0', { fade: ['#ff5fa8', '#3fe0d0'] });
   (function () { for (var a = 0; a < 3; a++) seg('LED pole (flat foot)', [5.3, 9.8, 0.015], [5.3 + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), 9.8 + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.015], 0.02, { color: '#17181b' }); })();
   ledPole('LED pole', 3.12, 8.01, 0, 1.4, '#3f7bff', { decor: true });
   // El poste del pivote: de luz blanca verdosa, sobre trípode, unos 2 m antes del aro bajo. VISTO: al encarar el aro
   // queda justo delante, con el aro asomando por su derecha, y se deja a la izquierda. Sitio DEDUCIDO (0,5 m).
   var PIVOT = [6.3, 11.95];
-  ledPole('LED pole before the low ring', PIVOT[0], PIVOT[1], 0, 1.5, '#d8ffe6', { fade: ['#ffffff', '#5fe0a8'], decor: true });
+  var LP2 = ledPole('LED pole before the low ring', PIVOT[0], PIVOT[1], 0, 1.5, '#d8ffe6', { fade: ['#ffffff', '#5fe0a8'] });
   (function () { for (var a = 0; a < 3; a++) seg('LED pole before the low ring (tripod foot)', [PIVOT[0], PIVOT[1], 0.3], [PIVOT[0] + 0.3 * Math.cos(a * 2 * PI / 3 + 0.5), PIVOT[1] + 0.3 * Math.sin(a * 2 * PI / 3 + 0.5), 0.02], 0.02, { color: '#17181b' }); })();
   // Aro azul bajo, sobre un pie corto.
   var BR2 = ap('hoop', 'Low blue ring', 4.36, 12.12, W_, 0.25, 0.75, 0.75, led('#3fc8ff'));
@@ -352,11 +357,14 @@ function buildMdcR3() {
       seg('Lit ladder (diagonal)', [up ? LAD_XW : LAD_XI, BAY, z0], [up ? LAD_XI : LAD_XW, BAY, Math.min(EAVE, z0 + 0.82)], 0.04, { color: STEEL });
     }
   })();
-  // Los tres huecos, de abajo arriba. Cuentan y no llevan aro propio: su marco es la propia escalera. Cada ventana
-  // cabe en su triángulo salvo por las esquinas, que tapan las diagonales.
-  var G_LOW = window_('Ladder, low hole', 0.55, BAY, S_, 0.5, 0.6, 0.7);
-  var G_MID = window_('Ladder, middle hole', 0.42, BAY, S_, 1.28, 0.6, 0.7);
-  var G_TOP = window_('Ladder, top hole', 0.55, BAY, S_, 2.1, 0.6, 0.7);
+  // Los tres huecos, de abajo arriba. Cuentan y no llevan aro propio: su marco es la propia escalera. Cada hueco es
+  // un triángulo (base en un cordón, punta en el otro) y el simulador no tiene huecos triangulares en un documento,
+  // así que la zona que cuenta es el rectángulo que envuelve al triángulo, de cordón a cordón: ningún paso por dentro
+  // del hueco se queda sin contar, y las diagonales, que son macizas, cierran lo que sobra. Los tres rectángulos se
+  // pisan en altura (cada diagonal es la frontera de dos huecos).
+  var G_LOW = window_('Ladder, low hole', 0.475, BAY, S_, 0, 0.75, 1.63);
+  var G_MID = window_('Ladder, middle hole', 0.475, BAY, S_, 0.82, 0.75, 1.63);
+  var G_TOP = window_('Ladder, top hole', 0.475, BAY, S_, 1.63, 0.75, 1.64);
   // Aro rojo anaranjado sobre trípode, junto a la pared A. DUDA: su x (más o menos 0,5 m). Sale del ritmo: del aro al
   // borde de la lona se tardan 0,4 s.
   var PR = ap('hoop', 'Orange ring on a tripod', 4.6, 1.49, E_, 0.65, 0.65, 0.65, led('#ff5a24'));
@@ -366,7 +374,7 @@ function buildMdcR3() {
   banner('Banner lettering', 7.81, 1.44, 0.9, 2.6, 0.65, 0, '#15161a', 'DRONE', '#ff3a3a');
   banner('Banner lettering', 7.81, 1.44, 0.55, 2.6, 0.28, 0, '#15161a', 'CHAMPIONSHIP', '#8fd0ff');
   [6.31, 9.31].forEach(function (x) { box('Banner frame foot', x - 0.03, x + 0.03, 1.1, 1.7, 0, 0.3, { color: '#5a5d61' }); });
-  var G_BAN = window_('Behind the banner, between it and the wall', 7.8, 0.72, E_, 0.25, 1.1, 1.5);
+  var G_BAN = window_('Behind the banner, between it and the wall', 7.8, 0.69, E_, 0, 1.38, 2.2);
   // Aro verde sobre trípode alto, al final de la lona: su borde de arriba queda a la altura del de la lona.
   var GR = ap('hoop', 'Green ring on a tripod', 10.1, 2.34, 2.9, 1.2, 0.65, 0.65, led('#7dffb0'));
   // Arco blanco pequeño en el suelo: primero POR ENCIMA, luego giro cerrado a izquierdas y A TRAVÉS.
@@ -427,9 +435,11 @@ function buildMdcR3() {
       }
     });
   })();
-  // Las tres celdas cuentan, cada una una vez por vuelta. No llevan aro propio: su marco es el panal. La ventana de
-  // cada una cabe en su hexágono salvo por las esquinas, que tapan los tubos.
-  function cell(name, c, yaw) { return window_(name, HC_X, HC_CELL[c][0], yaw, HC_CELL[c][1] - 0.3, 0.55, 0.6); }
+  // Las tres celdas cuentan, cada una una vez por vuelta. No llevan aro propio: su marco es el panal. La celda es un
+  // hexágono de punta arriba y el del simulador es de punta al lado, así que la zona que cuenta es la elipse de
+  // 0,73 x 0,84 que toca los dos tubos verticales y las dos puntas: llena la celda salvo 4 cm en las cuatro esquinas
+  // de los lados, donde los nudos del panal no dejan pasar el centro de un dron.
+  function cell(name, c, yaw) { return ap('hoop', name, HC_X, HC_CELL[c][0], yaw, HC_CELL[c][1] - HC_HH, 2 * HC_HW, 2 * HC_HH, { unbuilt: true }); }
   var H_TOP = cell('Honeycomb, top cell', 'top', W_);      // hacia la pared B
   var H_MID = cell('Honeycomb, middle cell', 'mid', E_);   // hacia dentro del hangar
   var H_LOW = cell('Honeycomb, bottom cell', 'low', E_);   // hacia dentro del hangar
@@ -452,7 +462,7 @@ function buildMdcR3() {
   // =====================================================================================
   // LA LÍNEA
   // =====================================================================================
-  // Una vuelta, del arco grande a él mismo: 36 filas, 25 que cuentan. Cada punto lleva, si se leyó, los segundos tras
+  // Una vuelta, del arco grande a él mismo: 37 filas, 27 que cuentan. Cada punto lleva, si se leyó, los segundos tras
   // el cruce del arco en la vuelta 1 y en la 2; los demás tiempos los reparten smoothTimes() y paceByLoad(). `tape` se recorre dos veces.
   // Vuelta 1 y vuelta 2 son dos vueltas limpias de entrenamiento del mismo piloto: 33,05 y 33,30 s de arco a arco.
   var LIFT = 2.5, T0 = r(LIFT + 1.15), F1 = r(T0 + 33.05), F2 = r(F1 + 33.3);
@@ -519,9 +529,9 @@ function buildMdcR3() {
   // se abre hacia dentro del hangar hasta el poste del pivote: al llegar, el poste queda delante y el aro bajo asoma
   // por su derecha. El tiempo de la vuelta 2 en el poste de color es el de la 1 llevado a su tramo (a ojo).
   P(4.70, 8.20, 0.68); P(4.80, 9.10, 0.78);
-  T(4.90, 10.00, 0.85, 6.6, 7.07);
+  round(LP1, 4.80, 9.80, 0.84, 'right', 'pink', 6.6, 7.07);
   P(5.70, 10.90, 0.88); P(6.70, 11.40, 0.85);
-  mark('Left turn round the lit pole before the low ring', 7.2, 12.32, 0.8, 7.3, 7.75);   // 8  el poste, justo delante
+  round(LP2, 7.2, 12.32, 0.8, 'left', 'white', 7.3, 7.75);   // 8  el poste, justo delante
   P(6.5, 12.5, 0.72); P(5.7, 12.4, 0.66); P(5.0, 12.25, 0.63);
   fly(BR2, 1, 'ring', 'blue', 8.25, 8.65);                                    // 9  aro azul bajo, hacia la pared B
   // a lo largo de las mesas de los pilotos hacia la escalera, subiendo deprisa hasta el hueco de arriba

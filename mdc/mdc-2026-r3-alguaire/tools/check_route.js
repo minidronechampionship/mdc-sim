@@ -17,8 +17,8 @@
 //             es de 0,12 m: aquí hay aros de 0,6 m, y por un aro así no se pasa con 0,3 m de error (en Manresa la
 //             puerta más estrecha mide 0,9);
 //   SPEED     entre 1 y 11 m/s (ventanas de 0,1 s), salvo en las paradas declaradas (out.hover);
-//   SCORE     el contador del simulador da las 25 estaciones en orden dos veces y la línea de cronometraje una
-//             tercera (51 pasos), cada uno 0,15 m dentro del borde de su hueco;
+//   SCORE     el contador del simulador da las 27 estaciones en orden dos veces y la línea de cronometraje una
+//             tercera (55 pasos), cada uno 0,15 m dentro del borde de su hueco;
 //   CENTRE    cada hueco se cruza a 0,2 m o menos de su centro;
 //   DIRECTION y a menos de 41 grados de su eje;
 //   TIME      cada paso, a 0,1 s o menos del tiempo declarado por el generador (los leídos del vídeo y los

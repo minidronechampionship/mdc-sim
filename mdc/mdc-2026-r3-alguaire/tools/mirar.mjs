@@ -8,7 +8,7 @@
 //   ... --sin-fotos                solo el contador de puertas
 //
 // Necesita Node 22 y un Chrome o Edge, como mdc/tests/funcional.mjs (usa su mismo navegador, tests/lib/page.js).
-// Sale con 1 si el simulador no cuenta las 51 pasadas o no da los dos tiempos de vuelta.
+// Sale con 1 si el simulador no cuenta las 55 pasadas o no da los dos tiempos de vuelta.
 //
 // This file is part of the MDC edition of WebFPV (GPLv3 or later).
 import fs from 'node:fs';
