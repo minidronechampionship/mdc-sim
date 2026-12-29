@@ -12,6 +12,17 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.4.1 — en preparación
+
+- **La noche, también en el vuelo libre.** «Hora de la carrera», en Configuración, no hacía nada en Manresa (es de WebFPV y solo
+  vale para los circuitos de cinco pulgadas). Ahora es la misma elección que en las rondas y en la retransmisión, cambia la luz
+  al momento y se recuerda. En `src/mdc/hora.js`.
+- Manresa: el techo de la planta baja, a 3,0 m y a ras del canto blanco del piso de arriba, como en el vídeo del dron. Estaba a 3,4 m, con un
+  faldón que colgaba. Los puentes siguen a 3,4 m. Los recorridos y los fantasmas no cambian.
+- **La biblioteca con sus materiales**, en calidad Alta: moqueta, yeso, hormigón, madera, rayos de sol y el resplandor rojo en el
+  techo en vez del panel naranja. Era la prueba `?brillos=1`; ahora sale siempre en Alta y `?brillos=0` la quita. En
+  `src/mdc/brillos.js` y `src/mdc/materiales.js`.
+
 ## 1.4 — 2026-12-29
 
 - **De día o de noche** en las rondas de Manresa: «Hora de la carrera», en cada manga, vale para volarla y para verla, y en la

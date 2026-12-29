@@ -41,19 +41,23 @@ export async function attachComposer(shell, map, q) {
   const post = buildComposer(shell.renderer, map.scene, shell.camera, q);
   const d = shell.resize();
   post.setSize(d.w, d.h);
-  /* Edición MDC, solo en Manresa: la biblioteca de noche, que se pide en las rondas y en la retransmisión (main.js), y la
-   * prueba `?brillos=1`, haces de luz y materiales, en Alta. */
+  /* Edición MDC, solo en Manresa: la biblioteca de noche, que se elige en Configuración, en las rondas o en la retransmisión (main.js), y la
+   * en Alta los materiales y los rayos de sol (`?brillos=0` los quita, para comparar). */
   let quitaBrillos = null;
   if (map.rounds && map.rounds.track === 'trk-mdc26r5a' && shell.renderer.capabilities.isWebGL2) {
     const pide = new URLSearchParams(location.search);
-    const { creaNoche } = await import('../mdc/noche.js');
+    const [{ creaNoche }, { nocheGuardada }] = await Promise.all([import('../mdc/noche.js'), import('../mdc/hora.js')]);
     map.noche = creaNoche(map.scene);
-    if (q.id === 'high' && pide.has('brillos')) {
-      const { ponBrillos } = await import('../mdc/brillos.js');
-      quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
+    if (q.id === 'high' && pide.get('brillos') !== '0') {
+      try {
+        const { ponBrillos } = await import('../mdc/brillos.js');
+        quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
+      } catch (e) {
+        /* Un adorno: si no llega, se vuela con la biblioteca de siempre. */
+        console.warn('[mdc] sin materiales', e);
+      }
     }
-    /* `?noche=1`: siempre de noche, también en vuelo libre. */
-    map.noche.pon(pide.has('noche'));
+    map.noche.pon(nocheGuardada());
   }
   /* The scene's programs, linked now and against the composer's own target,
    * which is what its frames draw into: see render/warm.js. */

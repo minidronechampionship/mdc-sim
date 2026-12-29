@@ -1,5 +1,5 @@
 /*
- * Edición MDC, PRUEBA (`?brillos=1`): los materiales de la biblioteca, sacados de las tomas de la final (DJI 0017 y 0018).
+ * Edición MDC, solo en Alta (`?brillos=0` los quita): los materiales de la biblioteca, sacados de las tomas de la final (DJI 0017 y 0018).
  *
  * Yeso pintado en las paredes y la celosía, hormigón visto en el techo de la planta baja y las escaleras, y moqueta
  * jaspeada. No cambia ni una pieza: añade unas líneas al sombreador de los materiales que ya hay, escogidos por su color
@@ -319,7 +319,7 @@ function panelNaranja(scene) {
     o.updateMatrixWorld();
     for (let i = 0; i < a.count; i += 1) {
       v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).divideScalar(K);
-      if (v.y > 3.36 && v.y < 3.395 && v.x > 2.2 && v.x < 4.9 && v.z > -2.7 && v.z < 3.2) {
+      if (v.y > 2.96 && v.y < 2.995 && v.x > 2.2 && v.x < 4.9 && v.z > -2.7 && v.z < 3.2) {
         tocados.push([a, i, a.getX(i), a.getY(i), a.getZ(i)]);
       }
     }

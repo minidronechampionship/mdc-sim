@@ -12521,7 +12521,16 @@ export class Ui {
           normalizeGraphics(s.graphics) !== 'low' && !s.shadowsOff,
           (v) => { if (normalizeGraphics(s.graphics) !== 'low') { s.shadowsOff = !v; } },
         ),
-        choice(
+        /* MDC fork: Manresa has its own night, the same pick as in Rounds.
+         * Upstream's row only speaks to five inch tracks. */
+        this.nocheMdc && this.nocheMdc() ? choice(
+          'Race time',
+          rondaTexto('luzNota'),
+          ['day', 'night'],
+          this.nocheMdc().puesta ? 'night' : 'day',
+          (v) => (v === 'night' ? 'Night' : 'Day'),
+          (v) => this.nocheMdc().pon(v === 'night'),
+        ) : choice(
           'Race time',
           s.raceTime === 'night'
             ? 'Night: every five inch race track is flown under a dark sky, with LED strip round every gate and up every flag. It draws less than day. Changing this rebuilds the track.'

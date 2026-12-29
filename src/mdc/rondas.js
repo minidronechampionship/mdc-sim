@@ -74,9 +74,9 @@ const TEXTOS = {
     ca: 'Tothom surt de les plataformes al JA; vola tant com vulguis.',
   },
   luzNota: {
-    en: 'Day or night, for flying this round and for watching it. By night the library is lit by the LEDs of the course.',
-    es: 'De día o de noche, para volar la ronda y para verla. De noche, la biblioteca se ilumina con los ledes del circuito.',
-    ca: 'De dia o de nit, per volar la ronda i per veure-la. De nit, la biblioteca s’il·lumina amb els leds del circuit.',
+    en: 'Day or night, for free flight, the rounds and the broadcast. By night the library is lit by the LEDs of the course.',
+    es: 'De día o de noche, para el vuelo libre, las rondas y la retransmisión. De noche, la biblioteca se ilumina con los ledes del circuito.',
+    ca: 'De dia o de nit, per al vol lliure, les rondes i la retransmissió. De nit, la biblioteca s’il·lumina amb els leds del circuit.',
   },
   inPlaceOf: { en: 'Or fly in the place of', es: 'O vuela en el lugar de', ca: 'O vola al lloc de' },
   as: { en: 'As {0}', es: 'Como {0}', ca: 'Com a {0}' },

@@ -12,7 +12,8 @@ function buildMdc() {
   var PI = Math.PI, N_ = PI / 2, S_ = -PI / 2, W_ = PI, E_ = 0;   // headings: north (+y), south, west (-x), east
   var FW = 22, FD = 34, FH = 13;
   var UF = 3.8;                 // top of the upper floor
-  var SOF = 3.4;                // underside of the upper floor (gallery / bridge soffit)
+  var SOF = 3.0;                // underside of the galleries. Edición MDC: a ras de su canto blanco (DJI 0017, 43-52 s); era 3.4 con un faldón colgando
+  var BSOF = 3.4;               // underside of the two bridges, algo más altos que las galerías (43,6 y 46 s)
   var LW = 6, LE = 16;          // the two lattice lines
   var VW = 8.8, VE = 13.2;      // edges of the voids (galleries are 2.8 deep)
   var B1 = [16.0, 18.0], B2 = [25.7, 28.1];   // bridges (y from, to)
@@ -221,7 +222,7 @@ function buildMdc() {
   // =====================================================================================
   // THE BUILDING
   // =====================================================================================
-  // ---- upper floor slabs (z 3.4 to 3.8); the three voids x 8.8..13.2 stay open ------------
+  // ---- upper floor slabs (z 3.0 to 3.8); the three voids x 8.8..13.2 stay open ------------
   // White slab (its underside is the light ceiling of the ground floor, race DVR 42.0-43.4, 73.5) with the carpet as
   // a thin top layer. The bridges' glass floors are one pale piece.
   function slab(name, x0, x1, y0, y1, extra) {
@@ -249,34 +250,33 @@ function buildMdc() {
   // canto se veía por fuera como una franja; ahora lo tapa el panel del lado, que baja hasta el techo (bridgeBoards).
   function bridgeFloor(name, ya, yb) {
     box(name, VW, VE, ya + 0.1, yb - 0.1, UF - 0.1, UF, { look: 'glass', color: '#b9d3d6' });
-    box('Bridge beam', VW, VE, ya + 0.1, ya + 0.3, SOF, UF - 0.1); box('Bridge beam', VW, VE, yb - 0.3, yb - 0.1, SOF, UF - 0.1);
+    box('Bridge beam', VW, VE, ya + 0.1, ya + 0.3, BSOF, UF - 0.1); box('Bridge beam', VW, VE, yb - 0.3, yb - 0.1, BSOF, UF - 0.1);
     var T = (VE - VW) / 3;
-    [[VW, VW + 0.12], [VW + T - 0.06, VW + T + 0.06], [VE - T - 0.06, VE - T + 0.06], [VE - 0.12, VE]].forEach(function (b) { box('Bridge beam', b[0], b[1], ya + 0.3, yb - 0.3, SOF + 0.05, UF - 0.1); });
+    [[VW, VW + 0.12], [VW + T - 0.06, VW + T + 0.06], [VE - T - 0.06, VE - T + 0.06], [VE - 0.12, VE]].forEach(function (b) { box('Bridge beam', b[0], b[1], ya + 0.3, yb - 0.3, BSOF + 0.05, UF - 0.1); });
   }
   bridgeFloor('Bridge 1 (TV bridge), glass floor', B1[0], B1[1]);
   bridgeFloor('Bridge 2, glass floor', B2[0], B2[1]);
   // rounded gallery corners at the end walls (plan gallery_corners)
   slab('West gallery rounded corner (entrance end)', VW, 9.1, 33.25, FD); slab('West gallery rounded corner (entrance end)', 9.1, 9.4, 33.7, FD);
 
-  // ---- gallery edges: white fascia below the floor edge, glass balustrade above ------
+  // ---- gallery edges: glass balustrade above the slab ------
+  // Edición MDC: el canto blanco es el de la propia losa (SOF).
   // Cristal verdoso a tope, sin marco ni pasamanos, de 1,1 m (DJI 0017, 37 s). Choca entero: antes solo chocaban los 30 cm
   // de abajo y se podía pasar entre ellos y el pasamanos.
   function balustrade(x, y0, y1, side) {   // side: +1 = void is on +x, -1 = void is on -x
-    box('Gallery fascia', x - (side > 0 ? 0.1 : 0), x + (side > 0 ? 0 : 0.1), y0, y1, 3.0, SOF);
     box('Glass balustrade', x - 0.03, x + 0.03, y0, y1, UF, UF + 1.1, { look: 'glass', color: GLASS });
   }
   balustrade(VW, GE, B1[0], 1); balustrade(VW, B1[1], B2[0], 1); balustrade(VW, B2[1], 33.25, 1);
   balustrade(VE, GE, B1[0], -1); balustrade(VE, B1[1], B2[0], -1); balustrade(VE, B2[1], FD, -1);
   // final recto de cada galería, de cara a la pared de la pantalla
   function galleryEnd(x0, x1) {
-    box('Gallery fascia', x0, x1, GE, GE + 0.1, 3.0, SOF);
     box('Glass balustrade', x0, x1, GE - 0.03, GE + 0.03, UF, UF + 1.1, { look: 'glass', color: GLASS });
   }
   galleryEnd(LW + 0.06, VW); galleryEnd(VE, LE - 0.06);
   // bridges: solid white parapet boards 1.2 m high (the two 'funnels' of the lap)
   function bridgeBoards(nm, ya, yb) {
-    box(nm + ' parapet board', VW, VE, ya, ya + 0.1, SOF, UF + 1.2);
-    box(nm + ' parapet board', VW, VE, yb - 0.1, yb, SOF, UF + 1.2);
+    box(nm + ' parapet board', VW, VE, ya, ya + 0.1, BSOF, UF + 1.2);
+    box(nm + ' parapet board', VW, VE, yb - 0.1, yb, BSOF, UF + 1.2);
   }
   bridgeBoards('Bridge 1', B1[0], B1[1]); bridgeBoards('Bridge 2', B2[0], B2[1]);
 
@@ -492,7 +492,7 @@ function buildMdc() {
     bx(nm + ' stairwell parapet', 0.6, 4.1, 21.15, 21.25, UF, UF + 1.1);
     bx(nm + ' stairwell parapet (nave end)', 0.55, 0.65, 21.15, 22.65, UF, UF + 1.1);
     // exit sign over the ground doorway (nave face)
-    bx('Exit sign', -0.14, -0.11, 21.65, 22.15, 2.85, 3.05, { color: '#0c8f3a', emissive: '#20ff70', glow: 0.8, solid: false });
+    bx('Exit sign', -0.14, -0.11, 21.65, 22.15, 2.78, 2.97, { color: '#0c8f3a', emissive: '#20ff70', glow: 0.8, solid: false });
   }
   stair(-1, 'West'); stair(1, 'East');
   // Foot of the west stair (race DVR 68.3-69.0): the flight ends in a narrow doorway, 0.9 m wide, between jambs half a
@@ -647,15 +647,15 @@ function buildMdc() {
   // puertas llevan una letra entre ocho puntos. Y cuatro parejas de mesas: la del monitor es la de los whoops.
   [[0.75, 1.65, '67'], [3.6, 4.5, '68'], [5.25, 6.15, '69'], [8.4, 9.3, '70'], [10.1, 11.0, '71'], [12.9, 13.6, '72']].forEach(function (b) { wallShelf(b[0], b[1], b[2]); });
   // Las puertas llegan casi al techo; el rótulo y los puntos van impresos en la cara (mdc/img/puerta-*.png).
-  function wallDoor(y, cual, este) { banner('Aisle door: ' + cual, este ? LE - 0.115 : LW + 0.115, y, 0, 1.04, 3.2, N_, '#ccd3cf').image = 'mdc/img/puerta-' + cual + '.png'; }
+  function wallDoor(y, cual, este) { banner('Aisle door: ' + cual, este ? LE - 0.115 : LW + 0.115, y, 0, 1.04, 2.92, N_, '#ccd3cf').image = 'mdc/img/puerta-' + cual + '.png'; }
   // Las salas a oscuras: puerta cerrada de cristal transparente, que se ve casi negra, con el rótulo en claro, el canto de
   // luz de la barra y el montante gris con el tirador (DJI 0001, 15 y 119 s).
   function darkDoor(y, cual, oeste) {
     var s = oeste ? 1 : -1, X = oeste ? LW : LE;
     function pieza(n, a, b, y0, y1, z0, z1, c) { box('Glass door: ' + n, r(Math.min(X + s * a, X + s * b)), r(Math.max(X + s * a, X + s * b)), r(Math.min(y + s * y0, y + s * y1)), r(Math.max(y + s * y0, y + s * y1)), z0, z1, { color: c, solid: false }); }
-    banner('Glass door: ' + cual, X + s * 0.115, y, 0, 1.04, 3.2, N_, '#4a5a5b').image = 'mdc/img/puerta-' + cual + '.png';
+    banner('Glass door: ' + cual, X + s * 0.115, y, 0, 1.04, 2.92, N_, '#4a5a5b').image = 'mdc/img/puerta-' + cual + '.png';
     pieza('sheen', 0.131, 0.134, -0.5, 0.5, 2.0, 2.06, '#6f7f86');
-    pieza('post', 0.1, 0.17, 0.52, 0.66, 0, 3.2, '#8f9896');
+    pieza('post', 0.1, 0.17, 0.52, 0.66, 0, 2.92, '#8f9896');
     pieza('handle', 0.134, 0.2, 0.44, 0.5, 1.02, 1.08, '#c9cdce');
   }
   // Detrás del mostrador (DJI 0017, 46-50 s): «Treball intern» entre dos armarios de madera, con baldas arriba y cajones abajo.
@@ -676,7 +676,7 @@ function buildMdc() {
   // Serveis (DJI 0017, 9 s; DJI 0001, 124 s): la puerta, el tótem de cristal verde con la flecha, el tablón y el contenedor.
   // Ese día estaba abierta de par en par; aquí va cerrada, como las demás.
   wallDoor(26.9, 'serveis');
-  box('Serveis door: post', LW + 0.1, LW + 0.17, 27.42, 27.54, 0, 3.2, { color: '#8f9896', solid: false });
+  box('Serveis door: post', LW + 0.1, LW + 0.17, 27.42, 27.54, 0, 2.92, { color: '#8f9896', solid: false });
   banner('Serveis totem (green glass)', LW + 0.2, 27.85, 0, 0.42, 1.75, N_, '#a5d2c3').image = 'mdc/img/totem-serveis.png';
   box('Notice board frame', LW + 0.1, LW + 0.13, 27.72, 28.88, 1.18, 2.02, { color: '#d9dbda', solid: false });
   box('Notice board (black)', LW + 0.13, LW + 0.14, 27.75, 28.85, 1.21, 1.99, { color: '#23262b', solid: false });

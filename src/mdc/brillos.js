@@ -1,5 +1,5 @@
 /*
- * Edición MDC, PRUEBA (`?brillos=1`): haces de luz de las ventanas altas y su mancha de sol en la moqueta.
+ * Edición MDC, solo en Alta (`?brillos=0` lo quita): haces de luz de las ventanas altas y su mancha de sol en la moqueta.
  *
  * Va encima de lo que ya hay: attachComposer (src/maps/field.js) lo llama con el mapa y su cadena de efectos hechos, solo
  * en calidad Alta y dentro de una sala. Sin él no se descarga ni se compila nada. No toca choques, ni recorrido, ni física.

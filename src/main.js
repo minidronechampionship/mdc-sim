@@ -74,6 +74,7 @@ import { creaFacil, avisoFacil, FACIL } from './mdc/facil.js';
 import { createGafasMenu } from './mdc/gafas-menu.js';
 import { MDC_EDITION, mdcAcabaLaVez, mdcGafas, mdcGafasPie, mdcLuz, mdcPresta, mdcTelefono, mdcUnaVez } from './mdc/mdc.js';
 import { mdcBolas } from './mdc/bolas.js';
+import { guardaNoche, nocheGuardada } from './mdc/hora.js';
 import { RcLink, LINK_DEFAULT, LINK_PRESETS } from './input/link.js';
 import { setTicketMeta, wasmFingerprint } from './share/bugs.js';
 import { FlightRecorder, downloadText, flightLogName } from './share/flightlog.js';
@@ -1398,7 +1399,7 @@ export async function boot({ loading, bootStart, mapId }) {
   const audio = new MotorAudio();
   /* MDC fork: the open broadcast, if any (teleVe). Declared here because the music asks for it from the first wake. */
   let tele = null;
-  let luzRondas = () => {}; /* MDC fork: day or night, set with the rounds */
+  let luzRondas = () => {}; /* MDC fork: day or night */
   /* The lap time said out loud. Beside the audio because it answers to the
    * same Sound switch and Volume, but not in its graph: see voice.js. */
   const lapVoice = new LapVoice();
@@ -4550,30 +4551,22 @@ export async function boot({ loading, bootStart, mapId }) {
   const ROUND_KEY = 'webfpv.mdc.round.v1';
   const ROUND_COUNT_MS = 3000;
   let roundsAsked = new URLSearchParams(location.search).has('rounds');
-  /* Day or night for the rounds and the broadcast, where the map has a
-   * night (src/mdc/noche.js). ?noche=1 keeps it on, free flight included. */
-  const NOCHE_KEY = 'webfpv.mdc.noche.v1';
-  const nocheSiempre = new URLSearchParams(location.search).has('noche');
-  let noche = false;
-  try {
-    noche = localStorage.getItem(NOCHE_KEY) === '1';
-  } catch (e) {
-    /* No storage: day. */
-  }
+  /* Day or night, where the map has a night (src/mdc/noche.js): one pick
+   * for free flight, the rounds and the broadcast, set in any of them. */
+  let noche = nocheGuardada();
 
   luzRondas = () => {
     if (view && view.noche) {
-      view.noche.pon(nocheSiempre || (noche && Boolean(tele || roundOn() || (rounds && ui.screen === 'rounds'))));
+      view.noche.pon(noche);
     }
   };
+  /* For the Settings row. While the world loads it answers too, so the row
+   * never says one thing and then another. */
+  ui.nocheMdc = () => (!view || view.noche ? { puesta: noche, pon: ponNoche } : null);
 
   function ponNoche(si) {
     noche = si;
-    try {
-      localStorage.setItem(NOCHE_KEY, si ? '1' : '0');
-    } catch (e) {
-      /* It lasts the session. */
-    }
+    guardaNoche(si);
     syncRoundsMenu();
   }
 

@@ -300,6 +300,33 @@ async function tele() {
       await p.until(`(() => { const m = window.__audio.music; return m.context === '${cual}' && m.el && !m.el.paused && m.el.currentTime > 0 && ${es}; })()`, 8000).catch(() => {});
       return p.evaluate(`(() => { const m = window.__audio.music; return { bien: m.context === '${cual}' && Boolean(m.el) && !m.el.paused && m.el.currentTime > 0 && ${es}, es: m.el && m.el.src.split('/').pop() }; })()`);
     };
+    /* La hora en Configuración: la misma que en las rondas, también para el vuelo libre, y se queda al volver a cargar. */
+    const hora = (v) => p.evaluate(`(() => {
+      const ui = window.__ui;
+      const fila = () => ui.buildItems().find((i) => i.label === 'Race time');
+      if (${JSON.stringify(v)}) { fila().pick(${JSON.stringify(v)}); }
+      return { fila: fila().value, opciones: fila().options.map((o) => o.value).join(), noche: window.__noche(),
+        ronda: ui.roundsModel.noche, pantalla: ui.screen, ajuste: ui.settings.raceTime, fallo: window.__frameFault || null };
+    })()`);
+    await p.accion('pilot');
+    const horas = [await hora(''), await hora('night')];
+    await p.titulo('/mdc/load.html?lang=es');
+    await p.until('window.__ui.roundsModel && !window.__ui.roundsModel.pending', 20000);
+    await p.accion('pilot');
+    horas.push(await hora(''), await hora('day'));
+    comprobar('hora: Configuración pone la noche en Manresa fuera de las rondas, va con la de las rondas y se recuerda',
+      horas.every((h, i) => { const n = i === 1 || i === 2; return h.fila === (n ? 'Night' : 'Day') && h.noche === n && h.ronda === n && h.opciones === 'day,night' && !h.fallo; }), horas);
+    /* Los materiales y los rayos de sol: solo en Alta, y `?brillos=0` los quita. */
+    const calidad = (q) => p.evaluate(`localStorage.setItem('webfpv.settings.v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('webfpv.settings.v3')), graphics: '${q}', graphicsAuto: false }))`);
+    const vestida = async (url) => { await p.titulo(url); return p.evaluate('[window.__ui.settings.graphics, Boolean(window.__brillos), window.__frameFault || null].join()'); };
+    const ropa = [await vestida('/mdc/load.html?lang=es')];
+    await calidad('high');
+    ropa.push(await vestida('/mdc/load.html?lang=es'), await vestida('/index.html?map=custom&craft=whoop65&lang=es&brillos=0'));
+    await calidad('low');
+    await p.titulo('/mdc/load.html?lang=es');
+    await p.until('window.__ui.roundsModel && !window.__ui.roundsModel.pending', 20000);
+    comprobar('materiales: la biblioteca los lleva en Alta, en Baja no, y ?brillos=0 los quita', ropa.join('|') === 'low,false,|high,true,|high,false,', ropa);
+    await p.evaluate("window.__ui.show('title')");
     await p.tap('ArrowDown'); /* el primer gesto, que es el que deja sonar */
     const musica = [await suena('menu')];
     await p.accion('rounds');
