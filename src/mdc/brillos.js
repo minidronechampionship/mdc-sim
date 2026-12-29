@@ -14,6 +14,7 @@
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
 import * as THREE from 'three';
+import { ponMateriales } from './materiales.js';
 
 /* Metros de la biblioteca a metros de la escena (los circuitos micro se construyen ampliados). */
 const K = 3.428853754940711;
@@ -180,9 +181,10 @@ export function ponBrillos(renderer, map, camera, post) {
   const luz = haces(post, camera, y0);
   const sol = mancha(y0);
   map.scene.add(luz.mesh, sol.mesh);
+  const ropa = ponMateriales(renderer, map.scene);
   const pinta = post.render;
-  /* Para probar: window.__brillos.haces = false lo apaga. */
-  const que = { haces: true, renderer, pinta: () => post.render() };
+  /* Para probar: window.__brillos.haces = false apaga la luz y .ropa.pon(false) los materiales. */
+  const que = { haces: true, ropa, renderer, escena: map.scene, pinta: () => post.render() };
   post.render = () => {
     luz.mesh.visible = que.haces;
     sol.mesh.visible = que.haces;
@@ -194,6 +196,7 @@ export function ponBrillos(renderer, map, camera, post) {
     map.scene.remove(luz.mesh, sol.mesh);
     luz.dispose();
     sol.dispose();
+    ropa.quita();
     delete window.__brillos;
   };
 }
