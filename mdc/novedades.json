@@ -1,5 +1,36 @@
 [
  {
+  "v": "1.4",
+  "fecha": "2026-12-29",
+  "ca": {
+   "t": "Manresa, de dia o de nit",
+   "l": [
+    "A les rondes, tria l'hora de la cursa: dia o nit. Serveix per volar-la i per veure-la en retransmissió, i el simulador ho recorda. El vol lliure continua sent de dia.",
+    "De nit, la biblioteca s'il·lumina amb els leds del circuit, i els que canvien de color tenyeixen el que tenen al voltant.",
+    "A la retransmissió, el botó «Nit» canvia la llum al moment, sense aturar la cursa.",
+    "La biblioteca s'assembla més a la de veritat: el taulell de secretaria, les taules, la planta i els fluorescents."
+   ]
+  },
+  "es": {
+   "t": "Manresa, de día o de noche",
+   "l": [
+    "En las rondas, elige la hora de la carrera: día o noche. Vale para volarla y para verla en retransmisión, y el simulador lo recuerda. El vuelo libre sigue siendo de día.",
+    "De noche, la biblioteca se ilumina con los ledes del circuito, y los que cambian de color tiñen lo que tienen alrededor.",
+    "En la retransmisión, el botón «Noche» cambia la luz al momento, sin parar la carrera.",
+    "La biblioteca se parece más a la de verdad: el mostrador de secretaría, las mesas, la planta y los fluorescentes."
+   ]
+  },
+  "en": {
+   "t": "Manresa, by day or by night",
+   "l": [
+    "In the rounds, choose the race time: day or night. It counts for flying the race and for watching the broadcast, and the simulator remembers it. Free flight stays in daylight.",
+    "By night the library is lit by the LEDs of the course, and the ones that change colour tint whatever is around them.",
+    "In the broadcast, the “Night” button changes the light at once, without stopping the race.",
+    "The library looks more like the real one: the front desk, the tables, the plant and the ceiling lights."
+   ]
+  }
+ },
+ {
   "v": "1.3",
   "fecha": "2026-12-24",
   "ca": {

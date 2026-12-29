@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.4 — en preparación
+## 1.4 — 2026-12-29
 
 - **De día o de noche** en las rondas de Manresa: «Hora de la carrera», en cada manga, vale para volarla y para verla, y en la
   retransmisión hay un botón «Noche» (tecla N) que la cambia al momento. De noche, la biblioteca la iluminan los leds del
