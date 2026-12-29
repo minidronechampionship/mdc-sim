@@ -30,21 +30,25 @@ const NAVE = [[5.9, -1, -1], [16.1, 35, 14]];
 const ESCALERA = [[15.7, 21.2, -1], [23, 22.6, 6.6]];
 const POSTE = ['#5a8cff', '#ff6fd0'];
 const PANAL = ['#ff5fa8', '#a070ff'];
+const ROSA = ['#b060ff', '#ff8a3c'];
+const VIOLETA = ['#3fb4ff', '#e070ff'];
+const AMBAR = ['#ff9a3c', '#ff5f7a'];
+const SALIDA = ['#3a6bff', '#ff2a3a'];
 
 /* [desde, hasta (o null), color, fuerza, alcance, zona, otros dos colores si cambia]. */
 const LUCES = [
   /* Planta baja: la barra roja al pie de la pared del este, que llega hasta el frente del mostrador. */
   [[15.55, 14.6, 0.12], [15.55, 18.6, 0.12], '#ff0c12', 3.4, 9.5, BAJA],
   [[15.55, 14.6, 0.12], [15.55, 18.6, 0.12], '#ff0c12', 3.4, 9.5, CANTO],
-  [[11.9, 15, 1.7], null, '#ff5a30', 0.55, 4.2, BAJA, PANAL],
-  [[14.05, 11.3, 0.9], [14.05, 11.3, 2.2], '#cfe0ff', 0.8, 4.2, BAJA, POSTE],
-  [[13, 9.1, 0.9], [13, 9.1, 2.2], '#7fe8ff', 0.8, 4.2, BAJA, POSTE],
-  [[14.05, 6.9, 0.9], [14.05, 6.9, 2.2], '#40ff80', 0.8, 4.2, BAJA, POSTE],
-  [[13, 5.7, 0.9], [13, 5.7, 2.2], '#ffa040', 0.8, 4.2, BAJA, POSTE],
-  [[14, 3.5, 0.9], [14, 3.5, 2.2], '#cfe0ff', 0.8, 4.2, BAJA, POSTE],
+  [[11, 15, 1.7], [12.72, 15, 1.7], '#ffb070', 1.3, 5.2, BAJA, PANAL],
+  [[14.05, 11.3, 0.9], [14.05, 11.3, 2.2], '#cfe0ff', 1.7, 5.2, BAJA, POSTE],
+  [[13, 9.1, 0.9], [13, 9.1, 2.2], '#7fe8ff', 1.7, 5.2, BAJA, POSTE],
+  [[14.05, 6.9, 0.9], [14.05, 6.9, 2.2], '#40ff80', 1.7, 5.2, BAJA, POSTE],
+  [[13, 5.7, 0.9], [13, 5.7, 2.2], '#ffa040', 1.7, 5.2, BAJA, POSTE],
+  [[14, 3.5, 0.9], [14, 3.5, 2.2], '#cfe0ff', 1.7, 5.2, BAJA, POSTE],
   [[13.1, 10.9, 0.8], [13.9, 3.9, 0.8], '#3a50ff', 0.5, 2.4, BAJA],
   [[10.6, 21.9, 1.0], null, '#f4f6ff', 0.7, 4.4, NAVE],
-  [[10.05, 25, 2.2], null, '#ff5a78', 0.6, 4.0, NAVE, ['#b060ff', '#ff8a3c']],
+  [[10.05, 25, 2.2], null, '#ff9cc0', 1.1, 4.8, NAVE, ROSA],
   [[13.1, 25.2, 1.3], null, '#c8f6ff', 0.55, 3.8, NAVE],
   [[11.2, 25, 0.7], [11.2, 25, 2.4], '#ffb060', 0.4, 2.6, NAVE],
   [[9.9, 27.1, 2.45], [12.1, 27.1, 2.45], '#ff2a1c', 0.7, 3.4, NAVE],
@@ -59,14 +63,16 @@ const LUCES = [
   [[3.6, 2.4, 4.8], [3.7, 7.6, 4.8], '#1a1cff', 3.2, 8.2, OESTE],
   [[1.2, 12.1, 4.7], [3.6, 12.1, 4.7], '#ff1c10', 1.5, 6.4, OESTE],
   [[4.3, 18.0, 5.4], null, '#ffb84a', 0.8, 4.2, OESTE],
-  [[3.8, 26.9, 5.0], null, '#ffdca0', 0.55, 3.8, OESTE],
+  [[3.8, 26.9, 5.0], null, '#ffd24a', 1.1, 4.6, OESTE, AMBAR],
   [[1.15, 20.4, 4.3], null, '#4a90ff', 0.5, 3.0, OESTE],
   /* Las galerías: las tiras rojas del suelo y las que cruzan el hueco. */
   [[6.4, 7.3, 4.2], [15.6, 7.3, 4.2], '#ff1a18', 0.75, 3.3, ALTA],
   [[6.4, 12.1, 4.2], [15.6, 12.1, 4.2], '#ff1a18', 0.75, 3.3, ALTA],
   [[8.8, 0.2, 4.9], [8.8, 1.9, 4.9], '#ff2010', 0.6, 3.2, NAVE],
-  [[6.7, 3.2, 5.4], null, '#4038ff', 0.8, 3.6, ALTA],
-  [[13.9, 27, 4.4], null, '#7468ff', 0.6, 3.4, ALTA],
+  /* La puerta doble arcoíris: cada altura va por un color distinto de la rueda. */
+  [[6.9, 3.7, 5.1], null, '#ff3030', 1.0, 3.8, ALTA, ['#30ff30', '#3030ff']],
+  [[6.9, 3.7, 6.1], null, '#30ff30', 1.0, 3.8, ALTA, ['#3030ff', '#ff3030']],
+  [[13.9, 27, 4.4], null, '#8f8aff', 1.2, 4.4, ALTA, VIOLETA],
   /* El aro verde tiñe todo el testero de la entrada; y los cuatro apliques de la nave, lo único blanco que queda encendido
    * (DJI 0044, 30 s). */
   [[13.5, 32.2, 5.2], null, '#38ff58', 1.7, 7.0, ALTA],
@@ -74,9 +80,13 @@ const LUCES = [
   [[15.55, 32.7, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
   [[6.6, 4.86, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
   [[15.4, 4.86, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
-  [[6.5, 8.4, 3.9], [6.5, 8.4, 5.7], '#ff3fa4', 0.55, 2.8, ALTA, ['#b060ff', '#ff8a3c']],
+  [[6.5, 8.4, 3.9], [6.5, 8.4, 5.7], '#ff3fa4', 1.2, 4.2, ALTA, ROSA],
+  /* La puerta del pasillo de las estanterías, por los dos lados, y las plataformas de salida. */
+  [[6.1, 12.1, 4.0], [6.1, 12.1, 5.8], '#ff4070', 1.0, 3.8, ALTA, ROSA],
+  [[5.9, 12.1, 4.0], [5.9, 12.1, 5.8], '#ff4070', 0.9, 3.8, OESTE, ROSA],
+  [[8.3, 16.5, 4.6], [8.3, 17.5, 4.6], '#ffd23a', 0.7, 2.8, ALTA, SALIDA],
   /* Ala este. */
-  [[18.3, 9.3, 4.6], [18.3, 9.3, 5.9], '#b070ff', 0.9, 4.6, ESTE, ['#3fb4ff', '#e070ff']],
+  [[18.3, 9.3, 4.6], [18.3, 9.3, 5.9], '#b070ff', 1.7, 5.4, ESTE, VIOLETA],
   [[17.2, 7.6, 3.9], [17.2, 11.8, 3.9], '#ff1a18', 0.7, 3.4, ESTE],
   [[21.1, 21.55, 4.4], null, '#ffb818', 0.55, 3.0, ESTE],
 ];
