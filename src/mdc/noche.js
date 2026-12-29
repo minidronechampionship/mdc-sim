@@ -80,6 +80,8 @@ const CUENTA = /* glsl */ `
     /* Lo que queda sin leds: un azul muy apagado que baja de las ventanas altas. */
     vec3 suma = mix(vec3(0.018, 0.018, 0.026), vec3(0.022, 0.027, 0.048), smoothstep(1.0, 9.0, p.y)) * (0.8 + 0.2 * n.y);
     for (int i = 0; i < ${N}; i++) {
+      /* Lo que queda fuera de su zona no hace cuentas. */
+      if (any(lessThan(p, nMin[i] - 0.04)) || any(greaterThan(p, nMax[i] + 0.04))) continue;
       vec3 t = nA[i] - nDe[i];
       vec3 d = nDe[i] + t * clamp(dot(p - nDe[i], t) / max(1e-4, dot(t, t)), 0.0, 1.0) - p;
       float r2 = dot(d, d) / (nAlcance[i] * nAlcance[i]);
@@ -176,8 +178,14 @@ export function ponNoche(scene) {
     if (o.isLight) {
       /* Lo que se añade después (otros drones) sigue con las luces de siempre: que no parezca de día. */
       const antes = o.intensity;
+      const vista = o.visible;
       o.intensity *= 0.12;
-      deshacer.push(() => { o.intensity = antes; });
+      /* Los puntos de luz del día se quitan del todo: nadie los mira ya y se seguían calculando. */
+      o.visible = vista && !o.isPointLight;
+      deshacer.push(() => {
+        o.intensity = antes;
+        o.visible = vista;
+      });
     }
     for (const m of o.isMesh ? [].concat(o.material) : []) {
       if (vistos.has(m)) {

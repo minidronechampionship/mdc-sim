@@ -587,6 +587,7 @@
     'src/mdc/mdc-content.js',
     'src/mdc/mdc.js',
     'src/mdc/neones.js',
+    'src/mdc/noche.js',
     'src/mdc/novedades.js',
     'src/mdc/pantallas.js',
     'src/mdc/piezas.js',
