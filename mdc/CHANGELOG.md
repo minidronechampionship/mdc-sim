@@ -12,7 +12,7 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
-## 1.4.1 — en preparación
+## 1.4.1 — 2026-12-29
 
 - **La noche, también en el vuelo libre.** «Hora de la carrera», en Configuración, no hacía nada en Manresa (es de WebFPV y solo
   vale para los circuitos de cinco pulgadas). Ahora es la misma elección que en las rondas y en la retransmisión, cambia la luz
@@ -28,6 +28,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   negro curvado, la inclinación y el pie en cruz. El dibujo sale de `mdc/tools/bandera_fac.py`.
 - Quien entraba sin pasar por `mdc/load.html` volaba el Manresa que tenía guardado de otro día. Ahora se pone al día solo. En
   `src/mdc/circuito.js`.
+
+Novedades: no (mejoras de lo que ya se contó en la 1.4).
 
 ## 1.4 — 2026-12-29
 
