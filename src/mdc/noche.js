@@ -1,6 +1,7 @@
 /*
  * Edición MDC, PRUEBA (`?brillos=1&noche=1`): la biblioteca de noche, como en los vuelos de las 19:16 del día de la final
- * (DJI 0040 y 0044): las ventanas negras, los fluorescentes apagados y la sala iluminada solo por los leds del circuito.
+ * (DJI 0040 y 0044): las ventanas negras, los fluorescentes apagados y la sala iluminada por los leds del circuito y los
+ * cuatro apliques de la nave.
  *
  * Todo lo que recibe luz en la sala usa el mismo tipo de material (celmat.js). Aquí se le cambia la cuenta de la luz: en vez
  * de las luces de día, la lista LUCES, cada una un punto o una tira con su alcance y, si hace falta, la zona de la que no
@@ -23,6 +24,8 @@ const BAJA = [[-1, -1, -1], [23, 35, 3.42]];
 const OESTE = [[-1, -1, 3.6], [6.12, 35, 14]];
 const ESTE = [[15.88, -1, 3.6], [23, 35, 14]];
 const ALTA = [[5.9, -1, 3.6], [16.1, 35, 14]];
+/* El canto del piso de arriba que da al hueco, de 3 a 3,8 m: la barra roja también le llega. */
+const CANTO = [[8.6, -1, 3.42], [13.4, 35, 3.86]];
 const NAVE = [[5.9, -1, -1], [16.1, 35, 14]];
 const ESCALERA = [[15.7, 21.2, -1], [23, 22.6, 6.6]];
 const POSTE = ['#5a8cff', '#ff6fd0'];
@@ -32,6 +35,7 @@ const PANAL = ['#ff5fa8', '#a070ff'];
 const LUCES = [
   /* Planta baja: la barra roja al pie de la pared del este, que llega hasta el frente del mostrador. */
   [[15.55, 14.6, 0.12], [15.55, 18.6, 0.12], '#ff0c12', 3.4, 9.5, BAJA],
+  [[15.55, 14.6, 0.12], [15.55, 18.6, 0.12], '#ff0c12', 3.4, 9.5, CANTO],
   [[11.9, 15, 1.7], null, '#ff5a30', 0.55, 4.2, BAJA, PANAL],
   [[14.05, 11.3, 0.9], [14.05, 11.3, 2.2], '#cfe0ff', 0.8, 4.2, BAJA, POSTE],
   [[13, 9.1, 0.9], [13, 9.1, 2.2], '#7fe8ff', 0.8, 4.2, BAJA, POSTE],
@@ -63,7 +67,13 @@ const LUCES = [
   [[8.8, 0.2, 4.9], [8.8, 1.9, 4.9], '#ff2010', 0.6, 3.2, NAVE],
   [[6.7, 3.2, 5.4], null, '#4038ff', 0.8, 3.6, ALTA],
   [[13.9, 27, 4.4], null, '#7468ff', 0.6, 3.4, ALTA],
-  [[13.6, 32.4, 5.4], null, '#90ffb8', 0.6, 4.2, ALTA],
+  /* El aro verde tiñe todo el testero de la entrada; y los cuatro apliques de la nave, lo único blanco que queda encendido
+   * (DJI 0044, 30 s). */
+  [[13.5, 32.2, 5.2], null, '#38ff58', 1.7, 7.0, ALTA],
+  [[6.45, 32.7, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
+  [[15.55, 32.7, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
+  [[6.6, 4.86, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
+  [[15.4, 4.86, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
   [[6.5, 8.4, 3.9], [6.5, 8.4, 5.7], '#ff3fa4', 0.55, 2.8, ALTA, ['#b060ff', '#ff8a3c']],
   /* Ala este. */
   [[18.3, 9.3, 4.6], [18.3, 9.3, 5.9], '#b070ff', 0.9, 4.6, ESTE, ['#3fb4ff', '#e070ff']],
@@ -78,7 +88,10 @@ const CUENTA = /* glsl */ `
   uniform float nAlcance[${N}];
   vec3 luzNoche(vec3 p, vec3 n) {
     /* Lo que queda sin leds: un azul muy apagado que baja de las ventanas altas. */
-    vec3 suma = mix(vec3(0.018, 0.018, 0.026), vec3(0.022, 0.027, 0.048), smoothstep(1.0, 9.0, p.y)) * (0.8 + 0.2 * n.y);
+    vec3 suma = mix(vec3(0.018, 0.018, 0.026), vec3(0.040, 0.038, 0.042), smoothstep(1.0, 9.0, p.y)) * (0.8 + 0.2 * n.y);
+    /* El canto blanco del piso de arriba, por los cuatro lados del hueco, recoge lo que rebota en la nave. */
+    float canto = smoothstep(2.95, 3.0, p.y) * smoothstep(3.86, 3.82, p.y) * smoothstep(2.4, 2.34, abs(p.x));
+    suma += vec3(0.185, 0.160, 0.190) * canto * (1.0 - abs(n.y));
     for (int i = 0; i < ${N}; i++) {
       /* Lo que queda fuera de su zona no hace cuentas. */
       if (any(lessThan(p, nMin[i] - 0.04)) || any(greaterThan(p, nMax[i] + 0.04))) continue;
@@ -118,7 +131,7 @@ function oscurece(mat, uniforms) {
   };
 }
 
-/* Las tiras blancas y los apliques de lo alto de la nave, apagados. Van en la malla de todo lo que brilla, por su sitio. */
+/* Las tiras blancas de lo alto de la nave, apagadas; los apliques, no. Van en la malla de todo lo que brilla, por su sitio. */
 function apagaBlancas(scene, deshacer) {
   const v = new THREE.Vector3();
   scene.traverse((o) => {
@@ -132,7 +145,8 @@ function apagaBlancas(scene, deshacer) {
     let toca = false;
     for (let i = 0; i < p.count; i += 1) {
       v.fromBufferAttribute(p, i).applyMatrix4(o.matrixWorld).divideScalar(K);
-      if (v.y > 7.15 && v.y < 7.75 && Math.abs(v.x) > 4.4 && Math.abs(v.x) < 5.1) {
+      const aplique = Math.abs(17 - v.z - 4.86) < 0.2 || Math.abs(17 - v.z - 32.8) < 0.2;
+      if (!aplique && v.y > 7.15 && v.y < 7.75 && Math.abs(v.x) > 4.4 && Math.abs(v.x) < 5.1) {
         c.setXYZ(i, 0.02, 0.02, 0.024);
         toca = true;
       }
