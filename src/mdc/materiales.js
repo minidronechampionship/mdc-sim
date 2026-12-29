@@ -5,6 +5,9 @@
  * jaspeada. No cambia ni una pieza: añade unas líneas al sombreador de los materiales que ya hay, escogidos por su color
  * (scene.js junta en una sola malla todo lo de un color), y una textura que se calcula al cargar, sin descargar nada.
  *
+ * Además: el resplandor rojo de la zona de trabajo en grupo, sobre el techo y la pared, en vez del panel naranja; las
+ * estanterías, de metal negro con testeros de cristal verdoso y libros de colores; y las letras de los peldaños.
+ *
  * Las texturas se proyectan desde el sitio en el mundo, por la cara a la que mira cada superficie, así que no hacen falta
  * coordenadas de textura y casan de una pieza a otra. De lejos se funden en su color medio (mipmaps) y no parpadean.
  *
@@ -21,7 +24,11 @@ const VESTIDO = {
   f4f4f1: 'yeso', e9e8e2: 'yeso', fbfaf6: 'yeso', f6f5f0: 'yeso',
   f1f1ee: 'losa',
   d2d0c7: 'hormigon', bcbab0: 'hormigon', dddbd2: 'hormigon',
+  '8f8d84': 'hormigon', b4b2a8: 'hormigon',
   '5f666e': 'moqueta',
+  efc0b6: 'roja',
+  '9fc4cc': 'cristal', '9fc2b8': 'cristal',
+  '4a4d52': 'balda', b9bcbe: 'balda',
 };
 
 /* Ruido que se repite sin costura: `celdas` por lado, suavizado. */
@@ -80,6 +87,14 @@ function textura(renderer) {
   return t;
 }
 
+/* La barra de led roja del suelo, al pie de la pared: tiñe la pared y el techo de la planta baja, y nada del piso de arriba. */
+const ROJO = /* glsl */ `
+  if (sitio.y < 3.45) {
+    vec3 hasta = (sitio - vec3(4.75, 1.9, 0.3)) / vec3(2.5, 3.2, 2.9);
+    float rojo = exp(-dot(hasta, hasta)) * 0.95;
+    diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.10, 0.13) * (0.45 + 0.75 * dot(diffuseColor.rgb, vec3(0.333))), rojo);
+  }
+`;
 /* El relieve es una luz rasante de mentira: lo que sube hacia la ventana se aclara y lo que baja se oscurece. */
 const YESO = /* glsl */ `
   vec2 y1 = uv / 3.1;
@@ -107,11 +122,19 @@ const MOQUETA = /* glsl */ `
     * (0.42 + hilo * 1.2) * (0.94 + paso * 0.12);
 `;
 const CUERPO = {
-  yeso: YESO,
+  yeso: YESO + ROJO,
+  /* El panel rosa de la pared: el mismo yeso que lo demás, y el rojo se lo da la luz. */
+  roja: `diffuseColor.rgb = vec3(0.905, 0.905, 0.88);${YESO}${ROJO}`,
   hormigon: HORMIGON,
   moqueta: MOQUETA,
-  /* La losa del piso de arriba: hormigón por debajo, pintada por los cantos. */
-  losa: `if (cara.y < -0.5) { ${HORMIGON} ${JUNTAS} } else { ${YESO} }`,
+  /* La losa del piso de arriba: hormigón por debajo y en el hueco de las escaleras, pintada por los demás cantos. */
+  losa: `if (cara.y < -0.5) { ${HORMIGON} ${JUNTAS} }
+    else if (abs(sitio.x) > 5.5 && sitio.z > -5.9 && sitio.z < -3.9) { ${HORMIGON} }
+    else { ${YESO} }
+    ${ROJO}`,
+  /* Más claro por arriba, que es por donde le entra la luz. */
+  cristal: 'diffuseColor.rgb = vec3(0.17, 0.215, 0.195) * (0.75 + 0.5 * fract(sitio.y / 3.7));',
+  balda: 'diffuseColor.rgb = vec3(0.028, 0.029, 0.032);',
 };
 
 function viste(mat, clase, uniforms) {
@@ -140,23 +163,177 @@ function viste(mat, clase, uniforms) {
   };
 }
 
+function lienzo(ancho, alto, pinta) {
+  const c = document.createElement('canvas');
+  c.width = ancho;
+  c.height = alto;
+  pinta(c.getContext('2d'));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/* Los libros: lomos de colores con su tejuelo blanco abajo, baldas negras y huecos sin llenar. Mismas medidas que la
+ * textura de serie (cuatro baldas por azulejo). */
+function libros() {
+  let s = 20261212;
+  const azar = () => {
+    s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+    return (s >>> 8) / 0x1000000;
+  };
+  const lomos = ['#e3dfd5', '#d3cec1', '#eceae3', '#c2bcae', '#dad6cc', '#b3aea3', '#f0eee8', '#9c9a94', '#8e4247', '#a8604f',
+    '#4f6d82', '#7b9aa6', '#55765f', '#8fa891', '#b99a55', '#6f4a5e', '#5b5470', '#3c434e'];
+  const N2 = 1024;
+  const t = lienzo(N2, N2, (ctx) => {
+    ctx.fillStyle = '#1d1c1b';
+    ctx.fillRect(0, 0, N2, N2);
+    const fila = N2 / 4;
+    const balda = 18;
+    for (let f = 0; f < 4; f += 1) {
+      const suelo = (f + 1) * fila;
+      let x = 14;
+      while (x < N2 - 40) {
+        /* Tandas de libros parecidos, y entre tanda y tanda, a veces un hueco. */
+        const alto = (fila - balda) * (0.62 + azar() * 0.2);
+        const cuantos = 8 + Math.floor(azar() * 20);
+        const tono = Math.floor(azar() * lomos.length);
+        for (let i = 0; i < cuantos && x < N2 - 40; i += 1) {
+          const w = 6 + azar() * 9;
+          const h = alto * (0.86 + azar() * 0.2);
+          ctx.fillStyle = lomos[azar() < 0.35 ? tono : Math.floor(azar() * lomos.length)];
+          ctx.fillRect(x, suelo - h, w - 1, h);
+          ctx.fillStyle = '#f4f3ee';
+          ctx.fillRect(x + 0.5, suelo - 28, w - 2, 15);
+          x += w;
+        }
+        x += azar() < 0.4 ? 30 + azar() * 90 : 3;
+      }
+      ctx.fillStyle = '#26282c';
+      ctx.fillRect(0, f * fila, N2, balda);
+    }
+    ctx.fillRect(0, 0, 12, N2);
+    ctx.fillRect(N2 - 12, 0, 12, N2);
+  });
+  t.wrapS = THREE.RepeatWrapping;
+  t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/* Las letras de la escalera este, «xst!» cada vez más largo según se sube (DJI 0017, 13 a 17 s). De la otra escalera no hay
+ * toma, así que se queda sin ellas. [peldaño, veces que se repite cada letra, hacia qué lado] */
+const LETRAS = [[3, 1, -1], [5, 1, 1], [9, 2, -1], [12, 2, 1], [15, 3, -1], [17, 5, 1], [19, 5, 0]];
+function letras() {
+  const alto = 96;
+  const ancho = 1024;
+  const tex = lienzo(ancho, alto * LETRAS.length, (ctx) => {
+    ctx.fillStyle = '#17181a';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 76px "Barlow Condensed", "Segoe UI", Arial, sans-serif';
+    LETRAS.forEach(([, n, lado], i) => {
+      ctx.textAlign = lado < 0 ? 'left' : (lado > 0 ? 'right' : 'center');
+      const texto = ['x', 's', 't', '!'].map((l) => l.repeat(n)).join('');
+      ctx.fillText(texto, lado < 0 ? 40 : (lado > 0 ? ancho - 40 : ancho / 2), alto * (i + 0.5), ancho - 80);
+    });
+  });
+  const position = [];
+  const uv = [];
+  LETRAS.forEach(([peldano], i) => {
+    /* La contrahuella: x de la biblioteca a la escena, 5 mm por delante; 1,2 m de ancho y 16 cm de alto. */
+    const x = (15.94 + peldano * 0.265 - 0.005 - 11) * K;
+    const y0 = (0.6 + 0.16 * peldano + 0.025) * K;
+    const y1 = y0 + 0.1125 * K;
+    const z0 = (17 - 22.5) * K;
+    const z1 = (17 - 21.3) * K;
+    const v1 = 1 - i / LETRAS.length;
+    const v0 = 1 - (i + 1) / LETRAS.length;
+    position.push(x, y0, z0, x, y0, z1, x, y1, z1, x, y0, z0, x, y1, z1, x, y1, z0);
+    uv.push(0, v0, 1, v0, 1, v1, 0, v0, 1, v1, 0, v1);
+  });
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false });
+  const mesh = new THREE.Mesh(geo, mat);
+  mesh.layers.set(1);
+  return {
+    mesh,
+    dispose() {
+      geo.dispose();
+      mat.dispose();
+      tex.dispose();
+    },
+  };
+}
+
+/* El panel naranja del techo va junto con todo lo que brilla, en una sola malla: se recoge en un punto. Devuelve cómo
+ * quitarlo y ponerlo. */
+function panelNaranja(scene) {
+  const tocados = [];
+  scene.traverse((o) => {
+    if (!o.isMesh || !o.material.vertexColors || !o.material.isMeshBasicMaterial || !o.geometry.attributes.position) {
+      return;
+    }
+    const a = o.geometry.attributes.position;
+    const v = new THREE.Vector3();
+    o.updateMatrixWorld();
+    for (let i = 0; i < a.count; i += 1) {
+      v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).divideScalar(K);
+      if (v.y > 3.36 && v.y < 3.395 && v.x > 2.2 && v.x < 4.9 && v.z > -2.7 && v.z < 3.2) {
+        tocados.push([a, i, a.getX(i), a.getY(i), a.getZ(i)]);
+      }
+    }
+  });
+  return (fuera) => {
+    for (const [a, i, x, y, z] of tocados) {
+      const [, , x0, y0, z0] = tocados[0];
+      if (fuera) {
+        a.setXYZ(i, x0, y0, z0);
+      } else {
+        a.setXYZ(i, x, y, z);
+      }
+      a.needsUpdate = true;
+    }
+    return tocados.length;
+  };
+}
+
 /* Viste la sala. Devuelve { pon(sí o no), quita() }. */
 export function ponMateriales(renderer, scene) {
   const tex = textura(renderer);
   const uniforms = { tMdc: { value: tex }, uMdc: { value: 1 } };
   const hechos = new Map();
+  const estantes = new Map();
   scene.traverse((o) => {
     for (const m of o.isMesh ? [].concat(o.material) : []) {
+      if (/^mdc-shelf\|/.test(m.userData.celKey || '')) {
+        estantes.set(m, m.map);
+      }
       const clase = m.userData.cel && !m.vertexColors && !m.transparent && VESTIDO[m.color.getHexString()];
       if (clase && !hechos.has(m) && m.onBeforeCompile.comicUser) {
         hechos.set(m, viste(m, clase, uniforms));
       }
     }
   });
+  const lomos = libros();
+  const rotulo = letras();
+  const sinPanel = panelNaranja(scene);
+  scene.add(rotulo.mesh);
+  const pon = (si) => {
+    uniforms.uMdc.value = si ? 1 : 0;
+    estantes.forEach((antes, m) => { m.map = si ? lomos : antes; });
+    rotulo.mesh.visible = si;
+    return sinPanel(si);
+  };
+  const panel = pon(true);
   return {
-    cuantos: hechos.size,
-    pon(si) { uniforms.uMdc.value = si ? 1 : 0; },
+    cuantos: [hechos.size, estantes.size, panel],
+    pon,
     quita() {
+      pon(false);
+      scene.remove(rotulo.mesh);
+      rotulo.dispose();
+      lomos.dispose();
       hechos.forEach((deshaz) => deshaz());
       tex.dispose();
     },
