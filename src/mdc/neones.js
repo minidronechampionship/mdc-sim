@@ -80,3 +80,14 @@ export function otrosColores(hex, fade, fuerza) {
     return [x.r * k, x.g * k, x.b * k, y.r * k, y.g * k, y.b * k];
   };
 }
+
+/* El color que tiene ahora mismo una tira de tres tonos en un sitio (`donde`, la suma de sus coordenadas): la misma cuenta
+ * que el sombreador de arriba, para que la luz que echa vaya con ella (noche.js). */
+export function colorNeon(sale, [a, b, c], donde, t) {
+  if (quieto) {
+    return sale.copy(a);
+  }
+  const f = (((t % 3600) / VUELTA_NEON + ONDA * donde) % 1 + 1) % 1 * 3;
+  const k = THREE.MathUtils.smoothstep(f % 1, 0.25, 1);
+  return f < 1 ? sale.lerpColors(a, b, k) : (f < 2 ? sale.lerpColors(b, c, k) : sale.lerpColors(c, a, k));
+}

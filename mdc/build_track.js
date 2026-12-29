@@ -604,7 +604,10 @@ function buildMdc() {
   panel('Wire grid panel with advent calendar', LW + 0.13, 29.4, 0.3, 1.2, 1.8, N_, { color: '#c9ccd0' });
   box('White desk', 14.6, 15.8, 28.6, 29.2, 0, 0.75, { color: '#fbfbf8' });
   // nave south: bookshelves end-on against both side walls, crew tables in the west half
-  for (k = 0; k < 4; k++) box('Strip light under the east gallery', 14.55, 14.67, 3.2 + 2.6 * k, 4.4 + 2.6 * k, SOF - 0.05, SOF - 0.01, { color: '#fbfcfd', solid: false });   // Edición MDC: panel claro sin luz propia; encendidos quemaban
+  // Edición MDC: los fluorescentes de la planta baja van atravesados, dos por tramo entre pilares, en las dos alas (DJI 0017,
+  // 44-52 s); y uno a lo largo sobre el mostrador. Regletas claras sin luz propia; encendidas quemaban.
+  for (k = 0; k < 14; k++) [7.35, 14.65].forEach(function (x) { box('Strip light under the galleries', r(x - 0.62), r(x + 0.62), r(1.15 + 2.43 * k), r(1.27 + 2.43 * k), SOF - 0.07, SOF - 0.01, { color: '#e4e4df', solid: false }); });
+  box('Strip light over the counter', 8.3, 8.42, 16.3, 17.55, SOF - 0.07, SOF - 0.01, { color: '#e4e4df', solid: false });
   // Edición MDC (foto de la biblioteca de otros años): pasado el mostrador, las mesas van de dos en dos, a lo ancho,
   // pegadas por el lado largo con la canaleta de los enchufes en medio y una mampara de cristal en cada una. Tapa
   // negra con canto de madera y patas blancas con ruedas. Las librerías, pegadas a la pared a los lados de la columna,

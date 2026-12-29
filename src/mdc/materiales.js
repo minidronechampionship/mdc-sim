@@ -92,7 +92,7 @@ function textura(renderer) {
 
 /* La barra de led roja del suelo, al pie de la pared: tiñe la pared y el techo de la planta baja, y nada del piso de arriba. */
 const ROJO = /* glsl */ `
-  if (sitio.y < 3.45) {
+  if (sitio.y < 3.45 && uMdc < 1.5) {
     vec3 hasta = (sitio - vec3(4.75, 1.9, 0.3)) / vec3(2.5, 3.2, 2.9);
     float rojo = exp(-dot(hasta, hasta)) * 0.95;
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.10, 0.13) * (0.45 + 0.75 * dot(diffuseColor.rgb, vec3(0.333))), rojo);
@@ -369,6 +369,10 @@ export function ponMateriales(renderer, scene) {
   return {
     cuantos: [hechos.size, estantes.size, panel],
     pon,
+    /* De noche, la luz roja la pone noche.js. */
+    sinRojo() {
+      uniforms.uMdc.value = 2;
+    },
     quita() {
       pon(false);
       scene.remove(rotulo.mesh);
