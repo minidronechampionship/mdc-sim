@@ -3,7 +3,7 @@
  "id": "trk-mdc26r3a",
  "name": "MDC 2026 Round 3 - Hangar Lleida-Alguaire",
  "createdUtc": "2026-12-24T03:30:00Z",
- "modifiedUtc": "2026-12-28T17:38:43Z",
+ "modifiedUtc": "2026-12-29T05:07:51Z",
  "trackClass": "micro",
  "field": {
   "width": 40.7,
@@ -34437,153 +34437,11 @@
   },
   {
    "id": "el-1648",
-   "type": "table",
-   "name": "Folding table",
-   "position": {
-    "x": 7.95,
-    "y": 19.75,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 2.6,
-    "depth": 0.75,
-    "height": 0.75
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-1649",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 7.15,
-    "y": 19.61,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.18,
-    "depth": 0.12,
-    "height": 0.02
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1650",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 7.15,
-    "y": 19.61,
-    "z": 0.77
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.03,
-    "depth": 0.03,
-    "height": 0.08
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1651",
-   "type": "block",
-   "name": "Judge screen (red)",
-   "position": {
-    "x": 7.15,
-    "y": 19.61,
-    "z": 0.83
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.46,
-    "depth": 0.03,
-    "height": 0.29
-   },
-   "look": "screen",
-   "color": "#ff2a3a",
-   "emissive": "#ff2a3a",
-   "glow": 1,
-   "solid": false
-  },
-  {
-   "id": "el-1652",
-   "type": "block",
-   "name": "Video receiver",
-   "position": {
-    "x": 7.47,
-    "y": 19.6,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.08,
-    "height": 0.03
-   },
-   "color": "#1b1d22",
-   "solid": false
-  },
-  {
-   "id": "el-1653",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 7.435,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1654",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 7.505,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1655",
    "type": "chair",
    "name": "Chair",
    "position": {
     "x": 7.15,
-    "y": 20.5,
+    "y": 19.2,
     "z": 0
    },
    "yaw": -1.5708,
@@ -34597,12 +34455,12 @@
    "color": "#3a3d42"
   },
   {
-   "id": "el-1656",
+   "id": "el-1649",
    "type": "block",
    "name": "Seated person (legs)",
    "position": {
     "x": 7.15,
-    "y": 20.38,
+    "y": 19.08,
     "z": 0.425
    },
    "yaw": -1.5708,
@@ -34617,12 +34475,12 @@
    "solid": false
   },
   {
-   "id": "el-1657",
+   "id": "el-1650",
    "type": "block",
    "name": "Seated person (body)",
    "position": {
     "x": 7.15,
-    "y": 20.57,
+    "y": 19.27,
     "z": 0.475
    },
    "yaw": -1.5708,
@@ -34637,12 +34495,12 @@
    "solid": false
   },
   {
-   "id": "el-1658",
+   "id": "el-1651",
    "type": "block",
    "name": "Seated person (head)",
    "position": {
     "x": 7.15,
-    "y": 20.52,
+    "y": 19.22,
     "z": 1.025
    },
    "yaw": -1.5708,
@@ -34657,135 +34515,12 @@
    "solid": false
   },
   {
-   "id": "el-1659",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 7.95,
-    "y": 19.61,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.18,
-    "depth": 0.12,
-    "height": 0.02
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1660",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 7.95,
-    "y": 19.61,
-    "z": 0.77
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.03,
-    "depth": 0.03,
-    "height": 0.08
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1661",
-   "type": "block",
-   "name": "Judge screen (blue)",
-   "position": {
-    "x": 7.95,
-    "y": 19.61,
-    "z": 0.83
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.46,
-    "depth": 0.03,
-    "height": 0.29
-   },
-   "look": "screen",
-   "color": "#3a6bff",
-   "emissive": "#3a6bff",
-   "glow": 1,
-   "solid": false
-  },
-  {
-   "id": "el-1662",
-   "type": "block",
-   "name": "Video receiver",
-   "position": {
-    "x": 8.27,
-    "y": 19.6,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.08,
-    "height": 0.03
-   },
-   "color": "#1b1d22",
-   "solid": false
-  },
-  {
-   "id": "el-1663",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 8.235,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1664",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 8.305,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1665",
+   "id": "el-1652",
    "type": "chair",
    "name": "Chair",
    "position": {
     "x": 7.95,
-    "y": 20.5,
+    "y": 19.2,
     "z": 0
    },
    "yaw": -1.5708,
@@ -34799,12 +34534,12 @@
    "color": "#3a3d42"
   },
   {
-   "id": "el-1666",
+   "id": "el-1653",
    "type": "block",
    "name": "Seated person (legs)",
    "position": {
     "x": 7.95,
-    "y": 20.38,
+    "y": 19.08,
     "z": 0.425
    },
    "yaw": -1.5708,
@@ -34819,12 +34554,12 @@
    "solid": false
   },
   {
-   "id": "el-1667",
+   "id": "el-1654",
    "type": "block",
    "name": "Seated person (body)",
    "position": {
     "x": 7.95,
-    "y": 20.57,
+    "y": 19.27,
     "z": 0.475
    },
    "yaw": -1.5708,
@@ -34839,12 +34574,12 @@
    "solid": false
   },
   {
-   "id": "el-1668",
+   "id": "el-1655",
    "type": "block",
    "name": "Seated person (head)",
    "position": {
     "x": 7.95,
-    "y": 20.52,
+    "y": 19.22,
     "z": 1.025
    },
    "yaw": -1.5708,
@@ -34859,135 +34594,12 @@
    "solid": false
   },
   {
-   "id": "el-1669",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 8.75,
-    "y": 19.61,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.18,
-    "depth": 0.12,
-    "height": 0.02
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1670",
-   "type": "block",
-   "name": "Judge screen stand",
-   "position": {
-    "x": 8.75,
-    "y": 19.61,
-    "z": 0.77
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.03,
-    "depth": 0.03,
-    "height": 0.08
-   },
-   "color": "#17181b",
-   "solid": false
-  },
-  {
-   "id": "el-1671",
-   "type": "block",
-   "name": "Judge screen (yellow)",
-   "position": {
-    "x": 8.75,
-    "y": 19.61,
-    "z": 0.83
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.46,
-    "depth": 0.03,
-    "height": 0.29
-   },
-   "look": "screen",
-   "color": "#ffd23a",
-   "emissive": "#ffd23a",
-   "glow": 1,
-   "solid": false
-  },
-  {
-   "id": "el-1672",
-   "type": "block",
-   "name": "Video receiver",
-   "position": {
-    "x": 9.07,
-    "y": 19.6,
-    "z": 0.75
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.08,
-    "height": 0.03
-   },
-   "color": "#1b1d22",
-   "solid": false
-  },
-  {
-   "id": "el-1673",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 9.035,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1674",
-   "type": "block",
-   "name": "Video receiver antenna",
-   "position": {
-    "x": 9.105,
-    "y": 19.6,
-    "z": 0.78
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.02,
-    "depth": 0.02,
-    "height": 0.1
-   },
-   "color": "#121316",
-   "solid": false
-  },
-  {
-   "id": "el-1675",
+   "id": "el-1656",
    "type": "chair",
    "name": "Chair",
    "position": {
     "x": 8.75,
-    "y": 20.5,
+    "y": 19.2,
     "z": 0
    },
    "yaw": -1.5708,
@@ -35001,12 +34613,12 @@
    "color": "#3a3d42"
   },
   {
-   "id": "el-1676",
+   "id": "el-1657",
    "type": "block",
    "name": "Seated person (legs)",
    "position": {
     "x": 8.75,
-    "y": 20.38,
+    "y": 19.08,
     "z": 0.425
    },
    "yaw": -1.5708,
@@ -35021,12 +34633,12 @@
    "solid": false
   },
   {
-   "id": "el-1677",
+   "id": "el-1658",
    "type": "block",
    "name": "Seated person (body)",
    "position": {
     "x": 8.75,
-    "y": 20.57,
+    "y": 19.27,
     "z": 0.475
    },
    "yaw": -1.5708,
@@ -35041,12 +34653,12 @@
    "solid": false
   },
   {
-   "id": "el-1678",
+   "id": "el-1659",
    "type": "block",
    "name": "Seated person (head)",
    "position": {
     "x": 8.75,
-    "y": 20.52,
+    "y": 19.22,
     "z": 1.025
    },
    "yaw": -1.5708,
@@ -35061,7 +34673,7 @@
    "solid": false
   },
   {
-   "id": "el-1679",
+   "id": "el-1660",
    "type": "table",
    "name": "Folding table",
    "position": {
@@ -35080,7 +34692,7 @@
    "color": "#f1f1ee"
   },
   {
-   "id": "el-1680",
+   "id": "el-1661",
    "type": "block",
    "name": "Heat table mat",
    "position": {
@@ -35100,7 +34712,7 @@
    "solid": false
   },
   {
-   "id": "el-1681",
+   "id": "el-1662",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35120,7 +34732,7 @@
    "solid": false
   },
   {
-   "id": "el-1682",
+   "id": "el-1663",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35140,7 +34752,7 @@
    "solid": false
   },
   {
-   "id": "el-1683",
+   "id": "el-1664",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35160,7 +34772,7 @@
    "solid": false
   },
   {
-   "id": "el-1684",
+   "id": "el-1665",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35180,7 +34792,7 @@
    "solid": false
   },
   {
-   "id": "el-1685",
+   "id": "el-1666",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35200,7 +34812,7 @@
    "solid": false
   },
   {
-   "id": "el-1686",
+   "id": "el-1667",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35220,7 +34832,7 @@
    "solid": false
   },
   {
-   "id": "el-1687",
+   "id": "el-1668",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35240,7 +34852,7 @@
    "solid": false
   },
   {
-   "id": "el-1688",
+   "id": "el-1669",
    "type": "block",
    "name": "Heat grid tape",
    "position": {
@@ -35260,7 +34872,7 @@
    "solid": false
   },
   {
-   "id": "el-1689",
+   "id": "el-1670",
    "type": "block",
    "name": "Channel card",
    "position": {
@@ -35280,7 +34892,7 @@
    "solid": false
   },
   {
-   "id": "el-1690",
+   "id": "el-1671",
    "type": "block",
    "name": "Channel card R8",
    "position": {
@@ -35303,7 +34915,7 @@
    "solid": false
   },
   {
-   "id": "el-1691",
+   "id": "el-1672",
    "type": "block",
    "name": "Channel card",
    "position": {
@@ -35323,7 +34935,7 @@
    "solid": false
   },
   {
-   "id": "el-1692",
+   "id": "el-1673",
    "type": "block",
    "name": "Channel card R3",
    "position": {
@@ -35346,7 +34958,7 @@
    "solid": false
   },
   {
-   "id": "el-1693",
+   "id": "el-1674",
    "type": "block",
    "name": "Channel card",
    "position": {
@@ -35366,7 +34978,7 @@
    "solid": false
   },
   {
-   "id": "el-1694",
+   "id": "el-1675",
    "type": "block",
    "name": "Channel card R1",
    "position": {
@@ -35389,7 +35001,7 @@
    "solid": false
   },
   {
-   "id": "el-1695",
+   "id": "el-1676",
    "type": "block",
    "name": "Heat card",
    "position": {
@@ -35412,7 +35024,7 @@
    "solid": false
   },
   {
-   "id": "el-1696",
+   "id": "el-1677",
    "type": "block",
    "name": "Heat card",
    "position": {
@@ -35435,7 +35047,7 @@
    "solid": false
   },
   {
-   "id": "el-1697",
+   "id": "el-1678",
    "type": "block",
    "name": "Heat card",
    "position": {
@@ -35458,7 +35070,7 @@
    "solid": false
   },
   {
-   "id": "el-1698",
+   "id": "el-1679",
    "type": "block",
    "name": "Heat card",
    "position": {
@@ -35481,7 +35093,7 @@
    "solid": false
   },
   {
-   "id": "el-1699",
+   "id": "el-1680",
    "type": "block",
    "name": "Heat card",
    "position": {
@@ -35504,7 +35116,7 @@
    "solid": false
   },
   {
-   "id": "el-1700",
+   "id": "el-1681",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35525,7 +35137,7 @@
    "solid": false
   },
   {
-   "id": "el-1701",
+   "id": "el-1682",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35546,7 +35158,7 @@
    "solid": false
   },
   {
-   "id": "el-1702",
+   "id": "el-1683",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35567,7 +35179,7 @@
    "solid": false
   },
   {
-   "id": "el-1703",
+   "id": "el-1684",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35588,7 +35200,7 @@
    "solid": false
   },
   {
-   "id": "el-1704",
+   "id": "el-1685",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35609,7 +35221,7 @@
    "solid": false
   },
   {
-   "id": "el-1705",
+   "id": "el-1686",
    "type": "block",
    "name": "Waiting whoop",
    "position": {
@@ -35630,7 +35242,7 @@
    "solid": false
   },
   {
-   "id": "el-1706",
+   "id": "el-1687",
    "type": "block",
    "name": "Battery charger",
    "position": {
@@ -35650,7 +35262,7 @@
    "solid": false
   },
   {
-   "id": "el-1707",
+   "id": "el-1688",
    "type": "block",
    "name": "Backpack (pocket)",
    "position": {
@@ -35670,7 +35282,7 @@
    "solid": false
   },
   {
-   "id": "el-1708",
+   "id": "el-1689",
    "type": "block",
    "name": "Backpack (top)",
    "position": {
@@ -35690,7 +35302,7 @@
    "solid": false
   },
   {
-   "id": "el-1709",
+   "id": "el-1690",
    "type": "block",
    "name": "Backpack (handle)",
    "position": {
@@ -35710,7 +35322,7 @@
    "solid": false
   },
   {
-   "id": "el-1710",
+   "id": "el-1691",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35730,7 +35342,7 @@
    "solid": false
   },
   {
-   "id": "el-1711",
+   "id": "el-1692",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35750,7 +35362,7 @@
    "solid": false
   },
   {
-   "id": "el-1712",
+   "id": "el-1693",
    "type": "block",
    "name": "Backpack (zip)",
    "position": {
@@ -35770,7 +35382,7 @@
    "solid": false
   },
   {
-   "id": "el-1713",
+   "id": "el-1694",
    "type": "block",
    "name": "Backpack (pocket)",
    "position": {
@@ -35790,7 +35402,7 @@
    "solid": false
   },
   {
-   "id": "el-1714",
+   "id": "el-1695",
    "type": "block",
    "name": "Backpack (top)",
    "position": {
@@ -35810,7 +35422,7 @@
    "solid": false
   },
   {
-   "id": "el-1715",
+   "id": "el-1696",
    "type": "block",
    "name": "Backpack (handle)",
    "position": {
@@ -35830,7 +35442,7 @@
    "solid": false
   },
   {
-   "id": "el-1716",
+   "id": "el-1697",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35850,7 +35462,7 @@
    "solid": false
   },
   {
-   "id": "el-1717",
+   "id": "el-1698",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35870,7 +35482,7 @@
    "solid": false
   },
   {
-   "id": "el-1718",
+   "id": "el-1699",
    "type": "block",
    "name": "Backpack (zip)",
    "position": {
@@ -35890,7 +35502,7 @@
    "solid": false
   },
   {
-   "id": "el-1719",
+   "id": "el-1700",
    "type": "block",
    "name": "Backpack (pocket)",
    "position": {
@@ -35910,7 +35522,7 @@
    "solid": false
   },
   {
-   "id": "el-1720",
+   "id": "el-1701",
    "type": "block",
    "name": "Backpack (top)",
    "position": {
@@ -35930,7 +35542,7 @@
    "solid": false
   },
   {
-   "id": "el-1721",
+   "id": "el-1702",
    "type": "block",
    "name": "Backpack (handle)",
    "position": {
@@ -35950,7 +35562,7 @@
    "solid": false
   },
   {
-   "id": "el-1722",
+   "id": "el-1703",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35970,7 +35582,7 @@
    "solid": false
   },
   {
-   "id": "el-1723",
+   "id": "el-1704",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -35990,7 +35602,7 @@
    "solid": false
   },
   {
-   "id": "el-1724",
+   "id": "el-1705",
    "type": "block",
    "name": "Backpack (zip)",
    "position": {
@@ -36010,7 +35622,7 @@
    "solid": false
   },
   {
-   "id": "el-1725",
+   "id": "el-1706",
    "type": "block",
    "name": "Backpack (pocket)",
    "position": {
@@ -36030,7 +35642,7 @@
    "solid": false
   },
   {
-   "id": "el-1726",
+   "id": "el-1707",
    "type": "block",
    "name": "Backpack (top)",
    "position": {
@@ -36050,7 +35662,7 @@
    "solid": false
   },
   {
-   "id": "el-1727",
+   "id": "el-1708",
    "type": "block",
    "name": "Backpack (handle)",
    "position": {
@@ -36070,7 +35682,7 @@
    "solid": false
   },
   {
-   "id": "el-1728",
+   "id": "el-1709",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -36090,7 +35702,7 @@
    "solid": false
   },
   {
-   "id": "el-1729",
+   "id": "el-1710",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -36110,7 +35722,7 @@
    "solid": false
   },
   {
-   "id": "el-1730",
+   "id": "el-1711",
    "type": "block",
    "name": "Backpack (zip)",
    "position": {
@@ -36130,7 +35742,7 @@
    "solid": false
   },
   {
-   "id": "el-1731",
+   "id": "el-1712",
    "type": "block",
    "name": "Backpack (pocket)",
    "position": {
@@ -36150,7 +35762,7 @@
    "solid": false
   },
   {
-   "id": "el-1732",
+   "id": "el-1713",
    "type": "block",
    "name": "Backpack (top)",
    "position": {
@@ -36170,7 +35782,7 @@
    "solid": false
   },
   {
-   "id": "el-1733",
+   "id": "el-1714",
    "type": "block",
    "name": "Backpack (handle)",
    "position": {
@@ -36190,7 +35802,7 @@
    "solid": false
   },
   {
-   "id": "el-1734",
+   "id": "el-1715",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -36210,7 +35822,7 @@
    "solid": false
   },
   {
-   "id": "el-1735",
+   "id": "el-1716",
    "type": "block",
    "name": "Backpack (strap)",
    "position": {
@@ -36230,7 +35842,7 @@
    "solid": false
   },
   {
-   "id": "el-1736",
+   "id": "el-1717",
    "type": "block",
    "name": "Backpack (zip)",
    "position": {
@@ -36250,12 +35862,12 @@
    "solid": false
   },
   {
-   "id": "el-1737",
+   "id": "el-1718",
    "type": "block",
    "name": "Seated person (shin)",
    "position": {
     "x": 7.25,
-    "y": 20.16,
+    "y": 18.86,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36270,12 +35882,12 @@
    "solid": false
   },
   {
-   "id": "el-1738",
+   "id": "el-1719",
    "type": "block",
    "name": "Seated person (shoe)",
    "position": {
     "x": 7.25,
-    "y": 20.1,
+    "y": 18.8,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36290,12 +35902,12 @@
    "solid": false
   },
   {
-   "id": "el-1739",
+   "id": "el-1720",
    "type": "block",
    "name": "Seated person (arm)",
    "position": {
     "x": 7.375,
-    "y": 20.55,
+    "y": 19.25,
     "z": 0.675
    },
    "yaw": -1.5708,
@@ -36310,19 +35922,19 @@
    "solid": false
   },
   {
-   "id": "el-1740",
+   "id": "el-1721",
    "type": "block",
    "name": "Seated person (forearm)",
    "position": {
     "x": 7.32,
-    "y": 20.4,
-    "z": 0.635
+    "y": 19.09,
+    "z": 0.675
    },
    "yaw": -1.5708,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.24,
+    "width": 0.26,
     "depth": 0.08,
     "height": 0.08
    },
@@ -36330,13 +35942,13 @@
    "solid": false
   },
   {
-   "id": "el-1741",
+   "id": "el-1722",
    "type": "block",
    "name": "Seated person (hand)",
    "position": {
-    "x": 7.27,
-    "y": 20.25,
-    "z": 0.625
+    "x": 7.275,
+    "y": 18.92,
+    "z": 0.685
    },
    "yaw": -1.5708,
    "pitch": 0,
@@ -36344,18 +35956,18 @@
    "dims": {
     "width": 0.08,
     "depth": 0.07,
-    "height": 0.07
+    "height": 0.08
    },
    "color": "#c9a184",
    "solid": false
   },
   {
-   "id": "el-1742",
+   "id": "el-1723",
    "type": "block",
    "name": "Seated person (shin)",
    "position": {
     "x": 7.05,
-    "y": 20.16,
+    "y": 18.86,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36370,12 +35982,12 @@
    "solid": false
   },
   {
-   "id": "el-1743",
+   "id": "el-1724",
    "type": "block",
    "name": "Seated person (shoe)",
    "position": {
     "x": 7.05,
-    "y": 20.1,
+    "y": 18.8,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36390,12 +36002,12 @@
    "solid": false
   },
   {
-   "id": "el-1744",
+   "id": "el-1725",
    "type": "block",
    "name": "Seated person (arm)",
    "position": {
     "x": 6.925,
-    "y": 20.55,
+    "y": 19.25,
     "z": 0.675
    },
    "yaw": -1.5708,
@@ -36410,19 +36022,19 @@
    "solid": false
   },
   {
-   "id": "el-1745",
+   "id": "el-1726",
    "type": "block",
    "name": "Seated person (forearm)",
    "position": {
     "x": 6.98,
-    "y": 20.4,
-    "z": 0.635
+    "y": 19.09,
+    "z": 0.675
    },
    "yaw": -1.5708,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.24,
+    "width": 0.26,
     "depth": 0.08,
     "height": 0.08
    },
@@ -36430,13 +36042,13 @@
    "solid": false
   },
   {
-   "id": "el-1746",
+   "id": "el-1727",
    "type": "block",
    "name": "Seated person (hand)",
    "position": {
-    "x": 7.03,
-    "y": 20.25,
-    "z": 0.625
+    "x": 7.025,
+    "y": 18.92,
+    "z": 0.685
    },
    "yaw": -1.5708,
    "pitch": 0,
@@ -36444,18 +36056,18 @@
    "dims": {
     "width": 0.08,
     "depth": 0.07,
-    "height": 0.07
+    "height": 0.08
    },
    "color": "#c9a184",
    "solid": false
   },
   {
-   "id": "el-1747",
+   "id": "el-1728",
    "type": "block",
    "name": "Seated person (neck)",
    "position": {
     "x": 7.15,
-    "y": 20.54,
+    "y": 19.24,
     "z": 0.975
    },
    "yaw": -1.5708,
@@ -36465,6 +36077,392 @@
     "width": 0.1,
     "depth": 0.1,
     "height": 0.06
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1729",
+   "type": "block",
+   "name": "Seated person (hair)",
+   "position": {
+    "x": 7.15,
+    "y": 19.23,
+    "z": 1.215
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.22,
+    "depth": 0.2,
+    "height": 0.05
+   },
+   "color": "#2a2320",
+   "solid": false
+  },
+  {
+   "id": "el-1730",
+   "type": "block",
+   "name": "Seated person (hair)",
+   "position": {
+    "x": 7.15,
+    "y": 19.32,
+    "z": 1.065
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.2,
+    "height": 0.17
+   },
+   "color": "#2a2320",
+   "solid": false
+  },
+  {
+   "id": "el-1731",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.15,
+    "y": 18.93,
+    "z": 0.66
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1732",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.15,
+    "y": 18.95,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ff2a3a",
+   "solid": false,
+   "emissive": "#ff2a3a",
+   "glow": 1
+  },
+  {
+   "id": "el-1733",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.15,
+    "y": 18.9,
+    "z": 0.69
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1734",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.15,
+    "y": 18.92,
+    "z": 0.705
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ff2a3a",
+   "solid": false,
+   "emissive": "#ff2a3a",
+   "glow": 1
+  },
+  {
+   "id": "el-1735",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.15,
+    "y": 18.87,
+    "z": 0.72
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1736",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.15,
+    "y": 18.89,
+    "z": 0.735
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ff2a3a",
+   "solid": false,
+   "emissive": "#ff2a3a",
+   "glow": 1
+  },
+  {
+   "id": "el-1737",
+   "type": "block",
+   "name": "Seated person (handheld monitor antenna)",
+   "position": {
+    "x": 7.07,
+    "y": 18.86,
+    "z": 0.76
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.02,
+    "depth": 0.02,
+    "height": 0.06
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1738",
+   "type": "block",
+   "name": "Seated person (shin)",
+   "position": {
+    "x": 8.05,
+    "y": 18.86,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1739",
+   "type": "block",
+   "name": "Seated person (shoe)",
+   "position": {
+    "x": 8.05,
+    "y": 18.8,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.24,
+    "depth": 0.11,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1740",
+   "type": "block",
+   "name": "Seated person (arm)",
+   "position": {
+    "x": 8.175,
+    "y": 19.25,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.09,
+    "height": 0.28
+   },
+   "color": "#8a5a4a",
+   "solid": false
+  },
+  {
+   "id": "el-1741",
+   "type": "block",
+   "name": "Seated person (forearm)",
+   "position": {
+    "x": 8.12,
+    "y": 19.09,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.26,
+    "depth": 0.08,
+    "height": 0.08
+   },
+   "color": "#8a5a4a",
+   "solid": false
+  },
+  {
+   "id": "el-1742",
+   "type": "block",
+   "name": "Seated person (hand)",
+   "position": {
+    "x": 8.075,
+    "y": 18.92,
+    "z": 0.685
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.07,
+    "height": 0.08
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1743",
+   "type": "block",
+   "name": "Seated person (shin)",
+   "position": {
+    "x": 7.85,
+    "y": 18.86,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1744",
+   "type": "block",
+   "name": "Seated person (shoe)",
+   "position": {
+    "x": 7.85,
+    "y": 18.8,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.24,
+    "depth": 0.11,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1745",
+   "type": "block",
+   "name": "Seated person (arm)",
+   "position": {
+    "x": 7.725,
+    "y": 19.25,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.09,
+    "height": 0.28
+   },
+   "color": "#8a5a4a",
+   "solid": false
+  },
+  {
+   "id": "el-1746",
+   "type": "block",
+   "name": "Seated person (forearm)",
+   "position": {
+    "x": 7.78,
+    "y": 19.09,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.26,
+    "depth": 0.08,
+    "height": 0.08
+   },
+   "color": "#8a5a4a",
+   "solid": false
+  },
+  {
+   "id": "el-1747",
+   "type": "block",
+   "name": "Seated person (hand)",
+   "position": {
+    "x": 7.825,
+    "y": 18.92,
+    "z": 0.685
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.07,
+    "height": 0.08
    },
    "color": "#c9a184",
    "solid": false
@@ -36472,250 +36470,10 @@
   {
    "id": "el-1748",
    "type": "block",
-   "name": "Seated person (hair)",
-   "position": {
-    "x": 7.15,
-    "y": 20.53,
-    "z": 1.215
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.22,
-    "depth": 0.2,
-    "height": 0.05
-   },
-   "color": "#2a2320",
-   "solid": false
-  },
-  {
-   "id": "el-1749",
-   "type": "block",
-   "name": "Seated person (hair)",
-   "position": {
-    "x": 7.15,
-    "y": 20.62,
-    "z": 1.065
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.03,
-    "depth": 0.2,
-    "height": 0.17
-   },
-   "color": "#2a2320",
-   "solid": false
-  },
-  {
-   "id": "el-1750",
-   "type": "block",
-   "name": "Seated person (shin)",
-   "position": {
-    "x": 8.05,
-    "y": 20.16,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-1751",
-   "type": "block",
-   "name": "Seated person (shoe)",
-   "position": {
-    "x": 8.05,
-    "y": 20.1,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.11,
-    "height": 0.08
-   },
-   "color": "#202226",
-   "solid": false
-  },
-  {
-   "id": "el-1752",
-   "type": "block",
-   "name": "Seated person (arm)",
-   "position": {
-    "x": 8.175,
-    "y": 20.55,
-    "z": 0.675
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.09,
-    "height": 0.28
-   },
-   "color": "#8a5a4a",
-   "solid": false
-  },
-  {
-   "id": "el-1753",
-   "type": "block",
-   "name": "Seated person (forearm)",
-   "position": {
-    "x": 8.12,
-    "y": 20.4,
-    "z": 0.635
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.08,
-    "height": 0.08
-   },
-   "color": "#8a5a4a",
-   "solid": false
-  },
-  {
-   "id": "el-1754",
-   "type": "block",
-   "name": "Seated person (hand)",
-   "position": {
-    "x": 8.07,
-    "y": 20.25,
-    "z": 0.625
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.08,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
-   "id": "el-1755",
-   "type": "block",
-   "name": "Seated person (shin)",
-   "position": {
-    "x": 7.85,
-    "y": 20.16,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-1756",
-   "type": "block",
-   "name": "Seated person (shoe)",
-   "position": {
-    "x": 7.85,
-    "y": 20.1,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.11,
-    "height": 0.08
-   },
-   "color": "#202226",
-   "solid": false
-  },
-  {
-   "id": "el-1757",
-   "type": "block",
-   "name": "Seated person (arm)",
-   "position": {
-    "x": 7.725,
-    "y": 20.55,
-    "z": 0.675
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.09,
-    "height": 0.28
-   },
-   "color": "#8a5a4a",
-   "solid": false
-  },
-  {
-   "id": "el-1758",
-   "type": "block",
-   "name": "Seated person (forearm)",
-   "position": {
-    "x": 7.78,
-    "y": 20.4,
-    "z": 0.635
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.08,
-    "height": 0.08
-   },
-   "color": "#8a5a4a",
-   "solid": false
-  },
-  {
-   "id": "el-1759",
-   "type": "block",
-   "name": "Seated person (hand)",
-   "position": {
-    "x": 7.83,
-    "y": 20.25,
-    "z": 0.625
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.08,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
-   "id": "el-1760",
-   "type": "block",
    "name": "Seated person (neck)",
    "position": {
     "x": 7.95,
-    "y": 20.54,
+    "y": 19.24,
     "z": 0.975
    },
    "yaw": -1.5708,
@@ -36730,12 +36488,12 @@
    "solid": false
   },
   {
-   "id": "el-1761",
+   "id": "el-1749",
    "type": "block",
    "name": "Seated person (hair)",
    "position": {
     "x": 7.95,
-    "y": 20.53,
+    "y": 19.23,
     "z": 1.215
    },
    "yaw": -1.5708,
@@ -36750,12 +36508,12 @@
    "solid": false
   },
   {
-   "id": "el-1762",
+   "id": "el-1750",
    "type": "block",
    "name": "Seated person (hair)",
    "position": {
     "x": 7.95,
-    "y": 20.62,
+    "y": 19.32,
     "z": 1.065
    },
    "yaw": -1.5708,
@@ -36770,12 +36528,258 @@
    "solid": false
   },
   {
-   "id": "el-1763",
+   "id": "el-1751",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.95,
+    "y": 18.93,
+    "z": 0.66
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1752",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.95,
+    "y": 18.95,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#3a6bff",
+   "solid": false,
+   "emissive": "#3a6bff",
+   "glow": 1
+  },
+  {
+   "id": "el-1753",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.95,
+    "y": 18.9,
+    "z": 0.69
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1754",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.95,
+    "y": 18.92,
+    "z": 0.705
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#3a6bff",
+   "solid": false,
+   "emissive": "#3a6bff",
+   "glow": 1
+  },
+  {
+   "id": "el-1755",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 7.95,
+    "y": 18.87,
+    "z": 0.72
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1756",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 7.95,
+    "y": 18.89,
+    "z": 0.735
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#3a6bff",
+   "solid": false,
+   "emissive": "#3a6bff",
+   "glow": 1
+  },
+  {
+   "id": "el-1757",
+   "type": "block",
+   "name": "Seated person (handheld monitor antenna)",
+   "position": {
+    "x": 7.87,
+    "y": 18.86,
+    "z": 0.76
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.02,
+    "depth": 0.02,
+    "height": 0.06
+   },
+   "color": "#121316",
+   "solid": false
+  },
+  {
+   "id": "el-1758",
    "type": "block",
    "name": "Seated person (shin)",
    "position": {
     "x": 8.85,
-    "y": 20.16,
+    "y": 18.86,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-1759",
+   "type": "block",
+   "name": "Seated person (shoe)",
+   "position": {
+    "x": 8.85,
+    "y": 18.8,
+    "z": 0
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.24,
+    "depth": 0.11,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-1760",
+   "type": "block",
+   "name": "Seated person (arm)",
+   "position": {
+    "x": 8.975,
+    "y": 19.25,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.1,
+    "depth": 0.09,
+    "height": 0.28
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-1761",
+   "type": "block",
+   "name": "Seated person (forearm)",
+   "position": {
+    "x": 8.92,
+    "y": 19.09,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.26,
+    "depth": 0.08,
+    "height": 0.08
+   },
+   "color": "#b9b7a8",
+   "solid": false
+  },
+  {
+   "id": "el-1762",
+   "type": "block",
+   "name": "Seated person (hand)",
+   "position": {
+    "x": 8.875,
+    "y": 18.92,
+    "z": 0.685
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.08,
+    "depth": 0.07,
+    "height": 0.08
+   },
+   "color": "#c9a184",
+   "solid": false
+  },
+  {
+   "id": "el-1763",
+   "type": "block",
+   "name": "Seated person (shin)",
+   "position": {
+    "x": 8.65,
+    "y": 18.86,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36794,8 +36798,8 @@
    "type": "block",
    "name": "Seated person (shoe)",
    "position": {
-    "x": 8.85,
-    "y": 20.1,
+    "x": 8.65,
+    "y": 18.8,
     "z": 0
    },
    "yaw": -1.5708,
@@ -36814,8 +36818,8 @@
    "type": "block",
    "name": "Seated person (arm)",
    "position": {
-    "x": 8.975,
-    "y": 20.55,
+    "x": 8.525,
+    "y": 19.25,
     "z": 0.675
    },
    "yaw": -1.5708,
@@ -36834,15 +36838,15 @@
    "type": "block",
    "name": "Seated person (forearm)",
    "position": {
-    "x": 8.92,
-    "y": 20.4,
-    "z": 0.635
+    "x": 8.58,
+    "y": 19.09,
+    "z": 0.675
    },
    "yaw": -1.5708,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.24,
+    "width": 0.26,
     "depth": 0.08,
     "height": 0.08
    },
@@ -36854,9 +36858,9 @@
    "type": "block",
    "name": "Seated person (hand)",
    "position": {
-    "x": 8.87,
-    "y": 20.25,
-    "z": 0.625
+    "x": 8.625,
+    "y": 18.92,
+    "z": 0.685
    },
    "yaw": -1.5708,
    "pitch": 0,
@@ -36864,7 +36868,7 @@
    "dims": {
     "width": 0.08,
     "depth": 0.07,
-    "height": 0.07
+    "height": 0.08
    },
    "color": "#c9a184",
    "solid": false
@@ -36872,110 +36876,10 @@
   {
    "id": "el-1768",
    "type": "block",
-   "name": "Seated person (shin)",
-   "position": {
-    "x": 8.65,
-    "y": 20.16,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-1769",
-   "type": "block",
-   "name": "Seated person (shoe)",
-   "position": {
-    "x": 8.65,
-    "y": 20.1,
-    "z": 0
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.11,
-    "height": 0.08
-   },
-   "color": "#202226",
-   "solid": false
-  },
-  {
-   "id": "el-1770",
-   "type": "block",
-   "name": "Seated person (arm)",
-   "position": {
-    "x": 8.525,
-    "y": 20.55,
-    "z": 0.675
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.1,
-    "depth": 0.09,
-    "height": 0.28
-   },
-   "color": "#b9b7a8",
-   "solid": false
-  },
-  {
-   "id": "el-1771",
-   "type": "block",
-   "name": "Seated person (forearm)",
-   "position": {
-    "x": 8.58,
-    "y": 20.4,
-    "z": 0.635
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.24,
-    "depth": 0.08,
-    "height": 0.08
-   },
-   "color": "#b9b7a8",
-   "solid": false
-  },
-  {
-   "id": "el-1772",
-   "type": "block",
-   "name": "Seated person (hand)",
-   "position": {
-    "x": 8.63,
-    "y": 20.25,
-    "z": 0.625
-   },
-   "yaw": -1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.08,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#c9a184",
-   "solid": false
-  },
-  {
-   "id": "el-1773",
-   "type": "block",
    "name": "Seated person (neck)",
    "position": {
     "x": 8.75,
-    "y": 20.54,
+    "y": 19.24,
     "z": 0.975
    },
    "yaw": -1.5708,
@@ -36990,12 +36894,12 @@
    "solid": false
   },
   {
-   "id": "el-1774",
+   "id": "el-1769",
    "type": "block",
    "name": "Seated person (hair)",
    "position": {
     "x": 8.75,
-    "y": 20.53,
+    "y": 19.23,
     "z": 1.215
    },
    "yaw": -1.5708,
@@ -37010,12 +36914,12 @@
    "solid": false
   },
   {
-   "id": "el-1775",
+   "id": "el-1770",
    "type": "block",
    "name": "Seated person (hair)",
    "position": {
     "x": 8.75,
-    "y": 20.62,
+    "y": 19.32,
     "z": 1.065
    },
    "yaw": -1.5708,
@@ -37027,6 +36931,152 @@
     "height": 0.17
    },
    "color": "#3b2a20",
+   "solid": false
+  },
+  {
+   "id": "el-1771",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 8.75,
+    "y": 18.93,
+    "z": 0.66
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1772",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 8.75,
+    "y": 18.95,
+    "z": 0.675
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ffd23a",
+   "solid": false,
+   "emissive": "#ffd23a",
+   "glow": 1
+  },
+  {
+   "id": "el-1773",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 8.75,
+    "y": 18.9,
+    "z": 0.69
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1774",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 8.75,
+    "y": 18.92,
+    "z": 0.705
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ffd23a",
+   "solid": false,
+   "emissive": "#ffd23a",
+   "glow": 1
+  },
+  {
+   "id": "el-1775",
+   "type": "block",
+   "name": "Seated person (handheld monitor)",
+   "position": {
+    "x": 8.75,
+    "y": 18.87,
+    "z": 0.72
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.19,
+    "height": 0.04
+   },
+   "color": "#17181b",
+   "solid": false
+  },
+  {
+   "id": "el-1776",
+   "type": "block",
+   "name": "Seated person (handheld screen)",
+   "position": {
+    "x": 8.75,
+    "y": 18.89,
+    "z": 0.735
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.16,
+    "height": 0.03
+   },
+   "color": "#ffd23a",
+   "solid": false,
+   "emissive": "#ffd23a",
+   "glow": 1
+  },
+  {
+   "id": "el-1777",
+   "type": "block",
+   "name": "Seated person (handheld monitor antenna)",
+   "position": {
+    "x": 8.67,
+    "y": 18.86,
+    "z": 0.76
+   },
+   "yaw": -1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.02,
+    "depth": 0.02,
+    "height": 0.06
+   },
+   "color": "#121316",
    "solid": false
   }
  ],

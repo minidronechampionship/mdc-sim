@@ -115,8 +115,9 @@ function buildMdcR3() {
   // Una persona sentada (solo dibujada), como los pilotos de la final de Manresa (mdc/tools/pilotos_sentados.py, de
   // donde salen las medidas): muslos, piernas, torso, brazos, cabeza y pelo. yaw = hacia dónde mira. Con o.gafas lleva
   // las gafas FPV (banda, antena y un led encendido) y la emisora en las manos: un piloto en su manga. Con o.mesa
-  // tiene las manos sobre la mesa de delante, trasteando. Las tres primeras cajas van en su sitio de siempre y el
-  // resto, al final (later).
+  // tiene las manos sobre la mesa de delante, trasteando. Con o.monitor (un color) sostiene con las dos manos un
+  // monitor de mano con la pantalla de ese color: un juez. Las tres primeras cajas van en su sitio de siempre y
+  // el resto, al final (later).
   var SEAT = 0.425, SKIN = '#c9a184', JEANS = '#3a3f4a', NEGRO = '#121316';
   function person(x, y, yaw, shirt, o) {
     o = o || {};
@@ -133,6 +134,9 @@ function buildMdcR3() {
         if (o.mesa) {
           K('forearm', 0.18, 0.19 * s, 0.33, 0.38, 0.08, 0.08, shirt);
           K('hand', 0.41, 0.15 * s, 0.335, 0.09, 0.07, 0.06, SKIN);
+        } else if (o.monitor) {
+          K('forearm', 0.11, 0.17 * s, 0.25, 0.26, 0.08, 0.08, shirt);
+          K('hand', 0.28, 0.125 * s, 0.26, 0.08, 0.07, 0.08, SKIN);
         } else {
           K('forearm', 0.10, 0.17 * s, 0.21, 0.24, 0.08, 0.08, shirt);
           K('hand', 0.25, 0.12 * s, 0.20, 0.08, 0.07, 0.07, SKIN);
@@ -141,6 +145,16 @@ function buildMdcR3() {
       K('neck', -0.04, 0, 0.55, 0.10, 0.10, 0.06, SKIN);
       K('hair', -0.03, 0, 0.79, 0.22, 0.20, 0.05, hair);
       K('hair', -0.12, 0, 0.64, 0.03, 0.20, 0.17, hair);
+      if (o.monitor) {
+        // el monitor de mano, inclinado hacia la cara de quien lo sostiene: como las cajas no se inclinan, va en
+        // tres peldaños de 3 cm. Cuerpo oscuro y delgado, la pantalla (16 cm de ancho, unos 12 a lo largo de la
+        // cuesta) encendida y una antena corta
+        [0, 1, 2].forEach(function (k) {
+          K('handheld monitor', 0.27 + 0.03 * k, 0, 0.235 + 0.03 * k, 0.03, 0.19, 0.04, '#17181b');
+          K('handheld screen', 0.25 + 0.03 * k, 0, 0.25 + 0.03 * k, 0.03, 0.16, 0.03, o.monitor, { emissive: o.monitor, glow: 1 });
+        });
+        K('handheld monitor antenna', 0.34, -0.08, 0.335, 0.02, 0.02, 0.06, NEGRO);
+      }
       if (!o.gafas) return;
       K('radio', 0.27, 0, 0.19, 0.11, 0.20, 0.07, '#1b1d22');
       [1, -1].forEach(function (s) { K('radio antenna', 0.30, 0.07 * s, 0.26, 0.02, 0.02, 0.13, NEGRO); });
@@ -461,24 +475,17 @@ function buildMdcR3() {
     chair(x, 24.7, S_);
     if (j !== 1) person(x, 24.7, S_, j ? '#30523c' : '#6a2f2f', { pelo: PELO[j + 2] });
   });
-  // LOS JUECES: tres pilotos sentados detrás de los de la manga, cada uno mirando en una pantalla HDZero lo que ve
-  // el piloto que tiene delante. Las pantallas llevan el color del pad de su piloto, en el mismo orden que los pads
-  // (PAD_COLOURS, más abajo): rojo hacia la pared B, azul en medio y amarillo hacia el público. Lo dice el piloto;
-  // el sitio (una mesa a metro y medio detrás de las sillas) está puesto a ojo.
+  // LOS JUECES: tres pilotos sentados en sillas justo detrás de los de la manga (uno detrás de cada uno, a 90 cm,
+  // mirando hacia el mismo lado), cada uno con un monitor HDZero de mano, sostenido con las dos manos a la altura
+  // del pecho, donde ve lo que ve el piloto que tiene delante. Lo dice el piloto: ni mesa ni televisores. Cada
+  // pantalla lleva el color del pad de su piloto, en el mismo orden que los pads (PAD_COLOURS, más abajo): rojo
+  // hacia la pared B, azul en medio y amarillo hacia el público. Solo chocan las sillas.
   var PAD_COLOURS = ['#ffd23a', '#3a6bff', '#ff2a3a'];   // de izquierda a derecha de quien despega (el primero, hacia el público)
   later(function () {
-    var JY = 19.75, Z = 0.75;
-    tbl(7.95, JY, 0, 2.6);
+    var JY = 19.2;
     SEATS.forEach(function (c, j) {
-      var x = c[0], col = PAD_COLOURS[2 - j], name = 'Judge screen (' + ['red', 'blue', 'yellow'][j] + ')';
-      box('Judge screen stand', x - 0.09, x + 0.09, JY - 0.2, JY - 0.08, Z, Z + 0.02, { color: '#17181b', solid: false });
-      box('Judge screen stand', x - 0.015, x + 0.015, JY - 0.155, JY - 0.125, Z + 0.02, Z + 0.1, { color: '#17181b', solid: false });
-      add('block', name, x, JY - 0.14, Z + 0.08, 0, { width: 0.46, depth: 0.03, height: 0.29 }, { look: 'screen', color: col, emissive: col, glow: 1, solid: false });
-      // el receptor de vídeo, con sus dos antenas, al lado de la pantalla
-      box('Video receiver', x + 0.27, x + 0.37, JY - 0.19, JY - 0.11, Z, Z + 0.03, { color: '#1b1d22', solid: false });
-      [x + 0.285, x + 0.355].forEach(function (ax) { box('Video receiver antenna', ax - 0.01, ax + 0.01, JY - 0.16, JY - 0.14, Z + 0.03, Z + 0.13, { color: NEGRO, solid: false }); });
-      chair(x, JY + 0.75, S_);
-      person(x, JY + 0.75, S_, ['#7a6a8a', '#8a5a4a', '#b9b7a8'][j], { pelo: PELO[(j + 3) % 5] });
+      chair(c[0], JY, S_);
+      person(c[0], JY, S_, ['#7a6a8a', '#8a5a4a', '#b9b7a8'][j], { pelo: PELO[(j + 3) % 5], monitor: PAD_COLOURS[2 - j] });
     });
   });
   // LA MESA DE LAS TANDAS, como la de la final: casillas de cinta blanca (una columna por canal, una fila por tanda),
