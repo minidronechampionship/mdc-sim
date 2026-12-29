@@ -76,6 +76,8 @@ const LUCES = [
   /* El aro verde tiñe todo el testero de la entrada; y los cuatro apliques de la nave, lo único blanco que queda encendido
    * (DJI 0044, 30 s). */
   [[13.5, 32.2, 5.2], null, '#38ff58', 1.7, 7.0, ALTA],
+  /* Lo que sube de ese verde y de los apliques al techo: oliva, y se pierde hacia la mitad de la nave. */
+  [[11.8, 31.5, 6.6], null, '#b8e078', 0.42, 17, ALTA],
   [[6.45, 32.7, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
   [[15.55, 32.7, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
   [[6.6, 4.86, 7.3], null, '#f4f2d2', 0.75, 8.5, ALTA],
@@ -99,8 +101,10 @@ const CUENTA = /* glsl */ `
   vec3 luzNoche(vec3 p, vec3 n) {
     /* Lo que queda sin leds: un azul muy apagado que baja de las ventanas altas. */
     vec3 suma = mix(vec3(0.018, 0.018, 0.026), vec3(0.040, 0.038, 0.042), smoothstep(1.0, 9.0, p.y)) * (0.8 + 0.2 * n.y);
-    /* El canto blanco del piso de arriba, por los cuatro lados del hueco, recoge lo que rebota en la nave. */
-    float canto = smoothstep(2.95, 3.0, p.y) * smoothstep(3.86, 3.82, p.y) * smoothstep(2.4, 2.34, abs(p.x));
+    /* El canto blanco del piso de arriba, por los cuatro lados del hueco, recoge lo que rebota en la nave. Las dos
+     * paredes de los extremos (a 17 m del centro) no tienen piso, ni el cubo de la entrada. */
+    float canto = smoothstep(2.95, 3.0, p.y) * smoothstep(3.86, 3.82, p.y) * smoothstep(2.4, 2.34, abs(p.x))
+      * smoothstep(14.2, 14.1, abs(p.z) * step(0.5, abs(n.z)));
     suma += vec3(0.185, 0.160, 0.190) * canto * (1.0 - abs(n.y));
     for (int i = 0; i < ${N}; i++) {
       /* Lo que queda fuera de su zona no hace cuentas. */
