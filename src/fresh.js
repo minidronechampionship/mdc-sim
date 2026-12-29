@@ -575,6 +575,7 @@
     'src/mdc/asiento.js',
     'src/mdc/bolas.js',
     'src/mdc/brillos.js',
+    'src/mdc/circuito.js',
     'src/mdc/dentro.js',
     'src/mdc/diario-hilo.js',
     'src/mdc/diario.js',

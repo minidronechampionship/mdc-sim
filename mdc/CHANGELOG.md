@@ -22,6 +22,10 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
 - **La biblioteca con sus materiales**, en calidad Alta: moqueta, yeso, hormigón, madera, rayos de sol y el resplandor rojo en el
   techo en vez del panel naranja. Era la prueba `?brillos=1`; ahora sale siempre en Alta y `?brillos=0` la quita. En
   `src/mdc/brillos.js` y `src/mdc/materiales.js`.
+  El sol ilumina lo primero que toca (mesas, sillas, mostrador, moqueta) y deja sombra detrás; antes solo se pintaba en el
+  suelo. Las paredes, más blancas y lisas, y la moqueta con menos contraste, como en el vídeo del dron.
+- Quien entraba sin pasar por `mdc/load.html` volaba el Manresa que tenía guardado de otro día. Ahora se pone al día solo. En
+  `src/mdc/circuito.js`.
 
 ## 1.4 — 2026-12-29
 

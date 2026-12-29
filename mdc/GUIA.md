@@ -77,6 +77,7 @@ Commits en castellano y empezando por la versión que está en preparación (`1.
   - `mdc-content.js`: lo que lleva la edición.
   - `luz.js`, `luz.css` y `bolas.js`: la luz con la que se llega de la maqueta de la web (`?llum=0|1|2`) y las tres bolas de
     los pads. El dibujo de la bola está repetido en la web (`.trip-fade.llum`): si se cambia uno, cambiar el otro.
+  - `circuito.js`: si el navegador guarda un Manresa anterior al publicado, lo renueva al abrir `index.html`;
   - `dentro.js`: el simulador cargado dentro de la web de la MDC, dibujando en las gafas que abrió ella (`window.mdcPas`, en
     `public/vr.js` de la web). Lleva un reloj propio: con unas gafas abiertas el navegador no da imágenes a las páginas.
   - `mdc/puente.html`: pasa a la web los ajustes y tiempos del piloto, y guarda aquí lo que cambie mientras vuela dentro de

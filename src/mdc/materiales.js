@@ -98,14 +98,15 @@ const ROJO = /* glsl */ `
     diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.92, 0.10, 0.13) * (0.45 + 0.75 * dot(diffuseColor.rgb, vec3(0.333))), rojo);
   }
 `;
-/* El relieve es una luz rasante de mentira: lo que sube hacia la ventana se aclara y lo que baja se oscurece. */
+/* El relieve es una luz rasante de mentira: lo que sube hacia la ventana se aclara y lo que baja se oscurece. Muy suave: la
+ * pared es casi lisa. El tono compensa la luz cálida de la escena, para que quede blanca; con más, se quema junto a los leds. */
 const YESO = /* glsl */ `
   vec2 y1 = uv / 3.1;
   vec2 y2 = uv / 0.8;
   float onda = texture2D(tMdc, y1).r;
   float relieve = (onda - texture2D(tMdc, y1 + vec2(0.012, 0.02)).r) * 0.2
     + (texture2D(tMdc, y2).g - texture2D(tMdc, y2 + vec2(0.003, 0.005)).g) * 0.3;
-  diffuseColor.rgb *= vec3(0.925, 0.915, 0.895) * (1.0 + (onda - 0.5) * 0.09 + clamp(relieve, -0.09, 0.09));
+  diffuseColor.rgb *= vec3(1.05, 1.075, 1.13) * (1.0 + (onda - 0.5) * 0.04 + clamp(relieve * 0.5, -0.035, 0.035));
 `;
 const HORMIGON = /* glsl */ `
   float aguas = texture2D(tMdc, uv / 4.3).b;
@@ -119,10 +120,10 @@ const JUNTAS = /* glsl */ `
   diffuseColor.rgb *= 1.0 - raya * 0.22;
 `;
 const MOQUETA = /* glsl */ `
-  float hilo = texture2D(tMdc, uv / 1.6).a;
+  float hilo = texture2D(tMdc, uv / 1.1).a;
   float paso = texture2D(tMdc, uv / 5.0).r;
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))), 0.8)
-    * (0.42 + hilo * 1.2) * (0.94 + paso * 0.12);
+    * (0.71 + hilo * 0.7) * (0.96 + paso * 0.08);
 `;
 /* Haya barnizada: la veta a lo largo y las pintas cortas que tiene, sobre el tono que se le dé (en lineal). */
 const haya = (tono) => /* glsl */ `

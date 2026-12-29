@@ -316,6 +316,15 @@ async function tele() {
     horas.push(await hora(''), await hora('day'));
     comprobar('hora: Configuración pone la noche en Manresa fuera de las rondas, va con la de las rondas y se recuerda',
       horas.every((h, i) => { const n = i === 1 || i === 2; return h.fila === (n ? 'Night' : 'Day') && h.noche === n && h.ronda === n && h.opciones === 'day,night' && !h.fallo; }), horas);
+    /* El circuito guardado de otro día se renueva al entrar directamente; el retocado después de publicarse, no. */
+    const guardado = async (fecha) => {
+      await p.evaluate(`(() => { const k = 'webfpv.trackbuilder.autosave.micro.v1', d = JSON.parse(localStorage.getItem(k)); d.modifiedUtc = '${fecha}'; d.name = 'guardado'; localStorage.setItem(k, JSON.stringify(d)); })()`);
+      await p.titulo('/index.html?map=custom&craft=whoop65&lang=es');
+      return p.evaluate("JSON.parse(localStorage.getItem('webfpv.trackbuilder.autosave.micro.v1')).name");
+    };
+    const nombres = [await guardado('2026-12-24T13:55:00Z'), await guardado('2099-01-01T00:00:00Z')];
+    comprobar('circuito: el Manresa guardado de otro día se renueva al entrar sin load.html, y el retocado después se respeta',
+      nombres[0].startsWith('MDC 2026 Final') && nombres[1] === 'guardado', nombres);
     /* Los materiales y los rayos de sol: solo en Alta, y `?brillos=0` los quita. */
     const calidad = (q) => p.evaluate(`localStorage.setItem('webfpv.settings.v3', JSON.stringify({ ...JSON.parse(localStorage.getItem('webfpv.settings.v3')), graphics: '${q}', graphicsAuto: false }))`);
     const vestida = async (url) => { await p.titulo(url); return p.evaluate('[window.__ui.settings.graphics, Boolean(window.__brillos), window.__frameFault || null].join()'); };

@@ -79,6 +79,9 @@ let texto = JSON.stringify(nuevo, null, 1);
 if (crudo && crudo.includes('\r\n')) texto = texto.replace(/\n/g, '\r\n');
 fs.writeFileSync(target, texto);
 console.log('escrito', path.relative(process.cwd(), target));
+// Quien lo tenga guardado de antes lo renueva al entrar.
+const sello = '../src/mdc/circuito.js';
+escribe(sello, rd(sello).replace(/(var SELLO = ')[^']*/, `$1${nuevo.modifiedUtc}`));
 
 // El mapa de la retransmisión sale del mismo circuito.
 require('./planta.cjs').escribe();
