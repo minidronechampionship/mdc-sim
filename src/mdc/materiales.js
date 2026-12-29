@@ -29,6 +29,9 @@ const VESTIDO = {
   efc0b6: 'roja',
   '9fc4cc': 'cristal', '9fc2b8': 'cristal',
   '4a4d52': 'balda', b9bcbe: 'balda',
+  e2852e: 'mostrador', c9a36b: 'tablero', c08a52: 'armario', '9c6b3c': 'armario',
+  c08a4e: 'silla', f2b417: 'sillaClara', d2a878: 'armario',
+  '2a2d33': 'negra', f4f4f0: 'mesa', '7a5636': 'patas',
 };
 
 /* Ruido que se repite sin costura: `celdas` por lado, suavizado. */
@@ -121,7 +124,49 @@ const MOQUETA = /* glsl */ `
   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))), 0.8)
     * (0.42 + hilo * 1.2) * (0.94 + paso * 0.12);
 `;
+/* Haya barnizada: la veta a lo largo y las pintas cortas que tiene, sobre el tono que se le dé (en lineal). */
+const haya = (tono) => /* glsl */ `
+  float veta = texture2D(tMdc, uv * vec2(0.22, 3.4)).r;
+  float pinta = texture2D(tMdc, uv * vec2(0.9, 7.0)).g;
+  diffuseColor.rgb = vec3(${tono}) * (0.8 + veta * 0.28 + pinta * 0.14);
+`;
+/* Una raya oscura donde la distancia d (metros) llega a cero: la junta entre dos tableros. */
+const RAYA = /* glsl */ `
+  diffuseColor.rgb *= 1.0 - 0.55 * (1.0 - smoothstep(0.004, 0.004 + max(0.004, fwidth(uv.x) + fwidth(uv.y)), d));
+`;
+/* Tapa negra satinada: de frente es negra y de refilón se aclara con la luz de las ventanas. */
+const NEGRA = /* glsl */ `
+  vec3 ojo = normalize(cameraPosition - vCelWorld);
+  float refilon = pow(1.0 - abs(dot(ojo, cara)), 3.0);
+  diffuseColor.rgb = vec3(0.022, 0.021, 0.022) + vec3(0.30, 0.31, 0.33) * refilon * step(0.5, cara.y);
+`;
+const MIEL = '0.52, 0.27, 0.10';
+const CLARA = '0.66, 0.46, 0.27';
 const CUERPO = {
+  /* El frontal de secretaría: cuatro tableros, con su junquillo arriba. */
+  mostrador: `${haya(MIEL)}
+    if (lado.x > 0.5) {
+      float d = min(abs(fract((sitio.z + 2.8) / 1.45 + 0.5) - 0.5) * 1.45, abs(sitio.y - 0.99));
+      ${RAYA}
+    }`,
+  /* El tablero de trabajo de secretaría es negro; los costados y los demás muebles, de haya. */
+  tablero: `if (cara.y > 0.5 && sitio.y > 0.7 && sitio.y < 0.8) { ${NEGRA} } else { ${haya(MIEL)} }`,
+  /* Los armarios de detrás: dos columnas de tres cajones hasta 0,98 m. */
+  armario: `${haya(CLARA)}
+    if (sitio.y < 0.975 && cara.x > 0.5 && sitio.x < -4.0) {
+      float medio = sitio.z > -0.05 ? 1.32 : -1.43;
+      float alto = min(abs(sitio.y - 0.36), min(abs(sitio.y - 0.66), min(abs(sitio.y - 0.07), abs(sitio.y - 0.955))));
+      float d = min(alto, abs(sitio.z - medio));
+      ${RAYA}
+    }`,
+  silla: haya('0.53, 0.27, 0.10'),
+  sillaClara: haya('0.64, 0.33, 0.10'),
+  negra: NEGRA,
+  /* Las mesas de la planta baja, como las otras: tapa negra y canto de haya. Las de arriba se quedan blancas. */
+  mesa: `if (sitio.y < 2.0) { if (lado.y > 0.5) { ${NEGRA} } else { ${haya(MIEL)} } }`,
+  /* Patas de acero en sillas y mesas; el tronco del árbol de Navidad usa el mismo color y se queda como está. */
+  patas: 'if (distance(sitio.xz, vec2(0.2, -8.0)) > 1.2) { diffuseColor.rgb = vec3(0.42, 0.43, 0.44); }',
+
   yeso: YESO + ROJO,
   /* El panel rosa de la pared: el mismo yeso que lo demás, y el rojo se lo da la luz. */
   roja: `diffuseColor.rgb = vec3(0.905, 0.905, 0.88);${YESO}${ROJO}`,
