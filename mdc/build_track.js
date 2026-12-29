@@ -509,12 +509,13 @@ function buildMdc() {
   // (the four ground-floor aisle blocks behind the nave walls are UNKNOWN in the plan: they are simply closed)
   // Edición MDC: el mostrador de secretaría (DJI 0017, 46-50 s). Tapa negra a 0,76 m con un canto claro hacia el pasillo; el
   // frente son dos tableros de haya que no llegan al suelo (debajo se ve el hueco negro), entre costados que sí llegan.
-  // Hacia la entrada retranquea y sigue en un ala más estrecha; al fondo, un bloque más alto con la tapa también negra.
+  // La mesa larga tiene 0,75 m de fondo y detrás solo están las
+  // sillas; en la punta de la entrada sale una mesita corta hacia la pared, abierta por dentro y con su cajonera; al fondo, un bloque más alto con la tapa también negra.
   // Entre el ala y la pared queda el paso para entrar (0,8 m), con su rejilla en el suelo: no taparlo.
   // Todo cabe en el sitio del mostrador de antes (7,05-8,65 x 13,9-19,9, hasta 1,05): los vuelos no encuentran nada nuevo.
-  // Dos sillas detrás, en el lado de la pared (se separa 0,45 m de ella para que quepan), y cada puesto con su pantalla mirando a la silla y el teclado delante.
+  // Dos sillas detrás, en el lado de la pared, y cada puesto con su pantalla mirando a la silla y el teclado delante.
   var HAYA = '#c98a45', CANTO = '#d9ae74', TAPA = '#2a2d33', HUECO = '#17181b';
-  box('Service counter worktop (black)', 7.05, 8.57, 14.7, 18.45, 0.72, 0.76, { color: TAPA });
+  box('Service counter worktop (black)', 7.85, 8.57, 14.7, 18.45, 0.72, 0.76, { color: TAPA });
   [[14.7, 16.87], [16.93, 18.45]].forEach(function (t) {
     box('Service counter front', 8.57, 8.61, t[0], t[1], 0.13, 0.72, { color: HAYA });
     box('Service counter lip', 8.57, 8.63, t[0], t[1], 0.72, 0.8, { color: CANTO });
@@ -534,17 +535,19 @@ function buildMdc() {
   box('Service counter tall block top (black)', 7.1, 8.6, 13.95, 14.65, 1.05, 1.055, { color: TAPA, solid: false });
   box('Counter microwave', 8.05, 8.5, 14.05, 14.4, 1.055, 1.3, { color: '#f1f1ee', solid: false });
   box('Counter microwave door', 8.5, 8.51, 14.14, 14.38, 1.09, 1.26, { color: '#23262c', solid: false });
+  box('Counter drawer unit', 7.16, 7.6, 18.5, 18.96, 0.05, 0.62, { color: '#cbc6bd' });
+  [0.2, 0.48].forEach(function (z) { box('Counter drawer handle', 7.28, 7.48, 18.485, 18.5, z, z + 0.015, { color: '#8d9399', solid: false }); });
   // La planta de la mesita, con la maceta envuelta en verde.
   box('Counter plant (pot)', 7.5, 7.68, 18.82, 19.0, 0.76, 0.93, { color: '#1f9a62', solid: false });
   add('block', 'Counter plant (leaves)', 7.59, 18.91, 0.9, 0.5, { width: 0.42, depth: 0.42, height: 0.5 }, { look: 'foliage', color: '#5a9a4a', solid: false });
   [15.42, 17.92].forEach(function (cy) {
-    box('Counter monitor', 8.0, 8.03, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { look: 'screen', color: DARK, solid: false });
-    box('Counter monitor back', 8.03, 8.08, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { color: '#2b2d31', solid: false });
-    box('Counter monitor stand', 8.05, 8.11, r(cy - 0.04), r(cy + 0.04), 0.76, 0.86, { color: '#2b2d31', solid: false });
-    box('Counter monitor foot', 7.97, 8.19, r(cy - 0.1), r(cy + 0.1), 0.76, 0.775, { color: '#2b2d31', solid: false });
-    box('Counter keyboard', 7.45, 7.6, r(cy - 0.22), r(cy + 0.22), 0.76, 0.78, { color: '#33363b', solid: false });
-    box('Counter mouse', 7.49, 7.56, r(cy + 0.32), r(cy + 0.36), 0.76, 0.785, { color: '#33363b', solid: false });
-    chair(6.85, cy, 0, 0, '#3a3d42');
+    box('Counter monitor', 8.3, 8.33, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { look: 'screen', color: DARK, solid: false });
+    box('Counter monitor back', 8.33, 8.38, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { color: '#2b2d31', solid: false });
+    box('Counter monitor stand', 8.35, 8.41, r(cy - 0.04), r(cy + 0.04), 0.76, 0.86, { color: '#2b2d31', solid: false });
+    box('Counter monitor foot', 8.25, 8.47, r(cy - 0.1), r(cy + 0.1), 0.76, 0.775, { color: '#2b2d31', solid: false });
+    box('Counter keyboard', 7.98, 8.13, r(cy - 0.22), r(cy + 0.22), 0.76, 0.78, { color: '#33363b', solid: false });
+    box('Counter mouse', 8.02, 8.09, r(cy + 0.32), r(cy + 0.36), 0.76, 0.785, { color: '#33363b', solid: false });
+    chair(7.35, cy, 0, 0, '#3a3d42');
   });
   // timing screen on a stand, west of centre, facing the screen end
   // Edición MDC: con la emisión de OBS de la final (los tres pilotos en carrera, final E; chat difuminado).
