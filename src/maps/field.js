@@ -41,7 +41,7 @@ export async function attachComposer(shell, map, q) {
   const post = buildComposer(shell.renderer, map.scene, shell.camera, q);
   const d = shell.resize();
   post.setSize(d.w, d.h);
-  /* Edición MDC, prueba (`?brillos=1`): haces de luz y suelo que refleja, solo en Alta y en una sala. */
+  /* Edición MDC, prueba (`?brillos=1`): haces de luz de las ventanas, solo en Alta y en una sala. */
   let quitaBrillos = null;
   if (q.id === 'high' && map.scene.userData.indoor && new URLSearchParams(location.search).has('brillos')) {
     const { ponBrillos } = await import('../mdc/brillos.js');
