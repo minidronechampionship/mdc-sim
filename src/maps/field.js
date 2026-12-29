@@ -41,6 +41,12 @@ export async function attachComposer(shell, map, q) {
   const post = buildComposer(shell.renderer, map.scene, shell.camera, q);
   const d = shell.resize();
   post.setSize(d.w, d.h);
+  /* Edición MDC, prueba (`?brillos=1`): haces de luz y suelo que refleja, solo en Alta y en una sala. */
+  let quitaBrillos = null;
+  if (q.id === 'high' && map.scene.userData.indoor && new URLSearchParams(location.search).has('brillos')) {
+    const { ponBrillos } = await import('../mdc/brillos.js');
+    quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
+  }
   /* The scene's programs, linked now and against the composer's own target,
    * which is what its frames draw into: see render/warm.js. */
   await warmPrograms(shell.renderer, map.scene, shell.camera, post.composer.renderTarget1);
@@ -51,6 +57,7 @@ export async function attachComposer(shell, map, q) {
      * pass materials whose compiled programs the renderer caches. Freeing
      * only the targets here is how a handful of shader programs used to
      * leak on every swap. */
+    quitaBrillos?.();
     post.dispose();
     sceneDispose();
   };
