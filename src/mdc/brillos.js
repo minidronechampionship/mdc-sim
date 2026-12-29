@@ -15,7 +15,6 @@
  */
 import * as THREE from 'three';
 import { ponMateriales } from './materiales.js';
-import { ponNoche } from './noche.js';
 
 /* Metros de la biblioteca a metros de la escena (los circuitos micro se construyen ampliados). */
 const K = 3.428853754940711;
@@ -183,18 +182,16 @@ export function ponBrillos(renderer, map, camera, post) {
   const sol = mancha(y0);
   map.scene.add(luz.mesh, sol.mesh);
   const ropa = ponMateriales(renderer, map.scene);
-  const oscuro = new URLSearchParams(location.search).has('noche') ? ponNoche(map.scene) : null;
-  if (oscuro) {
-    ropa.sinRojo();
-  }
   const pinta = post.render;
   /* Para probar: window.__brillos.haces = false apaga la luz y .ropa.pon(false) los materiales. */
-  const que = { haces: !oscuro, noche: oscuro, ropa, renderer, escena: map.scene, pinta: () => post.render() };
+  const que = { haces: true, ropa, renderer, escena: map.scene, pinta: () => post.render() };
   post.render = () => {
-    luz.mesh.visible = que.haces;
-    sol.mesh.visible = que.haces;
+    /* De noche, ni sol ni el rojo del día: la luz la pone noche.js. */
+    const dia = !(map.noche && map.noche.puesta());
+    luz.mesh.visible = que.haces && dia;
+    sol.mesh.visible = que.haces && dia;
+    ropa.rojo(dia);
     luz.antes();
-    oscuro?.antes();
     pinta.call(post);
   };
   window.__brillos = que;
@@ -202,7 +199,6 @@ export function ponBrillos(renderer, map, camera, post) {
     map.scene.remove(luz.mesh, sol.mesh);
     luz.dispose();
     sol.dispose();
-    oscuro?.quita();
     ropa.quita();
     delete window.__brillos;
   };

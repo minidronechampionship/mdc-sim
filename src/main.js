@@ -1398,6 +1398,7 @@ export async function boot({ loading, bootStart, mapId }) {
   const audio = new MotorAudio();
   /* MDC fork: the open broadcast, if any (teleVe). Declared here because the music asks for it from the first wake. */
   let tele = null;
+  let luzRondas = () => {}; /* MDC fork: day or night, set with the rounds */
   /* The lap time said out loud. Beside the audio because it answers to the
    * same Sound switch and Volume, but not in its graph: see voice.js. */
   const lapVoice = new LapVoice();
@@ -1456,6 +1457,7 @@ export async function boot({ loading, bootStart, mapId }) {
    * predicate for that question; see its comment for why paused is a
    * flight. */
   ui.onScreenChange = () => {
+    luzRondas();
     if (typeof audio.setMusicContext === 'function') {
       audio.setMusicContext(ui.flying() || tele ? 'flight' : 'menu'); /* MDC fork: a broadcast plays the flight's */
     }
@@ -4548,6 +4550,32 @@ export async function boot({ loading, bootStart, mapId }) {
   const ROUND_KEY = 'webfpv.mdc.round.v1';
   const ROUND_COUNT_MS = 3000;
   let roundsAsked = new URLSearchParams(location.search).has('rounds');
+  /* Day or night for the rounds and the broadcast, where the map has a
+   * night (src/mdc/noche.js). ?noche=1 keeps it on, free flight included. */
+  const NOCHE_KEY = 'webfpv.mdc.noche.v1';
+  const nocheSiempre = new URLSearchParams(location.search).has('noche');
+  let noche = false;
+  try {
+    noche = localStorage.getItem(NOCHE_KEY) === '1';
+  } catch (e) {
+    /* No storage: day. */
+  }
+
+  luzRondas = () => {
+    if (view && view.noche) {
+      view.noche.pon(nocheSiempre || (noche && Boolean(tele || roundOn() || (rounds && ui.screen === 'rounds'))));
+    }
+  };
+
+  function ponNoche(si) {
+    noche = si;
+    try {
+      localStorage.setItem(NOCHE_KEY, si ? '1' : '0');
+    } catch (e) {
+      /* It lasts the session. */
+    }
+    syncRoundsMenu();
+  }
 
   function roundOn() {
     return roundPick && !race.freestyle && !replayMode && !ui.dogfight && !together ? roundPick : null;
@@ -4593,6 +4621,7 @@ export async function boot({ loading, bootStart, mapId }) {
   /* The Rounds screen's contents, pushed whenever they move: ui.js draws
    * the rows, this is the one place that knows the heats. */
   function syncRoundsMenu() {
+    luzRondas();
     if (!rounds) {
       ui.setRounds(null);
       return;
@@ -4644,6 +4673,8 @@ export async function boot({ loading, bootStart, mapId }) {
       onPick: (heatId, as) => roundArm(heatId, as),
       onClear: () => roundClear(),
       onWatch: (heatId) => teleVe(heatId),
+      noche,
+      onNoche: view.noche ? ponNoche : null,
     });
   }
 
@@ -4720,12 +4751,14 @@ export async function boot({ loading, bootStart, mapId }) {
         base: set.base,
         datos: set.pilotos,
         antes: set.index.heats.slice(0, set.index.heats.indexOf(heat)),
+        noche: view.noche ? { puesta: () => view.noche.puesta(), pon: ponNoche } : null,
         tono: (n) => salidaTono(audio, n > 0 ? SALIDA_CORTO : SALIDA_LARGO),
         alCerrar: () => {
           tele = null;
           ui.onScreenChange();
           camOverride = null;
           shell.quad.visible = vista;
+          luzRondas();
           parkRoundRigs();
           roundShown.length = 0;
           ui.padRearm = true;
@@ -18037,6 +18070,7 @@ export async function boot({ loading, bootStart, mapId }) {
   window.__rounds = () => (rounds ? { set: rounds.index.set, heats: rounds.index.heats, menu: ui.roundsModel } : null);
   window.__roundArm = (heatId, as) => roundArm(String(heatId), as ? String(as) : null);
   window.__roundClear = () => roundClear();
+  window.__noche = () => Boolean(view && view.noche && view.noche.puesta());
   /* MDC fork, harness only: the armed heat's pilots themselves, so mdc/tools/fly_round.js can ask each where it is
    * at any moment of the race without waiting for the clock. Nothing in the sim reads it. */
   window.__roundPack = () => (roundPick ? roundPick.pack : null);

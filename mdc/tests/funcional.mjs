@@ -382,6 +382,20 @@ async function tele() {
     comprobar('retransmisión: siguiendo a un piloto en automático, se le ve casi siempre, dentro del cuadro y sin cortar a cada momento',
       dron.siguiendo.every((q) => q.visto > 0.88 && q.aparta < 1 && q.cortes < 20), dron.siguiendo);
     comprobar('retransmisión: «Ocultar» deja solo la carrera y al tocar la pantalla vuelve todo, sin pararla ni arrancarla', dron.oculto && dron.vuelve, dron);
+    /* De día o de noche: el botón, lo que se guarda, la fila de la manga, y que el día vuelva como estaba. */
+    const luz = await p.evaluate(`(async () => {
+      const pausa = (ms) => new Promise((ok) => setTimeout(ok, ms));
+      const mira = () => ({ noche: window.__noche(), boton: document.querySelector('.mdc-tv-luz').getAttribute('aria-pressed'), guarda: localStorage.getItem('webfpv.mdc.noche.v1'),
+        fila: (window.__ui.roundsScreenItems().find((i) => i.label === 'Race time') || {}).value });
+      const antes = mira();
+      document.querySelector('.mdc-tv-luz').click(); await pausa(600);
+      const noche = mira();
+      document.querySelector('.mdc-tv-luz').click(); await pausa(200);
+      return { antes, noche, despues: mira(), fallo: window.__frameFault || null };
+    })()`);
+    const esDia = (q) => !q.noche && q.boton === 'false' && q.fila === 'Day';
+    comprobar('retransmisión: «Noche» la pone y la quita, y la fila de la manga va con ella',
+      esDia(luz.antes) && luz.noche.noche && luz.noche.boton === 'true' && luz.noche.guarda === '1' && luz.noche.fila === 'Night' && esDia(luz.despues) && !luz.fallo, luz);
     /* De pie: que se vea la carrera, que el mapa crezca al tocarlo y que todo quepa. */
     const pie = [];
     await tecla('9'); /* la cámara de nombre más largo */
@@ -392,7 +406,7 @@ async function tele() {
         const r = (s) => { const q = document.querySelector(s).getBoundingClientRect(); return { x: q.left, y: q.top, x2: q.right, y2: q.bottom }; };
         const espera = () => new Promise((ok) => setTimeout(ok, 120));
         const caras = [...document.querySelectorAll('.mdc-tv-cara')].map((e) => e.getBoundingClientRect());
-        const botones = [...document.querySelectorAll('.mdc-tv-mandos button')].filter((b) => b.offsetWidth && !b.closest('.mdc-tv-lista, .mdc-tv-oculta')).map((b) => b.getBoundingClientRect()).sort((a, b) => a.left - b.left);
+        const botones = [...document.querySelectorAll('.mdc-tv-mandos button')].filter((b) => b.offsetWidth && !b.closest('.mdc-tv-lista, .mdc-tv-oculta, .mdc-tv-luz')).map((b) => b.getBoundingClientRect()).sort((a, b) => a.left - b.left);
         const chico = r('.mdc-tv-mapa');
         const libre = r('.mdc-tv-barra').y - Math.max(chico.y2, r('.mdc-tv-orden').y2);
         const aLaPar = r('.mdc-tv-orden').x2 <= chico.x && chico.x2 <= innerWidth;

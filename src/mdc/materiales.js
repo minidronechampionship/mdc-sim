@@ -370,8 +370,10 @@ export function ponMateriales(renderer, scene) {
     cuantos: [hechos.size, estantes.size, panel],
     pon,
     /* De noche, la luz roja la pone noche.js. */
-    sinRojo() {
-      uniforms.uMdc.value = 2;
+    rojo(si) {
+      if (uniforms.uMdc.value) {
+        uniforms.uMdc.value = si ? 1 : 2;
+      }
     },
     quita() {
       pon(false);

@@ -69,6 +69,7 @@ const TEXTOS = {
   camara: { en: 'Camera', es: 'Cámara', ca: 'Càmera' },
   dron: { en: 'Drone {0}', es: 'Dron {0}', ca: 'Dron {0}' },
   oculta: { en: 'Hide', es: 'Ocultar', ca: 'Amagar' },
+  noche: { en: 'Night', es: 'Noche', ca: 'Nit' },
   ocultaTodo: { en: 'Hide the controls', es: 'Ocultar la interfaz', ca: 'Amagar la interfície' },
   vuelve: { en: 'Tap to bring the controls back', es: 'Toca para volver a mostrarla', ca: 'Toca per tornar-la a mostrar' },
   auto: { en: 'Automatic', es: 'Automática', ca: 'Automàtica' },
@@ -432,7 +433,7 @@ function clasifica(c, t) {
 /*
  * d: { pack, course, laps, heat, titulo, prueba, segAt, libre(ax..bz),
  * base (URL de la ronda), datos (pilotos.json), antes: [mangas anteriores],
- * tono(n), alCerrar() }.
+ * tono(n), noche: { puesta(), pon(si) } o null, alCerrar() }.
  */
 export function teleAbre(d) {
   const c = calcula(d);
@@ -522,6 +523,16 @@ export function teleAbre(d) {
     return b;
   };
   izq.append(conLargo(boton('', '', T('atras'), () => cierra()), '‹', ` ${T('atras')}`), tiempo, boton('mdc-tv-oculta', T('oculta'), T('ocultaTodo'), () => limpiaPantalla(true)));
+  /* De día o de noche, donde el mapa lo tiene. */
+  const luz = d.noche && boton('mdc-tv-luz', T('noche'), '', () => anochece());
+  const anochece = (si = !d.noche.puesta()) => {
+    d.noche.pon(si);
+    luz.setAttribute('aria-pressed', String(d.noche.puesta()));
+  };
+  if (luz) {
+    luz.setAttribute('aria-pressed', String(d.noche.puesta()));
+    izq.append(luz);
+  }
   const play = boton('mdc-tv-play', '', T('pausa'), () => para());
   const centro = el('div', 'mdc-tv-centro');
   centro.append(conLargo(boton('', '', T('menos'), () => ve(t - 5000)), '−5', ' s'), play, conLargo(boton('', '', T('mas'), () => ve(t + 5000)), '+5', ' s'));
@@ -664,6 +675,8 @@ export function teleAbre(d) {
     e.preventDefault();
     if (e.key === 'h' && presenta < 0) {
       limpiaPantalla(!limpia);
+    } else if (e.key === 'n' && luz && presenta < 0) {
+      anochece();
     } else if (/^\d$/.test(e.key) && presenta < 0) {
       ponCam(Number(e.key) - 1);
     } else {

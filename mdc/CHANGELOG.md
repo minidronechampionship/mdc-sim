@@ -12,6 +12,15 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   - Todo lo nuestro sobre su base: `git diff webfpv-AAAA-MM-DD staging`
 - «Acerca de», en el simulador, enseña la versión y la base: «MDC 1.0 · WebFPV 3ea9293 (2026-12-21)».
 
+## 1.4 — en preparación
+
+- **De día o de noche** en las rondas de Manresa: «Hora de la carrera», en cada manga, vale para volarla y para verla, y en la
+  retransmisión hay un botón «Noche» (tecla N) que la cambia al momento. De noche, la biblioteca la iluminan los leds del
+  circuito, y los que cambian de color tiñen lo que tienen al lado. Se recuerda. El vuelo libre sigue siendo de día. En
+  `src/mdc/noche.js`, en las tres calidades.
+- La biblioteca de Manresa, más fiel: el mostrador, las mesas, las celosías, la planta y los fluorescentes de arriba.
+- En pruebas, solo con la dirección: `?brillos=1` (rayos de sol y materiales, en Alta) y `?noche=1` (siempre de noche).
+
 ## 1.3.1 — 2026-12-24
 
 Novedades: no (un detalle de una fila).

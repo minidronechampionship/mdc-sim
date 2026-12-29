@@ -1,5 +1,5 @@
 /*
- * Edición MDC, PRUEBA (`?noche=1`): la biblioteca de noche, como en los vuelos de las 19:16 del día de la final
+ * Edición MDC: la biblioteca de noche, como en los vuelos de las 19:16 del día de la final
  * (DJI 0040 y 0044): las ventanas negras, los fluorescentes apagados y la sala iluminada por los leds del circuito y los
  * cuatro apliques de la nave.
  *
@@ -226,9 +226,9 @@ function oscurece(mat, uniforms) {
   mat.onBeforeCompile = function mdcNoche(shader, renderer) {
     antes.call(mat, shader, renderer);
     Object.assign(shader.uniforms, uniforms);
-    /* El filo claro de los bordes es luz de día. */
-    shader.uniforms.uRimStrength = { value: shader.uniforms.uRimStrength.value * 0.06 };
     shader.fragmentShader = shader.fragmentShader
+      /* El filo claro de los bordes es luz de día. En el texto y no en su valor, que al volver el día sigue siendo el mismo. */
+      .replace('celRim * uRimStrength', 'celRim * 0.06 * uRimStrength')
       .replace('#include <common>', `#include <common>\n${CUENTA}`)
       .replace('#include <opaque_fragment>', `
         outgoingLight = diffuseColor.rgb * luzNoche(vCelWorld / ${K.toFixed(6)}, inverseTransformDirection(normal, viewMatrix));
@@ -244,9 +244,9 @@ function oscurece(mat, uniforms) {
 }
 
 /* Las tiras blancas de lo alto de la nave, apagadas; los apliques, no. Van en la malla de todo lo que brilla, por su sitio. */
-function apagaBlancas(scene, deshacer) {
+function apagaBlancas(cosas, deshacer) {
   const v = new THREE.Vector3();
-  scene.traverse((o) => {
+  cosas.forEach((o) => {
     const c = o.isMesh && o.material.vertexColors && o.material.isMeshBasicMaterial && o.geometry.attributes.color;
     if (!c) {
       return;
@@ -273,64 +273,26 @@ function apagaBlancas(scene, deshacer) {
   });
 }
 
-/* Devuelve { antes(): cada cuadro, quita() }. */
-export function ponNoche(scene) {
-  const deshacer = [];
-  const maquetas = maqueta();
-  const uniforms = {
-    nLuz: { value: maquetas[0] },
-    nLado: { value: maquetas[1] },
-    nColor: { value: VIVAS.map((l) => new THREE.Color(l[2]).multiplyScalar(l[3])) },
-  };
-  maquetas.slice(2).forEach((tex, g) => {
-    uniforms[`nAlcance${g}`] = { value: tex };
+/*
+ * La noche de una sala, que se pone y se quita cuando se quiera. La maqueta se calcula la primera vez y se guarda: los
+ * programas de la tarjeta gráfica también, y se quedan con sus valores. Devuelve { pon(sí o no), puesta(), quita() }.
+ */
+export function creaNoche(scene) {
+  let deshacer = null;
+  let maquetas = null;
+  /* Lo que hay en la sala al construirla. Los fantasmas y su estela llegan después, y conservan su color. */
+  const cosas = [];
+  scene.traverse((o) => {
+    if (o.isLight || o.isMesh) {
+      cosas.push(o);
+    }
   });
+  const uniforms = { nColor: { value: VIVAS.map((l) => new THREE.Color(l[2]).multiplyScalar(l[3])) } };
   const vivas = VIVAS.map((l, i) => {
     const c = l[1] ? l[0].map((a, k) => (a + l[1][k]) / 2) : l[0];
     const s = sitio(c).multiplyScalar(K);
     return { i, fuerza: l[3], donde: s.x + s.y + s.z, tonos: [l[2], ...l[6]].map((h) => new THREE.Color(h)) };
   });
-  const vistos = new Set();
-  const apaga = (m, k) => {
-    const antes = m.color.clone();
-    m.color.multiplyScalar(k);
-    deshacer.push(() => m.color.copy(antes));
-  };
-  scene.traverse((o) => {
-    if (o.isLight) {
-      /* Lo que se añade después (otros drones) sigue con las luces de siempre: que no parezca de día. */
-      const antes = o.intensity;
-      const vista = o.visible;
-      const sombra = o.castShadow;
-      o.intensity *= 0.12;
-      /* Los puntos de luz del día se quitan del todo: nadie los mira ya y se seguían calculando. */
-      o.visible = vista && !o.isPointLight;
-      /* Y la sombra del sol, que de noche no se ve. */
-      o.castShadow = false;
-      deshacer.push(() => {
-        o.intensity = antes;
-        o.visible = vista;
-        o.castShadow = sombra;
-      });
-    }
-    for (const m of o.isMesh ? [].concat(o.material) : []) {
-      if (vistos.has(m)) {
-        continue;
-      }
-      vistos.add(m);
-      if (m.userData.cel && m.onBeforeCompile.comicUser) {
-        deshacer.push(oscurece(m, uniforms));
-      } else if (m.isMeshBasicMaterial && m.map && m.userData.nightKeep && !m.userData.noTone) {
-        /* Los cristales de las ventanas: noche cerrada, con un resto de azul. */
-        const antes = m.color.clone();
-        m.color.setRGB(0.010, 0.014, 0.030);
-        deshacer.push(() => m.color.copy(antes));
-      } else if (m.isMeshBasicMaterial && !m.userData.nightKeep) {
-        apaga(m, 0.1);
-      }
-    }
-  });
-  apagaBlancas(scene, deshacer);
   /* La barra roja del suelo, la que tiñe media planta baja. */
   const barra = new THREE.Mesh(
     new THREE.BoxGeometry(0.05 * K, 0.05 * K, 1.5 * K),
@@ -338,40 +300,91 @@ export function ponNoche(scene) {
   );
   barra.material.userData.noInk = true;
   barra.position.copy(sitio([15.5, 16.6, 0.04])).multiplyScalar(K);
-  scene.add(barra);
-  deshacer.push(() => {
-    scene.remove(barra);
-    barra.geometry.dispose();
-    barra.material.dispose();
-  });
-  const aire = [scene.background, scene.fog && scene.fog.color].filter((c) => c && c.isColor);
-  for (const c of aire) {
-    const antes = c.clone();
-    c.setRGB(0.006, 0.007, 0.013);
-    deshacer.push(() => c.copy(antes));
-  }
-  return {
-    luces: uniforms,
-    antes() {
-      const t = performance.now() / 1000;
-      for (const { i, fuerza, donde, tonos } of vivas) {
-        colorNeon(uniforms.nColor.value[i], tonos, donde, t).multiplyScalar(fuerza);
+  /* Cada cuadro, el color que tiene ahora cada led que cambia. */
+  const compas = () => {
+    const t = performance.now() / 1000;
+    for (const { i, fuerza, donde, tonos } of vivas) {
+      colorNeon(uniforms.nColor.value[i], tonos, donde, t).multiplyScalar(fuerza);
+    }
+  };
+  function anochece() {
+    if (!maquetas) {
+      maquetas = maqueta();
+      ['nLuz', 'nLado', ...maquetas.slice(2).map((_, g) => `nAlcance${g}`)].forEach((n, i) => {
+        uniforms[n] = { value: maquetas[i] };
+      });
+    }
+    deshacer = [];
+    const vistos = new Set();
+    const apaga = (m, k) => {
+      const antes = m.color.clone();
+      m.color.multiplyScalar(k);
+      deshacer.push(() => m.color.copy(antes));
+    };
+    for (const o of cosas) {
+      if (o.isLight) {
+        /* Lo que se añade después (otros drones) sigue con las luces de siempre: que no parezca de día. */
+        const antes = o.intensity;
+        const vista = o.visible;
+        const sombra = o.castShadow;
+        o.intensity *= 0.12;
+        /* Los puntos de luz del día se quitan del todo: nadie los mira ya y se seguían calculando. */
+        o.visible = vista && !o.isPointLight;
+        /* Y la sombra del sol, que de noche no se ve. */
+        o.castShadow = false;
+        deshacer.push(() => {
+          o.intensity = antes;
+          o.visible = vista;
+          o.castShadow = sombra;
+        });
       }
-    },
-    quita() {
+      for (const m of o.isMesh ? [].concat(o.material) : []) {
+        if (vistos.has(m)) {
+          continue;
+        }
+        vistos.add(m);
+        if (m.userData.cel && m.onBeforeCompile.comicUser) {
+          deshacer.push(oscurece(m, uniforms));
+        } else if (m.isMeshBasicMaterial && m.map && m.userData.nightKeep && !m.userData.noTone) {
+          /* Los cristales de las ventanas: noche cerrada, con un resto de azul. */
+          const antes = m.color.clone();
+          m.color.setRGB(0.010, 0.014, 0.030);
+          deshacer.push(() => m.color.copy(antes));
+        } else if (m.isMeshBasicMaterial && !m.userData.nightKeep) {
+          apaga(m, 0.1);
+        }
+      }
+    }
+    apagaBlancas(cosas, deshacer);
+    const aire = [scene.background, scene.fog && scene.fog.color].filter((c) => c && c.isColor);
+    for (const c of aire) {
+      const antes = c.clone();
+      c.setRGB(0.006, 0.007, 0.013);
+      deshacer.push(() => c.copy(antes));
+    }
+    scene.add(barra);
+    scene.onBeforeRender = compas;
+    deshacer.push(() => {
+      scene.remove(barra);
+      scene.onBeforeRender = () => {};
+    });
+  }
+  const pon = (si) => {
+    if (si && !deshacer) {
+      anochece();
+    } else if (!si && deshacer) {
       deshacer.reverse().forEach((f) => f());
-      maquetas.forEach((tex) => tex.dispose());
+      deshacer = null;
+    }
+  };
+  return {
+    pon,
+    puesta: () => Boolean(deshacer),
+    quita() {
+      pon(false);
+      barra.geometry.dispose();
+      barra.material.dispose();
+      maquetas?.forEach((tex) => tex.dispose());
     },
   };
-}
-
-/* La noche sola, sin los haces ni los materiales de brillos.js: para Media y Baja. Devuelve la función que la quita. */
-export function ponNocheSola(map, post) {
-  const noche = ponNoche(map.scene);
-  const pinta = post.render;
-  post.render = () => {
-    noche.antes();
-    pinta.call(post);
-  };
-  return () => noche.quita();
 }

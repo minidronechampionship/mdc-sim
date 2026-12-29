@@ -380,6 +380,7 @@ html.mdc-tele #ui, html.mdc-tele #ui * { visibility: hidden !important; }
   .mdc-tv-centro { gap: 2px; }
   .mdc-tv-tiempo { position: absolute; right: 12px; top: -24px; font-size: 15px; color: #fff; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .mdc-tv button.mdc-tv-oculta { position: absolute; left: 2px; bottom: 100%; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+  .mdc-tv button.mdc-tv-luz { position: absolute; left: 76px; bottom: 100%; font-size: 15px; text-shadow: 0 1px 3px #000, 0 0 8px #000; }
   .mdc-tv button.mdc-tv-gira { display: block; min-width: 44px; background: #ff2bd6; }
   .mdc-tv-der { flex: 1; min-width: 0; position: static; }
   .mdc-tv-lista { right: 10px; }

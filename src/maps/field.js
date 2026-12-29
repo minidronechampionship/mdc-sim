@@ -41,15 +41,19 @@ export async function attachComposer(shell, map, q) {
   const post = buildComposer(shell.renderer, map.scene, shell.camera, q);
   const d = shell.resize();
   post.setSize(d.w, d.h);
-  /* Edición MDC, prueba, solo en Manresa: `?brillos=1`, haces de luz y materiales (en Alta); con `&noche=1`, de noche, en
-   * cualquier calidad. */
+  /* Edición MDC, solo en Manresa: la biblioteca de noche, que se pide en las rondas y en la retransmisión (main.js), y la
+   * prueba `?brillos=1`, haces de luz y materiales, en Alta. */
   let quitaBrillos = null;
-  if (q.id === 'high' && map.rounds && map.rounds.track === 'trk-mdc26r5a' && new URLSearchParams(location.search).has('brillos')) {
-    const { ponBrillos } = await import('../mdc/brillos.js');
-    quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
-  } else if (map.rounds && map.rounds.track === 'trk-mdc26r5a' && new URLSearchParams(location.search).has('noche')) {
-    const { ponNocheSola } = await import('../mdc/noche.js');
-    quitaBrillos = ponNocheSola(map, post);
+  if (map.rounds && map.rounds.track === 'trk-mdc26r5a' && shell.renderer.capabilities.isWebGL2) {
+    const pide = new URLSearchParams(location.search);
+    const { creaNoche } = await import('../mdc/noche.js');
+    map.noche = creaNoche(map.scene);
+    if (q.id === 'high' && pide.has('brillos')) {
+      const { ponBrillos } = await import('../mdc/brillos.js');
+      quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
+    }
+    /* `?noche=1`: siempre de noche, también en vuelo libre. */
+    map.noche.pon(pide.has('noche'));
   }
   /* The scene's programs, linked now and against the composer's own target,
    * which is what its frames draw into: see render/warm.js. */
@@ -61,6 +65,7 @@ export async function attachComposer(shell, map, q) {
      * pass materials whose compiled programs the renderer caches. Freeing
      * only the targets here is how a handful of shader programs used to
      * leak on every swap. */
+    map.noche?.quita();
     quitaBrillos?.();
     post.dispose();
     sceneDispose();

@@ -8652,6 +8652,12 @@ export class Ui {
         },
         /* MDC fork: the heat, watched instead of flown (src/mdc/tele.js). */
         { label: teleTexto('ver'), action: `rounds-tele:${heat.id}`, note: `${teleTexto('verNota')} ${honest}` },
+        ...(model.onNoche ? [{
+          label: 'Race time',
+          value: model.noche ? 'Night' : 'Day',
+          note: rondaTexto('luzNota'),
+          adjust: () => model.onNoche(!model.noche),
+        }] : []),
         { label: rondaTexto('inPlaceOf'), section: true },
         ...heat.seats.map((s) => ({
           label: rondaTexto('as', s.name),
