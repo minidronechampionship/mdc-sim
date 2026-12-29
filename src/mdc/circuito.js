@@ -12,7 +12,7 @@
  * This file is part of the MDC edition of WebFPV (GPLv3 or later).
  */
 (function () {
-  var SELLO = '2026-12-29T15:32:02Z';
+  var SELLO = '2026-12-29T16:08:00Z';
   var ASIENTO = 'webfpv.trackbuilder.autosave.micro.v1';
   try {
     var guardado = JSON.parse(localStorage.getItem(ASIENTO) || 'null');

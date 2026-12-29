@@ -906,13 +906,24 @@ function buildMdc() {
   // =====================================================================================
   // BANNERS, FLAGS AND PRINTED BOARDS (pilot statement 7): every one in the plan, lettered
   // =====================================================================================
-  // 1. feather flag 'Federació Aèria Catalana' by the clock door: white cloth 0.75 x 2.9 m, dark lettering running UP
-  //    the flag in two lines (race DVR 49.2-49.9). It stands on the quad's right, turned 45 degrees so that its face
-  //    is toward the line coming along the screen wall (it is read broadside from 49.3 to 49.9, never edge-on).
-  var FLX = 11.3, FLY = 2.35, FLA = PI / 4;
-  // Edición MDC: banderola de publicidad, con la punta curva por arriba (`feather`).
-  bannerUp('Feather flag: Federació Aèria Catalana', FLX, FLY, 0.3, 0.75, 2.9, FLA, '#fbfbf8', 'Federació Aèria Catalana', '#2a3038').feather = true;
-  box('Feather flag pole', FLX - 0.29, FLX - 0.26, FLY - 0.29, FLY - 0.26, 0, 3.25, { color: '#2a2d33', solid: false });
+  // 1. feather flag 'Federació Aèria Catalana' by the clock door. Edición MDC: rehecha con la de verdad (DJI 0018, 16-18 s, y
+  //    las fotos del podio): tela de 0,70 x 3,20 m, mástil del lado de la puerta, unos 5 grados vencida hacia el lado libre, y pie
+  //    de aluminio en cruz. El dibujo, de mdc/tools/bandera_fac.py. Girada para que se lea desde la planta, como en ese vídeo, y
+  //    también al salir de la pared de pantallas (race DVR 49.3-49.9), nunca de canto.
+  var FPX = 11.42, FPY = 2.02, FLA = 110 * PI / 180, FLT = 5 * PI / 180;
+  // Un punto de la bandera: s, a lo largo del mástil; q, hacia el lado libre. Todo se inclina junto, desde el pie.
+  function enBandera(s, q) {
+    var e = s * Math.sin(FLT) + q * Math.cos(FLT);
+    return [FPX + e * Math.cos(FLA), FPY + e * Math.sin(FLA), s * Math.cos(FLT) - q * Math.sin(FLT)];
+  }
+  var FFC = enBandera(0.3 + 1.6, 0.35), FFM = enBandera(1.33, 0.012);
+  var FF = bannerUp('Feather flag: Federació Aèria Catalana', FFC[0], FFC[1], FFC[2] - 1.6, 0.7, 3.2, FLA, '#fbfbf8', 'Federació Aèria Catalana', '#2a3038');
+  FF.feather = true;
+  FF.image = 'mdc/img/bandera-fac.webp';
+  FF.tilt = -5;
+  add('block', 'Feather flag pole', r(FFM[0]), r(FFM[1]), r(FFM[2] - 1.33), FLA, { width: 0.03, depth: 0.03, height: 2.66 }, { color: '#17181b', solid: false, tilt: -5 });
+  box('Feather flag foot', FPX - 0.41, FPX + 0.41, FPY - 0.015, FPY + 0.015, 0, 0.03, { color: '#c4c7c8', solid: false });
+  box('Feather flag foot', FPX - 0.015, FPX + 0.015, FPY - 0.41, FPY + 0.41, 0, 0.03, { color: '#c4c7c8', solid: false });
   // 2. the 'mini DRONE CHAMPIONSHIP' board under bridge 2 (pilot statement 5): black cloth 2.4 m wide on two tripods,
   //    bright red LED bar along its top at 2.5 m. The logo is printed turned a quarter, in three columns of letters
   //    running UP the cloth: huge yellow 'mini', huge orange-red 'DRONE', small pale-blue 'CHAMPIONSHIP' (race DVR

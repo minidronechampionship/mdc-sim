@@ -349,6 +349,14 @@ in words wherever a page says what the control loop is, because that is a
 fact about the code and the attribution the licence asks for. The owner
 keeps the message itself.
 
+## The federation's flag in the MDC edition (mdc-sim)
+
+    File        mdc/img/bandera-fac.webp, drawn by mdc/tools/bandera_fac.py
+    Licence     The Federació Aèria Catalana's name and logo are its own mark
+                and are not under this project's GPLv3 grant. They are shown
+                as they stood on its flag at the 2026 final in Manresa. The
+                icons beside them were redrawn by hand from the race footage.
+
 ## Music in the MDC edition (mdc-sim)
 
     Files       assets/music/invisible.webm, invisible.mp3 (flight)

@@ -3,7 +3,7 @@
  "id": "trk-mdc26r5a",
  "name": "MDC 2026 Final - Biblioteca UPC Manresa",
  "createdUtc": "2026-12-18T23:30:00Z",
- "modifiedUtc": "2026-12-29T15:32:02Z",
+ "modifiedUtc": "2026-12-29T16:08:00Z",
  "trackClass": "micro",
  "field": {
   "width": 22,
@@ -36167,17 +36167,17 @@
    "type": "block",
    "name": "Feather flag: Federació Aèria Catalana",
    "position": {
-    "x": 11.3,
-    "y": 2.35,
-    "z": 0.3
+    "x": 11.2441,
+    "y": 2.5033,
+    "z": 0.2623
    },
-   "yaw": 0.7854,
+   "yaw": 1.9199,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.75,
+    "width": 0.7,
     "depth": 0.03,
-    "height": 2.9
+    "height": 3.2
    },
    "look": "banner",
    "color": "#fbfbf8",
@@ -36185,15 +36185,58 @@
    "text": "Federació Aèria Catalana",
    "textColor": "#2a3038",
    "vertical": true,
-   "feather": true
+   "feather": true,
+   "image": "mdc/img/bandera-fac.webp",
+   "tilt": -5
   },
   {
    "id": "el-1810",
    "type": "block",
    "name": "Feather flag pole",
    "position": {
-    "x": 11.025,
-    "y": 2.075,
+    "x": 11.3763,
+    "y": 2.1402,
+    "z": -0.0061
+   },
+   "yaw": 1.9199,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.03,
+    "depth": 0.03,
+    "height": 2.66
+   },
+   "color": "#17181b",
+   "solid": false,
+   "tilt": -5
+  },
+  {
+   "id": "el-1811",
+   "type": "block",
+   "name": "Feather flag foot",
+   "position": {
+    "x": 11.42,
+    "y": 2.02,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.82,
+    "depth": 0.03,
+    "height": 0.03
+   },
+   "color": "#c4c7c8",
+   "solid": false
+  },
+  {
+   "id": "el-1812",
+   "type": "block",
+   "name": "Feather flag foot",
+   "position": {
+    "x": 11.42,
+    "y": 2.02,
     "z": 0
    },
    "yaw": 0,
@@ -36201,14 +36244,14 @@
    "yawOverridden": true,
    "dims": {
     "width": 0.03,
-    "depth": 0.03,
-    "height": 3.25
+    "depth": 0.82,
+    "height": 0.03
    },
-   "color": "#2a2d33",
+   "color": "#c4c7c8",
    "solid": false
   },
   {
-   "id": "el-1811",
+   "id": "el-1813",
    "type": "block",
    "name": "Board 'mini DRONE CHAMPIONSHIP' (black cloth)",
    "position": {
@@ -36230,7 +36273,7 @@
    "image": "mdc/img/logo-mdc.png"
   },
   {
-   "id": "el-1812",
+   "id": "el-1814",
    "type": "block",
    "name": "Board LED bar",
    "position": {
@@ -36252,7 +36295,7 @@
    "solid": false
   },
   {
-   "id": "el-1813",
+   "id": "el-1815",
    "type": "block",
    "name": "Board tripod",
    "position": {
@@ -36271,7 +36314,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-1814",
+   "id": "el-1816",
    "type": "block",
    "name": "Board tripod",
    "position": {
@@ -36290,7 +36333,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-1815",
+   "id": "el-1817",
    "type": "block",
    "name": "Floor strip 'mini'",
    "position": {
@@ -36313,7 +36356,7 @@
    "solid": false
   },
   {
-   "id": "el-1816",
+   "id": "el-1818",
    "type": "block",
    "name": "Floor strip 'DRONE'",
    "position": {
@@ -36336,7 +36379,7 @@
    "solid": false
   },
   {
-   "id": "el-1817",
+   "id": "el-1819",
    "type": "block",
    "name": "Banner 'GEMFAN'",
    "position": {
@@ -36360,7 +36403,7 @@
    "mirror": true
   },
   {
-   "id": "el-1818",
+   "id": "el-1820",
    "type": "block",
    "name": "Rigid LED bar over the climb",
    "position": {
@@ -36381,7 +36424,7 @@
    "glow": 2.6
   },
   {
-   "id": "el-1819",
+   "id": "el-1821",
    "type": "block",
    "name": "Banner 'VCI' (west glass, south pair)",
    "position": {
@@ -36404,7 +36447,7 @@
    "textColor": "#1c1c1e"
   },
   {
-   "id": "el-1820",
+   "id": "el-1822",
    "type": "block",
    "name": "Banner 'iFLIGHT' (east glass, south pair)",
    "position": {
@@ -36425,7 +36468,7 @@
    "solid": false
   },
   {
-   "id": "el-1821",
+   "id": "el-1823",
    "type": "block",
    "name": "Banner 'iFLIGHT' (east glass, south pair): lettering",
    "position": {
@@ -36448,7 +36491,7 @@
    "textColor": "#ffffff"
   },
   {
-   "id": "el-1822",
+   "id": "el-1824",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
@@ -36469,7 +36512,7 @@
    "solid": false
   },
   {
-   "id": "el-1823",
+   "id": "el-1825",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
@@ -36490,55 +36533,13 @@
    "solid": false
   },
   {
-   "id": "el-1824",
+   "id": "el-1826",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
     "x": 13.125,
     "y": 6.475,
     "z": 4.55
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.15,
-    "depth": 0.01,
-    "height": 0.15
-   },
-   "look": "banner",
-   "color": "#ffffff",
-   "solid": false
-  },
-  {
-   "id": "el-1825",
-   "type": "block",
-   "name": "iFlight banner check",
-   "position": {
-    "x": 13.125,
-    "y": 6.625,
-    "z": 4.1
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.15,
-    "depth": 0.01,
-    "height": 0.15
-   },
-   "look": "banner",
-   "color": "#ffffff",
-   "solid": false
-  },
-  {
-   "id": "el-1826",
-   "type": "block",
-   "name": "iFlight banner check",
-   "position": {
-    "x": 13.125,
-    "y": 6.625,
-    "z": 4.4
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36559,7 +36560,7 @@
    "position": {
     "x": 13.125,
     "y": 6.625,
-    "z": 4.7
+    "z": 4.1
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36579,8 +36580,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 13.125,
-    "y": 8.125,
-    "z": 3.95
+    "y": 6.625,
+    "z": 4.4
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36600,8 +36601,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 13.125,
-    "y": 8.125,
-    "z": 4.25
+    "y": 6.625,
+    "z": 4.7
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36622,7 +36623,7 @@
    "position": {
     "x": 13.125,
     "y": 8.125,
-    "z": 4.55
+    "z": 3.95
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36642,8 +36643,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 13.125,
-    "y": 7.975,
-    "z": 4.1
+    "y": 8.125,
+    "z": 4.25
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36663,8 +36664,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 13.125,
-    "y": 7.975,
-    "z": 4.4
+    "y": 8.125,
+    "z": 4.55
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36685,7 +36686,7 @@
    "position": {
     "x": 13.125,
     "y": 7.975,
-    "z": 4.7
+    "z": 4.1
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36701,6 +36702,48 @@
   },
   {
    "id": "el-1834",
+   "type": "block",
+   "name": "iFlight banner check",
+   "position": {
+    "x": 13.125,
+    "y": 7.975,
+    "z": 4.4
+   },
+   "yaw": 1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.15,
+    "depth": 0.01,
+    "height": 0.15
+   },
+   "look": "banner",
+   "color": "#ffffff",
+   "solid": false
+  },
+  {
+   "id": "el-1835",
+   "type": "block",
+   "name": "iFlight banner check",
+   "position": {
+    "x": 13.125,
+    "y": 7.975,
+    "z": 4.7
+   },
+   "yaw": 1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.15,
+    "depth": 0.01,
+    "height": 0.15
+   },
+   "look": "banner",
+   "color": "#ffffff",
+   "solid": false
+  },
+  {
+   "id": "el-1836",
    "type": "block",
    "name": "Banner 'VCI' (east glass, north pair)",
    "position": {
@@ -36723,7 +36766,7 @@
    "textColor": "#f08a2a"
   },
   {
-   "id": "el-1835",
+   "id": "el-1837",
    "type": "block",
    "name": "Banner 'iFLIGHT' (west glass, north pair)",
    "position": {
@@ -36744,7 +36787,7 @@
    "solid": false
   },
   {
-   "id": "el-1836",
+   "id": "el-1838",
    "type": "block",
    "name": "Banner 'iFLIGHT' (west glass, north pair): lettering",
    "position": {
@@ -36767,7 +36810,7 @@
    "textColor": "#ffffff"
   },
   {
-   "id": "el-1837",
+   "id": "el-1839",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
@@ -36788,7 +36831,7 @@
    "solid": false
   },
   {
-   "id": "el-1838",
+   "id": "el-1840",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
@@ -36809,55 +36852,13 @@
    "solid": false
   },
   {
-   "id": "el-1839",
+   "id": "el-1841",
    "type": "block",
    "name": "iFlight banner check",
    "position": {
     "x": 8.875,
     "y": 11.375,
     "z": 4.55
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.15,
-    "depth": 0.01,
-    "height": 0.15
-   },
-   "look": "banner",
-   "color": "#ffffff",
-   "solid": false
-  },
-  {
-   "id": "el-1840",
-   "type": "block",
-   "name": "iFlight banner check",
-   "position": {
-    "x": 8.875,
-    "y": 11.525,
-    "z": 4.1
-   },
-   "yaw": 1.5708,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.15,
-    "depth": 0.01,
-    "height": 0.15
-   },
-   "look": "banner",
-   "color": "#ffffff",
-   "solid": false
-  },
-  {
-   "id": "el-1841",
-   "type": "block",
-   "name": "iFlight banner check",
-   "position": {
-    "x": 8.875,
-    "y": 11.525,
-    "z": 4.4
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36878,7 +36879,7 @@
    "position": {
     "x": 8.875,
     "y": 11.525,
-    "z": 4.7
+    "z": 4.1
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36898,8 +36899,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 8.875,
-    "y": 13.025,
-    "z": 3.95
+    "y": 11.525,
+    "z": 4.4
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36919,8 +36920,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 8.875,
-    "y": 13.025,
-    "z": 4.25
+    "y": 11.525,
+    "z": 4.7
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36941,7 +36942,7 @@
    "position": {
     "x": 8.875,
     "y": 13.025,
-    "z": 4.55
+    "z": 3.95
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36961,8 +36962,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 8.875,
-    "y": 12.875,
-    "z": 4.1
+    "y": 13.025,
+    "z": 4.25
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -36982,8 +36983,8 @@
    "name": "iFlight banner check",
    "position": {
     "x": 8.875,
-    "y": 12.875,
-    "z": 4.4
+    "y": 13.025,
+    "z": 4.55
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -37004,7 +37005,7 @@
    "position": {
     "x": 8.875,
     "y": 12.875,
-    "z": 4.7
+    "z": 4.1
    },
    "yaw": 1.5708,
    "pitch": 0,
@@ -37020,6 +37021,48 @@
   },
   {
    "id": "el-1849",
+   "type": "block",
+   "name": "iFlight banner check",
+   "position": {
+    "x": 8.875,
+    "y": 12.875,
+    "z": 4.4
+   },
+   "yaw": 1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.15,
+    "depth": 0.01,
+    "height": 0.15
+   },
+   "look": "banner",
+   "color": "#ffffff",
+   "solid": false
+  },
+  {
+   "id": "el-1850",
+   "type": "block",
+   "name": "iFlight banner check",
+   "position": {
+    "x": 8.875,
+    "y": 12.875,
+    "z": 4.7
+   },
+   "yaw": 1.5708,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.15,
+    "depth": 0.01,
+    "height": 0.15
+   },
+   "look": "banner",
+   "color": "#ffffff",
+   "solid": false
+  },
+  {
+   "id": "el-1851",
    "type": "block",
    "name": "Banner 'iFLIGHT' (cloth)",
    "position": {
@@ -37040,7 +37083,7 @@
    "solid": false
   },
   {
-   "id": "el-1850",
+   "id": "el-1852",
    "type": "block",
    "name": "Banner 'iFLIGHT' (lettering)",
    "position": {
@@ -37063,7 +37106,7 @@
    "textColor": "#ffffff"
   },
   {
-   "id": "el-1851",
+   "id": "el-1853",
    "type": "block",
    "name": "Cloth 'BETAFPV' (east stair window)",
    "position": {
@@ -37086,7 +37129,7 @@
    "textColor": "#1b3f8f"
   },
   {
-   "id": "el-1852",
+   "id": "el-1854",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37107,7 +37150,7 @@
    "solid": false
   },
   {
-   "id": "el-1853",
+   "id": "el-1855",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37128,7 +37171,7 @@
    "solid": false
   },
   {
-   "id": "el-1854",
+   "id": "el-1856",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37149,7 +37192,7 @@
    "solid": false
   },
   {
-   "id": "el-1855",
+   "id": "el-1857",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37170,7 +37213,7 @@
    "solid": false
   },
   {
-   "id": "el-1856",
+   "id": "el-1858",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37191,7 +37234,7 @@
    "solid": false
   },
   {
-   "id": "el-1857",
+   "id": "el-1859",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37212,7 +37255,7 @@
    "solid": false
   },
   {
-   "id": "el-1858",
+   "id": "el-1860",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37233,7 +37276,7 @@
    "solid": false
   },
   {
-   "id": "el-1859",
+   "id": "el-1861",
    "type": "block",
    "name": "BETAFPV cloth check",
    "position": {
@@ -37254,7 +37297,7 @@
    "solid": false
   },
   {
-   "id": "el-1860",
+   "id": "el-1862",
    "type": "block",
    "name": "Banner 'KONEX DRONE'",
    "position": {
@@ -37277,7 +37320,7 @@
    "textColor": "#d9f0ff"
   },
   {
-   "id": "el-1861",
+   "id": "el-1863",
    "type": "block",
    "name": "Aisle-end window between the banners",
    "position": {
@@ -37300,7 +37343,7 @@
    "solid": false
   },
   {
-   "id": "el-1862",
+   "id": "el-1864",
    "type": "block",
    "name": "Banner 'mini DRONE CHAMPIONSHIP' (aisle window): cloth",
    "position": {
@@ -37321,7 +37364,7 @@
    "solid": false
   },
   {
-   "id": "el-1863",
+   "id": "el-1865",
    "type": "block",
    "name": "Aisle banner: 'mini'",
    "position": {
@@ -37345,7 +37388,7 @@
    "solid": false
   },
   {
-   "id": "el-1864",
+   "id": "el-1866",
    "type": "block",
    "name": "Aisle banner: 'DRONE'",
    "position": {
@@ -37369,7 +37412,7 @@
    "solid": false
   },
   {
-   "id": "el-1865",
+   "id": "el-1867",
    "type": "block",
    "name": "Aisle banner: 'CHAMPIONSHIP'",
    "position": {
@@ -37392,7 +37435,7 @@
    "textColor": "#cfe0ff"
   },
   {
-   "id": "el-1866",
+   "id": "el-1868",
    "type": "block",
    "name": "Cloth 'BETAFPV'",
    "position": {
@@ -37415,7 +37458,7 @@
    "textColor": "#1f6fd6"
   },
   {
-   "id": "el-1867",
+   "id": "el-1869",
    "type": "block",
    "name": "Blue ring poster",
    "position": {
@@ -37435,7 +37478,7 @@
    "solid": false
   },
   {
-   "id": "el-1868",
+   "id": "el-1870",
    "type": "block",
    "name": "Blue ring poster",
    "position": {
@@ -37455,7 +37498,7 @@
    "solid": false
   },
   {
-   "id": "el-1869",
+   "id": "el-1871",
    "type": "block",
    "name": "Blue sign",
    "position": {
@@ -37475,7 +37518,7 @@
    "solid": false
   },
   {
-   "id": "el-1870",
+   "id": "el-1872",
    "type": "block",
    "name": "Red LED rope on the floor (ring room)",
    "position": {
@@ -37497,7 +37540,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1871",
+   "id": "el-1873",
    "type": "block",
    "name": "Red LED rope on the floor (ring room)",
    "position": {
@@ -37519,7 +37562,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1872",
+   "id": "el-1874",
    "type": "block",
    "name": "Red LED rope on the floor (ring room)",
    "position": {
@@ -37541,7 +37584,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1873",
+   "id": "el-1875",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, south)",
    "position": {
@@ -37563,7 +37606,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1874",
+   "id": "el-1876",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, south)",
    "position": {
@@ -37585,7 +37628,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1875",
+   "id": "el-1877",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, south)",
    "position": {
@@ -37607,7 +37650,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1876",
+   "id": "el-1878",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, south)",
    "position": {
@@ -37629,7 +37672,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1877",
+   "id": "el-1879",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, south)",
    "position": {
@@ -37652,7 +37695,7 @@
    "tilt": 85.8479
   },
   {
-   "id": "el-1878",
+   "id": "el-1880",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37675,7 +37718,7 @@
    "tilt": -29.5778
   },
   {
-   "id": "el-1879",
+   "id": "el-1881",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37698,7 +37741,7 @@
    "tilt": -23.8187
   },
   {
-   "id": "el-1880",
+   "id": "el-1882",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37721,7 +37764,7 @@
    "tilt": -17.5009
   },
   {
-   "id": "el-1881",
+   "id": "el-1883",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37744,7 +37787,7 @@
    "tilt": -10.7131
   },
   {
-   "id": "el-1882",
+   "id": "el-1884",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37767,7 +37810,7 @@
    "tilt": -3.6085
   },
   {
-   "id": "el-1883",
+   "id": "el-1885",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37790,7 +37833,7 @@
    "tilt": 3.6085
   },
   {
-   "id": "el-1884",
+   "id": "el-1886",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37813,7 +37856,7 @@
    "tilt": 10.7131
   },
   {
-   "id": "el-1885",
+   "id": "el-1887",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37836,7 +37879,7 @@
    "tilt": 17.5009
   },
   {
-   "id": "el-1886",
+   "id": "el-1888",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37859,7 +37902,7 @@
    "tilt": 23.8187
   },
   {
-   "id": "el-1887",
+   "id": "el-1889",
    "type": "block",
    "name": "Red LED rope across the void (south crossing)",
    "position": {
@@ -37882,7 +37925,7 @@
    "tilt": 29.5778
   },
   {
-   "id": "el-1888",
+   "id": "el-1890",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, south)",
    "position": {
@@ -37905,7 +37948,7 @@
    "tilt": -85.8479
   },
   {
-   "id": "el-1889",
+   "id": "el-1891",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, south)",
    "position": {
@@ -37927,7 +37970,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1890",
+   "id": "el-1892",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, south)",
    "position": {
@@ -37949,7 +37992,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1891",
+   "id": "el-1893",
    "type": "block",
    "name": "Red LED rope in the east room (floor, then over the tables to the pole)",
    "position": {
@@ -37971,7 +38014,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1892",
+   "id": "el-1894",
    "type": "block",
    "name": "Red LED rope in the east room (floor, then over the tables to the pole)",
    "position": {
@@ -37994,7 +38037,7 @@
    "tilt": 50.937
   },
   {
-   "id": "el-1893",
+   "id": "el-1895",
    "type": "block",
    "name": "Red LED rope in the east room (floor, then over the tables to the pole)",
    "position": {
@@ -38016,7 +38059,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1894",
+   "id": "el-1896",
    "type": "block",
    "name": "Red LED rope in the east room (floor, then over the tables to the pole)",
    "position": {
@@ -38038,7 +38081,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1895",
+   "id": "el-1897",
    "type": "block",
    "name": "Red LED rope in the east room (floor, then over the tables to the pole)",
    "position": {
@@ -38060,7 +38103,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1896",
+   "id": "el-1898",
    "type": "block",
    "name": "Red LED rope in the east room (from the pole back to the door)",
    "position": {
@@ -38082,7 +38125,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1897",
+   "id": "el-1899",
    "type": "block",
    "name": "Red LED rope in the east room (from the pole back to the door)",
    "position": {
@@ -38105,7 +38148,7 @@
    "tilt": -70.2998
   },
   {
-   "id": "el-1898",
+   "id": "el-1900",
    "type": "block",
    "name": "Red LED rope in the east room (from the pole back to the door)",
    "position": {
@@ -38127,7 +38170,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1899",
+   "id": "el-1901",
    "type": "block",
    "name": "Red LED rope in the east room (from the pole back to the door)",
    "position": {
@@ -38149,7 +38192,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1900",
+   "id": "el-1902",
    "type": "block",
    "name": "Red LED rope in the east room (from the pole back to the door)",
    "position": {
@@ -38171,7 +38214,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1901",
+   "id": "el-1903",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, north)",
    "position": {
@@ -38193,7 +38236,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1902",
+   "id": "el-1904",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, north)",
    "position": {
@@ -38215,7 +38258,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1903",
+   "id": "el-1905",
    "type": "block",
    "name": "Red LED rope on the floor (east gallery, north)",
    "position": {
@@ -38238,7 +38281,7 @@
    "tilt": 85.8479
   },
   {
-   "id": "el-1904",
+   "id": "el-1906",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38261,7 +38304,7 @@
    "tilt": -29.5778
   },
   {
-   "id": "el-1905",
+   "id": "el-1907",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38284,7 +38327,7 @@
    "tilt": -23.8187
   },
   {
-   "id": "el-1906",
+   "id": "el-1908",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38307,7 +38350,7 @@
    "tilt": -17.5009
   },
   {
-   "id": "el-1907",
+   "id": "el-1909",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38330,7 +38373,7 @@
    "tilt": -10.7131
   },
   {
-   "id": "el-1908",
+   "id": "el-1910",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38353,7 +38396,7 @@
    "tilt": -3.6085
   },
   {
-   "id": "el-1909",
+   "id": "el-1911",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38376,7 +38419,7 @@
    "tilt": 3.6085
   },
   {
-   "id": "el-1910",
+   "id": "el-1912",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38399,7 +38442,7 @@
    "tilt": 10.7131
   },
   {
-   "id": "el-1911",
+   "id": "el-1913",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38422,7 +38465,7 @@
    "tilt": 17.5009
   },
   {
-   "id": "el-1912",
+   "id": "el-1914",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38445,7 +38488,7 @@
    "tilt": 23.8187
   },
   {
-   "id": "el-1913",
+   "id": "el-1915",
    "type": "block",
    "name": "Red LED rope across the void (north crossing)",
    "position": {
@@ -38468,7 +38511,7 @@
    "tilt": 29.5778
   },
   {
-   "id": "el-1914",
+   "id": "el-1916",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, north)",
    "position": {
@@ -38491,7 +38534,7 @@
    "tilt": -85.8479
   },
   {
-   "id": "el-1915",
+   "id": "el-1917",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, north)",
    "position": {
@@ -38513,7 +38556,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1916",
+   "id": "el-1918",
    "type": "block",
    "name": "Red LED rope on the floor (west gallery, north)",
    "position": {
@@ -38535,7 +38578,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1917",
+   "id": "el-1919",
    "type": "block",
    "name": "Red LED rope on the floor (to the aisle hexagon)",
    "position": {
@@ -38557,7 +38600,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1918",
+   "id": "el-1920",
    "type": "block",
    "name": "Red LED rope on the floor (to the aisle hexagon)",
    "position": {
@@ -38579,7 +38622,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-1919",
+   "id": "el-1921",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -38600,7 +38643,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-1920",
+   "id": "el-1922",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -38621,7 +38664,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-1921",
+   "id": "el-1923",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -38639,50 +38682,6 @@
    },
    "color": "#cfe0ff",
    "emissive": "#cfe0ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1922",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 9.7,
-    "y": 26.054,
-    "z": 4.9432
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1923",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 9.7,
-    "y": 26.208,
-    "z": 4.9297
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38692,8 +38691,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 26.362,
-    "z": 4.9162
+    "y": 26.054,
+    "z": 4.9432
    },
    "yaw": 0,
    "pitch": 0,
@@ -38703,8 +38702,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38714,8 +38713,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 26.516,
-    "z": 4.9027
+    "y": 26.208,
+    "z": 4.9297
    },
    "yaw": 0,
    "pitch": 0,
@@ -38725,8 +38724,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38736,8 +38735,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 26.67,
-    "z": 4.8892
+    "y": 26.362,
+    "z": 4.9162
    },
    "yaw": 0,
    "pitch": 0,
@@ -38747,8 +38746,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38758,8 +38757,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 26.824,
-    "z": 4.8757
+    "y": 26.516,
+    "z": 4.9027
    },
    "yaw": 0,
    "pitch": 0,
@@ -38769,8 +38768,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38780,8 +38779,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 26.978,
-    "z": 4.8758
+    "y": 26.67,
+    "z": 4.8892
    },
    "yaw": 0,
    "pitch": 0,
@@ -38791,8 +38790,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38802,8 +38801,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 27.132,
-    "z": 4.8894
+    "y": 26.824,
+    "z": 4.8757
    },
    "yaw": 0,
    "pitch": 0,
@@ -38813,8 +38812,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38824,8 +38823,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 27.286,
-    "z": 4.9029
+    "y": 26.978,
+    "z": 4.8758
    },
    "yaw": 0,
    "pitch": 0,
@@ -38835,8 +38834,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38846,8 +38845,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 27.44,
-    "z": 4.9164
+    "y": 27.132,
+    "z": 4.8894
    },
    "yaw": 0,
    "pitch": 0,
@@ -38857,8 +38856,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38868,8 +38867,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
-    "y": 27.594,
-    "z": 4.9299
+    "y": 27.286,
+    "z": 4.9029
    },
    "yaw": 0,
    "pitch": 0,
@@ -38879,8 +38878,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -38890,6 +38889,50 @@
    "name": "Christmas light",
    "position": {
     "x": 9.7,
+    "y": 27.44,
+    "z": 4.9164
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1934",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 9.7,
+    "y": 27.594,
+    "z": 4.9299
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1935",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 9.7,
     "y": 27.748,
     "z": 4.9434
    },
@@ -38907,7 +38950,7 @@
    "solid": false
   },
   {
-   "id": "el-1934",
+   "id": "el-1936",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -38929,7 +38972,7 @@
    "solid": false
   },
   {
-   "id": "el-1935",
+   "id": "el-1937",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -38950,7 +38993,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-1936",
+   "id": "el-1938",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -38971,7 +39014,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-1937",
+   "id": "el-1939",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -38989,50 +39032,6 @@
    },
    "color": "#cfe0ff",
    "emissive": "#cfe0ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1938",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 9.9,
-    "y": 26.124,
-    "z": 4.9371
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1939",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 9.9,
-    "y": 26.278,
-    "z": 4.9236
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39042,8 +39041,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 26.432,
-    "z": 4.9101
+    "y": 26.124,
+    "z": 4.9371
    },
    "yaw": 0,
    "pitch": 0,
@@ -39053,8 +39052,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39064,8 +39063,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 26.586,
-    "z": 4.8965
+    "y": 26.278,
+    "z": 4.9236
    },
    "yaw": 0,
    "pitch": 0,
@@ -39075,8 +39074,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39086,8 +39085,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 26.74,
-    "z": 4.883
+    "y": 26.432,
+    "z": 4.9101
    },
    "yaw": 0,
    "pitch": 0,
@@ -39097,8 +39096,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39108,8 +39107,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 26.894,
-    "z": 4.8695
+    "y": 26.586,
+    "z": 4.8965
    },
    "yaw": 0,
    "pitch": 0,
@@ -39119,8 +39118,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39130,8 +39129,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 27.048,
-    "z": 4.882
+    "y": 26.74,
+    "z": 4.883
    },
    "yaw": 0,
    "pitch": 0,
@@ -39141,8 +39140,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39152,8 +39151,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 27.202,
-    "z": 4.8955
+    "y": 26.894,
+    "z": 4.8695
    },
    "yaw": 0,
    "pitch": 0,
@@ -39163,8 +39162,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39174,8 +39173,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 27.356,
-    "z": 4.909
+    "y": 27.048,
+    "z": 4.882
    },
    "yaw": 0,
    "pitch": 0,
@@ -39185,8 +39184,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39196,8 +39195,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 27.51,
-    "z": 4.9225
+    "y": 27.202,
+    "z": 4.8955
    },
    "yaw": 0,
    "pitch": 0,
@@ -39207,8 +39206,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39218,8 +39217,8 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
-    "y": 27.664,
-    "z": 4.936
+    "y": 27.356,
+    "z": 4.909
    },
    "yaw": 0,
    "pitch": 0,
@@ -39229,8 +39228,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39240,6 +39239,50 @@
    "name": "Christmas light",
    "position": {
     "x": 9.9,
+    "y": 27.51,
+    "z": 4.9225
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1950",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 9.9,
+    "y": 27.664,
+    "z": 4.936
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1951",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 9.9,
     "y": 27.818,
     "z": 4.9495
    },
@@ -39257,7 +39300,7 @@
    "solid": false
   },
   {
-   "id": "el-1950",
+   "id": "el-1952",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39279,7 +39322,7 @@
    "solid": false
   },
   {
-   "id": "el-1951",
+   "id": "el-1953",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -39300,7 +39343,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-1952",
+   "id": "el-1954",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -39321,7 +39364,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-1953",
+   "id": "el-1955",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39339,50 +39382,6 @@
    },
    "color": "#20d0ff",
    "emissive": "#20d0ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1954",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.1,
-    "y": 26.054,
-    "z": 4.9432
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1955",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.1,
-    "y": 26.208,
-    "z": 4.9297
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39392,8 +39391,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
-    "y": 26.362,
-    "z": 4.9162
+    "y": 26.054,
+    "z": 4.9432
    },
    "yaw": 0,
    "pitch": 0,
@@ -39403,8 +39402,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39414,8 +39413,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
-    "y": 26.516,
-    "z": 4.9027
+    "y": 26.208,
+    "z": 4.9297
    },
    "yaw": 0,
    "pitch": 0,
@@ -39425,8 +39424,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#20d0ff",
-   "emissive": "#20d0ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39436,8 +39435,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
-    "y": 26.67,
-    "z": 4.8892
+    "y": 26.362,
+    "z": 4.9162
    },
    "yaw": 0,
    "pitch": 0,
@@ -39447,8 +39446,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39458,8 +39457,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
-    "y": 26.824,
-    "z": 4.8757
+    "y": 26.516,
+    "z": 4.9027
    },
    "yaw": 0,
    "pitch": 0,
@@ -39469,8 +39468,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#cfe0ff",
-   "emissive": "#cfe0ff",
+   "color": "#20d0ff",
+   "emissive": "#20d0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39480,8 +39479,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
-    "y": 26.978,
-    "z": 4.8758
+    "y": 26.67,
+    "z": 4.8892
    },
    "yaw": 0,
    "pitch": 0,
@@ -39491,8 +39490,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#2f80ff",
-   "emissive": "#2f80ff",
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
    "glow": 2.4,
    "solid": false
   },
@@ -39502,6 +39501,50 @@
    "name": "Christmas light",
    "position": {
     "x": 10.1,
+    "y": 26.824,
+    "z": 4.8757
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#cfe0ff",
+   "emissive": "#cfe0ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1962",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.1,
+    "y": 26.978,
+    "z": 4.8758
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#2f80ff",
+   "emissive": "#2f80ff",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1963",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.1,
     "y": 27.132,
     "z": 4.8894
    },
@@ -39519,7 +39562,7 @@
    "solid": false
   },
   {
-   "id": "el-1962",
+   "id": "el-1964",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39541,7 +39584,7 @@
    "solid": false
   },
   {
-   "id": "el-1963",
+   "id": "el-1965",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39563,7 +39606,7 @@
    "solid": false
   },
   {
-   "id": "el-1964",
+   "id": "el-1966",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39585,7 +39628,7 @@
    "solid": false
   },
   {
-   "id": "el-1965",
+   "id": "el-1967",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39607,7 +39650,7 @@
    "solid": false
   },
   {
-   "id": "el-1966",
+   "id": "el-1968",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39629,7 +39672,7 @@
    "solid": false
   },
   {
-   "id": "el-1967",
+   "id": "el-1969",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -39650,7 +39693,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-1968",
+   "id": "el-1970",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -39671,7 +39714,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-1969",
+   "id": "el-1971",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39689,50 +39732,6 @@
    },
    "color": "#ffc010",
    "emissive": "#ffc010",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1970",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.3,
-    "y": 26.124,
-    "z": 4.9371
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1971",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.3,
-    "y": 26.278,
-    "z": 4.9236
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
    "glow": 2.4,
    "solid": false
   },
@@ -39742,8 +39741,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 26.432,
-    "z": 4.9101
+    "y": 26.124,
+    "z": 4.9371
    },
    "yaw": 0,
    "pitch": 0,
@@ -39753,8 +39752,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
+   "color": "#ff8010",
+   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -39764,8 +39763,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 26.586,
-    "z": 4.8965
+    "y": 26.278,
+    "z": 4.9236
    },
    "yaw": 0,
    "pitch": 0,
@@ -39775,8 +39774,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
    "glow": 2.4,
    "solid": false
   },
@@ -39786,8 +39785,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 26.74,
-    "z": 4.883
+    "y": 26.432,
+    "z": 4.9101
    },
    "yaw": 0,
    "pitch": 0,
@@ -39797,8 +39796,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
    "glow": 2.4,
    "solid": false
   },
@@ -39808,8 +39807,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 26.894,
-    "z": 4.8695
+    "y": 26.586,
+    "z": 4.8965
    },
    "yaw": 0,
    "pitch": 0,
@@ -39819,8 +39818,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
+   "color": "#ffc010",
+   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -39830,8 +39829,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 27.048,
-    "z": 4.882
+    "y": 26.74,
+    "z": 4.883
    },
    "yaw": 0,
    "pitch": 0,
@@ -39841,8 +39840,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
+   "color": "#ff8010",
+   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -39852,8 +39851,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 27.202,
-    "z": 4.8955
+    "y": 26.894,
+    "z": 4.8695
    },
    "yaw": 0,
    "pitch": 0,
@@ -39863,8 +39862,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
    "glow": 2.4,
    "solid": false
   },
@@ -39874,8 +39873,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 27.356,
-    "z": 4.909
+    "y": 27.048,
+    "z": 4.882
    },
    "yaw": 0,
    "pitch": 0,
@@ -39885,8 +39884,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
    "glow": 2.4,
    "solid": false
   },
@@ -39896,8 +39895,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 27.51,
-    "z": 4.9225
+    "y": 27.202,
+    "z": 4.8955
    },
    "yaw": 0,
    "pitch": 0,
@@ -39907,8 +39906,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
+   "color": "#ffc010",
+   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -39918,8 +39917,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
-    "y": 27.664,
-    "z": 4.936
+    "y": 27.356,
+    "z": 4.909
    },
    "yaw": 0,
    "pitch": 0,
@@ -39929,8 +39928,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
+   "color": "#ff8010",
+   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -39940,6 +39939,50 @@
    "name": "Christmas light",
    "position": {
     "x": 10.3,
+    "y": 27.51,
+    "z": 4.9225
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1982",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.3,
+    "y": 27.664,
+    "z": 4.936
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1983",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.3,
     "y": 27.818,
     "z": 4.9495
    },
@@ -39957,7 +40000,7 @@
    "solid": false
   },
   {
-   "id": "el-1982",
+   "id": "el-1984",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -39979,7 +40022,7 @@
    "solid": false
   },
   {
-   "id": "el-1983",
+   "id": "el-1985",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40000,7 +40043,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-1984",
+   "id": "el-1986",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40021,7 +40064,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-1985",
+   "id": "el-1987",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40039,50 +40082,6 @@
    },
    "color": "#ff2a40",
    "emissive": "#ff2a40",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1986",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.5,
-    "y": 26.054,
-    "z": 4.9432
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-1987",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.5,
-    "y": 26.208,
-    "z": 4.9297
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -40092,8 +40091,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 26.362,
-    "z": 4.9162
+    "y": 26.054,
+    "z": 4.9432
    },
    "yaw": 0,
    "pitch": 0,
@@ -40103,8 +40102,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
+   "color": "#ffc010",
+   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -40114,8 +40113,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 26.516,
-    "z": 4.9027
+    "y": 26.208,
+    "z": 4.9297
    },
    "yaw": 0,
    "pitch": 0,
@@ -40125,8 +40124,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
+   "color": "#ff8010",
+   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -40136,8 +40135,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 26.67,
-    "z": 4.8892
+    "y": 26.362,
+    "z": 4.9162
    },
    "yaw": 0,
    "pitch": 0,
@@ -40147,8 +40146,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
    "glow": 2.4,
    "solid": false
   },
@@ -40158,8 +40157,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 26.824,
-    "z": 4.8757
+    "y": 26.516,
+    "z": 4.9027
    },
    "yaw": 0,
    "pitch": 0,
@@ -40169,8 +40168,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
    "glow": 2.4,
    "solid": false
   },
@@ -40180,8 +40179,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 26.978,
-    "z": 4.8758
+    "y": 26.67,
+    "z": 4.8892
    },
    "yaw": 0,
    "pitch": 0,
@@ -40191,8 +40190,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
+   "color": "#ffc010",
+   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -40202,8 +40201,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 27.132,
-    "z": 4.8894
+    "y": 26.824,
+    "z": 4.8757
    },
    "yaw": 0,
    "pitch": 0,
@@ -40213,8 +40212,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
+   "color": "#ff8010",
+   "emissive": "#ff8010",
    "glow": 2.4,
    "solid": false
   },
@@ -40224,8 +40223,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 27.286,
-    "z": 4.9029
+    "y": 26.978,
+    "z": 4.8758
    },
    "yaw": 0,
    "pitch": 0,
@@ -40235,8 +40234,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
    "glow": 2.4,
    "solid": false
   },
@@ -40246,8 +40245,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 27.44,
-    "z": 4.9164
+    "y": 27.132,
+    "z": 4.8894
    },
    "yaw": 0,
    "pitch": 0,
@@ -40257,8 +40256,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff8010",
-   "emissive": "#ff8010",
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
    "glow": 2.4,
    "solid": false
   },
@@ -40268,8 +40267,8 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
-    "y": 27.594,
-    "z": 4.9299
+    "y": 27.286,
+    "z": 4.9029
    },
    "yaw": 0,
    "pitch": 0,
@@ -40279,8 +40278,8 @@
     "depth": 0.028,
     "height": 0.028
    },
-   "color": "#ff3a98",
-   "emissive": "#ff3a98",
+   "color": "#ffc010",
+   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -40290,6 +40289,50 @@
    "name": "Christmas light",
    "position": {
     "x": 10.5,
+    "y": 27.44,
+    "z": 4.9164
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ff8010",
+   "emissive": "#ff8010",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1998",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.5,
+    "y": 27.594,
+    "z": 4.9299
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ff3a98",
+   "emissive": "#ff3a98",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-1999",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.5,
     "y": 27.748,
     "z": 4.9434
    },
@@ -40307,7 +40350,7 @@
    "solid": false
   },
   {
-   "id": "el-1998",
+   "id": "el-2000",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40329,7 +40372,7 @@
    "solid": false
   },
   {
-   "id": "el-1999",
+   "id": "el-2001",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40350,7 +40393,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-2000",
+   "id": "el-2002",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40371,7 +40414,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-2001",
+   "id": "el-2003",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40389,50 +40432,6 @@
    },
    "color": "#ff3a98",
    "emissive": "#ff3a98",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-2002",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.7,
-    "y": 26.124,
-    "z": 4.9371
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ff2a40",
-   "emissive": "#ff2a40",
-   "glow": 2.4,
-   "solid": false
-  },
-  {
-   "id": "el-2003",
-   "type": "block",
-   "name": "Christmas light",
-   "position": {
-    "x": 10.7,
-    "y": 26.278,
-    "z": 4.9236
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.028,
-    "depth": 0.028,
-    "height": 0.028
-   },
-   "color": "#ffc010",
-   "emissive": "#ffc010",
    "glow": 2.4,
    "solid": false
   },
@@ -40442,6 +40441,50 @@
    "name": "Christmas light",
    "position": {
     "x": 10.7,
+    "y": 26.124,
+    "z": 4.9371
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ff2a40",
+   "emissive": "#ff2a40",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-2005",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.7,
+    "y": 26.278,
+    "z": 4.9236
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.028,
+    "depth": 0.028,
+    "height": 0.028
+   },
+   "color": "#ffc010",
+   "emissive": "#ffc010",
+   "glow": 2.4,
+   "solid": false
+  },
+  {
+   "id": "el-2006",
+   "type": "block",
+   "name": "Christmas light",
+   "position": {
+    "x": 10.7,
     "y": 26.432,
     "z": 4.9101
    },
@@ -40459,7 +40502,7 @@
    "solid": false
   },
   {
-   "id": "el-2005",
+   "id": "el-2007",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40481,7 +40524,7 @@
    "solid": false
   },
   {
-   "id": "el-2006",
+   "id": "el-2008",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40503,7 +40546,7 @@
    "solid": false
   },
   {
-   "id": "el-2007",
+   "id": "el-2009",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40525,7 +40568,7 @@
    "solid": false
   },
   {
-   "id": "el-2008",
+   "id": "el-2010",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40547,7 +40590,7 @@
    "solid": false
   },
   {
-   "id": "el-2009",
+   "id": "el-2011",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40569,7 +40612,7 @@
    "solid": false
   },
   {
-   "id": "el-2010",
+   "id": "el-2012",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40591,7 +40634,7 @@
    "solid": false
   },
   {
-   "id": "el-2011",
+   "id": "el-2013",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40613,7 +40656,7 @@
    "solid": false
   },
   {
-   "id": "el-2012",
+   "id": "el-2014",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40635,7 +40678,7 @@
    "solid": false
   },
   {
-   "id": "el-2013",
+   "id": "el-2015",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40657,7 +40700,7 @@
    "solid": false
   },
   {
-   "id": "el-2014",
+   "id": "el-2016",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40679,7 +40722,7 @@
    "solid": false
   },
   {
-   "id": "el-2015",
+   "id": "el-2017",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40700,7 +40743,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-2016",
+   "id": "el-2018",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -40721,7 +40764,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-2017",
+   "id": "el-2019",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40743,7 +40786,7 @@
    "solid": false
   },
   {
-   "id": "el-2018",
+   "id": "el-2020",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40765,7 +40808,7 @@
    "solid": false
   },
   {
-   "id": "el-2019",
+   "id": "el-2021",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40787,7 +40830,7 @@
    "solid": false
   },
   {
-   "id": "el-2020",
+   "id": "el-2022",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40809,7 +40852,7 @@
    "solid": false
   },
   {
-   "id": "el-2021",
+   "id": "el-2023",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40831,7 +40874,7 @@
    "solid": false
   },
   {
-   "id": "el-2022",
+   "id": "el-2024",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40853,7 +40896,7 @@
    "solid": false
   },
   {
-   "id": "el-2023",
+   "id": "el-2025",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40875,7 +40918,7 @@
    "solid": false
   },
   {
-   "id": "el-2024",
+   "id": "el-2026",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40897,7 +40940,7 @@
    "solid": false
   },
   {
-   "id": "el-2025",
+   "id": "el-2027",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40919,7 +40962,7 @@
    "solid": false
   },
   {
-   "id": "el-2026",
+   "id": "el-2028",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40941,7 +40984,7 @@
    "solid": false
   },
   {
-   "id": "el-2027",
+   "id": "el-2029",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40963,7 +41006,7 @@
    "solid": false
   },
   {
-   "id": "el-2028",
+   "id": "el-2030",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -40985,7 +41028,7 @@
    "solid": false
   },
   {
-   "id": "el-2029",
+   "id": "el-2031",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41007,7 +41050,7 @@
    "solid": false
   },
   {
-   "id": "el-2030",
+   "id": "el-2032",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41029,7 +41072,7 @@
    "solid": false
   },
   {
-   "id": "el-2031",
+   "id": "el-2033",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -41050,7 +41093,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-2032",
+   "id": "el-2034",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -41071,7 +41114,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-2033",
+   "id": "el-2035",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41093,7 +41136,7 @@
    "solid": false
   },
   {
-   "id": "el-2034",
+   "id": "el-2036",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41115,7 +41158,7 @@
    "solid": false
   },
   {
-   "id": "el-2035",
+   "id": "el-2037",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41137,7 +41180,7 @@
    "solid": false
   },
   {
-   "id": "el-2036",
+   "id": "el-2038",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41159,7 +41202,7 @@
    "solid": false
   },
   {
-   "id": "el-2037",
+   "id": "el-2039",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41181,7 +41224,7 @@
    "solid": false
   },
   {
-   "id": "el-2038",
+   "id": "el-2040",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41203,7 +41246,7 @@
    "solid": false
   },
   {
-   "id": "el-2039",
+   "id": "el-2041",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41225,7 +41268,7 @@
    "solid": false
   },
   {
-   "id": "el-2040",
+   "id": "el-2042",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41247,7 +41290,7 @@
    "solid": false
   },
   {
-   "id": "el-2041",
+   "id": "el-2043",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41269,7 +41312,7 @@
    "solid": false
   },
   {
-   "id": "el-2042",
+   "id": "el-2044",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41291,7 +41334,7 @@
    "solid": false
   },
   {
-   "id": "el-2043",
+   "id": "el-2045",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41313,7 +41356,7 @@
    "solid": false
   },
   {
-   "id": "el-2044",
+   "id": "el-2046",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41335,7 +41378,7 @@
    "solid": false
   },
   {
-   "id": "el-2045",
+   "id": "el-2047",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41357,7 +41400,7 @@
    "solid": false
   },
   {
-   "id": "el-2046",
+   "id": "el-2048",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41379,7 +41422,7 @@
    "solid": false
   },
   {
-   "id": "el-2047",
+   "id": "el-2049",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -41400,7 +41443,7 @@
    "tilt": -5.0131
   },
   {
-   "id": "el-2048",
+   "id": "el-2050",
    "type": "block",
    "name": "Christmas-light string (wire)",
    "position": {
@@ -41421,7 +41464,7 @@
    "tilt": 5.0131
   },
   {
-   "id": "el-2049",
+   "id": "el-2051",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41443,7 +41486,7 @@
    "solid": false
   },
   {
-   "id": "el-2050",
+   "id": "el-2052",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41465,7 +41508,7 @@
    "solid": false
   },
   {
-   "id": "el-2051",
+   "id": "el-2053",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41487,7 +41530,7 @@
    "solid": false
   },
   {
-   "id": "el-2052",
+   "id": "el-2054",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41509,7 +41552,7 @@
    "solid": false
   },
   {
-   "id": "el-2053",
+   "id": "el-2055",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41531,7 +41574,7 @@
    "solid": false
   },
   {
-   "id": "el-2054",
+   "id": "el-2056",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41553,7 +41596,7 @@
    "solid": false
   },
   {
-   "id": "el-2055",
+   "id": "el-2057",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41575,7 +41618,7 @@
    "solid": false
   },
   {
-   "id": "el-2056",
+   "id": "el-2058",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41597,7 +41640,7 @@
    "solid": false
   },
   {
-   "id": "el-2057",
+   "id": "el-2059",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41619,7 +41662,7 @@
    "solid": false
   },
   {
-   "id": "el-2058",
+   "id": "el-2060",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41641,7 +41684,7 @@
    "solid": false
   },
   {
-   "id": "el-2059",
+   "id": "el-2061",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41663,7 +41706,7 @@
    "solid": false
   },
   {
-   "id": "el-2060",
+   "id": "el-2062",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41685,7 +41728,7 @@
    "solid": false
   },
   {
-   "id": "el-2061",
+   "id": "el-2063",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41707,7 +41750,7 @@
    "solid": false
   },
   {
-   "id": "el-2062",
+   "id": "el-2064",
    "type": "block",
    "name": "Christmas light",
    "position": {
@@ -41729,7 +41772,7 @@
    "solid": false
   },
   {
-   "id": "el-2063",
+   "id": "el-2065",
    "type": "block",
    "name": "TV on bridge 1, south face",
    "position": {
@@ -41753,7 +41796,7 @@
    "image": "mdc/img/emision-final-manresa.jpg"
   },
   {
-   "id": "el-2064",
+   "id": "el-2066",
    "type": "block",
    "name": "TV on bridge 1, north face",
    "position": {
@@ -41778,7 +41821,7 @@
    "imageFace": -1
   },
   {
-   "id": "el-2065",
+   "id": "el-2067",
    "type": "xmasTree",
    "name": "Christmas tree",
    "position": {
@@ -41795,7 +41838,7 @@
    }
   },
   {
-   "id": "el-2066",
+   "id": "el-2068",
    "type": "block",
    "name": "Honeycomb bar",
    "position": {
@@ -41814,7 +41857,7 @@
    "color": "#15171b"
   },
   {
-   "id": "el-2067",
+   "id": "el-2069",
    "type": "block",
    "name": "Honeycomb tripod",
    "position": {
@@ -41833,7 +41876,7 @@
    "color": "#15171b"
   },
   {
-   "id": "el-2068",
+   "id": "el-2070",
    "type": "block",
    "name": "Honeycomb tripod",
    "position": {
@@ -41852,7 +41895,7 @@
    "color": "#15171b"
   },
   {
-   "id": "el-2069",
+   "id": "el-2071",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -41871,7 +41914,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2070",
+   "id": "el-2072",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -41890,7 +41933,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2071",
+   "id": "el-2073",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -41909,7 +41952,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2072",
+   "id": "el-2074",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -41928,7 +41971,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2073",
+   "id": "el-2075",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -41948,50 +41991,11 @@
    "solid": false
   },
   {
-   "id": "el-2074",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 10.56,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2075",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 10.56,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2076",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 10.56,
     "z": 0.07
    },
@@ -42010,7 +42014,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 10.56,
     "z": 0
    },
@@ -42027,6 +42031,45 @@
   },
   {
    "id": "el-2078",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 10.56,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2079",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 10.56,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2080",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -42045,7 +42088,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2079",
+   "id": "el-2081",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -42065,7 +42108,7 @@
    "solid": false
   },
   {
-   "id": "el-2080",
+   "id": "el-2082",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -42084,7 +42127,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2081",
+   "id": "el-2083",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42103,7 +42146,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2082",
+   "id": "el-2084",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42122,7 +42165,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2083",
+   "id": "el-2085",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42141,7 +42184,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2084",
+   "id": "el-2086",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -42161,50 +42204,11 @@
    "solid": false
   },
   {
-   "id": "el-2085",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 12.04,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2086",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 12.04,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2087",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 12.04,
     "z": 0.07
    },
@@ -42223,7 +42227,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 12.04,
     "z": 0
    },
@@ -42240,6 +42244,45 @@
   },
   {
    "id": "el-2089",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 12.04,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2090",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 12.04,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2091",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -42258,7 +42301,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2090",
+   "id": "el-2092",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -42278,7 +42321,7 @@
    "solid": false
   },
   {
-   "id": "el-2091",
+   "id": "el-2093",
    "type": "block",
    "name": "Desk cable rail",
    "position": {
@@ -42297,7 +42340,7 @@
    "color": "#d9dcde"
   },
   {
-   "id": "el-2092",
+   "id": "el-2094",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -42316,7 +42359,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2093",
+   "id": "el-2095",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -42335,7 +42378,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2094",
+   "id": "el-2096",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -42354,7 +42397,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2095",
+   "id": "el-2097",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -42373,7 +42416,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2096",
+   "id": "el-2098",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42392,7 +42435,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2097",
+   "id": "el-2099",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42411,7 +42454,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2098",
+   "id": "el-2100",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42430,7 +42473,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2099",
+   "id": "el-2101",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -42450,50 +42493,11 @@
    "solid": false
   },
   {
-   "id": "el-2100",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 8.36,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2101",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 8.36,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2102",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 8.36,
     "z": 0.07
    },
@@ -42512,7 +42516,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 8.36,
     "z": 0
    },
@@ -42529,6 +42533,45 @@
   },
   {
    "id": "el-2104",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 8.36,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2105",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 8.36,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2106",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -42547,7 +42590,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2105",
+   "id": "el-2107",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -42567,7 +42610,7 @@
    "solid": false
   },
   {
-   "id": "el-2106",
+   "id": "el-2108",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -42586,7 +42629,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2107",
+   "id": "el-2109",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42605,7 +42648,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2108",
+   "id": "el-2110",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42624,7 +42667,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2109",
+   "id": "el-2111",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42643,7 +42686,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2110",
+   "id": "el-2112",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -42663,50 +42706,11 @@
    "solid": false
   },
   {
-   "id": "el-2111",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 9.84,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2112",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 9.84,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2113",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 9.84,
     "z": 0.07
    },
@@ -42725,7 +42729,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 9.84,
     "z": 0
    },
@@ -42742,6 +42746,45 @@
   },
   {
    "id": "el-2115",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 9.84,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2116",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 9.84,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2117",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -42760,7 +42803,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2116",
+   "id": "el-2118",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -42780,7 +42823,7 @@
    "solid": false
   },
   {
-   "id": "el-2117",
+   "id": "el-2119",
    "type": "block",
    "name": "Desk cable rail",
    "position": {
@@ -42799,7 +42842,7 @@
    "color": "#d9dcde"
   },
   {
-   "id": "el-2118",
+   "id": "el-2120",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -42818,7 +42861,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2119",
+   "id": "el-2121",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -42837,7 +42880,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2120",
+   "id": "el-2122",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42856,7 +42899,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2121",
+   "id": "el-2123",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42875,7 +42918,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2122",
+   "id": "el-2124",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -42894,7 +42937,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2123",
+   "id": "el-2125",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -42914,50 +42957,11 @@
    "solid": false
   },
   {
-   "id": "el-2124",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 5.56,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2125",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 5.56,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2126",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 5.56,
     "z": 0.07
    },
@@ -42976,7 +42980,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 5.56,
     "z": 0
    },
@@ -42993,6 +42997,45 @@
   },
   {
    "id": "el-2128",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 5.56,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2129",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 5.56,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2130",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -43011,7 +43054,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2129",
+   "id": "el-2131",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -43031,7 +43074,7 @@
    "solid": false
   },
   {
-   "id": "el-2130",
+   "id": "el-2132",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -43050,7 +43093,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2131",
+   "id": "el-2133",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43069,7 +43112,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2132",
+   "id": "el-2134",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43088,7 +43131,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2133",
+   "id": "el-2135",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43107,7 +43150,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2134",
+   "id": "el-2136",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -43127,50 +43170,11 @@
    "solid": false
   },
   {
-   "id": "el-2135",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 7.04,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2136",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 7.04,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2137",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 7.04,
     "z": 0.07
    },
@@ -43189,7 +43193,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 7.04,
     "z": 0
    },
@@ -43206,6 +43210,45 @@
   },
   {
    "id": "el-2139",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 7.04,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2140",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 7.04,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2141",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -43224,7 +43267,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2140",
+   "id": "el-2142",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -43244,7 +43287,7 @@
    "solid": false
   },
   {
-   "id": "el-2141",
+   "id": "el-2143",
    "type": "block",
    "name": "Desk cable rail",
    "position": {
@@ -43263,7 +43306,7 @@
    "color": "#d9dcde"
   },
   {
-   "id": "el-2142",
+   "id": "el-2144",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -43282,7 +43325,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2143",
+   "id": "el-2145",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -43301,7 +43344,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2144",
+   "id": "el-2146",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -43320,7 +43363,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2145",
+   "id": "el-2147",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43339,7 +43382,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2146",
+   "id": "el-2148",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43358,7 +43401,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2147",
+   "id": "el-2149",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43377,7 +43420,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2148",
+   "id": "el-2150",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -43397,50 +43440,11 @@
    "solid": false
   },
   {
-   "id": "el-2149",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 2.76,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2150",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 2.76,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2151",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 2.76,
     "z": 0.07
    },
@@ -43459,7 +43463,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 2.76,
     "z": 0
    },
@@ -43476,6 +43480,45 @@
   },
   {
    "id": "el-2153",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 2.76,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2154",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 2.76,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2155",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -43494,7 +43537,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2154",
+   "id": "el-2156",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -43514,7 +43557,7 @@
    "solid": false
   },
   {
-   "id": "el-2155",
+   "id": "el-2157",
    "type": "block",
    "name": "Library desk (black top)",
    "position": {
@@ -43533,7 +43576,7 @@
    "color": "#2a2d33"
   },
   {
-   "id": "el-2156",
+   "id": "el-2158",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43552,7 +43595,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2157",
+   "id": "el-2159",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43571,7 +43614,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2158",
+   "id": "el-2160",
    "type": "block",
    "name": "Library desk (wood edge)",
    "position": {
@@ -43590,7 +43633,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2159",
+   "id": "el-2161",
    "type": "block",
    "name": "Library desk (rail)",
    "position": {
@@ -43610,50 +43653,11 @@
    "solid": false
   },
   {
-   "id": "el-2160",
-   "type": "block",
-   "name": "Library desk leg",
-   "position": {
-    "x": 12.78,
-    "y": 4.24,
-    "z": 0.07
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.05,
-    "depth": 0.05,
-    "height": 0.62
-   },
-   "color": "#f1f1ee"
-  },
-  {
-   "id": "el-2161",
-   "type": "block",
-   "name": "Library desk castor",
-   "position": {
-    "x": 12.78,
-    "y": 4.24,
-    "z": 0
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.04,
-    "depth": 0.07,
-    "height": 0.07
-   },
-   "color": "#1b1c20",
-   "solid": false
-  },
-  {
    "id": "el-2162",
    "type": "block",
    "name": "Library desk leg",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 4.24,
     "z": 0.07
    },
@@ -43672,7 +43676,7 @@
    "type": "block",
    "name": "Library desk castor",
    "position": {
-    "x": 14.27,
+    "x": 12.78,
     "y": 4.24,
     "z": 0
    },
@@ -43689,6 +43693,45 @@
   },
   {
    "id": "el-2164",
+   "type": "block",
+   "name": "Library desk leg",
+   "position": {
+    "x": 14.27,
+    "y": 4.24,
+    "z": 0.07
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.05,
+    "depth": 0.05,
+    "height": 0.62
+   },
+   "color": "#f1f1ee"
+  },
+  {
+   "id": "el-2165",
+   "type": "block",
+   "name": "Library desk castor",
+   "position": {
+    "x": 14.27,
+    "y": 4.24,
+    "z": 0
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.04,
+    "depth": 0.07,
+    "height": 0.07
+   },
+   "color": "#1b1c20",
+   "solid": false
+  },
+  {
+   "id": "el-2166",
    "type": "block",
    "name": "Desk glass divider",
    "position": {
@@ -43707,7 +43750,7 @@
    "color": "#c3d6cf"
   },
   {
-   "id": "el-2165",
+   "id": "el-2167",
    "type": "block",
    "name": "Desk glass divider (base)",
    "position": {
@@ -43727,7 +43770,7 @@
    "solid": false
   },
   {
-   "id": "el-2166",
+   "id": "el-2168",
    "type": "block",
    "name": "Desk cable rail",
    "position": {
@@ -43746,7 +43789,7 @@
    "color": "#d9dcde"
   },
   {
-   "id": "el-2167",
+   "id": "el-2169",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -43765,7 +43808,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2168",
+   "id": "el-2170",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -43784,7 +43827,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2169",
+   "id": "el-2171",
    "type": "chair",
    "name": "Chair",
    "position": {
@@ -43803,7 +43846,7 @@
    "color": "#c08a4e"
   },
   {
-   "id": "el-2170",
+   "id": "el-2172",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43825,7 +43868,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2171",
+   "id": "el-2173",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43848,7 +43891,7 @@
    "tilt": -18.778
   },
   {
-   "id": "el-2172",
+   "id": "el-2174",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43871,7 +43914,7 @@
    "tilt": 19.3478
   },
   {
-   "id": "el-2173",
+   "id": "el-2175",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43893,7 +43936,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2174",
+   "id": "el-2176",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43915,7 +43958,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2175",
+   "id": "el-2177",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43938,7 +43981,7 @@
    "tilt": -19.7617
   },
   {
-   "id": "el-2176",
+   "id": "el-2178",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43961,7 +44004,7 @@
    "tilt": 19.9649
   },
   {
-   "id": "el-2177",
+   "id": "el-2179",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -43983,7 +44026,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2178",
+   "id": "el-2180",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44005,7 +44048,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2179",
+   "id": "el-2181",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44027,7 +44070,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2180",
+   "id": "el-2182",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44049,7 +44092,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2181",
+   "id": "el-2183",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44072,7 +44115,7 @@
    "tilt": -22.4582
   },
   {
-   "id": "el-2182",
+   "id": "el-2184",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44095,7 +44138,7 @@
    "tilt": 22.5824
   },
   {
-   "id": "el-2183",
+   "id": "el-2185",
    "type": "block",
    "name": "LED rope on the slalom tables (decor)",
    "position": {
@@ -44117,7 +44160,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2184",
+   "id": "el-2186",
    "type": "gate",
    "name": "START / FINISH doorway (D-W4)",
    "position": {
@@ -44139,7 +44182,7 @@
    "raised": true
   },
   {
-   "id": "el-2185",
+   "id": "el-2187",
    "type": "pole",
    "name": "Start-room LED pole (on a table)",
    "position": {
@@ -44160,7 +44203,7 @@
    "raised": true
   },
   {
-   "id": "el-2186",
+   "id": "el-2188",
    "type": "gate",
    "name": "Two-square stand, upper square",
    "position": {
@@ -44189,7 +44232,7 @@
    "raised": true
   },
   {
-   "id": "el-2187",
+   "id": "el-2189",
    "type": "gate",
    "name": "Two-square stand, lower square",
    "position": {
@@ -44217,7 +44260,7 @@
    "raised": true
   },
   {
-   "id": "el-2188",
+   "id": "el-2190",
    "type": "gate",
    "name": "Doorway onto bridge 2 (D-W5)",
    "position": {
@@ -44239,7 +44282,7 @@
    "raised": true
   },
   {
-   "id": "el-2189",
+   "id": "el-2191",
    "type": "gate",
    "name": "LED-rope frame (east end of bridge 2)",
    "position": {
@@ -44267,7 +44310,7 @@
    "raised": true
   },
   {
-   "id": "el-2190",
+   "id": "el-2192",
    "type": "hoop",
    "name": "Green ring on a tall tripod",
    "position": {
@@ -44291,7 +44334,7 @@
    "raised": true
   },
   {
-   "id": "el-2191",
+   "id": "el-2193",
    "type": "hexGate",
    "name": "Honeycomb cell A (upper, west)",
    "position": {
@@ -44319,7 +44362,7 @@
    "floating": true
   },
   {
-   "id": "el-2192",
+   "id": "el-2194",
    "type": "hexGate",
    "name": "Honeycomb cell B (half a cell lower)",
    "position": {
@@ -44347,7 +44390,7 @@
    "floating": true
   },
   {
-   "id": "el-2193",
+   "id": "el-2195",
    "type": "hexGate",
    "name": "Honeycomb cell C (upper, directly above the white cell)",
    "position": {
@@ -44375,7 +44418,7 @@
    "floating": true
   },
   {
-   "id": "el-2194",
+   "id": "el-2196",
    "type": "hexGate",
    "name": "Honeycomb cell D (lowest, bright white, under cell C)",
    "position": {
@@ -44398,7 +44441,7 @@
    "rim": true
   },
   {
-   "id": "el-2195",
+   "id": "el-2197",
    "type": "pole",
    "name": "Slalom pole 1",
    "position": {
@@ -44423,7 +44466,7 @@
    "raised": true
   },
   {
-   "id": "el-2196",
+   "id": "el-2198",
    "type": "pole",
    "name": "Slalom pole 2",
    "position": {
@@ -44448,7 +44491,7 @@
    "raised": true
   },
   {
-   "id": "el-2197",
+   "id": "el-2199",
    "type": "pole",
    "name": "Slalom pole 3",
    "position": {
@@ -44473,7 +44516,7 @@
    "raised": true
   },
   {
-   "id": "el-2198",
+   "id": "el-2200",
    "type": "pole",
    "name": "Slalom pole 4",
    "position": {
@@ -44498,7 +44541,7 @@
    "raised": true
   },
   {
-   "id": "el-2199",
+   "id": "el-2201",
    "type": "pole",
    "name": "Slalom pole 5",
    "position": {
@@ -44523,7 +44566,7 @@
    "raised": true
   },
   {
-   "id": "el-2200",
+   "id": "el-2202",
    "type": "doubleStack",
    "name": "Two-high LED box gate",
    "position": {
@@ -44547,7 +44590,7 @@
    "raised": true
   },
   {
-   "id": "el-2201",
+   "id": "el-2203",
    "type": "gate",
    "name": "Ring-room doorway (D-W1, blue LED)",
    "position": {
@@ -44572,7 +44615,7 @@
    "raised": true
   },
   {
-   "id": "el-2202",
+   "id": "el-2204",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44594,7 +44637,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2203",
+   "id": "el-2205",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44616,7 +44659,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2204",
+   "id": "el-2206",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44639,7 +44682,7 @@
    "tilt": 67.5
   },
   {
-   "id": "el-2205",
+   "id": "el-2207",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44662,7 +44705,7 @@
    "tilt": 58.5
   },
   {
-   "id": "el-2206",
+   "id": "el-2208",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44685,7 +44728,7 @@
    "tilt": 49.5
   },
   {
-   "id": "el-2207",
+   "id": "el-2209",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44708,7 +44751,7 @@
    "tilt": 40.5
   },
   {
-   "id": "el-2208",
+   "id": "el-2210",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44731,7 +44774,7 @@
    "tilt": 31.5
   },
   {
-   "id": "el-2209",
+   "id": "el-2211",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44754,7 +44797,7 @@
    "tilt": 22.5
   },
   {
-   "id": "el-2210",
+   "id": "el-2212",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44777,7 +44820,7 @@
    "tilt": 13.5
   },
   {
-   "id": "el-2211",
+   "id": "el-2213",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44800,7 +44843,7 @@
    "tilt": 4.5
   },
   {
-   "id": "el-2212",
+   "id": "el-2214",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44823,7 +44866,7 @@
    "tilt": -4.5
   },
   {
-   "id": "el-2213",
+   "id": "el-2215",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44846,7 +44889,7 @@
    "tilt": -13.5
   },
   {
-   "id": "el-2214",
+   "id": "el-2216",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44869,7 +44912,7 @@
    "tilt": -22.5
   },
   {
-   "id": "el-2215",
+   "id": "el-2217",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44892,7 +44935,7 @@
    "tilt": -31.5
   },
   {
-   "id": "el-2216",
+   "id": "el-2218",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44915,7 +44958,7 @@
    "tilt": -40.5
   },
   {
-   "id": "el-2217",
+   "id": "el-2219",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44938,7 +44981,7 @@
    "tilt": -49.5
   },
   {
-   "id": "el-2218",
+   "id": "el-2220",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44961,7 +45004,7 @@
    "tilt": -58.5
   },
   {
-   "id": "el-2219",
+   "id": "el-2221",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44984,7 +45027,7 @@
    "tilt": -67.5
   },
   {
-   "id": "el-2220",
+   "id": "el-2222",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -44999,50 +45042,6 @@
     "width": 0.026,
     "depth": 0.026,
     "height": 0.0844
-   },
-   "color": "#4a30ff",
-   "solid": false,
-   "emissive": "#4a30ff",
-   "glow": 2.2
-  },
-  {
-   "id": "el-2221",
-   "type": "block",
-   "name": "Ring room: blue edge of a ring",
-   "position": {
-    "x": 3.0504,
-    "y": 4,
-    "z": 5
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.026,
-    "depth": 0.026,
-    "height": 0.0865
-   },
-   "color": "#4a30ff",
-   "solid": false,
-   "emissive": "#4a30ff",
-   "glow": 2.2
-  },
-  {
-   "id": "el-2222",
-   "type": "block",
-   "name": "Ring room: blue edge of a ring",
-   "position": {
-    "x": 3.0504,
-    "y": 4,
-    "z": 4.9135
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.026,
-    "depth": 0.026,
-    "height": 0.0865
    },
    "color": "#4a30ff",
    "solid": false,
@@ -45054,6 +45053,50 @@
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
+    "x": 3.0504,
+    "y": 4,
+    "z": 5
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.026,
+    "depth": 0.026,
+    "height": 0.0865
+   },
+   "color": "#4a30ff",
+   "solid": false,
+   "emissive": "#4a30ff",
+   "glow": 2.2
+  },
+  {
+   "id": "el-2224",
+   "type": "block",
+   "name": "Ring room: blue edge of a ring",
+   "position": {
+    "x": 3.0504,
+    "y": 4,
+    "z": 4.9135
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.026,
+    "depth": 0.026,
+    "height": 0.0865
+   },
+   "color": "#4a30ff",
+   "solid": false,
+   "emissive": "#4a30ff",
+   "glow": 2.2
+  },
+  {
+   "id": "el-2225",
+   "type": "block",
+   "name": "Ring room: blue edge of a ring",
+   "position": {
     "x": 3.0639,
     "y": 4,
     "z": 4.8291
@@ -45072,7 +45115,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2224",
+   "id": "el-2226",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45095,7 +45138,7 @@
    "tilt": -67.5
   },
   {
-   "id": "el-2225",
+   "id": "el-2227",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45118,7 +45161,7 @@
    "tilt": -58.5
   },
   {
-   "id": "el-2226",
+   "id": "el-2228",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45141,7 +45184,7 @@
    "tilt": -49.5
   },
   {
-   "id": "el-2227",
+   "id": "el-2229",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45164,7 +45207,7 @@
    "tilt": -40.5
   },
   {
-   "id": "el-2228",
+   "id": "el-2230",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45187,7 +45230,7 @@
    "tilt": -31.5
   },
   {
-   "id": "el-2229",
+   "id": "el-2231",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45210,7 +45253,7 @@
    "tilt": -22.5
   },
   {
-   "id": "el-2230",
+   "id": "el-2232",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45233,7 +45276,7 @@
    "tilt": -13.5
   },
   {
-   "id": "el-2231",
+   "id": "el-2233",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45256,7 +45299,7 @@
    "tilt": -4.5
   },
   {
-   "id": "el-2232",
+   "id": "el-2234",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45279,7 +45322,7 @@
    "tilt": 4.5
   },
   {
-   "id": "el-2233",
+   "id": "el-2235",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45302,7 +45345,7 @@
    "tilt": 13.5
   },
   {
-   "id": "el-2234",
+   "id": "el-2236",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45325,7 +45368,7 @@
    "tilt": 22.5
   },
   {
-   "id": "el-2235",
+   "id": "el-2237",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45348,7 +45391,7 @@
    "tilt": 31.5
   },
   {
-   "id": "el-2236",
+   "id": "el-2238",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45371,7 +45414,7 @@
    "tilt": 40.5
   },
   {
-   "id": "el-2237",
+   "id": "el-2239",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45394,7 +45437,7 @@
    "tilt": 49.5
   },
   {
-   "id": "el-2238",
+   "id": "el-2240",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45417,7 +45460,7 @@
    "tilt": 58.5
   },
   {
-   "id": "el-2239",
+   "id": "el-2241",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45440,7 +45483,7 @@
    "tilt": 67.5
   },
   {
-   "id": "el-2240",
+   "id": "el-2242",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45462,7 +45505,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2241",
+   "id": "el-2243",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45484,7 +45527,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2242",
+   "id": "el-2244",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45506,7 +45549,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2243",
+   "id": "el-2245",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45528,7 +45571,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2244",
+   "id": "el-2246",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45551,7 +45594,7 @@
    "tilt": 67.5
   },
   {
-   "id": "el-2245",
+   "id": "el-2247",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45574,7 +45617,7 @@
    "tilt": 58.5
   },
   {
-   "id": "el-2246",
+   "id": "el-2248",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45597,7 +45640,7 @@
    "tilt": 49.5
   },
   {
-   "id": "el-2247",
+   "id": "el-2249",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45620,7 +45663,7 @@
    "tilt": 40.5
   },
   {
-   "id": "el-2248",
+   "id": "el-2250",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45643,7 +45686,7 @@
    "tilt": 31.5
   },
   {
-   "id": "el-2249",
+   "id": "el-2251",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45666,7 +45709,7 @@
    "tilt": 22.5
   },
   {
-   "id": "el-2250",
+   "id": "el-2252",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45689,7 +45732,7 @@
    "tilt": 13.5
   },
   {
-   "id": "el-2251",
+   "id": "el-2253",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45712,7 +45755,7 @@
    "tilt": 4.5
   },
   {
-   "id": "el-2252",
+   "id": "el-2254",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45735,7 +45778,7 @@
    "tilt": -4.5
   },
   {
-   "id": "el-2253",
+   "id": "el-2255",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45758,7 +45801,7 @@
    "tilt": -13.5
   },
   {
-   "id": "el-2254",
+   "id": "el-2256",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45781,7 +45824,7 @@
    "tilt": -22.5
   },
   {
-   "id": "el-2255",
+   "id": "el-2257",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45804,7 +45847,7 @@
    "tilt": -31.5
   },
   {
-   "id": "el-2256",
+   "id": "el-2258",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45827,7 +45870,7 @@
    "tilt": -40.5
   },
   {
-   "id": "el-2257",
+   "id": "el-2259",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45850,7 +45893,7 @@
    "tilt": -49.5
   },
   {
-   "id": "el-2258",
+   "id": "el-2260",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45873,7 +45916,7 @@
    "tilt": -58.5
   },
   {
-   "id": "el-2259",
+   "id": "el-2261",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45896,7 +45939,7 @@
    "tilt": -67.5
   },
   {
-   "id": "el-2260",
+   "id": "el-2262",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -45911,50 +45954,6 @@
     "width": 0.026,
     "depth": 0.026,
     "height": 0.0844
-   },
-   "color": "#2048ff",
-   "solid": false,
-   "emissive": "#2048ff",
-   "glow": 2.2
-  },
-  {
-   "id": "el-2261",
-   "type": "block",
-   "name": "Ring room: blue edge of a ring",
-   "position": {
-    "x": 3.1878,
-    "y": 6.6992,
-    "z": 5
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.026,
-    "depth": 0.026,
-    "height": 0.0865
-   },
-   "color": "#2048ff",
-   "solid": false,
-   "emissive": "#2048ff",
-   "glow": 2.2
-  },
-  {
-   "id": "el-2262",
-   "type": "block",
-   "name": "Ring room: blue edge of a ring",
-   "position": {
-    "x": 3.1878,
-    "y": 6.6992,
-    "z": 4.9135
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.026,
-    "depth": 0.026,
-    "height": 0.0865
    },
    "color": "#2048ff",
    "solid": false,
@@ -45966,6 +45965,50 @@
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
+    "x": 3.1878,
+    "y": 6.6992,
+    "z": 5
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.026,
+    "depth": 0.026,
+    "height": 0.0865
+   },
+   "color": "#2048ff",
+   "solid": false,
+   "emissive": "#2048ff",
+   "glow": 2.2
+  },
+  {
+   "id": "el-2264",
+   "type": "block",
+   "name": "Ring room: blue edge of a ring",
+   "position": {
+    "x": 3.1878,
+    "y": 6.6992,
+    "z": 4.9135
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.026,
+    "depth": 0.026,
+    "height": 0.0865
+   },
+   "color": "#2048ff",
+   "solid": false,
+   "emissive": "#2048ff",
+   "glow": 2.2
+  },
+  {
+   "id": "el-2265",
+   "type": "block",
+   "name": "Ring room: blue edge of a ring",
+   "position": {
     "x": 3.2004,
     "y": 6.6942,
     "z": 4.8291
@@ -45984,7 +46027,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2264",
+   "id": "el-2266",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46007,7 +46050,7 @@
    "tilt": -67.5
   },
   {
-   "id": "el-2265",
+   "id": "el-2267",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46030,7 +46073,7 @@
    "tilt": -58.5
   },
   {
-   "id": "el-2266",
+   "id": "el-2268",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46053,7 +46096,7 @@
    "tilt": -49.5
   },
   {
-   "id": "el-2267",
+   "id": "el-2269",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46076,7 +46119,7 @@
    "tilt": -40.5
   },
   {
-   "id": "el-2268",
+   "id": "el-2270",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46099,7 +46142,7 @@
    "tilt": -31.5
   },
   {
-   "id": "el-2269",
+   "id": "el-2271",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46122,7 +46165,7 @@
    "tilt": -22.5
   },
   {
-   "id": "el-2270",
+   "id": "el-2272",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46145,7 +46188,7 @@
    "tilt": -13.5
   },
   {
-   "id": "el-2271",
+   "id": "el-2273",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46168,7 +46211,7 @@
    "tilt": -4.5
   },
   {
-   "id": "el-2272",
+   "id": "el-2274",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46191,7 +46234,7 @@
    "tilt": 4.5
   },
   {
-   "id": "el-2273",
+   "id": "el-2275",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46214,7 +46257,7 @@
    "tilt": 13.5
   },
   {
-   "id": "el-2274",
+   "id": "el-2276",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46237,7 +46280,7 @@
    "tilt": 22.5
   },
   {
-   "id": "el-2275",
+   "id": "el-2277",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46260,7 +46303,7 @@
    "tilt": 31.5
   },
   {
-   "id": "el-2276",
+   "id": "el-2278",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46283,7 +46326,7 @@
    "tilt": 40.5
   },
   {
-   "id": "el-2277",
+   "id": "el-2279",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46306,7 +46349,7 @@
    "tilt": 49.5
   },
   {
-   "id": "el-2278",
+   "id": "el-2280",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46329,7 +46372,7 @@
    "tilt": 58.5
   },
   {
-   "id": "el-2279",
+   "id": "el-2281",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46352,7 +46395,7 @@
    "tilt": 67.5
   },
   {
-   "id": "el-2280",
+   "id": "el-2282",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46374,7 +46417,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2281",
+   "id": "el-2283",
    "type": "block",
    "name": "Ring room: blue edge of a ring",
    "position": {
@@ -46396,7 +46439,7 @@
    "glow": 2.2
   },
   {
-   "id": "el-2282",
+   "id": "el-2284",
    "type": "hoop",
    "name": "Ring room, ring 1",
    "position": {
@@ -46419,7 +46462,7 @@
    "raised": true
   },
   {
-   "id": "el-2283",
+   "id": "el-2285",
    "type": "hoop",
    "name": "Ring room, ring 2",
    "position": {
@@ -46442,7 +46485,7 @@
    "raised": true
   },
   {
-   "id": "el-2284",
+   "id": "el-2286",
    "type": "gate",
    "name": "LED doorway out of the ring room (D-W2)",
    "position": {
@@ -46467,7 +46510,7 @@
    "raised": true
   },
   {
-   "id": "el-2285",
+   "id": "el-2287",
    "type": "gate",
    "name": "Red-LED doorway into the east room (D-E2)",
    "position": {
@@ -46492,7 +46535,7 @@
    "raised": true
   },
   {
-   "id": "el-2286",
+   "id": "el-2288",
    "type": "pole",
    "name": "LED pole in the east room",
    "position": {
@@ -46518,7 +46561,7 @@
    "raised": true
   },
   {
-   "id": "el-2287",
+   "id": "el-2289",
    "type": "gate",
    "name": "Red-LED doorway back out (D-E3)",
    "position": {
@@ -46543,7 +46586,7 @@
    "raised": true
   },
   {
-   "id": "el-2288",
+   "id": "el-2290",
    "type": "gate",
    "name": "Pink-LED doorway, hexagon behind it (D-W3)",
    "position": {
@@ -46572,7 +46615,7 @@
    "raised": true
   },
   {
-   "id": "el-2289",
+   "id": "el-2291",
    "type": "hexGate",
    "name": "Hexagon at the mouth of the bookshelf aisle",
    "position": {
@@ -46596,7 +46639,7 @@
    "raised": true
   },
   {
-   "id": "el-2290",
+   "id": "el-2292",
    "type": "hoop",
    "name": "Ring at the aisle-end window",
    "position": {
@@ -46620,7 +46663,7 @@
    "raised": true
   },
   {
-   "id": "el-2291",
+   "id": "el-2293",
    "type": "hoop",
    "name": "Floor ring at the end of the window corridor",
    "position": {
@@ -46643,7 +46686,7 @@
    "raised": true
   },
   {
-   "id": "el-2292",
+   "id": "el-2294",
    "type": "gate",
    "name": "Doorway at the foot of the west stair",
    "position": {
@@ -46664,7 +46707,7 @@
    "unbuilt": true
   },
   {
-   "id": "el-2293",
+   "id": "el-2295",
    "type": "hoop",
    "name": "White LED floor arch",
    "position": {
@@ -46688,7 +46731,7 @@
    "rim": true
   },
   {
-   "id": "el-2294",
+   "id": "el-2296",
    "type": "block",
    "name": "LED ring on the floor round the arch (decor)",
    "position": {
@@ -46710,7 +46753,7 @@
    "solid": false
   },
   {
-   "id": "el-2295",
+   "id": "el-2297",
    "type": "hexGate",
    "name": "White/cyan hexagon on a low tripod (east of the tree)",
    "position": {
@@ -46733,7 +46776,7 @@
    "rim": true
   },
   {
-   "id": "el-2296",
+   "id": "el-2298",
    "type": "hexGate",
    "name": "Pink/red hexagon on a tall pole (west of the tree)",
    "position": {
@@ -46760,7 +46803,7 @@
    "rim": true
   },
   {
-   "id": "el-2297",
+   "id": "el-2299",
    "type": "block",
    "name": "Stair LED outline (decor)",
    "position": {
@@ -46782,7 +46825,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2298",
+   "id": "el-2300",
    "type": "block",
    "name": "Stair LED outline (decor)",
    "position": {
@@ -46804,7 +46847,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2299",
+   "id": "el-2301",
    "type": "block",
    "name": "Stair LED outline (decor)",
    "position": {
@@ -46826,7 +46869,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2300",
+   "id": "el-2302",
    "type": "block",
    "name": "Stair LED strip (decor)",
    "position": {
@@ -46849,7 +46892,7 @@
    "tilt": 31.1225
   },
   {
-   "id": "el-2301",
+   "id": "el-2303",
    "type": "block",
    "name": "Stair LED strip (decor)",
    "position": {
@@ -46872,7 +46915,7 @@
    "tilt": 31.1225
   },
   {
-   "id": "el-2302",
+   "id": "el-2304",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -46894,7 +46937,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2303",
+   "id": "el-2305",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -46916,7 +46959,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2304",
+   "id": "el-2306",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -46938,7 +46981,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2305",
+   "id": "el-2307",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -46960,7 +47003,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2306",
+   "id": "el-2308",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -46982,7 +47025,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2307",
+   "id": "el-2309",
    "type": "block",
    "name": "Floor LED arrow (decor)",
    "position": {
@@ -47004,7 +47047,7 @@
    "glow": 2.4
   },
   {
-   "id": "el-2308",
+   "id": "el-2310",
    "type": "gate",
    "name": "Yellow LED square at the east stair head",
    "position": {
@@ -47028,7 +47071,7 @@
    "raised": true
   },
   {
-   "id": "el-2309",
+   "id": "el-2311",
    "type": "gate",
    "name": "Doorway onto bridge 1 (D-E4)",
    "position": {
@@ -47050,7 +47093,7 @@
    "raised": true
   },
   {
-   "id": "el-2310",
+   "id": "el-2312",
    "type": "block",
    "name": "Seated pilot (legs)",
    "position": {
@@ -47070,68 +47113,68 @@
    "solid": false
   },
   {
-   "id": "el-2311",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 6.8,
-    "y": 17.66,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-2312",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 6.6,
-    "y": 17.66,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
    "id": "el-2313",
    "type": "block",
-   "name": "Seated pilot (shoe)",
+   "name": "Seated pilot (shin)",
    "position": {
     "x": 6.8,
-    "y": 17.6,
+    "y": 17.66,
     "z": 3.8
    },
    "yaw": 0,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.11,
-    "depth": 0.24,
-    "height": 0.08
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
    },
-   "color": "#202226",
+   "color": "#3a3f4a",
    "solid": false
   },
   {
    "id": "el-2314",
    "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.6,
+    "y": 17.66,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-2315",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.8,
+    "y": 17.6,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-2316",
+   "type": "block",
    "name": "Seated pilot (shoe)",
    "position": {
     "x": 6.6,
@@ -47150,7 +47193,7 @@
    "solid": false
   },
   {
-   "id": "el-2315",
+   "id": "el-2317",
    "type": "block",
    "name": "Seated pilot (body)",
    "position": {
@@ -47170,7 +47213,7 @@
    "solid": false
   },
   {
-   "id": "el-2316",
+   "id": "el-2318",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -47190,7 +47233,7 @@
    "solid": false
   },
   {
-   "id": "el-2317",
+   "id": "el-2319",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -47210,7 +47253,7 @@
    "solid": false
   },
   {
-   "id": "el-2318",
+   "id": "el-2320",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -47230,7 +47273,7 @@
    "solid": false
   },
   {
-   "id": "el-2319",
+   "id": "el-2321",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -47250,7 +47293,7 @@
    "solid": false
   },
   {
-   "id": "el-2320",
+   "id": "el-2322",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -47270,7 +47313,7 @@
    "solid": false
   },
   {
-   "id": "el-2321",
+   "id": "el-2323",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -47290,7 +47333,7 @@
    "solid": false
   },
   {
-   "id": "el-2322",
+   "id": "el-2324",
    "type": "block",
    "name": "Seated pilot (radio)",
    "position": {
@@ -47310,7 +47353,7 @@
    "solid": false
   },
   {
-   "id": "el-2323",
+   "id": "el-2325",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -47330,7 +47373,7 @@
    "solid": false
   },
   {
-   "id": "el-2324",
+   "id": "el-2326",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -47350,7 +47393,7 @@
    "solid": false
   },
   {
-   "id": "el-2325",
+   "id": "el-2327",
    "type": "block",
    "name": "Seated pilot (neck)",
    "position": {
@@ -47370,7 +47413,7 @@
    "solid": false
   },
   {
-   "id": "el-2326",
+   "id": "el-2328",
    "type": "block",
    "name": "Seated pilot (head)",
    "position": {
@@ -47390,7 +47433,7 @@
    "solid": false
   },
   {
-   "id": "el-2327",
+   "id": "el-2329",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -47410,7 +47453,7 @@
    "solid": false
   },
   {
-   "id": "el-2328",
+   "id": "el-2330",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -47430,7 +47473,7 @@
    "solid": false
   },
   {
-   "id": "el-2329",
+   "id": "el-2331",
    "type": "block",
    "name": "Seated pilot (goggles strap)",
    "position": {
@@ -47450,7 +47493,7 @@
    "solid": false
   },
   {
-   "id": "el-2330",
+   "id": "el-2332",
    "type": "block",
    "name": "Seated pilot (goggles)",
    "position": {
@@ -47470,7 +47513,7 @@
    "solid": false
   },
   {
-   "id": "el-2331",
+   "id": "el-2333",
    "type": "block",
    "name": "Seated pilot (goggles antenna)",
    "position": {
@@ -47490,7 +47533,7 @@
    "solid": false
   },
   {
-   "id": "el-2332",
+   "id": "el-2334",
    "type": "block",
    "name": "Seated pilot (goggles led)",
    "position": {
@@ -47512,7 +47555,7 @@
    "solid": false
   },
   {
-   "id": "el-2333",
+   "id": "el-2335",
    "type": "block",
    "name": "Seated pilot (legs)",
    "position": {
@@ -47532,68 +47575,68 @@
    "solid": false
   },
   {
-   "id": "el-2334",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 7.4,
-    "y": 17.91,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-2335",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 7.2,
-    "y": 17.91,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
    "id": "el-2336",
    "type": "block",
-   "name": "Seated pilot (shoe)",
+   "name": "Seated pilot (shin)",
    "position": {
     "x": 7.4,
-    "y": 17.85,
+    "y": 17.91,
     "z": 3.8
    },
    "yaw": 0,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.11,
-    "depth": 0.24,
-    "height": 0.08
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
    },
-   "color": "#202226",
+   "color": "#3a3f4a",
    "solid": false
   },
   {
    "id": "el-2337",
    "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 7.2,
+    "y": 17.91,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-2338",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 7.4,
+    "y": 17.85,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-2339",
+   "type": "block",
    "name": "Seated pilot (shoe)",
    "position": {
     "x": 7.2,
@@ -47612,7 +47655,7 @@
    "solid": false
   },
   {
-   "id": "el-2338",
+   "id": "el-2340",
    "type": "block",
    "name": "Seated pilot (body)",
    "position": {
@@ -47632,7 +47675,7 @@
    "solid": false
   },
   {
-   "id": "el-2339",
+   "id": "el-2341",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -47652,7 +47695,7 @@
    "solid": false
   },
   {
-   "id": "el-2340",
+   "id": "el-2342",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -47672,7 +47715,7 @@
    "solid": false
   },
   {
-   "id": "el-2341",
+   "id": "el-2343",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -47692,7 +47735,7 @@
    "solid": false
   },
   {
-   "id": "el-2342",
+   "id": "el-2344",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -47712,7 +47755,7 @@
    "solid": false
   },
   {
-   "id": "el-2343",
+   "id": "el-2345",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -47732,7 +47775,7 @@
    "solid": false
   },
   {
-   "id": "el-2344",
+   "id": "el-2346",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -47752,7 +47795,7 @@
    "solid": false
   },
   {
-   "id": "el-2345",
+   "id": "el-2347",
    "type": "block",
    "name": "Seated pilot (radio)",
    "position": {
@@ -47772,7 +47815,7 @@
    "solid": false
   },
   {
-   "id": "el-2346",
+   "id": "el-2348",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -47792,7 +47835,7 @@
    "solid": false
   },
   {
-   "id": "el-2347",
+   "id": "el-2349",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -47812,7 +47855,7 @@
    "solid": false
   },
   {
-   "id": "el-2348",
+   "id": "el-2350",
    "type": "block",
    "name": "Seated pilot (neck)",
    "position": {
@@ -47832,7 +47875,7 @@
    "solid": false
   },
   {
-   "id": "el-2349",
+   "id": "el-2351",
    "type": "block",
    "name": "Seated pilot (head)",
    "position": {
@@ -47852,7 +47895,7 @@
    "solid": false
   },
   {
-   "id": "el-2350",
+   "id": "el-2352",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -47872,7 +47915,7 @@
    "solid": false
   },
   {
-   "id": "el-2351",
+   "id": "el-2353",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -47892,7 +47935,7 @@
    "solid": false
   },
   {
-   "id": "el-2352",
+   "id": "el-2354",
    "type": "block",
    "name": "Seated pilot (goggles strap)",
    "position": {
@@ -47912,7 +47955,7 @@
    "solid": false
   },
   {
-   "id": "el-2353",
+   "id": "el-2355",
    "type": "block",
    "name": "Seated pilot (goggles)",
    "position": {
@@ -47932,7 +47975,7 @@
    "solid": false
   },
   {
-   "id": "el-2354",
+   "id": "el-2356",
    "type": "block",
    "name": "Seated pilot (goggles antenna)",
    "position": {
@@ -47952,7 +47995,7 @@
    "solid": false
   },
   {
-   "id": "el-2355",
+   "id": "el-2357",
    "type": "block",
    "name": "Seated pilot (goggles led)",
    "position": {
@@ -47974,7 +48017,7 @@
    "solid": false
   },
   {
-   "id": "el-2356",
+   "id": "el-2358",
    "type": "block",
    "name": "Seated pilot (legs)",
    "position": {
@@ -47994,68 +48037,68 @@
    "solid": false
   },
   {
-   "id": "el-2357",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 6.6,
-    "y": 16.29,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
-   "id": "el-2358",
-   "type": "block",
-   "name": "Seated pilot (shin)",
-   "position": {
-    "x": 6.8,
-    "y": 16.29,
-    "z": 3.8
-   },
-   "yaw": 0,
-   "pitch": 0,
-   "yawOverridden": true,
-   "dims": {
-    "width": 0.12,
-    "depth": 0.12,
-    "height": 0.425
-   },
-   "color": "#3a3f4a",
-   "solid": false
-  },
-  {
    "id": "el-2359",
    "type": "block",
-   "name": "Seated pilot (shoe)",
+   "name": "Seated pilot (shin)",
    "position": {
     "x": 6.6,
-    "y": 16.35,
+    "y": 16.29,
     "z": 3.8
    },
    "yaw": 0,
    "pitch": 0,
    "yawOverridden": true,
    "dims": {
-    "width": 0.11,
-    "depth": 0.24,
-    "height": 0.08
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
    },
-   "color": "#202226",
+   "color": "#3a3f4a",
    "solid": false
   },
   {
    "id": "el-2360",
    "type": "block",
+   "name": "Seated pilot (shin)",
+   "position": {
+    "x": 6.8,
+    "y": 16.29,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.12,
+    "depth": 0.12,
+    "height": 0.425
+   },
+   "color": "#3a3f4a",
+   "solid": false
+  },
+  {
+   "id": "el-2361",
+   "type": "block",
+   "name": "Seated pilot (shoe)",
+   "position": {
+    "x": 6.6,
+    "y": 16.35,
+    "z": 3.8
+   },
+   "yaw": 0,
+   "pitch": 0,
+   "yawOverridden": true,
+   "dims": {
+    "width": 0.11,
+    "depth": 0.24,
+    "height": 0.08
+   },
+   "color": "#202226",
+   "solid": false
+  },
+  {
+   "id": "el-2362",
+   "type": "block",
    "name": "Seated pilot (shoe)",
    "position": {
     "x": 6.8,
@@ -48074,7 +48117,7 @@
    "solid": false
   },
   {
-   "id": "el-2361",
+   "id": "el-2363",
    "type": "block",
    "name": "Seated pilot (body)",
    "position": {
@@ -48094,7 +48137,7 @@
    "solid": false
   },
   {
-   "id": "el-2362",
+   "id": "el-2364",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -48114,7 +48157,7 @@
    "solid": false
   },
   {
-   "id": "el-2363",
+   "id": "el-2365",
    "type": "block",
    "name": "Seated pilot (arm)",
    "position": {
@@ -48134,7 +48177,7 @@
    "solid": false
   },
   {
-   "id": "el-2364",
+   "id": "el-2366",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -48154,7 +48197,7 @@
    "solid": false
   },
   {
-   "id": "el-2365",
+   "id": "el-2367",
    "type": "block",
    "name": "Seated pilot (forearm)",
    "position": {
@@ -48174,7 +48217,7 @@
    "solid": false
   },
   {
-   "id": "el-2366",
+   "id": "el-2368",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -48194,7 +48237,7 @@
    "solid": false
   },
   {
-   "id": "el-2367",
+   "id": "el-2369",
    "type": "block",
    "name": "Seated pilot (hand)",
    "position": {
@@ -48214,7 +48257,7 @@
    "solid": false
   },
   {
-   "id": "el-2368",
+   "id": "el-2370",
    "type": "block",
    "name": "Seated pilot (radio)",
    "position": {
@@ -48234,7 +48277,7 @@
    "solid": false
   },
   {
-   "id": "el-2369",
+   "id": "el-2371",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -48254,7 +48297,7 @@
    "solid": false
   },
   {
-   "id": "el-2370",
+   "id": "el-2372",
    "type": "block",
    "name": "Seated pilot (radio antenna)",
    "position": {
@@ -48274,7 +48317,7 @@
    "solid": false
   },
   {
-   "id": "el-2371",
+   "id": "el-2373",
    "type": "block",
    "name": "Seated pilot (neck)",
    "position": {
@@ -48294,7 +48337,7 @@
    "solid": false
   },
   {
-   "id": "el-2372",
+   "id": "el-2374",
    "type": "block",
    "name": "Seated pilot (head)",
    "position": {
@@ -48314,7 +48357,7 @@
    "solid": false
   },
   {
-   "id": "el-2373",
+   "id": "el-2375",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -48334,7 +48377,7 @@
    "solid": false
   },
   {
-   "id": "el-2374",
+   "id": "el-2376",
    "type": "block",
    "name": "Seated pilot (hair)",
    "position": {
@@ -48354,7 +48397,7 @@
    "solid": false
   },
   {
-   "id": "el-2375",
+   "id": "el-2377",
    "type": "block",
    "name": "Seated pilot (goggles strap)",
    "position": {
@@ -48374,7 +48417,7 @@
    "solid": false
   },
   {
-   "id": "el-2376",
+   "id": "el-2378",
    "type": "block",
    "name": "Seated pilot (goggles)",
    "position": {
@@ -48394,7 +48437,7 @@
    "solid": false
   },
   {
-   "id": "el-2377",
+   "id": "el-2379",
    "type": "block",
    "name": "Seated pilot (goggles antenna)",
    "position": {
@@ -48414,7 +48457,7 @@
    "solid": false
   },
   {
-   "id": "el-2378",
+   "id": "el-2380",
    "type": "block",
    "name": "Seated pilot (goggles led)",
    "position": {
@@ -48439,24 +48482,6 @@
  "sequence": [
   {
    "id": "sq-1",
-   "elementId": "el-2184",
-   "apertureIndex": 0,
-   "entry": 1,
-   "passSide": null,
-   "clearance": null,
-   "overridden": true
-  },
-  {
-   "id": "sq-2",
-   "elementId": "el-2185",
-   "apertureIndex": null,
-   "entry": null,
-   "passSide": "left",
-   "clearance": 0.6,
-   "overridden": true
-  },
-  {
-   "id": "sq-3",
    "elementId": "el-2186",
    "apertureIndex": 0,
    "entry": 1,
@@ -48465,16 +48490,16 @@
    "overridden": true
   },
   {
-   "id": "sq-4",
+   "id": "sq-2",
    "elementId": "el-2187",
-   "apertureIndex": 0,
-   "entry": 1,
-   "passSide": null,
-   "clearance": null,
+   "apertureIndex": null,
+   "entry": null,
+   "passSide": "left",
+   "clearance": 0.6,
    "overridden": true
   },
   {
-   "id": "sq-5",
+   "id": "sq-3",
    "elementId": "el-2188",
    "apertureIndex": 0,
    "entry": 1,
@@ -48483,7 +48508,7 @@
    "overridden": true
   },
   {
-   "id": "sq-6",
+   "id": "sq-4",
    "elementId": "el-2189",
    "apertureIndex": 0,
    "entry": 1,
@@ -48492,7 +48517,7 @@
    "overridden": true
   },
   {
-   "id": "sq-7",
+   "id": "sq-5",
    "elementId": "el-2190",
    "apertureIndex": 0,
    "entry": 1,
@@ -48501,7 +48526,7 @@
    "overridden": true
   },
   {
-   "id": "sq-8",
+   "id": "sq-6",
    "elementId": "el-2191",
    "apertureIndex": 0,
    "entry": 1,
@@ -48510,16 +48535,16 @@
    "overridden": true
   },
   {
-   "id": "sq-9",
+   "id": "sq-7",
    "elementId": "el-2192",
    "apertureIndex": 0,
-   "entry": -1,
+   "entry": 1,
    "passSide": null,
    "clearance": null,
    "overridden": true
   },
   {
-   "id": "sq-10",
+   "id": "sq-8",
    "elementId": "el-2193",
    "apertureIndex": 0,
    "entry": 1,
@@ -48528,7 +48553,7 @@
    "overridden": true
   },
   {
-   "id": "sq-11",
+   "id": "sq-9",
    "elementId": "el-2194",
    "apertureIndex": 0,
    "entry": -1,
@@ -48537,25 +48562,25 @@
    "overridden": true
   },
   {
-   "id": "sq-12",
+   "id": "sq-10",
    "elementId": "el-2195",
-   "apertureIndex": null,
-   "entry": null,
-   "passSide": "left",
-   "clearance": 0.6,
+   "apertureIndex": 0,
+   "entry": 1,
+   "passSide": null,
+   "clearance": null,
    "overridden": true
   },
   {
-   "id": "sq-13",
+   "id": "sq-11",
    "elementId": "el-2196",
-   "apertureIndex": null,
-   "entry": null,
-   "passSide": "right",
-   "clearance": 0.6,
+   "apertureIndex": 0,
+   "entry": -1,
+   "passSide": null,
+   "clearance": null,
    "overridden": true
   },
   {
-   "id": "sq-14",
+   "id": "sq-12",
    "elementId": "el-2197",
    "apertureIndex": null,
    "entry": null,
@@ -48564,8 +48589,26 @@
    "overridden": true
   },
   {
-   "id": "sq-15",
+   "id": "sq-13",
    "elementId": "el-2198",
+   "apertureIndex": null,
+   "entry": null,
+   "passSide": "right",
+   "clearance": 0.6,
+   "overridden": true
+  },
+  {
+   "id": "sq-14",
+   "elementId": "el-2199",
+   "apertureIndex": null,
+   "entry": null,
+   "passSide": "left",
+   "clearance": 0.6,
+   "overridden": true
+  },
+  {
+   "id": "sq-15",
+   "elementId": "el-2200",
    "apertureIndex": null,
    "entry": null,
    "passSide": "right",
@@ -48574,7 +48617,7 @@
   },
   {
    "id": "sq-16",
-   "elementId": "el-2199",
+   "elementId": "el-2201",
    "apertureIndex": null,
    "entry": null,
    "passSide": "left",
@@ -48583,7 +48626,7 @@
   },
   {
    "id": "sq-17",
-   "elementId": "el-2200",
+   "elementId": "el-2202",
    "apertureIndex": 1,
    "entry": 1,
    "passSide": null,
@@ -48592,7 +48635,7 @@
   },
   {
    "id": "sq-18",
-   "elementId": "el-2200",
+   "elementId": "el-2202",
    "apertureIndex": 0,
    "entry": 1,
    "passSide": null,
@@ -48601,7 +48644,7 @@
   },
   {
    "id": "sq-19",
-   "elementId": "el-2201",
+   "elementId": "el-2203",
    "apertureIndex": 0,
    "entry": 1,
    "passSide": null,
@@ -48610,24 +48653,6 @@
   },
   {
    "id": "sq-20",
-   "elementId": "el-2282",
-   "apertureIndex": 0,
-   "entry": 1,
-   "passSide": null,
-   "clearance": null,
-   "overridden": true
-  },
-  {
-   "id": "sq-21",
-   "elementId": "el-2283",
-   "apertureIndex": 0,
-   "entry": 1,
-   "passSide": null,
-   "clearance": null,
-   "overridden": true
-  },
-  {
-   "id": "sq-22",
    "elementId": "el-2284",
    "apertureIndex": 0,
    "entry": 1,
@@ -48636,7 +48661,7 @@
    "overridden": true
   },
   {
-   "id": "sq-23",
+   "id": "sq-21",
    "elementId": "el-2285",
    "apertureIndex": 0,
    "entry": 1,
@@ -48645,16 +48670,16 @@
    "overridden": true
   },
   {
-   "id": "sq-24",
+   "id": "sq-22",
    "elementId": "el-2286",
-   "apertureIndex": null,
-   "entry": null,
-   "passSide": "right",
-   "clearance": 1,
+   "apertureIndex": 0,
+   "entry": 1,
+   "passSide": null,
+   "clearance": null,
    "overridden": true
   },
   {
-   "id": "sq-25",
+   "id": "sq-23",
    "elementId": "el-2287",
    "apertureIndex": 0,
    "entry": 1,
@@ -48663,16 +48688,16 @@
    "overridden": true
   },
   {
-   "id": "sq-26",
+   "id": "sq-24",
    "elementId": "el-2288",
-   "apertureIndex": 0,
-   "entry": 1,
-   "passSide": null,
-   "clearance": null,
+   "apertureIndex": null,
+   "entry": null,
+   "passSide": "right",
+   "clearance": 1,
    "overridden": true
   },
   {
-   "id": "sq-27",
+   "id": "sq-25",
    "elementId": "el-2289",
    "apertureIndex": 0,
    "entry": 1,
@@ -48681,7 +48706,7 @@
    "overridden": true
   },
   {
-   "id": "sq-28",
+   "id": "sq-26",
    "elementId": "el-2290",
    "apertureIndex": 0,
    "entry": 1,
@@ -48690,7 +48715,7 @@
    "overridden": true
   },
   {
-   "id": "sq-29",
+   "id": "sq-27",
    "elementId": "el-2291",
    "apertureIndex": 0,
    "entry": 1,
@@ -48699,7 +48724,7 @@
    "overridden": true
   },
   {
-   "id": "sq-30",
+   "id": "sq-28",
    "elementId": "el-2292",
    "apertureIndex": 0,
    "entry": 1,
@@ -48708,7 +48733,7 @@
    "overridden": true
   },
   {
-   "id": "sq-31",
+   "id": "sq-29",
    "elementId": "el-2293",
    "apertureIndex": 0,
    "entry": 1,
@@ -48717,7 +48742,16 @@
    "overridden": true
   },
   {
-   "id": "sq-32",
+   "id": "sq-30",
+   "elementId": "el-2294",
+   "apertureIndex": 0,
+   "entry": 1,
+   "passSide": null,
+   "clearance": null,
+   "overridden": true
+  },
+  {
+   "id": "sq-31",
    "elementId": "el-2295",
    "apertureIndex": 0,
    "entry": 1,
@@ -48726,8 +48760,17 @@
    "overridden": true
   },
   {
+   "id": "sq-32",
+   "elementId": "el-2297",
+   "apertureIndex": 0,
+   "entry": 1,
+   "passSide": null,
+   "clearance": null,
+   "overridden": true
+  },
+  {
    "id": "sq-33",
-   "elementId": "el-2296",
+   "elementId": "el-2298",
    "apertureIndex": 0,
    "entry": 1,
    "passSide": null,
@@ -48736,7 +48779,7 @@
   },
   {
    "id": "sq-34",
-   "elementId": "el-2308",
+   "elementId": "el-2310",
    "apertureIndex": 0,
    "entry": 1,
    "passSide": null,
@@ -48745,7 +48788,7 @@
   },
   {
    "id": "sq-35",
-   "elementId": "el-2309",
+   "elementId": "el-2311",
    "apertureIndex": 0,
    "entry": 1,
    "passSide": null,

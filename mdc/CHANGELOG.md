@@ -24,6 +24,8 @@ arreglos y traer cambios de WebFPV sin novedades visibles.
   `src/mdc/brillos.js` y `src/mdc/materiales.js`.
   El sol ilumina lo primero que toca (mesas, sillas, mostrador, moqueta) y deja sombra detrás; antes solo se pintaba en el
   suelo. Las paredes, más blancas y lisas, y la moqueta con menos contraste, como en el vídeo del dron.
+- La banderola de la Federació Aèria Catalana, como la de verdad: su logotipo, los trece iconos de deportes aéreos, el mástil
+  negro curvado, la inclinación y el pie en cruz. El dibujo sale de `mdc/tools/bandera_fac.py`.
 - Quien entraba sin pasar por `mdc/load.html` volaba el Manresa que tenía guardado de otro día. Ahora se pone al día solo. En
   `src/mdc/circuito.js`.
 

@@ -916,9 +916,35 @@ function indexBlockDecks(decks) {
  */
 const BANNER_FACE = '900 100px "Arial Black", "Helvetica Neue", Helvetica, Arial, sans-serif';
 /*
- * Edición MDC: la banderola de publicidad («feather flag»). La tela impresa, recortada: recta por el lado del mástil
- * (u = 0), la punta curva por arriba que cae hacia el lado libre y el lado libre algo cerrado hacia abajo.
+ * Edición MDC: la banderola de publicidad («feather flag»). El mástil sube recto por u = 0 y arriba se dobla hacia el lado
+ * libre, donde queda la punta; de ahí la tela cae suelta, algo cerrada y con la esquina de abajo levantada. X e Y pasan de 0..1 a lo que se dibuje.
  */
+function featherPath(to, X, Y) {
+  to.moveTo(X(0), Y(0));
+  to.lineTo(X(0), Y(0.74));
+  to.bezierCurveTo(X(0), Y(0.9), X(0.42), Y(1), X(1), Y(1));
+  to.bezierCurveTo(X(0.975), Y(0.72), X(0.985), Y(0.42), X(0.92), Y(0.022));
+  to.closePath();
+}
+/* La banderola con su propio dibujo a sangre: media imagen por cara, la de delante a la izquierda (mdc/tools/bandera_fac.py). */
+function featherImageTexture(url, clothHex, flip) {
+  const key = `feather-image|${url}|${clothHex}|${flip ? 'b' : 'f'}`;
+  if (BLOCK_TEXTURES.has(key)) {
+    return BLOCK_TEXTURES.get(key);
+  }
+  const tex = blockTexture(key, 448, 2048, (ctx, W, H) => {
+    ctx.fillStyle = cssHex(clothHex);
+    ctx.fillRect(0, 0, W, H);
+  }, false);
+  const img = new Image();
+  img.onload = () => {
+    const w = img.width / 2;
+    tex.image.getContext('2d').drawImage(img, flip ? w : 0, 0, w, img.height, 0, 0, tex.image.width, tex.image.height);
+    tex.needsUpdate = true;
+  };
+  img.src = url;
+  return tex;
+}
 function featherTexture(base, key, flip = false) {
   const img = base.image;
   return blockTexture(`feather|${key}|${flip ? 'b' : 'f'}`, img.width, img.height, (ctx, W, H) => {
@@ -930,11 +956,7 @@ function featherTexture(base, key, flip = false) {
       ctx.scale(-1, 1);
     }
     ctx.beginPath();
-    ctx.moveTo(0, H);
-    ctx.lineTo(0, 0);
-    ctx.bezierCurveTo(W * 0.62, 0, W, H * 0.07, W, H * 0.3);
-    ctx.lineTo(W * 0.9, H);
-    ctx.closePath();
+    featherPath(ctx, (u) => u * W, (v) => (1 - v) * H);
     ctx.fill();
   }, false);
 }
@@ -954,12 +976,7 @@ function featherFace(plane, flip) {
   const eu = at(iu1v1).sub(at(iu0v1));
   const ev = at(iu0v1).sub(o);
   const shape = new THREE.Shape();
-  const X = (u) => (flip ? 1 - u : u);
-  shape.moveTo(X(0), 0);
-  shape.lineTo(X(0), 1);
-  shape.bezierCurveTo(X(0.62), 1, X(1), 0.93, X(1), 0.7);
-  shape.lineTo(X(0.9), 0);
-  shape.closePath();
+  featherPath(shape, (u) => (flip ? 1 - u : u), (v) => v);
   const geo = new THREE.ShapeGeometry(shape, 16);
   const pos = geo.attributes.position;
   const uv = new Float32Array(pos.count * 2);
@@ -1370,10 +1387,11 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     const cloth = s.color ?? BANNER_CLOTH;
     const ink = s.textColor ?? 0xffffff;
     const face = faces.find((f) => f.axis === lookAxis);
-    const tex0 = s.image ? bannerImageTexture(s.image, cloth, face.a / face.b)
+    const feather = (flip) => (s.image ? featherImageTexture(s.image, cloth, flip) : featherTexture(tex0, bkey, flip));
+    const tex0 = s.image ? s.feather !== true && bannerImageTexture(s.image, cloth, face.a / face.b)
       : bannerTexture(s.text ?? '', cloth, ink, face.a / face.b, s.vertical === true, s.fill === true, s.down === true);
     const bkey = `mdc-banner|${s.image ?? ''}|${s.text ?? ''}|${cloth}|${ink}|${(face.a / face.b).toFixed(2)}|${s.vertical === true ? (s.down === true ? 'd' : 'v') : 'h'}${s.fill === true ? 'f' : ''}`;
-    const tex = s.feather === true ? featherTexture(tex0, bkey) : tex0;
+    const tex = s.feather === true ? feather(false) : tex0;
     const printed = celMaterial({
       color: 0xffffff, rim: 0.1, map: tex, key: s.feather === true ? `${bkey}|feather` : bkey,
       ...(s.feather === true ? { alphaTest: 0.5 } : {}),
@@ -1384,7 +1402,7 @@ function blockPiece(s, y, colliders, baker, decks, K = MICRO_SCALE) {
     const farFace = s.mirror === true ? faces.filter((f) => f.axis === lookAxis)[1] : null;
     const backFace = s.feather === true ? faces.filter((f) => f.axis === lookAxis)[1] : null;
     const backPrint = backFace ? celMaterial({
-      color: 0xffffff, rim: 0.1, map: featherTexture(tex0, bkey, true), alphaTest: 0.5, key: `${bkey}|feather-back`,
+      color: 0xffffff, rim: 0.1, map: feather(true), alphaTest: 0.5, key: `${bkey}|feather-back`,
     }) : null;
     if (farFace) {
       const uv = farFace.geo.attributes.uv;
