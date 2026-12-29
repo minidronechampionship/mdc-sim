@@ -507,13 +507,32 @@ function buildMdc() {
 
   // ---- ground floor: fixed pieces and furniture ------------------------------------------
   // (the four ground-floor aisle blocks behind the nave walls are UNKNOWN in the plan: they are simply closed)
-  // Edición MDC: el mostrador es una mesa de trabajo a 0,76 m con un frontal naranja hacia el pasillo (DJI 0017 46-58 s):
-  // dos sillas detrás, en el lado de la pared (se separa 0,45 m de ella para que quepan), y cada puesto con su pantalla mirando a la silla y el teclado delante.
-  box('Service counter front (orange)', 8.4, 8.65, 14.0, 19.8, 0, 1.05, { color: '#e2852e' });
-  box('Service counter worktop (wood)', 7.05, 8.4, 14.0, 19.8, 0.72, 0.76, { color: WOOD });
-  box('Service counter end (wood)', 7.05, 8.65, 13.9, 14.0, 0, 1.05, { color: WOOD });
-  box('Service counter end (wood)', 7.05, 8.65, 19.8, 19.9, 0, 1.05, { color: WOOD });
-  box('Service counter leg', 7.07, 7.15, 16.86, 16.94, 0, 0.72, { color: WOOD });
+  // Edición MDC: el mostrador de secretaría (DJI 0017, 46-50 s). Tapa negra a 0,76 m con un canto claro hacia el pasillo; el
+  // frente son dos tableros de haya que no llegan al suelo (debajo se ve el hueco negro), entre costados que sí llegan.
+  // Hacia la entrada retranquea y sigue en un ala más estrecha; al fondo, un bloque más alto con la tapa también negra.
+  // Todo cabe en el sitio del mostrador de antes (7,05-8,65 x 13,9-19,9, hasta 1,05): los vuelos no encuentran nada nuevo.
+  // Dos sillas detrás, en el lado de la pared (se separa 0,45 m de ella para que quepan), y cada puesto con su pantalla mirando a la silla y el teclado delante.
+  var HAYA = '#c98a45', CANTO = '#d9ae74', TAPA = '#2a2d33', HUECO = '#17181b';
+  box('Service counter worktop (black)', 7.05, 8.57, 14.7, 19.05, 0.72, 0.76, { color: TAPA });
+  [[14.7, 16.87], [16.93, 19.05]].forEach(function (t) {
+    box('Service counter front', 8.57, 8.61, t[0], t[1], 0.13, 0.72, { color: HAYA });
+    box('Service counter lip', 8.57, 8.63, t[0], t[1], 0.72, 0.8, { color: CANTO });
+    box('Service counter kick', 8.3, 8.34, t[0], t[1], 0, 0.72, { color: HUECO });
+  });
+  box('Service counter upright', 7.95, 8.65, 16.87, 16.93, 0, 0.72, { color: HAYA });
+  box('Service counter upright', 8.57, 8.65, 16.87, 16.93, 0.72, 0.8, { color: HAYA });
+  box('Service counter end', 7.85, 8.65, 19.05, 19.1, 0, 0.8, { color: HAYA });
+  box('Service counter wing top (black)', 7.1, 7.8, 19.05, 19.85, 0.72, 0.76, { color: TAPA });
+  box('Service counter wing side', 7.8, 7.85, 19.05, 19.9, 0, 0.8, { color: HAYA });
+  box('Service counter wing side', 7.05, 7.1, 19.05, 19.9, 0, 0.8, { color: HAYA });
+  box('Service counter wing front', 7.1, 7.8, 19.85, 19.89, 0.13, 0.72, { color: HAYA });
+  box('Service counter wing lip', 7.1, 7.8, 19.85, 19.9, 0.72, 0.8, { color: CANTO });
+  box('Service counter wing kick', 7.1, 7.8, 19.6, 19.64, 0, 0.72, { color: HUECO });
+  box('Service counter tall block', 7.05, 8.65, 13.9, 14.7, 0, 0.72, { color: HAYA });
+  box('Service counter tall block (upper)', 7.05, 8.65, 13.9, 14.7, 0.73, 1.05, { color: HAYA });
+  box('Service counter tall block top (black)', 7.1, 8.6, 13.95, 14.65, 1.05, 1.055, { color: TAPA, solid: false });
+  box('Counter microwave', 8.05, 8.5, 14.05, 14.4, 1.055, 1.3, { color: '#f1f1ee', solid: false });
+  box('Counter microwave door', 8.5, 8.51, 14.14, 14.38, 1.09, 1.26, { color: '#23262c', solid: false });
   [15.42, 17.92].forEach(function (cy) {
     box('Counter monitor', 8.0, 8.03, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { look: 'screen', color: DARK, solid: false });
     box('Counter monitor back', 8.03, 8.08, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { color: '#2b2d31', solid: false });

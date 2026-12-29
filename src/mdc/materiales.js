@@ -29,7 +29,7 @@ const VESTIDO = {
   efc0b6: 'roja',
   '9fc4cc': 'cristal', '9fc2b8': 'cristal',
   '4a4d52': 'balda', b9bcbe: 'balda',
-  e2852e: 'mostrador', c9a36b: 'tablero', c08a52: 'armario', '9c6b3c': 'armario',
+  c98a45: 'silla', d9ae74: 'canto', c9a36b: 'tablero', c08a52: 'armario', '9c6b3c': 'armario',
   c08a4e: 'silla', f2b417: 'sillaClara', d2a878: 'armario',
   '2a2d33': 'negra', f4f4f0: 'mesa', '7a5636': 'patas',
 };
@@ -143,14 +143,9 @@ const NEGRA = /* glsl */ `
 const MIEL = '0.52, 0.27, 0.10';
 const CLARA = '0.66, 0.46, 0.27';
 const CUERPO = {
-  /* El frontal de secretaría: cuatro tableros, con su junquillo arriba. */
-  mostrador: `${haya(MIEL)}
-    if (lado.x > 0.5) {
-      float d = min(abs(fract((sitio.z + 2.8) / 1.45 + 0.5) - 0.5) * 1.45, abs(sitio.y - 0.99));
-      ${RAYA}
-    }`,
-  /* El tablero de trabajo de secretaría es negro; los costados y los demás muebles, de haya. */
-  tablero: `if (cara.y > 0.5 && sitio.y > 0.7 && sitio.y < 0.8) { ${NEGRA} } else { ${haya(MIEL)} }`,
+  tablero: haya(MIEL),
+  /* El canto claro del mostrador, casi sin veta. */
+  canto: haya('0.80, 0.56, 0.31'),
   /* Los armarios de detrás: dos columnas de tres cajones hasta 0,98 m. */
   armario: `${haya(CLARA)}
     if (sitio.y < 0.975 && cara.x > 0.5 && sitio.x < -4.0) {
