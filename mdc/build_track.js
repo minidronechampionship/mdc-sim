@@ -510,29 +510,33 @@ function buildMdc() {
   // Edición MDC: el mostrador de secretaría (DJI 0017, 46-50 s). Tapa negra a 0,76 m con un canto claro hacia el pasillo; el
   // frente son dos tableros de haya que no llegan al suelo (debajo se ve el hueco negro), entre costados que sí llegan.
   // Hacia la entrada retranquea y sigue en un ala más estrecha; al fondo, un bloque más alto con la tapa también negra.
+  // Entre el ala y la pared queda el paso para entrar (0,8 m), con su rejilla en el suelo: no taparlo.
   // Todo cabe en el sitio del mostrador de antes (7,05-8,65 x 13,9-19,9, hasta 1,05): los vuelos no encuentran nada nuevo.
   // Dos sillas detrás, en el lado de la pared (se separa 0,45 m de ella para que quepan), y cada puesto con su pantalla mirando a la silla y el teclado delante.
   var HAYA = '#c98a45', CANTO = '#d9ae74', TAPA = '#2a2d33', HUECO = '#17181b';
-  box('Service counter worktop (black)', 7.05, 8.57, 14.7, 19.05, 0.72, 0.76, { color: TAPA });
-  [[14.7, 16.87], [16.93, 19.05]].forEach(function (t) {
+  box('Service counter worktop (black)', 7.05, 8.57, 14.7, 18.45, 0.72, 0.76, { color: TAPA });
+  [[14.7, 16.87], [16.93, 18.45]].forEach(function (t) {
     box('Service counter front', 8.57, 8.61, t[0], t[1], 0.13, 0.72, { color: HAYA });
     box('Service counter lip', 8.57, 8.63, t[0], t[1], 0.72, 0.8, { color: CANTO });
     box('Service counter kick', 8.3, 8.34, t[0], t[1], 0, 0.72, { color: HUECO });
   });
   box('Service counter upright', 7.95, 8.65, 16.87, 16.93, 0, 0.72, { color: HAYA });
   box('Service counter upright', 8.57, 8.65, 16.87, 16.93, 0.72, 0.8, { color: HAYA });
-  box('Service counter end', 7.85, 8.65, 19.05, 19.1, 0, 0.8, { color: HAYA });
-  box('Service counter wing top (black)', 7.1, 7.8, 19.05, 19.85, 0.72, 0.76, { color: TAPA });
-  box('Service counter wing side', 7.8, 7.85, 19.05, 19.9, 0, 0.8, { color: HAYA });
-  box('Service counter wing side', 7.05, 7.1, 19.05, 19.9, 0, 0.8, { color: HAYA });
-  box('Service counter wing front', 7.1, 7.8, 19.85, 19.89, 0.13, 0.72, { color: HAYA });
-  box('Service counter wing lip', 7.1, 7.8, 19.85, 19.9, 0.72, 0.8, { color: CANTO });
-  box('Service counter wing kick', 7.1, 7.8, 19.6, 19.64, 0, 0.72, { color: HUECO });
+  box('Service counter end', 7.85, 8.65, 18.45, 18.5, 0, 0.8, { color: HAYA });
+  box('Service counter wing top (black)', 7.1, 7.8, 18.45, 19.25, 0.72, 0.76, { color: TAPA });
+  box('Service counter wing side', 7.8, 7.85, 18.45, 19.3, 0, 0.8, { color: HAYA });
+  box('Service counter wing side', 7.05, 7.1, 18.45, 19.3, 0, 0.8, { color: HAYA });
+  box('Service counter wing front', 7.1, 7.8, 19.25, 19.29, 0.13, 0.72, { color: HAYA });
+  box('Service counter wing lip', 7.1, 7.8, 19.25, 19.3, 0.72, 0.8, { color: CANTO });
+  box('Service counter wing kick', 7.1, 7.8, 19.0, 19.04, 0, 0.72, { color: HUECO });
   box('Service counter tall block', 7.05, 8.65, 13.9, 14.7, 0, 0.72, { color: HAYA });
   box('Service counter tall block (upper)', 7.05, 8.65, 13.9, 14.7, 0.73, 1.05, { color: HAYA });
   box('Service counter tall block top (black)', 7.1, 8.6, 13.95, 14.65, 1.05, 1.055, { color: TAPA, solid: false });
   box('Counter microwave', 8.05, 8.5, 14.05, 14.4, 1.055, 1.3, { color: '#f1f1ee', solid: false });
   box('Counter microwave door', 8.5, 8.51, 14.14, 14.38, 1.09, 1.26, { color: '#23262c', solid: false });
+  // La planta de la mesita, con la maceta envuelta en verde.
+  box('Counter plant (pot)', 7.5, 7.68, 18.82, 19.0, 0.76, 0.93, { color: '#1f9a62', solid: false });
+  add('block', 'Counter plant (leaves)', 7.59, 18.91, 0.9, 0.5, { width: 0.42, depth: 0.42, height: 0.5 }, { look: 'foliage', color: '#5a9a4a', solid: false });
   [15.42, 17.92].forEach(function (cy) {
     box('Counter monitor', 8.0, 8.03, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { look: 'screen', color: DARK, solid: false });
     box('Counter monitor back', 8.03, 8.08, r(cy - 0.27), r(cy + 0.27), 0.86, 1.2, { color: '#2b2d31', solid: false });
@@ -556,10 +560,23 @@ function buildMdc() {
   tbl(15.3, 14.6, 0, N_, '#f4f4f0'); chair(14.75, 14.6, 0, 0, '#d8262a');
   tbl(15.3, 18.6, 0, N_, '#f4f4f0'); chair(14.75, 18.6, 0, 0, '#d8262a');
   // catalogue desks south of each stair plinth, with monitors
-  box('Catalogue desk (east)', 14.9, 15.9, 19.7, 20.7, 0, 1.0, { color: WOOD });
-  box('Catalogue desk (west)', 6.1, 7.1, 19.7, 20.7, 0, 1.0, { color: WOOD });
-  box('Desk monitor', 15.3, 15.7, 20.18, 20.22, 1.0, 1.35, { look: 'screen', color: DARK, solid: false });
-  box('Desk monitor', 6.3, 6.7, 20.18, 20.22, 1.0, 1.35, { look: 'screen', color: DARK, solid: false });
+  // Edición MDC: son muebles abiertos, pegados a la pared (DJI 0017, 4-5 y 46 s): dos costados, fondo, balda del ordenador y
+  // el tablero gris del teclado, que sobresale. Entre el mueble y el pilar, el paso con la rejilla del suelo.
+  [true, false].forEach(function (oeste) {
+    var n = oeste ? ' (west)' : ' (east)', Y0 = 20.05, Y1 = 20.7;
+    function b(name, a, c, y0, y1, z0, z1, look) { return oeste ? box(name + n, r(6.1 + a), r(6.1 + c), y0, y1, z0, z1, look) : box(name + n, r(15.9 - c), r(15.9 - a), y0, y1, z0, z1, look); }
+    b('Catalogue desk side', 0, 0.5, Y0, Y0 + 0.03, 0, 1.0, { color: HAYA });
+    b('Catalogue desk side', 0, 0.5, Y1 - 0.03, Y1, 0, 1.0, { color: HAYA });
+    b('Catalogue desk back', 0, 0.03, Y0 + 0.03, Y1 - 0.03, 0, 1.0, { color: HAYA });
+    b('Catalogue desk shelf', 0.03, 0.48, Y0 + 0.03, Y1 - 0.03, 0.5, 0.53, { color: HAYA });
+    b('Catalogue desk top', 0.03, 0.72, Y0 + 0.03, Y1 - 0.03, 0.7, 0.73, { color: '#cbc6bd' });
+    b('Catalogue desk computer', 0.08, 0.42, Y0 + 0.12, Y0 + 0.5, 0.53, 0.63, { color: DARK, solid: false });
+    b('Catalogue desk monitor', 0.2, 0.24, Y0 + 0.07, Y1 - 0.07, 0.82, 1.18, { color: '#17181b', solid: false });
+    b('Catalogue desk monitor stand', 0.14, 0.3, 20.29, 20.46, 0.73, 0.82, { color: DARK, solid: false });
+    b('Catalogue desk keyboard', 0.42, 0.57, 20.14, 20.52, 0.73, 0.75, { color: DARK, solid: false });
+    b('Catalogue desk mouse', 0.46, 0.53, 20.57, 20.61, 0.73, 0.755, { color: DARK, solid: false });
+    b('Floor grille', 0.2, 0.85, 19.0, 19.95, 0, 0.008, { color: '#8d9294', solid: false });
+  });
   // tree zone furniture
   tbl(7.7, 23.4, 0, 0, '#ffffff');                                              // jigsaw table
   box('Defibrillator cabinet (green)', LW + 0.1, LW + 0.2, 23.3, 23.7, 1.3, 1.8, { color: '#0a8f3a', solid: false });
