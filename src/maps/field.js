@@ -41,11 +41,15 @@ export async function attachComposer(shell, map, q) {
   const post = buildComposer(shell.renderer, map.scene, shell.camera, q);
   const d = shell.resize();
   post.setSize(d.w, d.h);
-  /* Edición MDC, prueba (`?brillos=1`): haces de luz y materiales de la biblioteca, solo en Alta y en Manresa. */
+  /* Edición MDC, prueba, solo en Manresa: `?brillos=1`, haces de luz y materiales (en Alta); con `&noche=1`, de noche, en
+   * cualquier calidad. */
   let quitaBrillos = null;
   if (q.id === 'high' && map.rounds && map.rounds.track === 'trk-mdc26r5a' && new URLSearchParams(location.search).has('brillos')) {
     const { ponBrillos } = await import('../mdc/brillos.js');
     quitaBrillos = ponBrillos(shell.renderer, map, shell.camera, post);
+  } else if (map.rounds && map.rounds.track === 'trk-mdc26r5a' && new URLSearchParams(location.search).has('noche')) {
+    const { ponNocheSola } = await import('../mdc/noche.js');
+    quitaBrillos = ponNocheSola(map, post);
   }
   /* The scene's programs, linked now and against the composer's own target,
    * which is what its frames draw into: see render/warm.js. */

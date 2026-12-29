@@ -1,12 +1,12 @@
 /*
- * Edición MDC, PRUEBA (`?brillos=1&noche=1`): la biblioteca de noche, como en los vuelos de las 19:16 del día de la final
+ * Edición MDC, PRUEBA (`?noche=1`): la biblioteca de noche, como en los vuelos de las 19:16 del día de la final
  * (DJI 0040 y 0044): las ventanas negras, los fluorescentes apagados y la sala iluminada por los leds del circuito y los
  * cuatro apliques de la nave.
  *
  * Todo lo que recibe luz en la sala usa el mismo tipo de material (celmat.js). Aquí se le cambia la cuenta de la luz: en vez
  * de las luces de día, la lista LUCES, cada una un punto o una tira con su alcance y, si hace falta, la zona de la que no
  * sale (las luces no dan sombra, así que sin zona atravesarían los forjados y las paredes). Las de los postes y los
- * hexágonos que cambian de color van a la vez que su led.
+ * hexágonos que cambian de color van a la vez que su led. Se calculan una sola vez (MAQUETA).
  *
  * Solo cambia la imagen: ni piezas, ni choques, ni recorrido, ni física.
  *
@@ -93,11 +93,115 @@ const LUCES = [
   [[21.1, 21.55, 4.4], null, '#ffb818', 0.55, 3.0, ESTE],
 ];
 
-const N = LUCES.length;
+/* Las que cambian de color. */
+const VIVAS = LUCES.filter((l) => l[6]);
+
+/* Los datos de una luz, en las medidas del sombreador. */
+const tira = (l) => {
+  const de = sitio(l[0]);
+  const a = sitio(l[1] || l[0]);
+  /* La y de la planta va al revés en la escena. */
+  const [m, x] = l[5];
+  return { de, a, min: sitio([m[0], x[1], m[2]]), max: sitio([x[0], m[1], x[2]]), alcance: l[4], fuerza: l[3] };
+};
+/*
+ * MAQUETA. La luz se calcula una vez, al cargar, en una rejilla de un cuarto de metro que llena la biblioteca: cuánta
+ * llega a cada celda y, en promedio, de qué lado. El sombreador la consulta en vez de repasar la lista. De las que
+ * cambian de color se guarda hasta dónde llega cada una, y el color se pone en el momento.
+ *
+ * Los centros caen dentro de los tabiques de las alas (x = 6 y 16), y se lee un poco por delante de la superficie,
+ * para que la luz de una sala no asome en la de al lado.
+ */
+const PASO = 0.25;
+const CELDAS = [89, 53, 137];
+function maqueta() {
+  const [nx, ny, nz] = CELDAS;
+  const total = nx * ny * nz;
+  const luz = new Float32Array(total * 3);
+  const lado = new Float32Array(total * 4);
+  const alcances = Array.from({ length: Math.ceil(VIVAS.length / 4) }, () => new Uint8Array(total * 4));
+  const tope = (v, n) => Math.min(n - 1, Math.max(0, v));
+  const suave = (v, a, b) => Math.min(1, Math.max(0, (v - a + 0.04) / 0.08)) * Math.min(1, Math.max(0, (b + 0.04 - v) / 0.08));
+  for (const l of LUCES) {
+    const viva = VIVAS.indexOf(l);
+    const suya = alcances[viva >> 2];
+    const { de, a, min, max, alcance } = tira(l);
+    const c = new THREE.Color(l[2]).multiplyScalar(l[3]);
+    const t = a.clone().sub(de);
+    const tt = Math.max(1e-4, t.lengthSq());
+    const lo = de.clone().min(a).subScalar(alcance).max(min);
+    const hi = de.clone().max(a).addScalar(alcance).min(max);
+    const [i0, i1] = [tope(Math.floor((lo.x + 11) / PASO), nx), tope(Math.ceil((hi.x + 11) / PASO), nx)];
+    const [j0, j1] = [tope(Math.floor(lo.y / PASO - 0.5), ny), tope(Math.ceil(hi.y / PASO - 0.5), ny)];
+    const [k0, k1] = [tope(Math.floor((lo.z + 17) / PASO), nz), tope(Math.ceil((hi.z + 17) / PASO), nz)];
+    for (let k = k0; k <= k1; k += 1) {
+      const z = k * PASO - 17;
+      const sz = suave(z, min.z, max.z);
+      for (let j = j0; sz > 0 && j <= j1; j += 1) {
+        const y = (j + 0.5) * PASO;
+        const szy = sz * suave(y, min.y, max.y);
+        for (let i = i0; szy > 0 && i <= i1; i += 1) {
+          const x = i * PASO - 11;
+          const h = Math.min(1, Math.max(0, ((x - de.x) * t.x + (y - de.y) * t.y + (z - de.z) * t.z) / tt));
+          const dx = de.x + t.x * h - x;
+          const dy = de.y + t.y * h - y;
+          const dz = de.z + t.z * h - z;
+          const d2 = dx * dx + dy * dy + dz * dz;
+          const r2 = d2 / (alcance * alcance);
+          if (r2 >= 1) {
+            continue;
+          }
+          const cae = ((1 - r2) * (1 - r2) / (1 + 9 * r2)) * szy * suave(x, min.x, max.x);
+          const o = i + nx * (j + ny * k);
+          if (suya) {
+            /* La raíz, para que en lo oscuro no se vean escalones con ocho bits. */
+            suya[o * 4 + (viva & 3)] = Math.round(Math.sqrt(cae) * 255);
+          } else {
+            luz[o * 3] += c.r * cae;
+            luz[o * 3 + 1] += c.g * cae;
+            luz[o * 3 + 2] += c.b * cae;
+          }
+          const peso = cae * Math.max(c.r, c.g, c.b);
+          const f = peso / Math.sqrt(Math.max(1e-4, d2));
+          lado[o * 4] += dx * f;
+          lado[o * 4 + 1] += dy * f;
+          lado[o * 4 + 2] += dz * f;
+          lado[o * 4 + 3] += peso;
+        }
+      }
+    }
+  }
+  const luz16 = new Uint16Array(total * 4);
+  const lado8 = new Uint8Array(total * 4);
+  for (let o = 0; o < total; o += 1) {
+    const peso = Math.max(1e-6, lado[o * 4 + 3]);
+    for (let e = 0; e < 3; e += 1) {
+      luz16[o * 4 + e] = THREE.DataUtils.toHalfFloat(luz[o * 3 + e]);
+      lado8[o * 4 + e] = Math.round((lado[o * 4 + e] / peso) * 127 + 128);
+    }
+  }
+  return [luz16, lado8, ...alcances].map((datos) => {
+    const tex = new THREE.Data3DTexture(datos, nx, ny, nz);
+    tex.format = THREE.RGBAFormat;
+    tex.type = datos === luz16 ? THREE.HalfFloatType : THREE.UnsignedByteType;
+    tex.minFilter = THREE.LinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.needsUpdate = true;
+    return tex;
+  });
+}
+
+/* Las que cambian de color: de cuatro en cuatro, cuánto llega de cada una, por el color que tiene ahora. */
+const EN_VIVO = Array.from({ length: Math.ceil(VIVAS.length / 4) }, (_, g) => {
+  const suma = ['x', 'y', 'z', 'w'].slice(0, VIVAS.length - g * 4).map((e, i) => `a.${e} * nColor[${g * 4 + i}]`).join(' + ');
+  return `a = texture(nAlcance${g}, q); a *= a; luz += ${suma};`;
+}).join('\n    ');
 
 const CUENTA = /* glsl */ `
-  uniform vec3 nDe[${N}], nA[${N}], nColor[${N}], nMin[${N}], nMax[${N}];
-  uniform float nAlcance[${N}];
+  precision mediump sampler3D;
+  uniform sampler3D nLuz, nLado;
+  uniform vec3 nColor[${VIVAS.length}];
+  ${Array.from({ length: Math.ceil(VIVAS.length / 4) }, (_, g) => `uniform sampler3D nAlcance${g};`).join(' ')}
   vec3 luzNoche(vec3 p, vec3 n) {
     /* Lo que queda sin leds: un azul muy apagado que baja de las ventanas altas. */
     vec3 suma = mix(vec3(0.018, 0.018, 0.026), vec3(0.040, 0.038, 0.042), smoothstep(1.0, 9.0, p.y)) * (0.8 + 0.2 * n.y);
@@ -106,19 +210,13 @@ const CUENTA = /* glsl */ `
     float canto = smoothstep(2.95, 3.0, p.y) * smoothstep(3.86, 3.82, p.y) * smoothstep(2.4, 2.34, abs(p.x))
       * smoothstep(14.2, 14.1, abs(p.z) * step(0.5, abs(n.z)));
     suma += vec3(0.185, 0.160, 0.190) * canto * (1.0 - abs(n.y));
-    for (int i = 0; i < ${N}; i++) {
-      /* Lo que queda fuera de su zona no hace cuentas. */
-      if (any(lessThan(p, nMin[i] - 0.04)) || any(greaterThan(p, nMax[i] + 0.04))) continue;
-      vec3 t = nA[i] - nDe[i];
-      vec3 d = nDe[i] + t * clamp(dot(p - nDe[i], t) / max(1e-4, dot(t, t)), 0.0, 1.0) - p;
-      float r2 = dot(d, d) / (nAlcance[i] * nAlcance[i]);
-      if (r2 >= 1.0) continue;
-      vec3 dentro = smoothstep(nMin[i] - 0.04, nMin[i] + 0.04, p) * smoothstep(nMax[i] + 0.04, nMax[i] - 0.04, p);
-      float cae = (1.0 - r2) * (1.0 - r2) / (1.0 + 9.0 * r2);
-      float mira = 0.22 + 0.78 * max(0.0, dot(n, d) / sqrt(max(1e-4, dot(d, d))));
-      suma += nColor[i] * (cae * mira * dentro.x * dentro.y * dentro.z);
-    }
-    return suma;
+    /* Los leds, de la maqueta. */
+    vec3 q = ((p + n * 0.15 + vec3(11.0, 0.0, 17.0)) / ${PASO} + vec3(0.5, 0.0, 0.5)) / vec3(${CELDAS.map((c) => c.toFixed(1)).join(', ')});
+    vec3 lado = texture(nLado, q).xyz * 2.008 - 1.008;
+    vec3 luz = texture(nLuz, q).rgb;
+    vec4 a;
+    ${EN_VIVO}
+    return suma + luz * (0.22 + 0.78 * max(0.0, dot(n, lado)));
   }
 `;
 
@@ -178,23 +276,19 @@ function apagaBlancas(scene, deshacer) {
 /* Devuelve { antes(): cada cuadro, quita() }. */
 export function ponNoche(scene) {
   const deshacer = [];
-  const v3 = (f) => ({ value: LUCES.map(f) });
+  const maquetas = maqueta();
   const uniforms = {
-    nDe: v3((l) => sitio(l[0])),
-    nA: v3((l) => sitio(l[1] || l[0])),
-    nColor: v3((l) => new THREE.Color(l[2]).multiplyScalar(l[3])),
-    /* La y de la planta va al revés en la escena. */
-    nMin: v3((l) => sitio([l[5][0][0], l[5][1][1], l[5][0][2]])),
-    nMax: v3((l) => sitio([l[5][1][0], l[5][0][1], l[5][1][2]])),
-    nAlcance: { value: LUCES.map((l) => l[4]) },
+    nLuz: { value: maquetas[0] },
+    nLado: { value: maquetas[1] },
+    nColor: { value: VIVAS.map((l) => new THREE.Color(l[2]).multiplyScalar(l[3])) },
   };
-  const vivas = LUCES.flatMap((l, i) => {
-    if (!l[6]) {
-      return [];
-    }
+  maquetas.slice(2).forEach((tex, g) => {
+    uniforms[`nAlcance${g}`] = { value: tex };
+  });
+  const vivas = VIVAS.map((l, i) => {
     const c = l[1] ? l[0].map((a, k) => (a + l[1][k]) / 2) : l[0];
     const s = sitio(c).multiplyScalar(K);
-    return [{ i, fuerza: l[3], donde: s.x + s.y + s.z, tonos: [l[2], ...l[6]].map((h) => new THREE.Color(h)) }];
+    return { i, fuerza: l[3], donde: s.x + s.y + s.z, tonos: [l[2], ...l[6]].map((h) => new THREE.Color(h)) };
   });
   const vistos = new Set();
   const apaga = (m, k) => {
@@ -207,12 +301,16 @@ export function ponNoche(scene) {
       /* Lo que se añade después (otros drones) sigue con las luces de siempre: que no parezca de día. */
       const antes = o.intensity;
       const vista = o.visible;
+      const sombra = o.castShadow;
       o.intensity *= 0.12;
       /* Los puntos de luz del día se quitan del todo: nadie los mira ya y se seguían calculando. */
       o.visible = vista && !o.isPointLight;
+      /* Y la sombra del sol, que de noche no se ve. */
+      o.castShadow = false;
       deshacer.push(() => {
         o.intensity = antes;
         o.visible = vista;
+        o.castShadow = sombra;
       });
     }
     for (const m of o.isMesh ? [].concat(o.material) : []) {
@@ -262,6 +360,18 @@ export function ponNoche(scene) {
     },
     quita() {
       deshacer.reverse().forEach((f) => f());
+      maquetas.forEach((tex) => tex.dispose());
     },
   };
+}
+
+/* La noche sola, sin los haces ni los materiales de brillos.js: para Media y Baja. Devuelve la función que la quita. */
+export function ponNocheSola(map, post) {
+  const noche = ponNoche(map.scene);
+  const pinta = post.render;
+  post.render = () => {
+    noche.antes();
+    pinta.call(post);
+  };
+  return () => noche.quita();
 }
